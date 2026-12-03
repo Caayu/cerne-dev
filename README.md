@@ -87,7 +87,8 @@ A avaliação de domínio feita antes de estudar funciona como diagnóstico: pas
   que o programa deixa rodando é procurado, e só é encerrado o que se confirma ser dele; o que não se confirma é
   avisado e continua vivo. Um descendente cujo pai intermediário já morreu (Windows) ou que saiu do grupo com `setsid`
   (POSIX) pode nem ser encontrado, e encerrar o CLI à força também o deixa vivo. Para código que não é seu, use o
-  Compiler Explorer. `node cli/cerne.mjs doctor` mostra o que está instalado.
+  Compiler Explorer. `node cli/cerne.mjs doctor` mostra o que está instalado. No macOS, o AddressSanitizer da Apple
+  não detecta vazamentos de memória; o CLI avisa, e o Cerne Sandbox detecta.
 - **Cerne Sandbox (execução local isolada, opcional)**: o mesmo CLI, mas compilando **e** executando dentro de um
   container Docker restrito (`--sandbox`, exclusivo com `--trust-host-code`). Nada é instalado nem baixado
   automaticamente; prepare e confira o ambiente com comandos explícitos:
@@ -108,6 +109,19 @@ A avaliação de domínio feita antes de estudar funciona como diagnóstico: pas
   origem dos pacotes ao construir a imagem. **Limitações:** o container compartilha o kernel do host e não é uma
   garantia absoluta contra código malicioso; o relatório é um arquivo e continua forjável (evidência, não
   atestado); o `ptrace` é mantido porque o LeakSanitizer o exige; cgroup v1 é obsoleto no Docker.
+
+  **Arquitetura.** A imagem é construída na arquitetura do daemon (x86-64 ou AArch64); uma imagem que só rodaria por
+  emulação é recusada. O relatório identifica o alvo do compilador (`linux aarch64`, `linux x86_64`), e o Assembly é o
+  desse alvo: `-masm=intel` só é usado em x86. No Apple Silicon, portanto, o Assembly é AArch64, e não se compara com
+  o x86-64 do Compiler Explorer.
+
+  **Prazos.** O orçamento de build (`buildTimeoutMs`) cobre criação e início do container, transferência, controles de
+  sanitizer, compilação, linking, Assembly e extração. Se ele acaba antes de o ambiente estar pronto, não há relatório
+  (falha de ambiente). A limpeza tem prazo próprio de 30 s por container, e o `docker create` nunca é interrompido —
+  interrompê-lo deixava o daemon criar um container depois da remoção.
+
+  **Limpeza.** `sandbox clean` remove containers do Runtime vencidos, terminados ou parados sem o CLI que os criou;
+  os que estão rodando no prazo, ou iniciando por um CLI vivo, ficam.
 - **Unreal Engine**: não é executada nem simulada. Práticas que dependem dela são feitas na sua instalação e
   registradas por evidência.
 

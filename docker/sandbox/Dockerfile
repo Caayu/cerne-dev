@@ -1,4 +1,5 @@
-# Cerne Sandbox — imagem de compilação e execução (Linux x86-64, C++20).
+# Cerne Sandbox — imagem de compilação e execução (Linux x86-64 ou AArch64, C++20).
+# É construída na arquitetura nativa do daemon; o Runtime recusa imagem emulada.
 #
 # A imagem é identificada por um hash do seu contexto (Dockerfile + launch.c):
 # `node cli/cerne.mjs sandbox build` a constrói com a etiqueta
@@ -9,10 +10,13 @@
 # do Ubuntu fixado por data; as versões efetivas ficam em /opt/cerne/versions.txt.
 FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
 
-# Data do snapshot do Ubuntu de onde vêm os pacotes. Vazio = sem fixação (usa o
+# Data do snapshot do Ubuntu de onde vêm os pacotes. No ARM64 a base aponta para
+# ports.ubuntu.com; o snapshot publica todas as arquiteturas em /ubuntu/. Vazio = sem fixação (usa o
 # repositório corrente): serve a redes que interceptam TLS, e a etiqueta abaixo
 # registra "none" para que a imagem não pareça reproduzível sem ser.
-ARG SNAPSHOT=20261101T000000Z
+# A data não pode ser anterior à da imagem-base: o snapshot precisa conter as
+# versões que ela já traz (libc6), ou o apt não resolve as dependências.
+ARG SNAPSHOT=20261201T000000Z
 LABEL dev.cerne.sandbox="1" \
       dev.cerne.sandbox.snapshot="${SNAPSHOT:-none}"
 
@@ -22,7 +26,9 @@ RUN set -eux; \
     if [ -n "${SNAPSHOT}" ]; then \
       apt-get update; \
       apt-get install -y --no-install-recommends ca-certificates; \
-      sed -i "s|http://archive.ubuntu.com/ubuntu/|https://snapshot.ubuntu.com/ubuntu/${SNAPSHOT}/|; s|http://security.ubuntu.com/ubuntu/|https://snapshot.ubuntu.com/ubuntu/${SNAPSHOT}/|" /etc/apt/sources.list.d/ubuntu.sources; \
+      sed -i -E "s#http://(archive\.ubuntu\.com/ubuntu|security\.ubuntu\.com/ubuntu|ports\.ubuntu\.com/ubuntu-ports)/#https://snapshot.ubuntu.com/ubuntu/${SNAPSHOT}/#" /etc/apt/sources.list.d/ubuntu.sources; \
+      # Um repositório que escape da troca faria a etiqueta mentir sobre a origem dos pacotes.
+      if grep -E "^URIs:" /etc/apt/sources.list.d/ubuntu.sources | grep -v "snapshot.ubuntu.com/ubuntu/${SNAPSHOT}/"; then echo "repositório fora do snapshot" >&2; exit 1; fi; \
     fi; \
     apt-get update; \
     apt-get install -y --no-install-recommends g++ clang libclang-rt-18-dev llvm binutils tini; \

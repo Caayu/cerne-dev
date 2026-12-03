@@ -192,6 +192,6 @@ export function probeProblems(p: NonNullable<ReturnType<typeof parseProbe>>): st
   if (/[^0]/.test(p.capEff)) out.push(`há capabilities efetivas (${p.capEff})`);
   if (!p.noNewPrivs) out.push('no-new-privileges não está ativo');
   if (p.seccompMode !== 2) out.push(`o filtro seccomp não está ativo (modo ${p.seccompMode})`);
-  if (p.foreignInterfaces !== 0) out.push(`há ${p.foreignInterfaces} interface(s) de rede além de lo`);
+  if (p.foreignInterfaces !== 0) out.push(`há ${p.foreignInterfaces} interface(s) de rede ativa(s) além de lo`);
   return out;
 }

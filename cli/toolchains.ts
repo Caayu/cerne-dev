@@ -6,6 +6,8 @@ import { runProcess } from './process.ts';
 export interface LocalToolchain extends Toolchain {
   compiler: string;
   linker: string;
+  /** Triplo do alvo informado pelo compilador (`-dumpmachine`); ausente no MSVC ou sem resposta. */
+  target?: string;
   /** Ambiente das ferramentas, montado aqui; não vem do terminal do usuário. */
   env: Record<string, string>;
   /** Pasta da DLL de runtime dos sanitizers (Windows). */
@@ -115,7 +117,8 @@ async function gnuToolchain(family: 'gcc' | 'clang', compiler: string, env: Reco
   const version = await probe(compiler, ['--version'], env, discovery);
   const name = firstLine(version);
   if (!name) return null;
-  const target = version.match(/^Target: (\S+)/m)?.[1];
+  // O `--version` do g++ não informa o alvo; `-dumpmachine` vale para GCC e Clang.
+  const target = firstLine(await probe(compiler, ['-dumpmachine'], env, discovery)) || undefined;
   // No macOS, `g++` costuma ser o Clang.
   const actual = /clang/i.test(name) ? 'clang' : family;
   let sanitizerRuntime: string | undefined;
@@ -124,7 +127,7 @@ async function gnuToolchain(family: 'gcc' | 'clang', compiler: string, env: Reco
     if (existsSync(join(dir, 'clang_rt.asan_dynamic-x86_64.dll'))) sanitizerRuntime = dir;
   }
   const sanitizers: Sanitizer[] = WINDOWS ? (sanitizerRuntime ? ['address', 'undefined'] : []) : ['address', 'undefined'];
-  return { family: actual, name: target ? `${name} (${target})` : name, compiler, linker: compiler, env, sanitizers, ...(sanitizerRuntime ? { sanitizerRuntime } : {}) };
+  return { family: actual, name: target ? `${name} (${target})` : name, compiler, linker: compiler, env, sanitizers, ...(target ? { target } : {}), ...(sanitizerRuntime ? { sanitizerRuntime } : {}) };
 }
 
 /** Procura compiladores já instalados. Não instala nada. Ordem: preferência de uso. */
@@ -202,8 +205,12 @@ export function compileArgs(t: Pick<LocalToolchain, 'family'>, flags: string[], 
   return t.family === 'msvc' ? [...flags, '/c', source, `/Fo${object}`] : [...flags, '-c', source, '-o', object];
 }
 
-export function assemblyArgs(t: Pick<LocalToolchain, 'family'>, flags: string[], source: string, output: string, object: string): string[] {
-  return t.family === 'msvc' ? [...flags, '/c', source, '/FA', `/Fa${output}`, `/Fo${object}`] : [...flags, '-S', '-masm=intel', source, '-o', output];
+/** Só os alvos x86 têm as sintaxes AT&T e Intel; no AArch64 `-masm=intel` não existe. */
+export const isX86Target = (target: string | undefined): boolean => /^(?:x86_64|amd64|i[3-6]86)/.test(target ?? '');
+
+export function assemblyArgs(t: Pick<LocalToolchain, 'family' | 'target'>, flags: string[], source: string, output: string, object: string): string[] {
+  if (t.family === 'msvc') return [...flags, '/c', source, '/FA', `/Fa${output}`, `/Fo${object}`];
+  return [...flags, '-S', ...(isX86Target(t.target) ? ['-masm=intel'] : []), source, '-o', output];
 }
 
 export function linkArgs(t: Pick<LocalToolchain, 'family'>, flags: string[], objects: string[], exe: string): string[] {

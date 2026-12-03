@@ -49,6 +49,9 @@ export interface Io {
 
 class UsageError extends Error {}
 
+/** O runtime da Apple recusa `detect_leaks`: um programa com vazamento termina "limpo" no Native. */
+const NO_LEAK_DETECTION = 'no macOS, o AddressSanitizer do Cerne Native não detecta vazamentos de memória (LeakSanitizer indisponível). Para vazamentos, use --sandbox.';
+
 /** O texto vem de programas e manifestos: não pode comandar o terminal. */
 const printable = (text: string): string => text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, '�');
 
@@ -68,7 +71,7 @@ function isolationLines(r: ExecutionReport): string[] {
     `isolamento  container Docker restrito (${sb.engine}) · execução ${sb.runId}`,
     `imagem      ${sb.image.reference} · ${sb.image.id}`,
     `proteções   usuário ${sb.user} · sem rede · sem capabilities · no-new-privileges · seccomp ${sb.seccomp.profile} · raiz somente leitura`,
-    `observado   uid ${sb.observed.uid} · capabilities ${sb.observed.capEff} · seccomp modo ${sb.observed.seccompMode} · interfaces além de lo: ${sb.observed.foreignInterfaces}`,
+    `observado   uid ${sb.observed.uid} · capabilities ${sb.observed.capEff} · seccomp modo ${sb.observed.seccompMode} · interfaces de rede ativas além de lo: ${sb.observed.foreignInterfaces}`,
     `limites     build ${sb.build.cpus} CPU, ${mib(sb.build.memoryBytes)}, ${sb.build.pids} processos · casos ${sb.run.cpus} CPU, ${mib(sb.run.memoryBytes)}, ${sb.run.pids} processos`,
   ];
 }
@@ -114,6 +117,7 @@ async function chooseToolchain(family: string | undefined, build: BuildConfig, s
 async function nativeExecutor(family: string | undefined, build: BuildConfig, output: Awaited<ReturnType<typeof openOutput>>, io: Io, signal: AbortSignal) {
   const toolchain = await chooseToolchain(family, build, signal);
   io.err('AVISO: executando sem isolamento, com as suas permissões, porque você declarou confiar neste código.');
+  if (process.platform === 'darwin' && build.sanitizers.includes('address')) io.err(`AVISO: ${NO_LEAK_DETECTION}`);
   return createLocalExecutor({ toolchain, onArtifact: output.writeArtifact, onNotice: (message) => io.err(printable(`AVISO: ${message}`)) });
 }
 
@@ -165,7 +169,7 @@ async function run(manifestPath: string, options: Record<string, string | boolea
   io.out(formatReport(report));
   await output.writeReport(report);
   io.out(`relatório   ${out}`);
-  if (report.artifacts.length) io.out(`assembly    ${output.directory} (${report.artifacts.map((a) => `${a.source} → ${basename(a.file)}`).join(', ')})`);
+  if (report.artifacts.length) io.out(`assembly    ${output.directory} (${report.artifacts.map((a) => `${a.source} → ${basename(a.file)}`).join(', ')}) · alvo ${report.platform}`);
   return report.status === 'passed' || report.status === 'executed' ? EXIT.ok : report.status === 'cancelled' ? EXIT.cancelled : EXIT.failed;
 }
 
@@ -174,6 +178,7 @@ async function doctor(io: Io): Promise<number> {
   if (!toolchains.length) io.out('compiladores: nenhum encontrado (Visual Studio com C++, LLVM ou g++ no PATH)');
   for (const t of toolchains) io.out(printable(`${t.family.padEnd(6)} ${t.name}\n       ${t.compiler}\n       sanitizers declarados: ${t.sanitizers.join(', ') || 'nenhum'} (cada uso é confirmado com um defeito de controle)`));
   io.out('Cerne Native (--trust-host-code): sem isolamento; só para código em que você confia.');
+  if (process.platform === 'darwin') io.out(`  limitação: ${NO_LEAK_DETECTION}`);
   const docker = findDocker();
   io.out(docker ? 'Cerne Sandbox (--sandbox): Docker encontrado; rode `sandbox doctor` para a verificação completa.' : 'Cerne Sandbox (--sandbox): indisponível — o comando docker não está no PATH.');
   return toolchains.length || docker ? EXIT.ok : EXIT.unsupported;
@@ -246,6 +251,11 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
     }
     throw new UsageError('Comando não reconhecido.');
   } catch (err) {
+    // Um Ctrl+C durante a preparação derruba a operação em curso: é cancelamento, não falha do Docker.
+    if (signal.aborted && (err instanceof InfrastructureError || err instanceof UnsupportedError || err instanceof IsolationError)) {
+      io.err('Cancelado: nenhum relatório foi produzido.');
+      return EXIT.cancelled;
+    }
     if (err instanceof InvalidDocument) {
       io.err(printable(['Documento inválido:', ...err.issues.map((i) => `  ${i.path ? `${i.path}: ` : ''}${i.message}`)].join('\n')));
       return EXIT.invalid;

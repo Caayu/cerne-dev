@@ -83,7 +83,9 @@ export class Docker {
         return;
       }
       const started = performance.now();
-      const child = spawn(this.path, args, { env: clientEnv(), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, shell: false });
+      // Em POSIX, grupo próprio: o Ctrl+C do terminal sinaliza o grupo do CLI e mataria um `create` ou `rm`
+      // em andamento. Quem cancela é o Runtime, pelo `signal`.
+      const child = spawn(this.path, args, { env: clientEnv(), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, shell: false, detached: !WINDOWS });
       const out: Buffer[] = [];
       const err: Buffer[] = [];
       let outBytes = 0;

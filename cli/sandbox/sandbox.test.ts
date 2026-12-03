@@ -5,12 +5,14 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EXIT, main } from '../main.ts';
 import { contextHash, imageReference } from './image.ts';
-import { parseOwned, selectOrphans } from './environment.ts';
+import { parseOwned, requireNativeImage, selectOrphans } from './environment.ts';
+import { controlFailure } from '../../src/runtime/controls.ts';
+import { assemblyArgs } from '../toolchains.ts';
 import { configProblems, createArgs, LIMITS, LABEL, parseProbe, probeProblems, SECCOMP_PATH, type ContainerSpec } from './profile.ts';
 import { parseStatus, signalName } from './sandboxExecutor.ts';
 import { createTar, readTar, TarError } from './tar.ts';
 import { dockerFailed } from './docker.ts';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 
 const spec: ContainerSpec = {
   name: 'cerne-sbx-0a1b2c3d-case-0-ab12',
@@ -39,7 +41,8 @@ describe('tar', () => {
     try {
       execFileSync('tar', ['-x', '--no-same-owner', '-C', dir, '-f', '-'], { input: createTar([{ path: 'src', mode: 0o755 }, { path: 'src/a.cpp', mode: 0o644, content: Buffer.from('abc') }, { path: 'bin/p', mode: 0o500, content: Buffer.from('#!') }]) });
       expect(execFileSync('cat', [`${dir}/src/a.cpp`]).toString()).toBe('abc');
-      expect(execFileSync('stat', ['-c', '%a', `${dir}/bin/p`]).toString().trim()).toBe('500');
+      // Pelo Node: as opções do `stat` diferem entre GNU e BSD (macOS).
+      expect(statSync(`${dir}/bin/p`).mode & 0o777).toBe(0o500);
     } finally {
       execFileSync('rm', ['-rf', dir]);
     }
@@ -223,7 +226,11 @@ describe('propriedade dos containers', () => {
     expect(selectOrphans([c], 1000, false)).toEqual({ remove: [], keep: [c] });
     expect(selectOrphans([c], 3000, false).remove).toEqual([c]);
     expect(selectOrphans([{ ...c, state: 'exited' }], 1000, false).remove).toHaveLength(1);
-    expect(selectOrphans([{ ...c, state: 'created' }], 1000, false).remove).toHaveLength(1);
+    // `created` é um container ainda iniciando: só é órfão sem o CLI que o criou, ou vencido.
+    const created = { ...c, state: 'created' };
+    expect(selectOrphans([created], 1000, false, () => true).keep).toEqual([created]);
+    expect(selectOrphans([created], 1000, false, () => false).remove).toEqual([created]);
+    expect(selectOrphans([created], 3000, false, () => true).remove).toEqual([created]);
     expect(selectOrphans([c], 1000, true).remove).toEqual([c]);
   });
 });
@@ -309,3 +316,27 @@ describe('CLI: modalidades e recusas (sem Docker)', () => {
 
 import { existsSync } from 'node:fs';
 const exists = async (p: string) => existsSync(p);
+
+describe('arquitetura', () => {
+  it('só os alvos x86 recebem -masm=intel', () => {
+    const args = (target?: string) => assemblyArgs({ family: 'gcc', target }, ['-O1'], 'a.cpp', 'a.s', 'a.o');
+    for (const t of ['x86_64-linux-gnu', 'x86_64-pc-windows-msvc', 'x86_64-w64-mingw32', 'i686-linux-gnu']) expect(args(t)).toContain('-masm=intel');
+    for (const t of ['aarch64-linux-gnu', 'aarch64-unknown-linux-gnu', 'arm64-apple-darwin27.2.0', undefined]) expect(args(t)).not.toContain('-masm=intel');
+  });
+
+  it('recusa uma imagem que só rodaria emulada', () => {
+    expect(() => requireNativeImage({ reference: 'x', arch: 'arm64' }, { arch: 'aarch64' })).not.toThrow();
+    expect(() => requireNativeImage({ reference: 'x', arch: 'amd64' }, { arch: 'x86_64' })).not.toThrow();
+    expect(() => requireNativeImage({ reference: 'x', arch: 'amd64' }, { arch: 'aarch64' })).toThrow(/emulação/);
+  });
+});
+
+describe('recusa de sanitizer', () => {
+  it('diferencia falta de suporte no build de um controle que rodou sem acusar', () => {
+    const missing = controlFailure('address', 'clang', { buildOutput: '/usr/bin/ld: cannot find libclang_rt.asan.a\nclang: error: linker command failed' });
+    expect(missing).toMatch(/não compilou ou não linkou.*cannot find libclang_rt/);
+    const silent = controlFailure('undefined', 'clang', { exitCode: 0, stderr: '' });
+    expect(silent).toMatch(/compilou, mas terminou sem o relatório esperado \(código 0\)/);
+    for (const m of [missing, silent]) expect(m).toContain('nada foi executado');
+  });
+});

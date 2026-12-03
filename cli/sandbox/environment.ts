@@ -1,11 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { UnsupportedError } from '../../src/runtime/contract.ts';
 import { withContainer, type SandboxEnv } from './container.ts';
-import { Docker, dockerMessage, findDocker, inspectEngine, describeEngine } from './docker.ts';
-import { locateImage, PREPARE_HINT } from './image.ts';
+import { Docker, dockerMessage, findDocker, inspectEngine, describeEngine, type EngineInfo } from './docker.ts';
+import { locateImage, normalizeArch, PREPARE_HINT, type ImageInfo } from './image.ts';
 import { LABEL, NAME_PREFIX, OWNER_VALUE, seccompProfile } from './profile.ts';
 
 export const NO_DOCKER = 'O comando `docker` não está no PATH. O Cerne Sandbox precisa do Docker Desktop (Windows/macOS) ou do Docker Engine (Linux); a Cerne não instala nem baixa nada por conta própria.';
+
+/** Uma imagem de outra arquitetura só rodaria emulada: o Sandbox recusa em vez de emular em silêncio. */
+export function requireNativeImage(image: Pick<ImageInfo, 'reference' | 'arch'>, engine: Pick<EngineInfo, 'arch'>): void {
+  if (normalizeArch(image.arch) === normalizeArch(engine.arch)) return;
+  throw new UnsupportedError(`A imagem ${image.reference} é ${image.arch} e o daemon é ${engine.arch}: ela só rodaria por emulação, que o Cerne Sandbox não usa.\n${PREPARE_HINT}`);
+}
 
 /**
  * Tudo o que precisa estar de pé antes de executar: CLI do Docker, daemon Linux
@@ -19,6 +25,7 @@ export async function prepareEnvironment(signal?: AbortSignal): Promise<SandboxE
   const engine = await inspectEngine(docker, signal);
   if (!engine.seccomp) throw new UnsupportedError('O daemon do Docker não tem seccomp habilitado; o perfil de chamadas de sistema do Cerne Sandbox não pode ser aplicado.');
   const image = await locateImage(docker, signal);
+  requireNativeImage(image, engine);
   return { docker, engine, image, seccompSha256: seccompProfile().sha256 };
 }
 
@@ -64,11 +71,27 @@ export function parseOwned(lines: string[]): Owned[] {
   return owned;
 }
 
-/** Órfão: criado pelo Runtime e já sem uso — parado, ou com o prazo vencido. Em uso (rodando e dentro do prazo) fica. */
-export function selectOrphans(owned: Owned[], now: number, all: boolean): { remove: Owned[]; keep: Owned[] } {
+/** O processo do CLI que criou o container ainda existe? `EPERM` quer dizer que existe e é de outro usuário. */
+function processAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === 'EPERM';
+  }
+}
+
+/**
+ * Órfão: criado pelo Runtime e já sem uso — prazo vencido, terminado, ou parado sem o CLI que o criou.
+ * Fica o que está em uso: rodando dentro do prazo, ou ainda iniciando (`created`) por um CLI vivo.
+ */
+export function selectOrphans(owned: Owned[], now: number, all: boolean, alive: (pid: number) => boolean = processAlive): { remove: Owned[]; keep: Owned[] } {
   const remove: Owned[] = [];
   const keep: Owned[] = [];
-  for (const c of owned) (all || c.state !== 'running' || c.expires < now ? remove : keep).push(c);
+  for (const c of owned) {
+    const orphan = all || c.expires < now || c.state === 'exited' || c.state === 'dead' || (c.state !== 'running' && !alive(c.pid));
+    (orphan ? remove : keep).push(c);
+  }
   return { remove, keep };
 }
 
@@ -117,6 +140,7 @@ export async function diagnose(out: (line: string) => void, signal?: AbortSignal
     });
     if (!image) return false;
     out(`imagem       ${image.reference} · ${image.id} · ${image.os}/${image.arch} · snapshot ${image.snapshot}`);
+    requireNativeImage(image, engine);
     env = { docker, engine, image, seccompSha256: seccompProfile().sha256 };
   } catch (err) {
     out(`docker       INDISPONÍVEL\n             ${(err as Error).message.split('\n').join('\n             ')}`);
@@ -126,7 +150,7 @@ export async function diagnose(out: (line: string) => void, signal?: AbortSignal
   try {
     await withContainer(env, { runId: randomUUID(), role: 'build', maxOutputBytes: 65_536, lifetimeMs: 60_000, signal }, async (c) => {
       const seen = await c.probe();
-      out(`isolamento   verificado de dentro de um container real: uid ${seen.uid} · capabilities ${seen.capEff} · no-new-privileges ${seen.noNewPrivs ? 'sim' : 'não'} · seccomp modo ${seen.seccompMode} · interfaces de rede além de lo: ${seen.foreignInterfaces}`);
+      out(`isolamento   verificado de dentro de um container real: uid ${seen.uid} · capabilities ${seen.capEff} · no-new-privileges ${seen.noNewPrivs ? 'sim' : 'não'} · seccomp modo ${seen.seccompMode} · interfaces de rede ativas além de lo: ${seen.foreignInterfaces}`);
       const versions = await c.exec(['cat', '/opt/cerne/versions.txt'], { cwd: '/work', timeoutMs: 20_000, maxStdoutBytes: 8192 });
       out('ferramentas');
       for (const line of versions.stdout.toString('utf8').split('\n').filter(Boolean)) out(`  ${line}`);

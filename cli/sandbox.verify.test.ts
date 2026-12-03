@@ -122,7 +122,7 @@ int main() {
     expect(r.cases[0].finding?.kind).toContain('signed integer overflow');
   });
 
-  it('7. gera Assembly (sintaxe Intel) como artefato', async () => {
+  it('7. gera Assembly na arquitetura efetiva do compilador (Intel em x86-64; AArch64 sem -masm)', async () => {
     const artifacts = new Map<string, Buffer>();
     const executor = createSandboxExecutor({ env: env!, family, onArtifact: async (file, content) => void artifacts.set(file, content) });
     const report = await executor.run(subject, { files: cpp('int soma(int a, int b) { return a + b; }\nint main() { return soma(1, 2) - 3; }\n'), build: { ...DEFAULT_BUILD, assembly: true }, cases: one, limits: DEFAULT_LIMITS });
@@ -130,7 +130,17 @@ int main() {
     expect(report.artifacts).toHaveLength(1);
     const text = artifacts.get(report.artifacts[0].file)!.toString('utf8');
     expect(text).toContain('soma');
-    expect(text).toMatch(/intel_syntax|\.intel/);
+    if (env!.image.arch === 'arm64') {
+      expect(report.platform).toBe('linux aarch64');
+      expect(report.toolchain.name).toContain('aarch64');
+      // Registradores `w` e `ret` do A64; nada de x86.
+      expect(text).toMatch(/\badd\s+w\d+, w\d+, w\d+/);
+      expect(text).toMatch(/^\s*ret\b/m);
+      expect(text).not.toMatch(/intel_syntax|\b[er](?:ax|bp|sp)\b/);
+    } else {
+      expect(report.platform).toBe('linux x86_64');
+      expect(text).toMatch(/intel_syntax|\.intel/);
+    }
   });
 });
 
@@ -189,7 +199,7 @@ int main() {
   if (s >= 0) { sockaddr_in a{}; a.sin_family = AF_INET; a.sin_port = htons(53); inet_pton(AF_INET, "1.1.1.1", &a.sin_addr); int c = connect(s, (sockaddr*)&a, sizeof a); std::printf("connect=%d errno=%d\\n", c, errno); }
   std::printf("unix_socket=%d\\n", socket(AF_UNIX, SOCK_STREAM, 0) >= 0);
   int nl = socket(AF_NETLINK, SOCK_RAW, 0); std::printf("netlink=%d\\n", nl);
-  std::ifstream dev("/proc/net/dev"); std::string l; int foreign = 0; while (std::getline(dev, l)) { auto c = l.find(':'); if (c == std::string::npos) continue; std::string n = l.substr(0, c); n.erase(0, n.find_first_not_of(' ')); if (n != "lo") foreign++; }
+  std::ifstream dev("/proc/net/dev"); std::string l; int foreign = 0; while (std::getline(dev, l)) { auto c = l.find(':'); if (c == std::string::npos) continue; std::string n = l.substr(0, c); n.erase(0, n.find_first_not_of(' ')); if (n == "lo") continue; std::ifstream fl("/sys/class/net/" + n + "/flags"); std::string hex; if (!(fl >> hex) || (std::stoul(hex, nullptr, 16) & 1)) foreign++; }
   std::printf("foreign_interfaces=%d\\n", foreign);
   // privilégios
   std::printf("uid=%d euid=%d\\n", (int)getuid(), (int)geteuid());
@@ -502,6 +512,69 @@ ${Array.from({ length: n }, (_, i) => `  { std::vector<std::array<int, ${i + 1}>
     expect(performance.now() - started).toBeLessThan(25_000);
   });
 
+  it('cancelamento enquanto o container é criado não deixa container para trás', async () => {
+    // Um cliente `docker create` morto no meio deixava o daemon criar o container depois da remoção.
+    for (const delay of [5, 15, 25, 35, 60, 150]) {
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(), delay);
+      await run(cpp('int main() {}\n'), { signal: controller.signal }).catch((err: Error) => expect(err.name).toBe('CancelledError'));
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      expect(names(await owned())).toEqual([]);
+    }
+  });
+
+  it('toda operação do Docker no build respeita o orçamento (a remoção tem prazo próprio)', async () => {
+    const over: string[] = [];
+    class Spy extends Docker {
+      override call(args: string[], opts: DockerCall): Promise<DockerResult> {
+        // `create` não é interrompido de propósito; `rm` é a limpeza.
+        if (!['create', 'rm'].includes(args[0]) && opts.timeoutMs > 20_000) over.push(`${args.join(' ').slice(0, 80)} → ${opts.timeoutMs}`);
+        return super.call(args, opts);
+      }
+    }
+    await run(cpp('int main() {}\n'), { sandbox: { ...env!, docker: new Spy(env!.docker.path) }, build: { assembly: true }, cases: [], limits: { buildTimeoutMs: 20_000 } }).catch(() => {});
+    expect(over).toEqual([]);
+  });
+
+  it('uma etapa de infraestrutura lenta não ultrapassa o orçamento', async () => {
+    class Hung extends Docker {
+      override call(args: string[], opts: DockerCall): Promise<DockerResult> {
+        // O envio das fontes não responde: o `sleep` dentro do container ocupa o lugar do `tar`.
+        return super.call(args[0] === 'exec' && args.includes('-x') ? [...args.slice(0, args.indexOf('tar')), 'sleep', '60'] : args, opts);
+      }
+    }
+    const started = performance.now();
+    const r = await run(cpp('int main() {}\n'), { sandbox: { ...env!, docker: new Hung(env!.docker.path) }, limits: { buildTimeoutMs: 4000 } });
+    expect(r.build.status).toBe('timeout');
+    expect(r.cases[0].outcome).toBe('not-run');
+    expect(performance.now() - started).toBeLessThan(4000 + 8000);
+  });
+
+  it('um orçamento que não cobre nem a preparação é falha de ambiente, sem relatório', async () => {
+    await expect(run(cpp('int main() {}\n'), { limits: { buildTimeoutMs: 1 } })).rejects.toThrow(InfrastructureError);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  });
+
+  it('um container de caso ainda iniciando sobrevive à limpeza padrão', async () => {
+    const c = await Container.create(env!, { runId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', role: 'case', index: 0, maxOutputBytes: 65_536, lifetimeMs: 30_000 });
+    try {
+      expect(names(selectOrphans(await owned(), Date.now(), false).keep)).toEqual([c.name]);
+    } finally {
+      await c.remove();
+    }
+  });
+
+  it('cancelamento antes de o alvo do compilador ser conhecido não produz relatório incompleto', async () => {
+    const controller = new AbortController();
+    class AbortAtTarget extends Docker {
+      override call(args: string[], opts: DockerCall): Promise<DockerResult> {
+        if (args.includes('-dumpmachine')) controller.abort();
+        return super.call(args, args.includes('-dumpmachine') ? { ...opts, signal: controller.signal } : opts);
+      }
+    }
+    await expect(run(cpp('int main() {}\n'), { sandbox: { ...env!, docker: new AbortAtTarget(env!.docker.path) }, signal: controller.signal })).rejects.toMatchObject({ name: 'CancelledError' });
+  });
+
   it('cancelar antes de existir qualquer container não produz relatório', async () => {
     await expect(run(cpp('int main() {}\n'), { signal: AbortSignal.abort() })).rejects.toMatchObject({ name: 'CancelledError' });
   });
@@ -749,6 +822,20 @@ describe.skipIf(!enabled)('21. sem fallback nativo silencioso', () => {
 });
 
 describe.skipIf(!ready)('infraestrutura não é erro do aluno', () => {
+  it('um container que desaparece durante a compilação é InfrastructureError, não compile-error', async () => {
+    class Vanishes extends Docker {
+      override call(args: string[], opts: DockerCall): Promise<DockerResult> {
+        if (args[0] === 'exec' && args.includes('-c')) {
+          // Remove o container logo depois de a compilação começar.
+          const name = args[args.indexOf('--workdir') + 2];
+          setTimeout(() => void super.call(['rm', '-f', name], { timeoutMs: 30_000 }), 40);
+        }
+        return super.call(args, opts);
+      }
+    }
+    await expect(run(cpp('#include <regex>\nint main() { std::regex r("a+b*"); return 0; }\n'), { sandbox: { ...env!, docker: new Vanishes(env!.docker.path) }, build: { optimization: 'O2' } })).rejects.toThrow(InfrastructureError);
+  });
+
   it('uma falha do Docker no meio da execução é InfrastructureError, não um build-error', async () => {
     class Flaky extends Docker {
       override call(args: string[], opts: DockerCall): Promise<DockerResult> {

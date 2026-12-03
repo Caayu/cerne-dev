@@ -33,6 +33,9 @@ export interface ImageInfo {
 
 export const PREPARE_HINT = 'Prepare a imagem com: node cli/cerne.mjs sandbox build';
 
+/** `docker info` e `docker image inspect` nomeiam a mesma arquitetura de formas diferentes. */
+export const normalizeArch = (arch: string): string => ({ aarch64: 'arm64', x86_64: 'amd64' })[arch] ?? arch;
+
 /** Localiza a imagem do contexto atual. Nunca a constrói nem a baixa: isso é um comando explícito. */
 export async function locateImage(docker: Docker, signal?: AbortSignal): Promise<ImageInfo> {
   const hash = contextHash();

@@ -17,7 +17,7 @@ import {
   type Sanitizer,
 } from '../src/runtime/contract.ts';
 import { assembleReport } from '../src/runtime/assemble.ts';
-import { POSITIVE_CONTROL } from '../src/runtime/controls.ts';
+import { controlFailure, POSITIVE_CONTROL } from '../src/runtime/controls.ts';
 import { parseDiagnostics, sanitizerFinding, windowsTermination } from '../src/runtime/diagnostics.ts';
 import { isTranslationUnit, pathProblem } from '../src/runtime/manifest.ts';
 import { caseResultFrom, notRunCase } from '../src/runtime/verdict.ts';
@@ -193,7 +193,7 @@ export function createLocalExecutor({ toolchain, onArtifact, onNotice, tmpRoot =
         if (r?.cancelled) return 'cancelled';
         if (r?.timedOut && budget <= request.limits.runTimeoutMs) return 'timeout';
         if (!r || !sanitizerFinding(r.stderr, [sanitizer])) {
-          throw new UnsupportedError(`O sanitizer "${sanitizer}" não acusou o defeito de controle com ${toolchain.name}; sem essa confirmação, nada foi executado.`);
+          throw new UnsupportedError(controlFailure(sanitizer, toolchain.name, r ? { exitCode: r.exitCode, ...(r.signal ? { termination: r.signal } : {}), stderr: r.stderr } : { buildOutput: built.output }));
         }
         return null;
       }

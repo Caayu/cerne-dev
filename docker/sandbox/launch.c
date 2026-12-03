@@ -82,7 +82,24 @@ static void hex_field(const char *key, char *out, size_t size) {
   fclose(f);
 }
 
-/* Interfaces de rede visíveis além de `lo`. */
+/*
+ * Se a interface está ativa (IFF_UP). Sem conseguir ler, conta como ativa.
+ * O kernel pode criar em todo namespace de rede dispositivos de túnel inativos
+ * (tunl0, sit0, ip6tnl0…: é o caso do kernel do Docker Desktop), e sem
+ * CAP_NET_ADMIN nada aqui dentro consegue ativá-los.
+ */
+static int interface_up(const char *name) {
+  char path[128];
+  long flags = 1;
+  snprintf(path, sizeof path, "/sys/class/net/%.64s/flags", name);
+  FILE *f = fopen(path, "r");
+  if (!f) return 1;
+  if (fscanf(f, "%li", &flags) != 1) flags = 1;
+  fclose(f);
+  return (flags & 1) != 0;
+}
+
+/* Interfaces de rede ativas além de `lo`. */
 static int foreign_interfaces(void) {
   FILE *f = fopen("/proc/net/dev", "r");
   char line[512];
@@ -94,7 +111,7 @@ static int foreign_interfaces(void) {
     *colon = 0;
     char *name = line;
     while (*name == ' ') name++;
-    if (strcmp(name, "lo") != 0) count++;
+    if (strcmp(name, "lo") != 0 && interface_up(name)) count++;
   }
   fclose(f);
   return count;

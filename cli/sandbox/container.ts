@@ -46,6 +46,15 @@ export interface ExecResult extends DockerResult {
 }
 
 const INFRA_GRACE_MS = 30_000;
+/** Prazo da remoção, separado de qualquer orçamento: a limpeza precisa acontecer mesmo com o orçamento esgotado. */
+export const CLEANUP_TIMEOUT_MS = 30_000;
+/** Teto do `docker create`, que nunca é interrompido (ver `create`). */
+const CREATE_TIMEOUT_MS = 30_000;
+
+/** O orçamento de tempo de quem criou o container acabou durante uma operação do Docker. */
+export class BudgetError extends Error {
+  override name = 'BudgetError';
+}
 
 export class Container {
   readonly name: string;
@@ -53,9 +62,12 @@ export class Container {
   private readonly env: SandboxEnv;
   private readonly signal: AbortSignal | undefined;
   private removed = false;
+  /** Instante (`performance.now()`) em que acaba o orçamento das operações; ausente, vale o prazo de cada uma. */
+  private readonly deadline: number | undefined;
 
   // Sem propriedades de parâmetro: o Node executa este TypeScript por type stripping.
-  private constructor(env: SandboxEnv, spec: ContainerSpec, signal: AbortSignal | undefined) {
+  private constructor(env: SandboxEnv, spec: ContainerSpec, signal: AbortSignal | undefined, deadline: number | undefined) {
+    this.deadline = deadline;
     this.env = env;
     this.spec = spec;
     this.signal = signal;
@@ -63,7 +75,7 @@ export class Container {
   }
 
   /** Cria o container, confere que a configuração aplicada é a exigida e só então o devolve. */
-  static async create(env: SandboxEnv, init: { runId: string; role: Role; index?: number; maxOutputBytes: number; lifetimeMs: number; signal?: AbortSignal }): Promise<Container> {
+  static async create(env: SandboxEnv, init: { runId: string; role: Role; index?: number; maxOutputBytes: number; lifetimeMs: number; signal?: AbortSignal; deadline?: number }): Promise<Container> {
     hook();
     const suffix = init.index === undefined ? '' : `-${init.index}`;
     const spec: ContainerSpec = {
@@ -75,11 +87,23 @@ export class Container {
       lifetimeSeconds: Math.ceil((init.lifetimeMs + INFRA_GRACE_MS) / 1000),
       expiresAt: Date.now() + init.lifetimeMs + INFRA_GRACE_MS,
     };
-    const container = new Container(env, spec, init.signal);
+    const container = new Container(env, spec, init.signal, init.deadline);
     // Registrado antes de existir: se o CLI cair no meio, a remoção por nome é inofensiva.
     live.set(spec.name, env.docker);
-    const created = await env.docker.call(createArgs(spec), { timeoutMs: 30_000, signal: init.signal });
-    if (created.cancelled) {
+    if (init.signal?.aborted) {
+      live.delete(spec.name);
+      throw new InfrastructureError('Cancelado.');
+    }
+    // Nunca interrompido: matar o cliente no meio deixa o daemon criar o container DEPOIS da remoção,
+    // e ele fica abandonado. Cancelamento e orçamento são conferidos sem derrubar o `create`.
+    const creating = env.docker.call(createArgs(spec), { timeoutMs: CREATE_TIMEOUT_MS });
+    const created = await container.withinBudget(creating);
+    if (!created) {
+      // O orçamento acabou: quem chama segue já; a remoção acontece quando o `create` responder.
+      void creating.then(() => container.remove(), () => container.remove());
+      throw new BudgetError('O orçamento acabou enquanto o container era criado.');
+    }
+    if (init.signal?.aborted) {
       await container.remove();
       throw new InfrastructureError('Cancelado.');
     }
@@ -87,7 +111,12 @@ export class Container {
       await container.remove();
       throw new InfrastructureError(`O Docker não criou o container (${created.timedOut ? 'tempo esgotado' : dockerMessage(created) || 'sem mensagem'}).`);
     }
-    const inspected = await env.docker.call(['inspect', '--format', '{{json .}}', spec.name], { timeoutMs: 20_000, maxStdoutBytes: 4 << 20, signal: init.signal });
+    const inspected = await container.call(['inspect', '--format', '{{json .}}', spec.name], { timeoutMs: 20_000, maxStdoutBytes: 4 << 20 });
+    if (inspected.cancelled || (inspected.timedOut && container.expired())) {
+      await container.remove();
+      if (inspected.cancelled) throw new InfrastructureError('Cancelado.');
+      throw new BudgetError('O orçamento acabou durante a verificação do container.');
+    }
     let problems: string[];
     try {
       problems = inspected.exitCode === 0 ? configProblems(JSON.parse(inspected.stdout.toString('utf8')), spec) : [`não foi possível inspecionar o container (${dockerMessage(inspected)})`];
@@ -101,25 +130,51 @@ export class Container {
     return container;
   }
 
+  /** `true` quando há um orçamento e ele acabou. */
+  expired(): boolean {
+    return this.deadline !== undefined && performance.now() >= this.deadline;
+  }
+
+  /** O resultado de `pending`, ou `null` se o orçamento acabar antes. */
+  private async withinBudget<T>(pending: Promise<T>): Promise<T | null> {
+    if (this.deadline === undefined) return pending;
+    let timer: NodeJS.Timeout | undefined;
+    const expiry = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), Math.max(0, this.deadline! - performance.now()))));
+    try {
+      return await Promise.race([pending, expiry]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** Toda operação do Docker deste container (menos criação e remoção) respeita o orçamento e o cancelamento. */
+  private call(args: string[], options: Parameters<Docker['call']>[1]): Promise<DockerResult> {
+    const left = this.deadline === undefined ? options.timeoutMs : Math.floor(this.deadline - performance.now());
+    if (left <= 0) return Promise.resolve({ stdout: Buffer.alloc(0), stderr: Buffer.alloc(0), exitCode: null, timedOut: true, cancelled: false, overflow: false, durationMs: 0 });
+    return this.env.docker.call(args, { ...options, timeoutMs: Math.min(options.timeoutMs, left), signal: this.signal });
+  }
+
   async start(): Promise<void> {
-    const r = await this.env.docker.call(['start', this.name], { timeoutMs: 30_000, signal: this.signal });
+    const r = await this.call(['start', this.name], { timeoutMs: 30_000 });
     if (r.cancelled) throw new InfrastructureError('Cancelado.');
+    if (r.timedOut && this.expired()) throw new BudgetError('O orçamento acabou enquanto o container iniciava.');
     if (r.exitCode !== 0 || r.timedOut) throw new InfrastructureError(`O Docker não iniciou o container (${r.timedOut ? 'tempo esgotado' : dockerMessage(r) || 'sem mensagem'}).`);
   }
 
   /** Executa um comando (argv, nunca shell) dentro do container. Prazo estourado ou cancelamento removem o container. */
   async exec(argv: string[], { cwd, timeoutMs, stdin, maxStdoutBytes = 1 << 20, maxStderrBytes = 1 << 20 }: ExecOptions): Promise<ExecResult> {
     const args = ['exec', ...(stdin ? ['-i'] : []), '--workdir', cwd, this.name, ...argv];
-    const r = await this.env.docker.call(args, { stdin, timeoutMs, maxStdoutBytes, maxStderrBytes, signal: this.signal });
+    const r = await this.call(args, { stdin, timeoutMs, maxStdoutBytes, maxStderrBytes });
     if (r.timedOut || r.cancelled || r.overflow) await this.remove();
     const failure = !r.timedOut && !r.cancelled && !r.overflow && dockerFailed(r) ? dockerMessage(r) : undefined;
     return { ...r, ...(failure ? { failure } : {}) };
   }
 
   /** Falha de infraestrutura quando o resultado indica que o Docker (e não o programa) falhou. */
-  private static ensure(r: ExecResult, what: string): void {
+  private ensure(r: ExecResult, what: string): void {
     if (r.cancelled) throw new InfrastructureError('Cancelado.');
     if (r.failure) throw new InfrastructureError(`${what}: ${r.failure}`);
+    if (r.timedOut && this.expired()) throw new BudgetError(`${what}: o orçamento acabou.`);
     if (r.timedOut) throw new InfrastructureError(`${what}: o Docker não respondeu a tempo.`);
     if (r.overflow) throw new InfrastructureError(`${what}: a resposta passou do limite.`);
   }
@@ -127,7 +182,7 @@ export class Container {
   /** Lê o estado de isolamento de dentro do container e recusa se ele contradiz o perfil. */
   async probe(): Promise<ObservedIsolation> {
     const r = await this.exec([LAUNCHER, 'probe'], { cwd: '/work', timeoutMs: 20_000, maxStdoutBytes: 4096, maxStderrBytes: 4096 });
-    Container.ensure(r, 'Verificação do isolamento');
+    this.ensure(r, 'Verificação do isolamento');
     const probe = r.exitCode === 0 ? parseProbe(r.stdout.toString('utf8')) : null;
     if (!probe) throw new IsolationError(`Não foi possível confirmar o isolamento dentro do container; nada foi executado (${dockerMessage(r) || `código ${r.exitCode}`}).`);
     const problems = probeProblems(probe);
@@ -138,14 +193,14 @@ export class Container {
   /** Grava arquivos em /work por um tar entregue ao `tar -x` de dentro do container. Nada do host é montado. */
   async put(entries: TarEntry[], timeoutMs = 60_000): Promise<void> {
     const r = await this.exec(['tar', '-x', '--no-same-owner', '-C', '/work', '-f', '-'], { cwd: '/work', timeoutMs, stdin: createTar(entries) });
-    Container.ensure(r, 'Transferência para o container');
+    this.ensure(r, 'Transferência para o container');
     if (r.exitCode !== 0) throw new InfrastructureError(`Transferência para o container: tar terminou com código ${r.exitCode} (${dockerMessage(r)}).`);
   }
 
   /** Traz de volta arquivos regulares de `dir`, só os nomes pedidos e no máximo `maxBytes` cada um. */
   async fetch(dir: string, names: readonly string[], maxBytes: number, timeoutMs = 60_000): Promise<Map<string, Buffer>> {
     const r = await this.exec(['tar', '-c', '--format=ustar', '--ignore-failed-read', '-C', dir, '-f', '-', ...names], { cwd: '/work', timeoutMs, maxStdoutBytes: names.length * (maxBytes + 1024) + 4096 });
-    Container.ensure(r, 'Leitura de arquivos do container');
+    this.ensure(r, 'Leitura de arquivos do container');
     if (r.exitCode !== 0) throw new InfrastructureError(`Leitura de arquivos do container: tar terminou com código ${r.exitCode} (${dockerMessage(r)}).`);
     return readTar(r.stdout, names, maxBytes);
   }
@@ -160,7 +215,7 @@ export class Container {
     if (this.removed) return;
     this.removed = true;
     try {
-      const r = await this.env.docker.call(['rm', '-f', '--volumes', this.name], { timeoutMs: 30_000 });
+      const r = await this.env.docker.call(['rm', '-f', '--volumes', this.name], { timeoutMs: CLEANUP_TIMEOUT_MS });
       // Sem o container ou removido por quem chegou antes (--rm): não há mais o que fazer.
       const gone = r.exitCode === 0 || /No such container|already in progress/i.test(r.stderr.toString('utf8'));
       if (!gone) {

@@ -10,6 +10,7 @@ import { CopyButton } from '@/ui/code/CodeBlock';
 import { Badge, Button, Segmented } from '@/ui/primitives';
 import { ExecutionResult } from './ExecutionResult';
 import { exerciseManifest, exerciseSubject, matchReport, type ReportMatch } from './exerciseRequest';
+import { HOST, hostSystem, runCommand } from './hostCommands';
 import { useLatestRun } from './latestRun';
 
 export interface LocalReport {
@@ -56,7 +57,8 @@ export function LocalRuntimePanel({ id, lessonId, exercise, code, onReport }: Pa
   const subject = exerciseSubject(lessonId, exercise);
   const fileName = `${fileStem(subject.id)}.cerne.json`;
   const reportName = `${fileStem(subject.id)}.cerne-report.json`;
-  const command = `node cli/cerne.mjs run "$HOME\\Downloads\\${fileName}" ${mode === 'sandbox' ? '--sandbox' : '--trust-host-code'}`;
+  const system = hostSystem(navigator.userAgent);
+  const command = runCommand(system, fileName, mode);
 
   const download = () => {
     const manifest = exerciseManifest(lessonId, exercise, code);
@@ -110,7 +112,7 @@ export function LocalRuntimePanel({ id, lessonId, exercise, code, onReport }: Pa
             pasta seu montado. Se alguma dessas proteções não puder ser aplicada, a execução é recusada — nunca há reserva nativa.
           </p>
           <p className="text-2xs text-faint">
-            Container reduz o risco, mas não é uma garantia absoluta contra código malicioso (ele compartilha o kernel do host). Exige o Docker Desktop (Windows, containers Linux) e a imagem preparada, uma vez:
+            Container reduz o risco, mas não é uma garantia absoluta contra código malicioso (ele compartilha o kernel do host). Exige {HOST[system].docker} e a imagem preparada, uma vez:
           </p>
           {PREPARE.map((c) => (
             <Command key={c} text={c} label={`Copiar: ${c}`} />
@@ -123,6 +125,7 @@ export function LocalRuntimePanel({ id, lessonId, exercise, code, onReport }: Pa
         <p className="max-w-[46rem] text-muted">
           O Cerne Native compila com o MSVC, Clang ou GCC já instalado na sua máquina e executa todos os casos. O programa roda <strong className="font-medium text-warn">sem isolamento, com as suas permissões</strong>: use só com código que você escreveu ou leu
           por inteiro. Para código de terceiros, use o Cerne Sandbox ou o Compiler Explorer.
+          {system === 'macos' ? ' No macOS, o AddressSanitizer do Native não detecta vazamentos de memória; o Sandbox detecta.' : ''}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-2">
@@ -151,7 +154,7 @@ export function LocalRuntimePanel({ id, lessonId, exercise, code, onReport }: Pa
         ) : null}
       </div>
       <div>
-        <p className="mb-1 text-muted">Na pasta do projeto, no PowerShell (ajuste o caminho se o navegador salvou em outro lugar):</p>
+        <p className="mb-1 text-muted">Na pasta do projeto, {HOST[system].shell} (ajuste o caminho se o navegador salvou em outro lugar):</p>
         <Command text={command} label="Copiar o comando" />
         <p className="mt-1 text-2xs text-faint">
           O relatório é gravado na pasta do projeto como <span className="font-mono">{reportName}</span>. Acrescente <span className="font-mono">--sanitize address</span> (ou <span className="font-mono">undefined</span>) para instrumentar com sanitizers,{' '}
@@ -191,7 +194,7 @@ function SandboxDetails({ info, build }: { info: SandboxInfo; build: ExecutionRe
     ['Usuário', info.user],
     ['Build', `${info.build.cpus} CPU · ${mib(info.build.memoryBytes)} · ${info.build.pids} processos · ${mib(info.build.tmpfsBytes)} de tmpfs`],
     ['Cada caso', `${info.run.cpus} CPU · ${mib(info.run.memoryBytes)} · ${info.run.pids} processos · ${mib(info.run.tmpfsBytes)} de tmpfs`],
-    ['Lido de dentro do container', `uid ${info.observed.uid} · capabilities ${info.observed.capEff} · no-new-privileges ${info.observed.noNewPrivs ? 'ativo' : 'inativo'} · seccomp modo ${info.observed.seccompMode} · interfaces de rede além de lo: ${info.observed.foreignInterfaces}`],
+    ['Lido de dentro do container', `uid ${info.observed.uid} · capabilities ${info.observed.capEff} · no-new-privileges ${info.observed.noNewPrivs ? 'ativo' : 'inativo'} · seccomp modo ${info.observed.seccompMode} · interfaces de rede ativas além de lo: ${info.observed.foreignInterfaces}`],
     ['Execução', info.runId],
     ['Flags do compilador', [...build.compile, ...(build.link.length ? ['| link:', ...build.link] : [])].join(' ')],
   ];
@@ -240,7 +243,7 @@ export function LocalReportResult({ exercise, local, match, onClose }: ResultPro
           <div className="space-y-2 text-[0.84rem] text-muted">
             {report.sandbox ? <SandboxDetails info={report.sandbox} build={report.flags} /> : null}
             {match?.missingCases.length ? <p className="text-warn">Casos públicos do exercício ausentes ou alterados neste relatório: {match.missingCases.join('; ')}.</p> : null}
-            {report.artifacts.length ? <p>Assembly gravado ao lado do relatório: {report.artifacts.map((a) => `${a.source} → ${a.file}`).join(', ')}.</p> : null}
+            {report.artifacts.length ? <p>Assembly gravado ao lado do relatório: {report.artifacts.map((a) => `${a.source} → ${a.file}`).join(', ')}{report.platform ? ` (alvo ${report.platform})` : ''}.</p> : null}
             <p>
               Este arquivo foi fornecido por você e não é um atestado: ele não marca o exercício como verificado nem conta como domínio, e some ao sair da página.{' '}
               <button type="button" className="underline underline-offset-2 hover:text-fg" onClick={onClose}>

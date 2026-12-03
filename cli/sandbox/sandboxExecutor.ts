@@ -16,12 +16,12 @@ import {
   type Sanitizer,
 } from '../../src/runtime/contract.ts';
 import { assembleReport } from '../../src/runtime/assemble.ts';
-import { POSITIVE_CONTROL } from '../../src/runtime/controls.ts';
+import { controlFailure, POSITIVE_CONTROL } from '../../src/runtime/controls.ts';
 import { parseDiagnostics, sanitizerFinding } from '../../src/runtime/diagnostics.ts';
 import { isTranslationUnit, pathProblem } from '../../src/runtime/manifest.ts';
 import { caseResultFrom, notRunCase } from '../../src/runtime/verdict.ts';
 import { assemblyArgs, assemblyName, compileArgs, flagsFor, linkArgs, objectName } from '../toolchains.ts';
-import { Container, withContainer, type SandboxEnv } from './container.ts';
+import { BudgetError, Container, withContainer, type SandboxEnv } from './container.ts';
 import { describeEngine, dockerMessage } from './docker.ts';
 import { ioBytes, limitsFor, PROFILE_NAME, LAUNCHER } from './profile.ts';
 import type { TarEntry } from './tar.ts';
@@ -104,12 +104,15 @@ export function createSandboxExecutor({ env, family, onArtifact, onNotice }: San
         if (problem) throw new UnsupportedError(`${file.path}: ${problem}`);
       }
       const runId = randomUUID();
-      const toolchain = { family };
+      /** O alvo é perguntado ao compilador do container antes de qualquer compilação. */
+      const toolchain: { family: SandboxFamily; target?: string } = { family };
       const flags = flagsFor(toolchain, request.build, false);
       // Um só prazo para container, controles de sanitizer, compilação, linking, Assembly e extração.
       const started = performance.now();
       const remaining = () => Math.floor(request.limits.buildTimeoutMs - (performance.now() - started));
       const cancelled = () => signal?.aborted === true;
+      /** Antes de observar o isolamento e o alvo não há relatório possível: não é um erro do código do aluno. */
+      const noEnvironment = () => new InfrastructureError(`O orçamento de build (${request.limits.buildTimeoutMs} ms) acabou antes de o container ficar pronto; nada foi compilado. O Docker está lento ou o limite é curto demais.`);
       // Só os prefixos que o próprio Runtime cria; um texto do aluno que mencione /work/ fica como está.
       const redact = (text: string) => text.replaceAll('/work/src/', '').replaceAll('/work/build/', '').replaceAll('/work/bin/', 'bin/');
       const compiler = COMPILER[family];
@@ -124,25 +127,34 @@ export function createSandboxExecutor({ env, family, onArtifact, onNotice }: San
       const build = await (async (): Promise<BuildResult> => {
         let container: Container;
         try {
-          container = await Container.create(env, { runId, role: 'build', maxOutputBytes: maxOut, lifetimeMs: request.limits.buildTimeoutMs, signal });
+          container = await Container.create(env, { runId, role: 'build', maxOutputBytes: maxOut, lifetimeMs: request.limits.buildTimeoutMs, signal, deadline: started + request.limits.buildTimeoutMs });
         } catch (err) {
           if (cancelled()) throw new CancelledError('Cancelado antes de compilar: nada foi executado.');
+          if (err instanceof BudgetError) throw noEnvironment();
           throw err;
         }
         try {
           await container.start();
           observed = await container.probe();
           const version = await container.exec([compiler, '--version'], { cwd: '/work', timeoutMs: 20_000, maxStdoutBytes: 8192 });
+          if (version.timedOut && container.expired()) throw noEnvironment();
           if (version.failure || version.exitCode !== 0) throw new InfrastructureError(`O compilador ${compiler} não respondeu no container: ${version.failure ?? dockerMessage(version)}`);
-          const lines = version.stdout.toString('utf8').split('\n');
-          const target = lines.find((l) => l.startsWith('Target: '))?.slice(8).trim();
-          toolchainName = `${lines[0].trim()}${target ? ` (${target})` : ''}`;
+          const machine = await container.exec([compiler, '-dumpmachine'], { cwd: '/work', timeoutMs: 20_000, maxStdoutBytes: 256 });
+          const target = machine.stdout.toString('utf8').trim();
+          if (machine.timedOut && container.expired()) throw noEnvironment();
+          if (machine.failure || machine.exitCode !== 0 || !target) throw new InfrastructureError(`O compilador ${compiler} não informou o alvo no container: ${machine.failure ?? dockerMessage(machine)}`);
+          toolchain.target = target;
+          toolchainName = `${version.stdout.toString('utf8').split('\n')[0].trim()} (${target})`;
           return await buildIn(container);
         } catch (err) {
           if (cancelled()) {
-            // Sem o isolamento observado, nenhum relatório de container tem o que afirmar.
-            if (!observed) throw new CancelledError('Cancelado antes de compilar: nada foi executado.');
+            // Sem o isolamento observado e o alvo do compilador, nenhum relatório de container tem o que afirmar.
+            if (!observed || !toolchain.target) throw new CancelledError('Cancelado antes de compilar: nada foi executado.');
             return { status: 'cancelled', warnings: 0, diagnostics: [], output: '', durationMs: Math.round(performance.now() - started) };
+          }
+          if (err instanceof BudgetError) {
+            if (!observed || !toolchain.target) throw noEnvironment();
+            return { status: 'timeout', warnings: 0, diagnostics: [], output: '', durationMs: Math.round(performance.now() - started) };
           }
           throw err;
         } finally {
@@ -177,7 +189,13 @@ export function createSandboxExecutor({ env, family, onArtifact, onNotice }: San
           const files = await c.fetch('/work/build', ['program'], CEILING.binaryBytes);
           binary = files.get('program') ?? null;
           if (!binary) throw new InfrastructureError('O container não devolveu o executável que acabou de linkar.');
-          if (request.build.assembly) await collectAssembly(c, exec.objects);
+          if (request.build.assembly) {
+            // O binário já está fora do container: o prazo que acaba aqui custa só o Assembly.
+            await collectAssembly(c, exec.objects).catch((err: unknown) => {
+              if (!(err instanceof BudgetError)) throw err;
+              onNotice?.('Assembly não gerado por completo: o tempo de build esgotou.');
+            });
+          }
         }
         return result(exec.status);
       }
@@ -198,6 +216,8 @@ export function createSandboxExecutor({ env, family, onArtifact, onNotice }: San
           diagnostics.push(...parseDiagnostics(text).map((d) => ({ ...d, stage })));
           if (r.timedOut) return 'timeout';
           if (r.overflow) return 'build-error';
+          // Um comando que falhou porque o container sumiu não diz nada sobre o código do aluno.
+          if (r.exitCode !== 0 && !(await c.isRunning())) throw new InfrastructureError(`O container de build terminou durante ${stage === 'compile' ? 'a compilação' : 'o linking'} (código ${r.exitCode}).`);
           return r.exitCode === 0 ? 'ok' : stage === 'compile' ? 'compile-error' : 'link-error';
         };
 
@@ -247,7 +267,8 @@ export function createSandboxExecutor({ env, family, onArtifact, onNotice }: San
           { path: `${dir}/src/control.cpp`, mode: 0o644, content: Buffer.from(POSITIVE_CONTROL[sanitizer]) },
         ]);
         const config: BuildConfig = { ...request.build, optimization: 'O0', assembly: false };
-        const built = await compile(c, `/work/${dir}/src`, `/work/${dir}/build`, ['control.cpp'], config, [], []);
+        const buildOutput: string[] = [];
+        const built = await compile(c, `/work/${dir}/src`, `/work/${dir}/build`, ['control.cpp'], config, [], buildOutput);
         if (built.status === 'cancelled' || built.status === 'timeout') return built.status;
         const budget = remaining();
         if (built.status === 'ok' && budget <= 0) return 'timeout';
@@ -255,7 +276,8 @@ export function createSandboxExecutor({ env, family, onArtifact, onNotice }: San
         if (ran?.cancelled) return 'cancelled';
         if (ran?.status?.timeout && budget <= request.limits.runTimeoutMs) return 'timeout';
         if (!ran || !sanitizerFinding(ran.stderr.toString('utf8'), [sanitizer])) {
-          throw new UnsupportedError(`O sanitizer "${sanitizer}" não acusou o defeito de controle com ${toolchainName}; sem essa confirmação, nada foi executado.`);
+          const status = ran?.status;
+          throw new UnsupportedError(controlFailure(sanitizer, toolchainName, ran ? { exitCode: status?.exit ?? null, ...(status?.signal ? { termination: signalName(status.signal) } : {}), stderr: ran.stderr.toString('utf8') } : { buildOutput: buildOutput.join('\n') }));
         }
         return null;
       }
@@ -272,6 +294,7 @@ export function createSandboxExecutor({ env, family, onArtifact, onNotice }: San
         const r = await c.exec([LAUNCHER, 'run', String(Math.max(1, timeoutMs)), String(maxOutputBytes), io, cwd, program], { cwd: '/work', timeoutMs: timeoutMs + SUPERVISOR_GRACE_MS, maxStdoutBytes: 8192, maxStderrBytes: 8192 });
         if (r.cancelled) return lost(true);
         if (r.failure) throw new InfrastructureError(`Execução no container: ${r.failure}`);
+        if (r.timedOut && c.expired()) throw new BudgetError('O orçamento de build acabou durante o controle do sanitizer.');
         if (r.timedOut) throw new InfrastructureError('O supervisor do container não respondeu dentro do prazo; o container foi encerrado.');
         const status = r.exitCode === 0 ? parseStatus(r.stdout.toString('utf8')) : null;
         if (!status?.complete) {
@@ -340,7 +363,8 @@ export function createSandboxExecutor({ env, family, onArtifact, onNotice }: San
       const engine = describeEngine(env.engine);
       return assembleReport({
         isolation: 'container',
-        platform: `linux ${env.image.arch === 'arm64' ? 'aarch64' : 'x86_64'}`,
+        // A arquitetura é a do alvo do compilador que produziu o binário.
+        platform: `linux ${toolchain.target!.split('-')[0]}`,
         subject,
         request,
         toolchain: { family, name: toolchainName },

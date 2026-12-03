@@ -226,7 +226,7 @@ export interface ObservedIsolation {
   noNewPrivs: boolean;
   /** 2 = filtro seccomp ativo. */
   seccompMode: number;
-  /** Interfaces de rede além de `lo`. */
+  /** Interfaces de rede ativas (IFF_UP) além de `lo`. */
   foreignInterfaces: number;
 }
 

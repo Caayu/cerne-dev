@@ -252,6 +252,8 @@ describe('processos', () => {
       expect(r.stdout).not.toContain('CERNE_SEGREDO');
       // As que o libuv sempre acrescenta no Windows; qualquer outra seria vazamento do terminal.
       const system = ['HOMEDRIVE', 'HOMEPATH', 'LOGONSERVER', 'PATH', 'SYSTEMDRIVE', 'SYSTEMROOT', 'TEMP', 'USERDOMAIN', 'USERNAME', 'USERPROFILE', 'WINDIR', 'VSLANG', 'LANG'];
+      // No macOS, o CoreFoundation cria esta variável dentro do próprio filho; não vem do terminal.
+      if (process.platform === 'darwin') system.push('__CF_USER_TEXT_ENCODING');
       expect(Object.keys(JSON.parse(r.stdout)).filter((k) => !system.includes(k.toUpperCase()))).toEqual([]);
     } finally {
       delete process.env.CERNE_SEGREDO;
