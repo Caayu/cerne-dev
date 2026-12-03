@@ -1,0 +1,101 @@
+# Cerne
+
+Plataforma local de estudo para uma formação em **Gameplay Engineering com C++ e Unreal Engine** — do arquivo-fonte
+à memória, da memória à engine, com foco em RPGs 3D e no trabalho de um Gameplay Engineer em estúdio AAA.
+
+Roda inteiramente no navegador. Não há backend, conta, telemetria nem dependência de serviço pago ou de API de IA.
+
+## Rodar
+
+Requer Node.js 20.19+ (ou 22.12+).
+
+```powershell
+npm install
+```
+
+```powershell
+npm run dev
+```
+
+Abra http://localhost:5173. Build de produção: `npm run build` e depois `npm run preview`.
+
+> A pasta do projeto está dentro do OneDrive. Se a sincronização travar ou ficar lenta por causa de
+> `node_modules`, exclua essa pasta da sincronização ou mova o projeto para fora do OneDrive.
+
+## Verificar
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run typecheck` | TypeScript em modo estrito |
+| `npm test` | Integridade do conteúdo, modelos dos laboratórios, motor de aprendizagem e persistência |
+| `npm run verify:cpp` | Compila **de verdade** cada solução de exercício de C++ no Compiler Explorer e confere a saída (precisa de rede) |
+| `npm run build` | Typecheck + build de produção |
+
+Para verificar uma aula só: `npm run verify:cpp -- -t "cpp-build-pipeline"`.
+
+## O que existe
+
+- **Painel** — próximos passos derivados do progresso real, domínio por aula, revisões vencidas, conceitos frágeis,
+  tempo de estudo.
+- **Trilha** — as 14 áreas do currículo, cinco níveis, dez camadas de profundidade por sistema. Aulas ainda não
+  produzidas aparecem como *planejadas*, sem conteúdo.
+- **Aulas** — problema → intuição → modelo mental → laboratório → aprofundamento → C++ padrão → Unreal → Blueprint,
+  com erros comuns, exercícios de compreensão, exercícios de programação, práticas de campo, desafios, avaliação de
+  domínio, resumo e referências oficiais.
+- **Laboratórios** — simulações com objetivo pedagógico declarado e a lista do que simplificam.
+- **Revisão** — flashcards com repetição espaçada (variante do SM-2) e prática cumulativa ponderada pelos erros.
+- **Mapa de conceitos** — o grafo de pré-requisitos colorido pelas suas respostas.
+- **Glossário** — vocabulário técnico em inglês com frase de uso.
+- **Projeto** — vertical slice de RPG 3D, um marco por área, com critérios de aceitação e modelo de portfólio.
+- **Carreira** — competências pedidas em vagas AAA (com links), banco de entrevista, code review e debugging.
+- **Caderno** e **Configurações** — anotações, favoritos, histórico, exportar/importar e baseline técnica.
+
+Busca global: `Ctrl + K`.
+
+## Como o domínio é medido
+
+Abrir ou ler uma aula não conta. Há quatro evidências independentes:
+
+| Evidência | Critério |
+| --- | --- |
+| Estudada | todas as seções percorridas |
+| Compreendida | todas as questões de compreensão respondidas, com 80% ou mais |
+| Praticada | exercícios de programação verificados (ou autoavaliados) e práticas de campo evidenciadas |
+| Dominada | 85% ou mais na avaliação de domínio — vale a tentativa mais recente |
+
+A avaliação de domínio feita antes de estudar funciona como diagnóstico: passar permite avançar.
+
+## O que é executado, e onde
+
+- **Questões e laboratórios** rodam no navegador. Laboratórios são modelos simplificados e dizem o que omitem.
+- **Compilação real de C++**: só quando você clica em "Compilar e executar". O código do editor é enviado ao
+  [Compiler Explorer](https://godbolt.org), compilado com GCC x86-64 (`-std=c++20 -O1 -Wall -Wextra`) e executado no
+  sandbox do serviço. Sem rede, nada é compilado e o exercício passa a ser autoavaliado — a plataforma nunca exibe
+  um resultado de compilação que não veio de um compilador.
+- **Unreal Engine**: não é executada nem simulada. Práticas que dependem dela são feitas na sua instalação e
+  registradas por evidência.
+
+## Dados
+
+O progresso fica no IndexedDB do navegador (banco `cerne`). Em **Configurações** é possível exportar tudo para um
+arquivo JSON, importar em outro navegador ou máquina e apagar tudo. Limpar os dados do site no navegador apaga o
+progresso — exporte antes.
+
+## Baseline técnica
+
+Unreal Engine 5.8 (hotfix 5.8.4) e C++20, verificadas na documentação oficial da Epic em 2026-12-03. Detalhes de
+toolchain em Configurações e em `src/content/baseline.ts`.
+
+## Decisões
+
+- **CodeMirror 6 em vez de Monaco**: mais leve, funciona offline sem workers extras e permite usar o mesmo
+  realçador de sintaxe nos blocos estáticos e no editor.
+- **Compiler Explorer para compilar**: execução real e isolada sem manter infraestrutura própria; é opcional e
+  explícito, e a plataforma funciona sem ele.
+- **Conteúdo como dados tipados**: aulas, questões e currículo são objetos TypeScript validados por testes,
+  separados dos componentes, dos laboratórios e da persistência.
+
+## Estender
+
+O processo para criar aulas e laboratórios, os princípios pedagógicos, as regras de precisão e a arquitetura estão
+em [CLAUDE.md](CLAUDE.md).

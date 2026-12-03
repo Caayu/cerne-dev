@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+
+/*
+  Cerne — design tokens.
+  Interface escura única (sem tema claro). Um acento (âmbar "cerne") e uma
+  pequena paleta semântica reservada para significado: regiões de memória,
+  estados de domínio e severidade. Nada aqui é decorativo.
+*/
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --color-canvas: #0c0d0f;
+  --color-panel: #111316;
+  --color-raised: #16191d;
+  --color-hover: #1c2025;
+  --color-line: #23272e;
+  --color-line-strong: #343a43;
+
+  --color-fg: #e9e7e2;
+  --color-muted: #a4a8af;
+  --color-faint: #747a84;
+
+  --color-accent: #e2a44f;
+  --color-accent-strong: #f1bd72;
+  --color-accent-soft: #2a2116;
+  --color-accent-ink: #1a1206;
+
+  --color-ok: #7fc08a;
+  --color-ok-soft: #14231a;
+  --color-warn: #e3b65c;
+  --color-warn-soft: #272010;
+  --color-danger: #e8776c;
+  --color-danger-soft: #2a1513;
+  --color-info: #76a9e6;
+  --color-info-soft: #121c2a;
+  --color-violet: #b093ec;
+  --color-violet-soft: #1d172b;
+  --color-teal: #62c2b6;
+  --color-teal-soft: #10221f;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    background: var(--color-canvas);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--color-canvas);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 38%, transparent);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  button,
+  [role='button'],
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Rótulo técnico em caixa alta — usado para metadados, nunca para conteúdo. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-faint);
+  }
+
+  /* Texto corrido das aulas. */
+  .prose-lesson {
+    font-size: 1.0667rem;
+    line-height: 1.72;
+    color: #dcdad5;
+    max-width: 44rem;
+  }
+  .prose-lesson strong {
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+  .prose-lesson em {
+    color: var(--color-fg);
+  }
+
+  .inline-code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    padding: 0.08em 0.36em;
+    border-radius: var(--radius-xs);
+    background: var(--color-raised);
+    border: 1px solid var(--color-line);
+    color: #ecd9b8;
+    white-space: break-spaces;
+    overflow-wrap: anywhere;
+  }
+
+  .link {
+    color: var(--color-accent-strong);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-accent) 45%, transparent);
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-color: var(--color-accent-strong);
+  }
+
+  .term {
+    border-bottom: 1px dotted var(--color-faint);
+    cursor: help;
+  }
+  .term:hover {
+    border-bottom-color: var(--color-accent);
+    color: var(--color-fg);
+  }
+
+  /* Realce de sintaxe: classes emitidas por src/ui/code/highlight.ts */
+  .tok-keyword { color: #b9a0f2; }
+  .tok-type { color: #6cc4be; }
+  .tok-class { color: #6cc4be; }
+  .tok-namespace { color: #8fb7a9; }
+  .tok-string { color: #a8cb8d; }
+  .tok-number, .tok-bool, .tok-atom { color: #e6ab5e; }
+  .tok-comment { color: #727985; font-style: italic; }
+  .tok-fn { color: #82b2ec; }
+  .tok-prop { color: #c8cdd6; }
+  .tok-op, .tok-punct { color: #9aa0a9; }
+  .tok-meta, .tok-pp { color: #e08d7f; }
+  .tok-macro { color: #e08d7f; font-weight: 500; }
+  .tok-invalid { color: inherit; }
+
+  /* CodeMirror */
+  .cm-editor {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    background: transparent;
+    color: #d9dbe0;
+  }
+  .cm-editor.cm-focused { outline: none; }
+  .cm-editor .cm-scroller { font-family: inherit; line-height: 1.6; }
+  .cm-editor .cm-content { caret-color: var(--color-accent); padding: 12px 0; }
+  .cm-editor .cm-gutters {
+    background: transparent;
+    border-right: 1px solid var(--color-line);
+    color: var(--color-faint);
+  }
+  .cm-editor .cm-activeLine { background: color-mix(in oklab, var(--color-hover) 70%, transparent); }
+  .cm-editor .cm-activeLineGutter { background: transparent; color: var(--color-muted); }
+  .cm-editor .cm-cursor { border-left-color: var(--color-accent); }
+  .cm-editor .cm-selectionBackground,
+  .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+    background: color-mix(in oklab, var(--color-accent) 24%, transparent) !important;
+  }
+  .cm-editor .cm-matchingBracket { background: color-mix(in oklab, var(--color-info) 30%, transparent); outline: none; }
+  .cm-editor .cm-line-flag { background: color-mix(in oklab, var(--color-danger) 16%, transparent); }
+  .cm-mergeView .cm-changedLine { background: color-mix(in oklab, var(--color-info) 10%, transparent) !important; }
+  .cm-mergeView .cm-changedText { background: color-mix(in oklab, var(--color-info) 30%, transparent) !important; }
+  .cm-mergeView .cm-deletedChunk { background: color-mix(in oklab, var(--color-danger) 10%, transparent) !important; }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
