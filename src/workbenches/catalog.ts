@@ -52,6 +52,19 @@ export const workbenches: WorkbenchInfo[] = [
       { id: 'jobs', title: 'Job system: dependências e caminho crítico', summary: 'Grafos de jobs, filas, workers e a anomalia de Graham.', load: () => import('./concurrency/jobs') },
     ],
   },
+  {
+    id: 'rendering',
+    title: 'Rendering Workbench',
+    summary: 'As contas entre um vértice e um pixel, e quanto tempo um frame tem para fazê-las.',
+    experiments: [
+      { id: 'transformacoes', title: 'Transformações: de local a pixel', summary: 'Local, world, view, clip e NDC, com matrizes e divisão por w.', load: () => import('./rendering/transforms') },
+      { id: 'rasterizacao', title: 'Rasterização: de triângulo a pixels', summary: 'Cobertura, baricêntricas, perspectiva e culling em vértices que você move.', load: () => import('./rendering/raster') },
+      { id: 'profundidade', title: 'Depth buffer: quem está na frente', summary: 'Teste de profundidade, ordem de desenho, precisão e z-fighting.', load: () => import('./rendering/depth') },
+      { id: 'texturas', title: 'Texturas: filtros, mipmaps e memória', summary: 'UV, nearest, bilinear, mips, LOD e bytes.', load: () => import('./rendering/textures') },
+      { id: 'iluminacao', title: 'Iluminação: normais, difusa e especular', summary: 'Produto escalar, Lambert, Phong, Blinn-Phong e normais.', load: () => import('./rendering/lighting') },
+      { id: 'frame-budget', title: 'Frame budget: onde vão os milissegundos', summary: 'Estágios, passes, resolução e gargalos, com custos hipotéticos.', load: () => import('./rendering/budget') },
+    ],
+  },
 ];
 
 export const experimentPath = (workbench: string, experiment: string): string => `/workbenches/${workbench}/${experiment}`;
