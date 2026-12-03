@@ -58,10 +58,6 @@ export const lesson: Lesson = {
           "text": "Um objeto possui identidade e armazenamento durante sua existência. &hp produz um ponteiro para hp; int* p = &hp declara uma variável que contém esse ponteiro. Leia *p em uma expressão como acesso ao objeto apontado. O * na declaração indica um tipo; na expressão, a operação é diferente. Não precisamos saber o endereço numérico."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -116,7 +112,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em Endereços, ponteiros e referências: leitura inicial.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -146,10 +142,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "cerne-intro-addresses-trace"
         }
@@ -171,10 +163,6 @@ export const lesson: Lesson = {
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -221,12 +209,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "Uma referência de objeto exibida no Blueprint não é equivalente ao ponteiro bruto de C++. No editor, use uma variável Object Reference e observe a diferença entre ausência de objeto e referência atribuída. A gestão de UObjects, verificações de validade e ponteiros da Unreal são assuntos futuros."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -581,7 +563,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de Endereços, ponteiros e referências: leitura inicial no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Criar um objeto com valor inicial → Obter ponteiro para o objeto → Verificar que o alvo está válido → Acessar o alvo por indireção.",
       "items": [
         "Criar um objeto com valor inicial",

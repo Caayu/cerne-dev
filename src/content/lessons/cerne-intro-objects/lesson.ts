@@ -58,10 +58,6 @@ export const lesson: Lesson = {
           "text": "struct Stats { int hp{100}; int armor{5}; }; define um tipo. Stats hero; cria um objeto do tipo. hero.hp acessa o membro hp desse objeto. Outro Stats possui seus próprios membros não estáticos. A chave fecha a definição do tipo e o ponto e vírgula termina a declaração."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -116,7 +112,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em Structs, classes e objetos: leitura inicial.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -146,10 +142,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "cerne-intro-objects-trace"
         }
@@ -171,10 +163,6 @@ export const lesson: Lesson = {
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -221,12 +209,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "Crie uma estrutura Blueprint com Health e Armor e duas variáveis desse tipo. Use Make/Break para observar os campos. Uma struct de C++ comum não se torna automaticamente um tipo refletido da Unreal; macros de reflexão serão explicadas em outro momento."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -581,7 +563,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de Structs, classes e objetos: leitura inicial no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Definir o tipo e seus membros → Criar um objeto concreto → Chamar um método ou acessar membro permitido → Observar o estado do objeto.",
       "items": [
         "Definir o tipo e seus membros",

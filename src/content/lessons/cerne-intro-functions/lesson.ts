@@ -58,10 +58,6 @@ export const lesson: Lesson = {
           "text": "Na definição int damage(int base, int bonus) { return base + bonus; }, int antes do nome é o tipo do resultado; base e bonus são parâmetros com tipo declarado. A chamada damage(10, 3) fornece argumentos concretos. return devolve o resultado para a expressão que chamou a função."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -116,7 +112,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em Funções, parâmetros e resultados.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -146,10 +142,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "cerne-intro-functions-trace"
         }
@@ -171,10 +163,6 @@ export const lesson: Lesson = {
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -221,12 +209,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "Crie uma função Blueprint com entradas Base e Bonus e uma saída Result, todos inteiros. Some entradas e conecte o retorno. Compare a ideia de pinos de entrada e saída com os parâmetros e o return de C++; não é uma tradução automática entre as duas ferramentas."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -459,6 +441,54 @@ export const lesson: Lesson = {
         "code": "#include <iostream>\n\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    int hp{20};\n    hp = reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
         "explanation": "A função recebe uma cópia e devolve a vida reduzida. A variável original só é atualizada pela atribuição explícita no chamador."
       }
+    },
+    {
+      "id": "ex-function-cases",
+      "title": "Cura limitada por função",
+      "kind": "implement",
+      "target": "cpp",
+      "concepts": [
+        "cerne-intro-functions-c1",
+        "cerne-intro-functions-c2",
+        "cerne-intro-functions-c3"
+      ],
+      "prompt": "Implemente heal(hp,amount,maximum) para retornar hp+amount limitado ao maximum. Leia três inteiros pequenos não negativos, com hp<=maximum. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+      "requirements": [
+        "Não modifique estado externo.",
+        "Use if para limitar resultado."
+      ],
+      "starter": "#include <iostream>\nint heal(int hp,int amount,int maximum) {\n    (void)maximum;\n    return hp+amount;\n}\nint main() {\n    int hp{},amount{},maximum{};\n    if(!(std::cin>>hp>>amount>>maximum))return 1;\n    std::cout<<heal(hp,amount,maximum)<<\"\\n\";\n}\n",
+      "expectedStdout": "25\n",
+      "testCases": [
+        {
+          "label": "Normal",
+          "stdin": "20 5 100\n",
+          "expectedStdout": "25\n"
+        },
+        {
+          "label": "Acima",
+          "stdin": "90 25 100\n",
+          "expectedStdout": "100\n"
+        },
+        {
+          "label": "Exato",
+          "stdin": "50 50 100\n",
+          "expectedStdout": "100\n"
+        },
+        {
+          "label": "Cheio",
+          "stdin": "100 5 100\n",
+          "expectedStdout": "100\n"
+        }
+      ],
+      "hints": [
+        "Calcule novo hp em variável local.",
+        "Se novo hp > maximum, retorne maximum."
+      ],
+      "solution": {
+        "code": "#include <iostream>\nint heal(int hp,int amount,int maximum) {\n    int result=hp+amount;\n    if(result>maximum)return maximum;\n    return result;\n}\nint main() {\n    int hp{},amount{},maximum{};\n    if(!(std::cin>>hp>>amount>>maximum))return 1;\n    std::cout<<heal(hp,amount,maximum)<<\"\\n\";\n}\n",
+        "explanation": "A função representa uma regra independente de I/O. O retorno é limitado ao teto do domínio. Casos normais e fronteiras demonstram por que apenas testar uma entrada não verifica a regra completa."
+      }
     }
   ],
   "unrealTasks": [
@@ -581,7 +611,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de Funções, parâmetros e resultados no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Fornecer argumentos na chamada → Inicializar parâmetros a partir dos argumentos → Executar o corpo → Devolver o resultado ao chamador.",
       "items": [
         "Fornecer argumentos na chamada",

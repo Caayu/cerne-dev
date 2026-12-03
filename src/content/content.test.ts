@@ -216,6 +216,13 @@ describe.each(lessons.map((l) => [l.id, l] as const))('aula %s', (_id, lesson) =
       if (ex.target === 'cpp') {
         expect(ex.expectedStdout, `${ex.id}: saída esperada`).toBeTruthy();
         expect(ex.solution.code, `${ex.id}: solução precisa de main`).toContain('main');
+        if (ex.testCases !== undefined) {
+          expect(ex.testCases.length, `${ex.id}: casos`).toBeGreaterThanOrEqual(2);
+          expect(new Set(ex.testCases.map(c => c.label)).size).toBe(ex.testCases.length);
+          expect(new Set(ex.testCases.map(c => c.stdin)).size).toBe(ex.testCases.length);
+          expect(ex.testCases[0]?.expectedStdout).toBe(ex.expectedStdout);
+          for (const c of ex.testCases) { expect(c.label.trim()).toBeTruthy(); expect(c.expectedStdout).toBeTruthy(); }
+        }
       } else {
         expect(ex.expectedStdout, `${ex.id}: exercício de Unreal não tem saída verificável aqui`).toBeUndefined();
       }

@@ -116,14 +116,14 @@ export const areas: Area[] = [
     lessons: [
       l('cpp-templates', 2, 'FC$I', 'Templates e instanciação', 'Explicar como templates viram código e por que vivem em headers.', ['cpp-stl-containers'], 'Instanciação de templates'),
       l('cpp-lambdas-callables', 2, 'FC$', 'Lambdas e callables', 'Explicar o objeto que uma lambda gera, capturas e o custo de std::function.', ['cpp-templates']),
-      l('cpp-value-categories', 3, 'FC', 'Value categories e perfect forwarding', 'Raciocinar com lvalues, rvalues e forwarding references sem decorar regras.', ['cpp-copy-move']),
+      l('cpp-value-categories', 3, 'FC', 'Value categories e perfect forwarding', 'Raciocinar com lvalues, rvalues e forwarding references sem decorar regras.', ['cpp-copy-move', 'cpp-templates']),
       l('cpp-error-handling', 3, 'CTPU', 'Tratamento de erros', 'Comparar exceções, códigos de erro e asserts e explicar por que engines desabilitam exceções.', ['cpp-raii-ownership']),
       l('cpp-generic-design', 3, 'CTQ', 'Concepts e design genérico', 'Restringir templates com concepts e ler SFINAE em código legado.', ['cpp-templates']),
       l('cpp-metaprogramming', 4, 'FCI', 'Metaprogramação e compile-time', 'Usar type traits e constexpr para mover trabalho para a compilação.', ['cpp-generic-design']),
       l('cpp-memory-layout', 3, 'F$CI', 'Layout de memória e cache', 'Projetar structs para o cache: alinhamento, padding, cache lines e false sharing.', ['cpp-types-memory'], 'Simulador de cache e localidade'),
       l('cpp-allocators', 4, 'FAC$T', 'Allocators', 'Implementar arena, pool e stack allocators e medir contra o allocator geral.', ['cpp-memory-layout'], 'Fragmentação e estratégias de alocação'),
       l('cpp-data-oriented', 4, 'FAC$T', 'Programação orientada a dados', 'Transformar AoS em SoA e decidir com medições quando compensa.', ['cpp-memory-layout'], 'AoS × SoA sob um cache simulado'),
-      l('cpp-concurrency', 4, 'FC$DQ', 'Concorrência e modelo de memória', 'Escrever código com threads, mutexes e atomics sem data races.', ['cpp-smart-pointers'], 'Intercalação de threads e data races'),
+      l('cpp-concurrency', 4, 'FC$DQ', 'Concorrência e modelo de memória', 'Escrever código com threads, mutexes e atomics sem data races.', ['cpp-smart-pointers', 'cpp-lambdas-callables'], 'Intercalação de threads e data races'),
       l('cpp-job-systems', 5, 'AC$TI', 'Job systems e estruturas lock-free', 'Implementar um job system com work stealing e explicar ABA e ordenação de memória.', ['cpp-concurrency']),
       l('cpp-simd', 5, 'FC$', 'SIMD', 'Vetorizar um laço com intrinsics e verificar quando o compilador vetoriza sozinho.', ['cpp-data-oriented']),
       l('cpp-assembly-reading', 4, 'FID', 'Leitura de Assembly x64', 'Ler o Assembly de uma função: prólogo, convenção de chamada, acessos a memória.', ['cpp-functions-overloading'], 'C++ ↔ Assembly lado a lado'),
@@ -576,6 +576,16 @@ export const recommendedPath: string[] = [
   'cpp-undefined-behavior',
   'cpp-debugging-native',
   'perf-methodology',
+  'cpp-templates',
+  'cpp-lambdas-callables',
+  'cpp-value-categories',
+  'cpp-error-handling',
+  'cpp-generic-design',
+  'cpp-metaprogramming',
+  'cpp-memory-layout',
+  'cpp-allocators',
+  'cpp-data-oriented',
+  'cpp-concurrency',
 ];
 
 export const tierLabel: Record<Tier, string> = {

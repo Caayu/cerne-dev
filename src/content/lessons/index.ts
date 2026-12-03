@@ -1,4 +1,14 @@
 import type { Lesson } from '../schema';
+import { lesson as cerneModernLesson0 } from './cpp-templates/lesson';
+import { lesson as cerneModernLesson1 } from './cpp-lambdas-callables/lesson';
+import { lesson as cerneModernLesson2 } from './cpp-value-categories/lesson';
+import { lesson as cerneModernLesson3 } from './cpp-error-handling/lesson';
+import { lesson as cerneModernLesson4 } from './cpp-generic-design/lesson';
+import { lesson as cerneModernLesson5 } from './cpp-metaprogramming/lesson';
+import { lesson as cerneModernLesson6 } from './cpp-memory-layout/lesson';
+import { lesson as cerneModernLesson7 } from './cpp-allocators/lesson';
+import { lesson as cerneModernLesson8 } from './cpp-data-oriented/lesson';
+import { lesson as cerneModernLesson9 } from './cpp-concurrency/lesson';
 import { lesson as cernePackLesson0 } from './cerne-intro-types/lesson';
 import { lesson as cernePackLesson1 } from './cerne-intro-conditions/lesson';
 import { lesson as cernePackLesson2 } from './cerne-intro-loops/lesson';
@@ -37,6 +47,16 @@ import { lesson as ueBlueprintCppBridge } from './ue-blueprint-cpp-bridge/lesson
  * exportando `lesson`, importe-a acima e acrescente-a à lista.
  */
 const registered: Lesson[] = [
+  cerneModernLesson0,
+  cerneModernLesson1,
+  cerneModernLesson2,
+  cerneModernLesson3,
+  cerneModernLesson4,
+  cerneModernLesson5,
+  cerneModernLesson6,
+  cerneModernLesson7,
+  cerneModernLesson8,
+  cerneModernLesson9,
   cernePackLesson0,
   cernePackLesson1,
   cernePackLesson2,

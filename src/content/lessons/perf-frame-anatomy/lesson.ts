@@ -58,10 +58,6 @@ export const lesson: Lesson = {
           "text": "Para meta f frames por segundo, orçamento nominal é 1000/f milissegundos. A 30 FPS são 33,33 ms; 60 FPS, 16,67 ms; 120 FPS, 8,33 ms. Game Thread coordena gameplay e simulação; tarefas em workers podem executar física, animação ou outros trabalhos. Render Thread prepara trabalho gráfico; RHI pode registrar/submeter trabalho conforme configuração. GPU executa comandos e escreve recursos; apresentação envia uma imagem ao sistema de exibição."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -116,7 +112,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em Anatomia de um frame.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -146,10 +142,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "perf-frame-anatomy-trace"
         }
@@ -167,14 +159,33 @@ export const lesson: Lesson = {
       ]
     },
     {
+      "id": "dependencies",
+      "title": "CPU, GPU e ordem de dependências",
+      "kind": "deep",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "A CPU lê input e atualiza o estado de gameplay. O Game Thread coordena sistemas, mas tarefas de física, animação e IA podem executar em workers. O renderer consome uma representação de cena; culling descarta trabalho não visível, preparação organiza objetos e comandos. RHI é a camada de interface com recursos e comandos gráficos. A ordem exata depende do renderer e da configuração: não trate thread e pass como sinônimos."
+        },
+        {
+          "type": "p",
+          "text": "A GPU lê vértices e índices. Transformações colocam geometria no espaço de projeção; rasterização determina cobertura de triângulos em amostras. Depth permite comparar profundidade; em caminho deferred, G-buffer armazena atributos úteis à iluminação, como normal e material. Shadows usam informações de visibilidade da luz; GI estima contribuição indireta; reflexos dependem da técnica. Transparências e volumetria combinam contribuições; reconstrução temporal usa dados de frames anteriores; pós-processamento e UI finalizam a imagem. Não existe uma ordem universal de todos os passes: dependências de recursos, técnicas escolhidas e async compute mudam o grafo."
+        },
+        {
+          "type": "p",
+          "text": "Texturas não são apenas tamanho de VRAM: resolução, amostragem, compressão, cache, streaming e largura de banda influenciam custo. Aumentar lado de shadow map de 1024 para 2048 quadruplica quantidade de texels, mas não garante multiplicar tempo por quatro; trabalho geométrico, cobertura, atualizações parciais e cache importam. Aumentar resolução interna tende a afetar passes por pixel, não toda a CPU."
+        },
+        {
+          "type": "p",
+          "text": "Exemplo de investigação: fixe resolução, cena, câmera, build e VSync; capture tempos Game/Render/GPU, identifique passes caros com GPU profiler, altere só sombras, capture novamente. Se Game Thread limita, reduzir sombras pode não aumentar FPS apesar de liberar margem GPU. Se houver sincronização ou dependência serial, max(Game,Render,RHI,GPU) é apenas modelo ideal de throughput. Latência de input inclui amostragem, filas, execução, apresentação e display; não a obtenha somando barras arbitrárias do profiler."
+        }
+      ]
+    },
+    {
       "id": "cpp",
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -221,12 +232,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "Em uma build apropriada de Unreal, use stat unit e Unreal Insights para observar Game, Draw e GPU quando suportados. Capture GPU com o profiler da versão; inspecione passes e filas. Mantenha cenário, câmera, configuração e aquecimento comparáveis. Modifique uma variável de cada vez, por exemplo escala de resolução, e compare distribuição do frame time. Comandos e disponibilidades variam por configuração; verifique documentação e não confunda tempo de editor com build de produção."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -459,6 +464,54 @@ export const lesson: Lesson = {
         "code": "#include <iostream>\n\nint main() {\n    int budget{16667},gpu{14000};\n    std::cout<<budget-gpu<<\"\\n\";\n    return 0;\n}",
         "explanation": "A margem é a diferença entre meta temporal e custo observado. Os valores inteiros em microssegundos evitam discrepâncias de formatação de ponto flutuante."
       }
+    },
+    {
+      "id": "ex-frame-budget-cases",
+      "title": "Orçamento com vários alvos",
+      "kind": "implement",
+      "target": "cpp",
+      "concepts": [
+        "perf-frame-anatomy-c1",
+        "perf-frame-anatomy-c2",
+        "perf-frame-anatomy-c3"
+      ],
+      "prompt": "Leia meta fps positiva e tempos de Game, Render e GPU em microssegundos, inteiros pequenos. Modelo ideal: intervalo é máximo dos três; orçamento é floor(1000000/fps). Imprima margem (orçamento menos intervalo). O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+      "requirements": [
+        "Use máximo, não soma, sob hipótese de sobreposição ideal.",
+        "Permita margem negativa."
+      ],
+      "starter": "#include <iostream>\nint main() {\n    int fps{},g{},r{},gpu{};\n    if(!(std::cin>>fps>>g>>r>>gpu)||fps<=0)return 1;\n    std::cout<<1000000/fps-g-r-gpu<<\"\\n\";\n}\n",
+      "expectedStdout": "2666\n",
+      "testCases": [
+        {
+          "label": "GPU limita",
+          "stdin": "60 6000 4000 14000\n",
+          "expectedStdout": "2666\n"
+        },
+        {
+          "label": "CPU limita",
+          "stdin": "60 24000 4000 7000\n",
+          "expectedStdout": "-7334\n"
+        },
+        {
+          "label": "120 FPS",
+          "stdin": "120 3000 4000 8000\n",
+          "expectedStdout": "333\n"
+        },
+        {
+          "label": "Empate",
+          "stdin": "30 10000 10000 10000\n",
+          "expectedStdout": "23333\n"
+        }
+      ],
+      "hints": [
+        "Use std::max ou comparações.",
+        "Converta FPS em microssegundos antes de subtrair."
+      ],
+      "solution": {
+        "code": "#include <iostream>\n#include <algorithm>\nint main() {\n    int fps{},g{},r{},gpu{};\n    if(!(std::cin>>fps>>g>>r>>gpu)||fps<=0)return 1;\n    int slow=std::max({g,r,gpu});\n    std::cout<<1000000/fps-slow<<\"\\n\";\n}\n",
+        "explanation": "O máximo dos estágios limita o intervalo ideal quando trabalham sobre frames diferentes sem outras dependências. A divisão inteira trunca orçamento em microssegundos; a margem não é latência medida e não é universal para uma captura real."
+      }
     }
   ],
   "unrealTasks": [
@@ -581,7 +634,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de Anatomia de um frame no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Estabelecer cenário e hipótese → Aquecer e capturar baseline → Alterar uma variável isolada → Repetir captura e comparar distribuição.",
       "items": [
         "Estabelecer cenário e hipótese",

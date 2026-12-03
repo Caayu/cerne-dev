@@ -176,6 +176,8 @@ export type Question =
 
 export type ExerciseKind = 'implement' | 'debug' | 'review' | 'read' | 'refactor' | 'design';
 
+export interface CppTestCase { label: string; stdin: string; expectedStdout: string; }
+
 export interface CodeExercise {
   id: string;
   title: string;
@@ -194,6 +196,8 @@ export interface CodeExercise {
   starter: string;
   /** Saída exata esperada do programa (apenas target 'cpp'). */
   expectedStdout?: string;
+  /** Entradas independentes; todos os casos precisam passar. Sem casos, mantém verificação legada. */
+  testCases?: CppTestCase[];
   /** Dicas progressivas: da mais vaga à mais direta. */
   hints: Inline[];
   solution: { code: string; explanation: Inline; notes?: CodeNote[] };

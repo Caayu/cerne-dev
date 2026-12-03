@@ -59,10 +59,6 @@ export const lesson: Lesson = {
           "text": "std::unique_ptr<T> possui um objeto gerenciado com exclusividade. std::make_unique<T>(valor) cria o objeto e o owner. Pode ser movido, não copiado. Ao terminar sua vida ou resetar, o owner libera o recurso conforme seu deleter. Use quando uma relação de propriedade exclusiva representa o design. Na declaração auto a=..., auto pede que o compilador deduza o tipo a partir do inicializador. Os sinais <int> selecionam o tipo gerenciado. A comparação a==nullptr produz bool; a saída padrão imprime 1 para true e 0 para false quando não se altera a formatação."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -117,7 +113,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em Smart pointers.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -147,10 +143,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "cpp-smart-pointers-trace"
         }
@@ -172,10 +164,6 @@ export const lesson: Lesson = {
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -222,12 +210,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "A Unreal possui TUniquePtr, TSharedPtr e TWeakPtr para tipos adequados de C++ e mecanismos próprios para UObjects. Não use shared_ptr de C++ padrão como solução de lifetime de UObject. Leia a documentação de Smart Pointer Library e Object Pointers; escolher o modelo errado pode gerar bugs graves."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -582,7 +564,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de Smart pointers no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Criar owner forte de recurso → Criar observador weak_ptr quando necessário → Tentar lock no ponto de uso → Verificar resultado antes de acessar.",
       "items": [
         "Criar owner forte de recurso",

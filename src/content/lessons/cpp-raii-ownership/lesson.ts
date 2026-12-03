@@ -59,10 +59,6 @@ export const lesson: Lesson = {
           "text": "Resource Acquisition Is Initialization (RAII) associa um recurso a um objeto responsável. O objeto é construído em estado válido ou a construção falha; ao terminar sua vida normalmente, o destrutor libera o recurso. O recurso pode ser memória, arquivo, lock ou outro objeto do sistema. Ownership significa responsabilidade pela liberação, não apenas ter um endereço."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -117,7 +113,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em RAII e ownership.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -147,10 +143,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "cpp-raii-ownership-trace"
         }
@@ -168,14 +160,29 @@ export const lesson: Lesson = {
       ]
     },
     {
+      "id": "resource-contract",
+      "title": "De logs a um recurso administrado",
+      "kind": "deep",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Os exemplos iniciais imprimem eventos, mas isso não demonstra liberação real. Um recurso pode ser um lock, arquivo, buffer ou slot escasso. O owner é o objeto que tem a obrigação de liberá-lo. Um std::vector é exemplo de owner de armazenamento gerenciado: quando termina seu lifetime, seu armazenamento é administrado pela própria implementação. Em produção, prefira tipos de biblioteca que já possuem contrato correto."
+        },
+        {
+          "type": "p",
+          "text": "Para estudar sem filesystem nem alocação manual, modele um slot de recurso com bool e um guard que recebe referência ao estado. O construtor muda false para true sob pré-condição de slot livre; o destrutor restaura false. Delete a cópia e a atribuição: duas cópias de um guard exclusivo liberariam a mesma posse. `Guard(const Guard&) = delete;` declara operação proibida. O objeto só é construído quando recurso está disponível. O bool é simulação da posse, não lock thread-safe."
+        },
+        {
+          "type": "p",
+          "text": "Com return antecipado, a regra do escopo não depende de lembrar de chamar release. O recurso real ainda exige política de falha de aquisição, lifetime do pool e tratamento de erros. Em caso de encerramento abrupto, não prometa que destrutores serão executados."
+        }
+      ]
+    },
+    {
       "id": "cpp",
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -211,6 +218,16 @@ export const lesson: Lesson = {
           "context": "output",
           "title": "Saída esperada",
           "code": "Acquire\nRelease\nAfter"
+        },
+        {
+          "type": "code",
+          "context": "cpp-standard",
+          "title": "Guard que libera um slot",
+          "code": "#include <iostream>\nstruct SlotGuard {\n    bool& used;\n    explicit SlotGuard(bool& slot):used(slot) {\n        used=true;\n    }\n    SlotGuard(const SlotGuard&)=delete;\n    SlotGuard& operator=(const SlotGuard&)=delete;\n    ~SlotGuard() {\n        used=false;\n    }\n};\nvoid work(bool& slot,bool cancel) {\n    SlotGuard guard(slot);\n    if(cancel)return;\n    std::cout<<\"work\\n\";\n}\nint main() {\n    bool slot=false;\n    work(slot,true);\n    std::cout<<slot<<\"\\n\";\n}\n"
+        },
+        {
+          "type": "p",
+          "text": "Saída 0: o slot fica livre mesmo após retorno antecipado. Contrato: slot estava livre, a referência permanece válida e não há concorrência."
         }
       ]
     },
@@ -222,12 +239,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "Na Unreal, nem todo objeto é gerenciado como C++ padrão. UObjects têm regras próprias de criação, referências e coleta; não use delete manual para eles. RAII é apropriado para recursos C++ comuns, como buffers de containers e guardas de escopo. Investigue a documentação antes de aplicar RAII a recursos específicos da engine."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -460,6 +471,44 @@ export const lesson: Lesson = {
         "code": "#include <iostream>\n\nstruct Guard { int id; Guard(int n):id(n){std::cout<<id<<\"\\n\";} ~Guard(){std::cout<<-id<<\"\\n\";} };\n\nint main() {\n    { Guard a{1}; Guard b{2}; }\n    return 0;\n}",
         "explanation": "No bloco, os objetos automáticos são destruídos na ordem inversa da conclusão de construção. Isso explica por que o guard 2 é liberado antes do guard 1."
       }
+    },
+    {
+      "id": "ex-guard-slot",
+      "title": "Recurso exclusivo e retorno antecipado",
+      "kind": "implement",
+      "target": "cpp",
+      "concepts": [
+        "cpp-raii-ownership-c1",
+        "cpp-raii-ownership-c2",
+        "cpp-raii-ownership-c3"
+      ],
+      "prompt": "Leia indicador de cancelamento (0/1). O guard possui um slot booleano inicialmente livre, libera em todas as saídas normais. Imprima WORK apenas se não cancelado, e depois o estado 0 do slot. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+      "requirements": [
+        "Proíba cópia do guard.",
+        "Libere no destrutor, não em cada return."
+      ],
+      "starter": "#include <iostream>\nstruct Guard {\n    bool& used;\n    explicit Guard(bool& s):used(s) {\n        used=true;\n    }\n    Guard(const Guard&)=delete;\n    Guard& operator=(const Guard&)=delete;\n    ~Guard() {\n    }\n};\nvoid work(bool& slot,bool cancel) {\n    Guard g(slot);\n    if(cancel)return;\n    std::cout<<\"WORK \";\n}\nint main() {\n    int cancel{};\n    if(!(std::cin>>cancel))return 1;\n    bool slot=false;\n    work(slot,cancel!=0);\n    std::cout<<slot<<\"\\n\";\n}\n",
+      "expectedStdout": "WORK 0\n",
+      "testCases": [
+        {
+          "label": "Sucesso",
+          "stdin": "0\n",
+          "expectedStdout": "WORK 0\n"
+        },
+        {
+          "label": "Cancelado",
+          "stdin": "1\n",
+          "expectedStdout": "0\n"
+        }
+      ],
+      "hints": [
+        "Guarde bool& como membro.",
+        "Destrutor deve restaurar false."
+      ],
+      "solution": {
+        "code": "#include <iostream>\nstruct Guard {\n    bool& used;\n    explicit Guard(bool& s):used(s) {\n        used=true;\n    }\n    Guard(const Guard&)=delete;\n    Guard& operator=(const Guard&)=delete;\n    ~Guard() {\n        used=false;\n    }\n};\nvoid work(bool& slot,bool cancel) {\n    Guard g(slot);\n    if(cancel)return;\n    std::cout<<\"WORK \";\n}\nint main() {\n    int cancel{};\n    if(!(std::cin>>cancel))return 1;\n    bool slot=false;\n    work(slot,cancel!=0);\n    std::cout<<slot<<\"\\n\";\n}\n",
+        "explanation": "A liberação está encapsulada no destrutor e acontece em ambos os caminhos. O tipo não pode ser copiado; sua referência é válida enquanto work executa. O slot é um modelo simples de recurso, não uma implementação concorrente."
+      }
     }
   ],
   "unrealTasks": [
@@ -582,7 +631,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de RAII e ownership no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Adquirir recurso e construir o owner → Usar recurso enquanto owner existe → Sair do escopo normalmente → Destrutor libera o recurso.",
       "items": [
         "Adquirir recurso e construir o owner",

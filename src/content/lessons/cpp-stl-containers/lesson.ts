@@ -58,10 +58,6 @@ export const lesson: Lesson = {
           "text": "std::vector<T> armazena elementos contiguamente e permite acesso por índice em tempo constante. size() é quantidade de elementos; capacity() é espaço disponível antes de precisar crescer por realocação. reserve(n) solicita capacidade de pelo menos n sem alterar size. push_back acrescenta um elemento; crescimento é amortizado constante, mas uma operação que realoca pode mover ou copiar elementos."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -116,7 +112,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em STL: containers, iteradores e algoritmos.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -146,10 +142,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "cpp-stl-containers-trace"
         }
@@ -167,14 +159,29 @@ export const lesson: Lesson = {
       ]
     },
     {
+      "id": "capacity",
+      "title": "Capacidade, realocação e referência inválida",
+      "kind": "deep",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "vector mantém size (elementos construídos) e capacity (quantos elementos podem caber sem realocação). reserve(n) não cria elementos. resize(n) pode criar ou destruir elementos. A política de crescimento não é garantida pelo padrão; use o debugger e imprima capacity após push_back para observar seu compilador."
+        },
+        {
+          "type": "p",
+          "text": "Se uma operação realoca o armazenamento, ponteiros, referências e iteradores para os elementos anteriores ficam inválidos. Não use um ponteiro antigo para testar se ainda parece funcionar. Em vez disso, preserve um índice quando a operação mantém correspondência e obtenha nova referência após a mutação; inserções/remoções podem mudar significado do índice. Verifique regras específicas para cada operação."
+        },
+        {
+          "type": "p",
+          "text": "Complexidade amortizada significa que o custo de sequência de operações pode ser limitado por operação em média nessa sequência, apesar de operações individuais mais caras. Não confunda com distribuição probabilística. reserve com tamanho conhecido pode reduzir realocações; chamar reserve(size+1) a cada push pode degradar a estratégia de crescimento."
+        }
+      ]
+    },
+    {
       "id": "cpp",
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -221,12 +228,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "A Unreal fornece TArray, TMap e TSet com contratos próprios. A analogia TArray/vector e TMap/map associativo ajuda, mas não implica as mesmas garantias de ordenação ou invalidação. Escolha segundo documentação da versão e meça comportamento no workload de gameplay."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -459,6 +460,49 @@ export const lesson: Lesson = {
         "code": "#include <iostream>\n#include <map>\n\nint main() {\n    std::map<int,int> item{{7,50}};\n    if(item.find(8)==item.end()){std::cout<<item.size()<<\"\\n\";}\n    return 0;\n}",
         "explanation": "find busca a chave sem inserir um novo valor. A comparação com end identifica ausência e preserva tamanho do mapa."
       }
+    },
+    {
+      "id": "ex-reserve",
+      "title": "Tamanho não é capacidade",
+      "kind": "implement",
+      "target": "cpp",
+      "concepts": [
+        "cpp-stl-containers-c1",
+        "cpp-stl-containers-c2",
+        "cpp-stl-containers-c3"
+      ],
+      "prompt": "Leia capacidade mínima r e quantidade n de valores não negativos pequenos. Use reserve(r), insira n inteiros lidos e imprima size e soma. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+      "requirements": [
+        "Não use indexação antes de inserir.",
+        "Soma somente dos elementos construídos."
+      ],
+      "starter": "#include <iostream>\n#include <vector>\nint main() {\n    int r{},n{},x{};\n    if(!(std::cin>>r>>n)||r<0||n<0)return 1;\n    std::vector<int> v;\n    v.reserve(r);\n    int sum=0;\n    for(int i=0;i<n;++i) {\n        if(!(std::cin>>x))return 1;\n        sum+=x;\n    }\n    std::cout<<v.size()<<\" \"<<sum<<\"\\n\";\n}\n",
+      "expectedStdout": "0 0\n",
+      "testCases": [
+        {
+          "label": "Vazio",
+          "stdin": "8 0\n",
+          "expectedStdout": "0 0\n"
+        },
+        {
+          "label": "Abaixo da reserva",
+          "stdin": "8 3 1 2 3\n",
+          "expectedStdout": "3 6\n"
+        },
+        {
+          "label": "Acima da reserva",
+          "stdin": "1 4 2 4 6 8\n",
+          "expectedStdout": "4 20\n"
+        }
+      ],
+      "hints": [
+        "reserve não altera size.",
+        "Use push_back e percorra vector."
+      ],
+      "solution": {
+        "code": "#include <iostream>\n#include <vector>\nint main() {\n    int r{},n{},x{};\n    if(!(std::cin>>r>>n)||r<0||n<0)return 1;\n    std::vector<int> v;\n    v.reserve(r);\n    int sum=0;\n    for(int i=0;i<n;++i) {\n        if(!(std::cin>>x))return 1;\n        v.push_back(x);\n    }\n    for(int value:v)sum+=value;\n    std::cout<<v.size()<<\" \"<<sum<<\"\\n\";\n}\n",
+        "explanation": "Reserva inicial é uma decisão de capacidade; inserir elementos é decisão de tamanho. Ao ultrapassar capacidade o vector pode realocar, mas o contrato garante os elementos inseridos. Não se exige capacity exata."
+      }
     }
   ],
   "unrealTasks": [
@@ -581,7 +625,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de STL: containers, iteradores e algoritmos no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Identificar padrão de acesso e necessidade de ordem → Escolher container e verificar contrato → Executar operações preservando validade → Medir tempo e memória com workload representativo.",
       "items": [
         "Identificar padrão de acesso e necessidade de ordem",

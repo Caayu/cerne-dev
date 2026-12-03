@@ -194,6 +194,27 @@ export const lesson: Lesson = {
       ]
     },
     {
+      "id": "stdin",
+      "title": "Entrada e saída: um programa que aceita outros valores",
+      "kind": "deep",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Até agora, os números estavam escritos no próprio programa. Para testar a mesma regra com outros valores sem editar o código, usamos a entrada padrão. `std::cin` é o objeto de entrada; `>>` neste contexto lê e converte texto para o tipo da variável. `std::cin >> hp >> damage` tenta ler dois inteiros. `if (!(...)) return 1;` é uma verificação de falha que estudaremos na aula de condições; por enquanto mantenha essa linha como fornecida. O código de saída 1 sinaliza falha, enquanto o número impresso representa resultado de gameplay."
+        },
+        {
+          "type": "code",
+          "context": "cpp-standard",
+          "title": "Entrada variável",
+          "code": "#include <iostream>\n\nint main() {\n    int hp = 0;\n    int damage = 0;\n    if (!(std::cin >> hp >> damage)) return 1;\n    hp = hp - damage;\n    std::cout << hp << \"\\n\";\n    return 0;\n}\n"
+        },
+        {
+          "type": "p",
+          "text": "Entrada 100 25 produz 75; entrada 50 5 produz 45. O programa é o mesmo: o estado muda conforme os dados. Nesta aula não há limite mínimo de vida; a política de clamping será aprendida depois."
+        }
+      ]
+    },
+    {
       "id": "unreal",
       "title": "A mesma ideia no Blueprint",
       "kind": "unreal",
@@ -413,6 +434,54 @@ export const lesson: Lesson = {
       "solution": {
         "code": "#include <iostream>\n\nint main() {\n    int stamina = 30;\n    stamina = stamina + 12;\n    stamina = stamina - 5;\n    std::cout << stamina << \"\\n\";\n    return 0;\n}\n",
         "explanation": "A variável guarda o estado entre instruções. Cada atribuição usa o valor anterior para calcular o novo, de modo que alterar a entrada muda a saída sem precisar substituir manualmente o resultado."
+      }
+    },
+    {
+      "id": "e-health-input",
+      "title": "Vida com entrada variável",
+      "kind": "implement",
+      "target": "cpp",
+      "concepts": [
+        "intro-program-structure",
+        "intro-integer-variable",
+        "intro-output-flow"
+      ],
+      "prompt": "Leia vida inicial e dano (inteiros pequenos, não negativos). Subtraia dano e imprima o resultado, sem impor limite mínimo ainda. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+      "requirements": [
+        "Use as variáveis lidas, não números fixos.",
+        "Mantenha a leitura de entrada fornecida."
+      ],
+      "starter": "#include <iostream>\nint main() {\n    int hp=0,damage=0;\n    if(!(std::cin>>hp>>damage))return 1;\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}\n",
+      "expectedStdout": "75\n",
+      "testCases": [
+        {
+          "label": "Dano normal",
+          "stdin": "100 25\n",
+          "expectedStdout": "75\n"
+        },
+        {
+          "label": "Sem dano",
+          "stdin": "20 0\n",
+          "expectedStdout": "20\n"
+        },
+        {
+          "label": "Dano superior",
+          "stdin": "5 10\n",
+          "expectedStdout": "-5\n"
+        },
+        {
+          "label": "Outra vida",
+          "stdin": "80 15\n",
+          "expectedStdout": "65\n"
+        }
+      ],
+      "hints": [
+        "O lado direito da atribuição usa o valor atual.",
+        "hp = hp - damage."
+      ],
+      "solution": {
+        "code": "#include <iostream>\nint main() {\n    int hp=0,damage=0;\n    if(!(std::cin>>hp>>damage))return 1;\n    hp=hp-damage;\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}\n",
+        "explanation": "A variável hp recebe o resultado da subtração usando os dois valores recebidos. O exemplo propositalmente não aplica clamping; os resultados negativos ajudam a separar a regra atual de uma política posterior de vida mínima."
       }
     }
   ],

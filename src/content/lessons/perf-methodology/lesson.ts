@@ -58,10 +58,6 @@ export const lesson: Lesson = {
           "text": "Hipótese: reduzir resolução interna diminui tempo de passes dependentes de pixels. Variável independente é o fator que alteramos; métrica é o que medimos, como tempo GPU. Controle cena, câmera, resolução de saída, build, drivers, carga de fundo e política térmica quando possível. Warm-up é período inicial descartado ou analisado separadamente, para reduzir influência de caches e preparação."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -116,7 +112,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em Metodologia de benchmarking.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -146,10 +142,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "perf-methodology-trace"
         }
@@ -167,14 +159,25 @@ export const lesson: Lesson = {
       ]
     },
     {
+      "id": "reporting",
+      "title": "Do microbenchmark ao relatório",
+      "kind": "deep",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Uma regressão é diferença em relação a uma baseline definida, não um único frame lento. Use mesma build, cenário e configurações; rode repetições em ordem A/B alternada quando possível. Relate tempo médio, P50/P95/P99 com convenção, quantidade de frames, duração, dispersão entre execuções e observações de picos. Não compare média de FPS instantâneo com FPS agregado."
+        },
+        {
+          "type": "p",
+          "text": "Se 1000 frames ocupam 20 segundos, FPS agregado é 50. Se mediana é 12 ms mas P99 é 55 ms, a mediana não conta toda a experiência. Atribua picos a eventos no trace antes de concluir que são streaming, shaders ou GC. Registre incerteza e não aceite ganhos menores que variação sem evidência."
+        }
+      ]
+    },
+    {
       "id": "cpp",
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -221,12 +224,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "Na Unreal, use stat unit, Unreal Insights e ferramentas de profiling compatíveis com a build. Documente versão do projeto, configuração, resolução e hardware. Em cena fixa, capture A e B alterando somente uma opção, repita e compare distribuição de frame time e tempos CPU/GPU. Se não houver dados suficientes, relate limitação em vez de prometer ganho."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -459,6 +456,49 @@ export const lesson: Lesson = {
         "code": "#include <iostream>\n\nint main() {\n    int before{20},after{15};\n    std::cout<<100*(before-after)/before<<\"\\n\";\n    return 0;\n}",
         "explanation": "Redução percentual usa baseline como denominador. Dividir pelo novo valor responde outra pergunta e produziria resultado diferente."
       }
+    },
+    {
+      "id": "ex-quantile",
+      "title": "P90 pelo método nearest-rank",
+      "kind": "implement",
+      "target": "cpp",
+      "concepts": [
+        "perf-methodology-c1",
+        "perf-methodology-c2",
+        "perf-methodology-c3"
+      ],
+      "prompt": "Leia dez frame times inteiros positivos fora de ordem. Calcule P90 pelo nearest-rank: índice ceil(0.9*10)-1 = 8 após ordenar. Imprima P90 e máximo. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+      "requirements": [
+        "Ordene primeiro.",
+        "Use índice 8 e 9 em sequência de dez elementos."
+      ],
+      "starter": "#include <iostream>\n#include <array>\n#include <algorithm>\nint main() {\n    std::array<int,10> t{};\n    for(int& x:t)if(!(std::cin>>x))return 1;\n    std::cout<<t[8]<<\" \"<<t[9]<<\"\\n\";\n}\n",
+      "expectedStdout": "9 10\n",
+      "testCases": [
+        {
+          "label": "Desordenado",
+          "stdin": "10 9 8 7 6 5 4 3 2 1\n",
+          "expectedStdout": "9 10\n"
+        },
+        {
+          "label": "Pico",
+          "stdin": "15 16 14 11 12 13 16 14 80 15\n",
+          "expectedStdout": "16 80\n"
+        },
+        {
+          "label": "Empate",
+          "stdin": "8 8 8 8 8 8 8 8 8 8\n",
+          "expectedStdout": "8 8\n"
+        }
+      ],
+      "hints": [
+        "std::sort(begin,end).",
+        "P90 não é necessariamente máximo."
+      ],
+      "solution": {
+        "code": "#include <iostream>\n#include <array>\n#include <algorithm>\nint main() {\n    std::array<int,10> t{};\n    for(int& x:t)if(!(std::cin>>x))return 1;\n    std::sort(t.begin(),t.end());\n    std::cout<<t[8]<<\" \"<<t[9]<<\"\\n\";\n}\n",
+        "explanation": "Nearest-rank é uma convenção de quantil. Ordenar antes é indispensável; o máximo pode ser bem maior que o P90. Isso não substitui amostras suficientes e metodologia para medir caudas reais."
+      }
     }
   ],
   "unrealTasks": [
@@ -581,7 +621,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de Metodologia de benchmarking no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Definir hipótese, cenário e métrica → Aquecer e coletar baseline com condições registradas → Alterar uma variável e repetir A/B → Comparar distribuição, variabilidade e limitações.",
       "items": [
         "Definir hipótese, cenário e métrica",

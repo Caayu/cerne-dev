@@ -59,10 +59,6 @@ export const lesson: Lesson = {
           "text": "Undefined behavior (UB) significa que o padrão não impõe requisitos ao comportamento daquela execução. Um acesso fora dos limites de array, uma indireção de ponteiro nulo e overflow de inteiro com sinal são exemplos quando as condições aplicáveis são violadas. Não use o resultado de executar UB para aprender a semântica. Um programa com UB pode parecer funcionar, falhar ou produzir outro resultado."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -117,7 +113,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em Undefined behavior.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -147,10 +143,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "cpp-undefined-behavior-trace"
         }
@@ -172,10 +164,6 @@ export const lesson: Lesson = {
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -222,12 +210,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "Na Unreal, não presuma que asserts ou check garantem proteção em toda configuração. Consulte regras de build e instrumentação da engine. Teste em projeto descartável com entradas fora do domínio e valide antes de indexar ou acessar objetos; use ferramentas de diagnóstico disponíveis na plataforma."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -460,6 +442,54 @@ export const lesson: Lesson = {
         "code": "#include <iostream>\n\nint read(const int* p){if(p==nullptr){return 0;} return *p;}\n\nint main() {\n    int hp{9};\n    std::cout<<read(nullptr)<<\" \"<<read(&hp)<<\"\\n\";\n    return 0;\n}",
         "explanation": "A verificação precede a indireção e não depende de observar UB. A solução distingue ausência e valor existente para estes dois casos; em API real, zero também pode ser um valor válido, portanto documente a convenção ou modele ausência separadamente."
       }
+    },
+    {
+      "id": "ex-index-boundaries",
+      "title": "Acesso validado em quatro fronteiras",
+      "kind": "implement",
+      "target": "cpp",
+      "concepts": [
+        "cpp-undefined-behavior-c1",
+        "cpp-undefined-behavior-c2",
+        "cpp-undefined-behavior-c3"
+      ],
+      "prompt": "Leia índice de um array de três inteiros 10,20,30. Imprima o elemento ou INVALID. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+      "requirements": [
+        "Valide índice negativo e >=3.",
+        "Nunca faça acesso antes da checagem."
+      ],
+      "starter": "#include <iostream>\nint main() {\n    int a[3]{10,20,30},index{};\n    if(!(std::cin>>index))return 1;\n    (void)a;\n    std::cout<<\"INVALID\\n\";\n}\n",
+      "expectedStdout": "10\n",
+      "testCases": [
+        {
+          "label": "Primeiro",
+          "stdin": "0\n",
+          "expectedStdout": "10\n"
+        },
+        {
+          "label": "Último",
+          "stdin": "2\n",
+          "expectedStdout": "30\n"
+        },
+        {
+          "label": "Negativo",
+          "stdin": "-1\n",
+          "expectedStdout": "INVALID\n"
+        },
+        {
+          "label": "Acima",
+          "stdin": "3\n",
+          "expectedStdout": "INVALID\n"
+        }
+      ],
+      "hints": [
+        "Condição válida: index>=0 && index<3.",
+        "Use else para saída de falha."
+      ],
+      "solution": {
+        "code": "#include <iostream>\nint main() {\n    int a[3]{10,20,30},index{};\n    if(!(std::cin>>index))return 1;\n    if(index>=0&&index<3)std::cout<<a[index]<<\"\\n\";\n    else std::cout<<\"INVALID\\n\";\n}\n",
+        "explanation": "O acesso ocorre somente depois das duas comparações. Testar apenas último índice válido não verifica ambos os limites. O starter é seguro mas rejeita todos os casos; a solução implementa a política correta."
+      }
     }
   ],
   "unrealTasks": [
@@ -582,7 +612,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de Undefined behavior no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Identificar a operação e sua pré-condição → Construir teste de entrada limite sem executar acesso inválido → Corrigir validação antes da operação → Rodar testes e ferramentas de diagnóstico.",
       "items": [
         "Identificar a operação e sua pré-condição",

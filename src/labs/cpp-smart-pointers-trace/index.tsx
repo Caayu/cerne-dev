@@ -1,3 +1,4 @@
 import { GuidedTrace } from "../cerne-content-kit/GuidedTrace";
 import { cases } from "./sim";
-export default function Lab() { return <GuidedTrace cases={cases} />; }
+import { InteractiveUpgrade } from "./InteractiveUpgrade";
+export default function Lab() { return <div className="space-y-5"><GuidedTrace cases={cases} /><InteractiveUpgrade /></div>; }

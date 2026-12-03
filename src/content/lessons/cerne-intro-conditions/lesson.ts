@@ -58,10 +58,6 @@ export const lesson: Lesson = {
           "text": "Uma condição é uma expressão usada para escolher o próximo caminho. == compara; = atribui. >, <, >= e <= comparam ordem; != testa diferença. O resultado lógico é true ou false. if avalia a condição e executa seu corpo quando verdadeiro; else executa o caminho alternativo."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -116,7 +112,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em Condições e comparações: decidir sem ambiguidades.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -146,10 +142,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "cerne-intro-conditions-trace"
         }
@@ -171,10 +163,6 @@ export const lesson: Lesson = {
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -221,12 +209,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "O nó Branch de Blueprint escolhe True ou False a partir de um bool. AND e OR visuais expressam regras lógicas, mas não assuma que os nós pure do Blueprint implementem o curto-circuito de C++: organize explicitamente a execução quando depender de não avaliar outra operação."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -581,7 +563,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de Condições e comparações: decidir sem ambiguidades no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Avaliar a condição → Selecionar o ramo verdadeiro ou falso → Executar somente as instruções do ramo selecionado.",
       "items": [
         "Avaliar a condição",

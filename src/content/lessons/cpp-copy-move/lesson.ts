@@ -59,10 +59,6 @@ export const lesson: Lesson = {
           "text": "Um construtor de cópia cria novo objeto a partir de outro; a semântica depende do tipo. Com std::vector de valores, copiar cria uma sequência independente. Alterar um elemento da cópia não altera o original. Um construtor de movimento pode adquirir recursos do objeto de origem em vez de copiá-los, se o tipo foi projetado para isso. Nos exemplos, #include <vector> disponibiliza std::vector<int>, uma sequência de inteiros com tamanho variável. <int> informa o tipo de elemento; as chaves {10,20} inicializam dois elementos e [0] acessa o primeiro. Não precisamos implementar nem conhecer toda a biblioteca de containers nesta aula."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -117,7 +113,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em Copy e move semantics.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -147,10 +143,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "cpp-copy-move-trace"
         }
@@ -168,14 +160,29 @@ export const lesson: Lesson = {
       ]
     },
     {
+      "id": "operations",
+      "title": "As cinco operações e uma alternativa mais segura",
+      "kind": "deep",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Regra de cinco: quando um tipo possui recurso manual e precisa de comportamento especial, revise destrutor, construtor de cópia, atribuição de cópia, construtor de movimento e atribuição de movimento. `T(const T&)` constrói novo T por cópia; `T& operator=(const T&)` altera T existente. `T(T&&)` constrói a partir de origem elegível; `T& operator=(T&&)` altera destino existente. O `&&` em um tipo de parâmetro é referência rvalue; a aula de categorias explica por que a expressão nomeada do parâmetro é lvalue."
+        },
+        {
+          "type": "p",
+          "text": "A regra de zero evita escrever essas funções quando os membros já implementam semântica correta. Um `struct Inventory{std::vector<int> items;};` normalmente usa cópia e movimento gerados de acordo com membros. Um tipo de posse exclusiva pode explicitamente apagar cópia e definir movimento. Não implemente destrutor só para imprimir logs em tipo de produção: declarar destrutor pode afetar geração implícita das operações de movimento."
+        },
+        {
+          "type": "p",
+          "text": "Um movimento manual precisa deixar origem em estado válido segundo seu contrato e tratar atribuição sobre destino já ocupado, inclusive autoatribuição quando relevante. Para ver custo, instrumente construtores em tipo de diagnóstico e compare contadores; otimizações e copy elision mudam eventos. Não deduza custo em bytes do número de `std::move`."
+        }
+      ]
+    },
+    {
       "id": "cpp",
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -211,6 +218,16 @@ export const lesson: Lesson = {
           "context": "output",
           "title": "Saída esperada",
           "code": "9 7"
+        },
+        {
+          "type": "code",
+          "context": "cpp-standard",
+          "title": "Regra de zero em inventário",
+          "code": "#include <iostream>\n#include <vector>\n#include <utility>\nstruct Inventory {\n    std::vector<int> items;\n};\nint main() {\n    Inventory a{{2,4}};\n    Inventory b=a;\n    b.items[0]=9;\n    Inventory c=std::move(b);\n    std::cout<<a.items[0]<<\" \"<<c.items[0]<<\"\\n\";\n}\n"
+        },
+        {
+          "type": "p",
+          "text": "Saída 2 9. O vector gerencia sua memória; cópia de a é independente, movimento de b não exige implementar cinco operações manualmente. Não consulte conteúdo antigo de b sem restabelecer contrato."
         }
       ]
     },
@@ -222,12 +239,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "Em C++ da Unreal, containers e tipos próprios possuem operações de cópia e movimento; MoveTemp é uma ferramenta da engine com contrato próprio, não deve ser tratada como sinônimo universal de transferência. Leia a implementação e documentação da versão antes de substituir std::move em código padrão."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -460,6 +471,49 @@ export const lesson: Lesson = {
         "code": "#include <iostream>\n#include <vector>\n#include <utility>\n\nint main() {\n    std::vector<int> a{7};\n    std::vector<int> b=std::move(a);\n    a={9};\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
         "explanation": "Após move, a continua válido para operações permitidas. A atribuição de nova lista estabelece tamanho e conteúdo conhecidos antes de indexar."
       }
+    },
+    {
+      "id": "ex-copy-inventory",
+      "title": "Copiar sem compartilhar estado",
+      "kind": "implement",
+      "target": "cpp",
+      "concepts": [
+        "cpp-copy-move-c1",
+        "cpp-copy-move-c2",
+        "cpp-copy-move-c3"
+      ],
+      "prompt": "Leia dois valores de inventário e um novo valor. Copie a estrutura, altere apenas primeiro elemento da cópia, imprima o primeiro original e o primeiro da cópia. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+      "requirements": [
+        "Use semântica de valor com std::vector.",
+        "Não transforme a cópia em referência."
+      ],
+      "starter": "#include <iostream>\n#include <vector>\nstruct Inventory {\n    std::vector<int> items;\n};\nint main() {\n    int a0{},a1{},v{};\n    if(!(std::cin>>a0>>a1>>v))return 1;\n    Inventory a{{a0,a1}};\n    Inventory& b=a;\n    b.items[0]=v;\n    std::cout<<a.items[0]<<\" \"<<b.items[0]<<\"\\n\";\n}\n",
+      "expectedStdout": "1 9\n",
+      "testCases": [
+        {
+          "label": "Alteração",
+          "stdin": "1 2 9\n",
+          "expectedStdout": "1 9\n"
+        },
+        {
+          "label": "Negativo",
+          "stdin": "-4 2 0\n",
+          "expectedStdout": "-4 0\n"
+        },
+        {
+          "label": "Mesmo",
+          "stdin": "3 1 3\n",
+          "expectedStdout": "3 3\n"
+        }
+      ],
+      "hints": [
+        "Atribuição `Inventory b=a` copia os membros.",
+        "`Inventory& b=a` seria outro nome para o mesmo objeto."
+      ],
+      "solution": {
+        "code": "#include <iostream>\n#include <vector>\nstruct Inventory {\n    std::vector<int> items;\n};\nint main() {\n    int a0{},a1{},v{};\n    if(!(std::cin>>a0>>a1>>v))return 1;\n    Inventory a{{a0,a1}};\n    Inventory b=a;\n    b.items[0]=v;\n    std::cout<<a.items[0]<<\" \"<<b.items[0]<<\"\\n\";\n}\n",
+        "explanation": "A composição permite usar as operações geradas e preservar semântica de valor. O caso de valores iguais isoladamente não detectaria aliasing; os outros casos mostram a diferença."
+      }
     }
   ],
   "unrealTasks": [
@@ -582,7 +636,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de Copy e move semantics no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Identificar se o chamador quer copiar ou transferir → Selecionar operação conforme o contrato do tipo → Observar o estado conhecido do destino → Reinicializar a origem antes de depender de conteúdo.",
       "items": [
         "Identificar se o chamador quer copiar ou transferir",

@@ -1,5 +1,15 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { LabMeta } from './types';
+import { meta as cerneModernLab0 } from './cpp-templates-lab/meta';
+import { meta as cerneModernLab1 } from './cpp-lambdas-callables-lab/meta';
+import { meta as cerneModernLab2 } from './cpp-value-categories-lab/meta';
+import { meta as cerneModernLab3 } from './cpp-error-handling-lab/meta';
+import { meta as cerneModernLab4 } from './cpp-generic-design-lab/meta';
+import { meta as cerneModernLab5 } from './cpp-metaprogramming-lab/meta';
+import { meta as cerneModernLab6 } from './cpp-memory-layout-lab/meta';
+import { meta as cerneModernLab7 } from './cpp-allocators-lab/meta';
+import { meta as cerneModernLab8 } from './cpp-data-oriented-lab/meta';
+import { meta as cerneModernLab9 } from './cpp-concurrency-lab/meta';
 import { meta as cernePackLab0 } from './cerne-intro-types-trace/meta';
 import { meta as cernePackLab1 } from './cerne-intro-conditions-trace/meta';
 import { meta as cernePackLab2 } from './cerne-intro-loops-trace/meta';
@@ -42,6 +52,16 @@ export interface RegisteredLab extends LabMeta {
  *   3. referencie-o em uma aula com { type: 'lab', labId: '<id>' }.
  */
 export const labs: RegisteredLab[] = [
+  { ...cerneModernLab0, Component: lazy(() => import('./cpp-templates-lab')) },
+  { ...cerneModernLab1, Component: lazy(() => import('./cpp-lambdas-callables-lab')) },
+  { ...cerneModernLab2, Component: lazy(() => import('./cpp-value-categories-lab')) },
+  { ...cerneModernLab3, Component: lazy(() => import('./cpp-error-handling-lab')) },
+  { ...cerneModernLab4, Component: lazy(() => import('./cpp-generic-design-lab')) },
+  { ...cerneModernLab5, Component: lazy(() => import('./cpp-metaprogramming-lab')) },
+  { ...cerneModernLab6, Component: lazy(() => import('./cpp-memory-layout-lab')) },
+  { ...cerneModernLab7, Component: lazy(() => import('./cpp-allocators-lab')) },
+  { ...cerneModernLab8, Component: lazy(() => import('./cpp-data-oriented-lab')) },
+  { ...cerneModernLab9, Component: lazy(() => import('./cpp-concurrency-lab')) },
   { ...cernePackLab0, Component: lazy(() => import('./cerne-intro-types-trace')) },
   { ...cernePackLab1, Component: lazy(() => import('./cerne-intro-conditions-trace')) },
   { ...cernePackLab2, Component: lazy(() => import('./cerne-intro-loops-trace')) },

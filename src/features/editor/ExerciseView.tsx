@@ -8,7 +8,8 @@ import { CodeBlock, CopyButton } from '@/ui/code/CodeBlock';
 import { Badge, Button } from '@/ui/primitives';
 import { RichText } from '@/ui/RichText';
 import { CodeEditor, DiffView } from './CodeEditor';
-import { compileAndRun, explorerUrl, sameOutput, type RunResult } from './compilerExplorer';
+import { explorerUrl, type RunResult } from './compilerExplorer';
+import { runExerciseCases, allCasesPassed, type ExerciseCaseRun } from './exerciseCases';
 
 const KIND: Record<ExerciseKind, string> = {
   implement: 'Implementar',
@@ -22,7 +23,7 @@ const KIND: Record<ExerciseKind, string> = {
 type RunState =
   | { status: 'idle' }
   | { status: 'running' }
-  | { status: 'done'; result: RunResult; source: string }
+  | { status: 'done'; result: RunResult; source: string; cases: ExerciseCaseRun[]; selected: ExerciseCaseRun }
   | { status: 'failed'; message: string };
 
 /** Linhas citadas pelo compilador em mensagens `<source>:LINHA:COLUNA: error|warning`. */
@@ -59,9 +60,12 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
     abort.current = controller;
     setRun({ status: 'running' });
     try {
-      const result = await compileAndRun(code, '', controller.signal);
-      setRun({ status: 'done', result, source: code });
-      const ok = result.built && result.executed && exercise.expectedStdout !== undefined && sameOutput(result.stdout, exercise.expectedStdout);
+      const cases = await runExerciseCases(exercise, code, controller.signal);
+      if (controller.signal.aborted) return;
+      const selected = cases.find((c) => !c.passed) ?? cases[0];
+      if (!selected) throw new Error('Nenhum caso foi executado');
+      setRun({ status: 'done', result: selected.result, source: code, cases, selected });
+      const ok = allCasesPassed(exercise, cases);
       recordExercise(lessonId, exercise.id, { status: ok ? 'verified' : 'attempted' });
     } catch (err) {
       if (controller.signal.aborted) return;
@@ -70,7 +74,8 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
     }
   };
 
-  const outputMatches = run.status === 'done' && run.result.built && run.result.executed && exercise.expectedStdout !== undefined && sameOutput(run.result.stdout, exercise.expectedStdout);
+  const outputMatches = run.status === 'done' && allCasesPassed(exercise, run.cases);
+  const selectedExpected = run.status === 'done' ? run.selected.test.expectedStdout : exercise.expectedStdout;
 
   return (
     <article className="overflow-hidden rounded-lg border border-line bg-panel" aria-labelledby={`${id}-title`}>
@@ -106,8 +111,8 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
         </ul>
         {exercise.expectedStdout !== undefined ? (
           <div className="mt-3 max-w-md">
-            <p className="label mb-1">Saída esperada</p>
-            <pre className="overflow-x-auto rounded-sm border border-line bg-canvas px-3 py-2 font-mono text-[0.8rem] text-muted">{exercise.expectedStdout}</pre>
+            <p className="label mb-1">{exercise.testCases?.length ? `Casos públicos (${exercise.testCases.length})` : 'Saída esperada'}</p>
+            {exercise.testCases?.length ? <div className="space-y-2">{exercise.testCases.map(c => <div key={c.label} className="rounded border border-line p-2 text-sm"><p>{c.label}</p><pre className="overflow-x-auto whitespace-pre-wrap font-mono text-xs">{`Entrada: ${c.stdin.trim() || '(vazia)'}\nSaída: ${c.expectedStdout.trim()}`}</pre></div>)}</div> : <pre className="overflow-x-auto rounded-sm border border-line bg-canvas px-3 py-2 font-mono text-[0.8rem] text-muted">{exercise.expectedStdout}</pre>}
           </div>
         ) : null}
       </header>
@@ -210,16 +215,17 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
               <p className="text-[0.92rem] font-medium text-danger">Compilou, mas a execução excedeu o limite de tempo do sandbox.</p>
             ) : outputMatches ? (
               <p className="flex items-center gap-1.5 text-[0.92rem] font-medium text-ok">
-                <Check size={15} aria-hidden /> Compilou, executou e a saída confere com a esperada.
+                <Check size={15} aria-hidden /> Compilou sem warnings e todos os casos executados terminaram com saída e código de retorno esperados.
               </p>
             ) : exercise.expectedStdout !== undefined ? (
               <p className="flex items-center gap-1.5 text-[0.92rem] font-medium text-warn">
-                <TriangleAlert size={15} aria-hidden /> Compilou e executou, mas a saída difere da esperada.
+                <TriangleAlert size={15} aria-hidden /> A verificação não passou em todos os critérios: confira a saída, warnings, código de retorno e os casos abaixo.
               </p>
             ) : (
               <p className="text-[0.92rem] font-medium text-fg">Compilou e executou.</p>
             )}
 
+            {exercise.testCases?.length ? <div className="space-y-2" aria-label="Casos de teste"><p className="text-sm font-medium">{run.cases.filter(c => c.passed).length}/{exercise.testCases.length} casos aprovados</p>{run.cases.map(c => <div key={c.test.label} className="rounded border border-line p-2 text-sm"><p className={c.passed ? 'text-ok' : 'text-warn'}>{c.test.label} — {c.passed ? 'Aprovado' : 'Não aprovado'}</p><pre className="whitespace-pre-wrap break-words font-mono text-xs">{`Entrada: ${c.test.stdin.trim() || '(vazia)'}\nEsperado: ${c.test.expectedStdout.trim()}\nObtido: ${c.result.stdout.trim() || '(vazia)'}`}</pre></div>)}{run.cases.length < exercise.testCases.length ? <p className="text-sm text-muted">Casos restantes não executados porque o build falhou.</p> : null}</div> : null}
             {run.result.buildOutput ? (
               <div>
                 <p className="label mb-1">{run.result.built ? 'Warnings do compilador' : 'Saída do compilador / linker'}</p>
@@ -238,7 +244,7 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
                 {exercise.expectedStdout !== undefined && !outputMatches ? (
                   <div>
                     <p className="label mb-1">Saída esperada</p>
-                    <pre className="max-h-56 min-h-9 overflow-auto rounded-sm border border-line bg-canvas px-3 py-2 font-mono text-[0.8rem] whitespace-pre-wrap text-muted">{exercise.expectedStdout}</pre>
+                    <pre className="max-h-56 min-h-9 overflow-auto rounded-sm border border-line bg-canvas px-3 py-2 font-mono text-[0.8rem] whitespace-pre-wrap text-muted">{selectedExpected}</pre>
                   </div>
                 ) : null}
                 {run.result.stderr ? (
@@ -256,7 +262,7 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
 
       {run.status === 'failed' ? (
         <div className="border-t border-line bg-warn-soft px-5 py-3 text-[0.88rem] text-fg" role="alert">
-          <p className="font-medium text-warn">Nada foi compilado.</p>
+          <p className="font-medium text-warn">Verificação não concluída.</p>
           <p className="mt-0.5 text-muted">
             Não foi possível falar com o Compiler Explorer ({run.message}). Sem rede ou com o serviço fora do ar, o exercício só pode ser autoavaliado — ou compilado na sua máquina.
           </p>

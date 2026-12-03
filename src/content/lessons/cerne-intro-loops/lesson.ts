@@ -58,10 +58,6 @@ export const lesson: Lesson = {
           "text": "for (int i = 0; i < 5; ++i) repete o corpo com i igual a 0, 1, 2, 3 e 4. A primeira parte inicializa uma vez; a condição é testada antes de cada iteração; ++i incrementa o contador ao final de cada iteração. while testa uma condição antes de cada execução. ++i incrementa i antes de produzir o valor da expressão; como descartamos esse resultado no for, aqui basta pensar em i=i+1. --i decrementa. xp += 10 equivale a somar dez e guardar o resultado em xp neste caso simples."
         },
         {
-          "type": "p",
-          "text": "Os termos abaixo serão usados ao longo da aula; leia cada definição antes de continuar."
-        },
-        {
           "type": "table",
           "head": [
             "Termo (inglês)",
@@ -116,7 +112,7 @@ export const lesson: Lesson = {
         {
           "type": "figure",
           "render": LessonFigure,
-          "caption": "Rastreamento visual do primeiro caso, destacando os estados importantes em sua ordem.",
+          "caption": "Rastreamento de estados do caso apresentado em Laços, contadores e limites.",
           "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
           "wide": true
         },
@@ -146,10 +142,6 @@ export const lesson: Lesson = {
       "kind": "lab",
       "blocks": [
         {
-          "type": "p",
-          "text": "Escolha um caso. Antes de avançar cada passo, escreva o estado que espera observar. Compare sua previsão com o rastreamento e, ao final, execute o código de verdade pelo toolchain."
-        },
-        {
           "type": "lab",
           "labId": "cerne-intro-loops-trace"
         }
@@ -171,10 +163,6 @@ export const lesson: Lesson = {
       "title": "Experimentos em C++ padrão",
       "kind": "cpp",
       "blocks": [
-        {
-          "type": "p",
-          "text": "Leia os dois exemplos seguintes e preveja suas saídas antes de conferir. Os exemplos são completos para console e usam apenas os recursos apresentados ou explicitamente contextualizados."
-        },
         {
           "type": "code",
           "context": "cpp-standard",
@@ -221,12 +209,6 @@ export const lesson: Lesson = {
         {
           "type": "p",
           "text": "Compare o nó For Loop do Blueprint com o for de C++: confira a inclusão do último índice no nó da versão instalada. Para cinco repetições partindo de zero, use índices 0 a 4. Não confunda o limite exclusivo de i < 5 com um parâmetro de último índice."
-        },
-        {
-          "type": "callout",
-          "tone": "simplification",
-          "title": "Limite da comparação",
-          "text": "O exemplo C++ de console ensina o mecanismo da linguagem ou o modelo computacional. O comportamento específico do editor e da engine deve ser observado na instalação local; não é simulado como se fosse a Unreal."
         }
       ]
     }
@@ -581,7 +563,7 @@ export const lesson: Lesson = {
       ],
       "skill": "explain",
       "kind": "order",
-      "prompt": "Ordene os passos do procedimento ensinado nesta aula.",
+      "prompt": "Organize os passos para aplicar o mecanismo de Laços, contadores e limites no caso estudado.",
       "explanation": "A sequência respeita as dependências entre as operações: Inicializar o contador → Testar a condição → Executar o corpo se verdadeiro → Atualizar o contador e testar novamente.",
       "items": [
         "Inicializar o contador",

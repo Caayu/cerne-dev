@@ -199,3 +199,12 @@ laboratórios respondendo, persistência após recarregar.
 - Antecipações explícitas são opcionais e não podem ser exigidas na avaliação antes do pré-requisito.
 - Aumente a dificuldade pela profundidade do raciocínio, não pelo número de termos novos simultâneos.
 - Toda aula nova precisa respeitar os contratos do schema e os testes existentes; não reduza critérios para aprovar conteúdo.
+
+
+## Contrato Cerne — revisão 02 e verificação por casos
+
+- Ao produzir exercício com entrada variável, declare testCases (stdin, expectedStdout, label), com casos de fronteira e pelo menos duas entradas distintas. expectedStdout continua refletindo o primeiro caso.
+- Verificação exige compilação sem warnings, execução completa, exitCode zero e todas as saídas. Casos públicos não impedem fraude deliberada nem provam a implementação: revisão e defesa continuam obrigatórias.
+- Preserve IDs de conteúdo existente, acrescente novos exercícios quando ampliar objetivos e evite invalidar rascunhos.
+- Laboratórios devem ter parâmetros significativos e modelos puros testados quando o assunto permite; rastreamento fixo é aceitável apenas quando explica algo que não pede variação. Não apresente modelos como hardware ou engine reais.
+- Revisão 02: 10 aulas Modern C++ produzidas, cinco ainda planejadas (job systems, SIMD, Assembly, otimizações de compilador, design de APIs). Não marque as cinco como disponíveis sem conteúdo.

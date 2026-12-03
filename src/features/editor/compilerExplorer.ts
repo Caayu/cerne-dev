@@ -10,7 +10,7 @@
  */
 
 const API = 'https://godbolt.org/api';
-export const COMPILER_FLAGS = '-std=c++20 -O1 -Wall -Wextra -fdiagnostics-color=never';
+export const COMPILER_FLAGS = '-std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never';
 
 export interface CompilerInfo {
   id: string;
@@ -141,8 +141,8 @@ export function explorerUrl(source: string, compilerId = 'g142'): string {
         id: 1,
         language: 'c++',
         source,
-        compilers: [{ id: compilerId, options: '-std=c++20 -O1 -Wall -Wextra' }],
-        executors: [{ compiler: { id: compilerId, options: '-std=c++20 -O1 -Wall -Wextra' } }],
+        compilers: [{ id: compilerId, options: '-std=c++20 -O1 -Wall -Wextra -pthread' }],
+        executors: [{ compiler: { id: compilerId, options: '-std=c++20 -O1 -Wall -Wextra -pthread' } }],
       },
     ],
   };
