@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import type { CodeExercise } from '@/content/schema';
-import type { ExecutionReport } from '@/runtime/contract';
+import type { ExecutionReport, SandboxInfo } from '@/runtime/contract';
+import { MODALITY_LABEL, modalityOf } from '@/runtime/labels';
 import { fileStem } from '@/runtime/manifest';
 import { readReport } from '@/runtime/report';
 import { InvalidDocument } from '@/runtime/validate';
 import { CopyButton } from '@/ui/code/CodeBlock';
-import { Button } from '@/ui/primitives';
+import { Badge, Button, Segmented } from '@/ui/primitives';
 import { ExecutionResult } from './ExecutionResult';
 import { exerciseManifest, exerciseSubject, matchReport, type ReportMatch } from './exerciseRequest';
 import { useLatestRun } from './latestRun';
@@ -26,17 +27,36 @@ interface PanelProps {
 
 const MAX_ISSUES = 6;
 
+type Mode = 'sandbox' | 'native';
+
+const MODES: { value: Mode; label: string; title: string }[] = [
+  { value: 'sandbox', label: 'Cerne Sandbox · container', title: 'Compila e executa em um container Docker local restrito' },
+  { value: 'native', label: 'Cerne Native · sem isolamento', title: 'Compila e executa na sua máquina, com as suas permissões' },
+];
+
+const PREPARE = ['node cli/cerne.mjs sandbox build', 'node cli/cerne.mjs sandbox doctor'];
+
+function Command({ text, label }: { text: string; label: string }) {
+  return (
+    <div className="flex items-start gap-2 rounded-sm border border-line bg-canvas px-3 py-2">
+      <code className="min-w-0 flex-1 font-mono text-[0.78rem] break-all text-fg/90">{text}</code>
+      <CopyButton text={text} label={label} />
+    </div>
+  );
+}
+
 /** Exporta o exercício para o CLI e importa o relatório. O navegador não executa nada na máquina. */
 export function LocalRuntimePanel({ id, lessonId, exercise, code, onReport }: PanelProps) {
   const input = useRef<HTMLInputElement>(null);
   const importing = useLatestRun();
   const [exported, setExported] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
+  const [mode, setMode] = useState<Mode>('sandbox');
 
   const subject = exerciseSubject(lessonId, exercise);
   const fileName = `${fileStem(subject.id)}.cerne.json`;
   const reportName = `${fileStem(subject.id)}.cerne-report.json`;
-  const command = `node cli/cerne.mjs run "$HOME\\Downloads\\${fileName}" --trust-host-code`;
+  const command = `node cli/cerne.mjs run "$HOME\\Downloads\\${fileName}" ${mode === 'sandbox' ? '--sandbox' : '--trust-host-code'}`;
 
   const download = () => {
     const manifest = exerciseManifest(lessonId, exercise, code);
@@ -71,10 +91,40 @@ export function LocalRuntimePanel({ id, lessonId, exercise, code, onReport }: Pa
 
   return (
     <section id={id} className="space-y-3 border-b border-line px-5 py-4 text-[0.88rem]" aria-label="Execução local com o Cerne Runtime">
-      <p className="max-w-[46rem] text-muted">
-        O Cerne Runtime compila com o MSVC, Clang ou GCC já instalado na sua máquina e executa todos os casos. O programa roda <strong className="font-medium text-warn">sem isolamento, com as suas permissões</strong>: use só com código que você
-        escreveu ou leu por inteiro. Para código de terceiros, use o Compiler Explorer.
-      </p>
+      <ul className="grid max-w-[52rem] gap-x-6 gap-y-1 text-[0.82rem] text-muted md:grid-cols-3" aria-label="Modalidades de execução">
+        <li>
+          <span className="label mr-1.5 text-info">{MODALITY_LABEL['compiler-explorer']}</span>remoto: o botão “Compilar e executar” envia o código ao serviço.
+        </li>
+        <li>
+          <span className="label mr-1.5 text-teal">{MODALITY_LABEL['cerne-sandbox']}</span>local, em container Docker restrito.
+        </li>
+        <li>
+          <span className="label mr-1.5 text-warn">{MODALITY_LABEL['cerne-native']}</span>local, sem isolamento: só código seu.
+        </li>
+      </ul>
+      <Segmented label="Modalidade de execução local" options={MODES} value={mode} onChange={setMode} />
+      {mode === 'sandbox' ? (
+        <div className="max-w-[46rem] space-y-1.5 text-muted">
+          <p>
+            Compila <strong className="font-medium text-fg">e</strong> executa dentro de um container Docker local: sem rede, sem root nem capabilities, sistema de arquivos raiz somente leitura, filtro seccomp, limites de CPU, memória e processos, e nenhum arquivo ou
+            pasta seu montado. Se alguma dessas proteções não puder ser aplicada, a execução é recusada — nunca há reserva nativa.
+          </p>
+          <p className="text-2xs text-faint">
+            Container reduz o risco, mas não é uma garantia absoluta contra código malicioso (ele compartilha o kernel do host). Exige o Docker Desktop (Windows, containers Linux) e a imagem preparada, uma vez:
+          </p>
+          {PREPARE.map((c) => (
+            <Command key={c} text={c} label={`Copiar: ${c}`} />
+          ))}
+          <p className="text-2xs text-faint">
+            <span className="font-mono">sandbox build</span> baixa a imagem-base e os pacotes (único passo que usa a rede); <span className="font-mono">sandbox doctor</span> confere o Docker e o isolamento de verdade.
+          </p>
+        </div>
+      ) : (
+        <p className="max-w-[46rem] text-muted">
+          O Cerne Native compila com o MSVC, Clang ou GCC já instalado na sua máquina e executa todos os casos. O programa roda <strong className="font-medium text-warn">sem isolamento, com as suas permissões</strong>: use só com código que você escreveu ou leu
+          por inteiro. Para código de terceiros, use o Cerne Sandbox ou o Compiler Explorer.
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={download}>
           <Download size={13} aria-hidden /> Exportar exercício
@@ -102,13 +152,10 @@ export function LocalRuntimePanel({ id, lessonId, exercise, code, onReport }: Pa
       </div>
       <div>
         <p className="mb-1 text-muted">Na pasta do projeto, no PowerShell (ajuste o caminho se o navegador salvou em outro lugar):</p>
-        <div className="flex items-start gap-2 rounded-sm border border-line bg-canvas px-3 py-2">
-          <code className="min-w-0 flex-1 font-mono text-[0.78rem] break-all text-fg/90">{command}</code>
-          <CopyButton text={command} label="Copiar o comando" />
-        </div>
+        <Command text={command} label="Copiar o comando" />
         <p className="mt-1 text-2xs text-faint">
-          O relatório é gravado na pasta do projeto como <span className="font-mono">{reportName}</span>. Acrescente <span className="font-mono">--sanitize address</span> para instrumentar com AddressSanitizer ou{' '}
-          <span className="font-mono">--assembly</span> para gravar o Assembly.
+          O relatório é gravado na pasta do projeto como <span className="font-mono">{reportName}</span>. Acrescente <span className="font-mono">--sanitize address</span> (ou <span className="font-mono">undefined</span>) para instrumentar com sanitizers,{' '}
+          <span className="font-mono">--assembly</span> para gravar o Assembly{mode === 'sandbox' ? <> ou <span className="font-mono">--toolchain clang</span> para usar o Clang em vez do GCC</> : null}.
         </p>
       </div>
       {problems.length ? (
@@ -132,8 +179,44 @@ interface ResultProps {
   onClose: () => void;
 }
 
+const mib = (n: number) => `${Math.round(n / 1024 / 1024)} MiB`;
+
+/** O que o relatório declara sobre o ambiente de isolamento. Declaração do arquivo importado, não verificação da plataforma. */
+function SandboxDetails({ info, build }: { info: SandboxInfo; build: ExecutionReport['flags'] }) {
+  const rows: [string, string][] = [
+    ['Engine', info.engine],
+    ['Imagem', `${info.image.reference} · ${info.image.id}`],
+    ['Contexto da imagem', `sha256 ${info.image.contextHash}`],
+    ['Seccomp', `${info.seccomp.profile} · sha256 ${info.seccomp.sha256}`],
+    ['Usuário', info.user],
+    ['Build', `${info.build.cpus} CPU · ${mib(info.build.memoryBytes)} · ${info.build.pids} processos · ${mib(info.build.tmpfsBytes)} de tmpfs`],
+    ['Cada caso', `${info.run.cpus} CPU · ${mib(info.run.memoryBytes)} · ${info.run.pids} processos · ${mib(info.run.tmpfsBytes)} de tmpfs`],
+    ['Lido de dentro do container', `uid ${info.observed.uid} · capabilities ${info.observed.capEff} · no-new-privileges ${info.observed.noNewPrivs ? 'ativo' : 'inativo'} · seccomp modo ${info.observed.seccompMode} · interfaces de rede além de lo: ${info.observed.foreignInterfaces}`],
+    ['Execução', info.runId],
+    ['Flags do compilador', [...build.compile, ...(build.link.length ? ['| link:', ...build.link] : [])].join(' ')],
+  ];
+  return (
+    <details className="rounded-sm border border-line bg-canvas px-3 py-2" open>
+      <summary className="cursor-pointer text-[0.86rem] font-medium text-fg">Ambiente de execução</summary>
+      <dl className="mt-2 grid gap-x-4 gap-y-1 text-[0.8rem] md:grid-cols-[11rem_1fr]">
+        {rows.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-faint">{k}</dt>
+            <dd className="font-mono break-all text-fg/90">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-2 text-2xs text-faint">
+        Declarações do arquivo importado: a plataforma confere que são coerentes entre si, mas não as autentica. Container não é garantia absoluta de isolamento.
+      </p>
+    </details>
+  );
+}
+
 export function LocalReportResult({ exercise, local, match, onClose }: ResultProps) {
   const { report, fileName } = local;
+  const modality = modalityOf(report);
+  const sandboxed = modality === 'cerne-sandbox';
   return (
     <section className="border-t border-line" aria-label="Relatório local importado">
       <ExecutionResult
@@ -141,16 +224,21 @@ export function LocalReportResult({ exercise, local, match, onClose }: ResultPro
         listCases={Boolean(exercise.testCases?.length) || report.cases.length > 1}
         provenance={
           <>
-            <span className="label text-warn">Relatório local importado</span>
+            <span className={`label ${sandboxed ? 'text-teal' : 'text-warn'}`}>Relatório local importado</span>
+            <Badge tone={sandboxed ? 'teal' : 'warn'}>{MODALITY_LABEL[modality]}</Badge>
             <span className="font-mono">{fileName}</span>
-            <span>Cerne Runtime{report.platform ? ` · ${report.platform}` : ''} · sem isolamento</span>
+            <span>
+              {report.platform ? `${report.platform} · ` : ''}
+              {sandboxed ? 'container Docker restrito' : 'sem isolamento'}
+            </span>
             <time dateTime={report.producedAt}>{new Date(report.producedAt).toLocaleString('pt-BR')}</time>
             {match?.sameSource === false ? <span className="text-warn">executou um código diferente do que está no editor</span> : null}
             {match?.sameSource === null ? <span className="text-warn">não foi possível conferir se o código é o do editor</span> : null}
           </>
         }
         footer={
-          <div className="space-y-1.5 text-[0.84rem] text-muted">
+          <div className="space-y-2 text-[0.84rem] text-muted">
+            {report.sandbox ? <SandboxDetails info={report.sandbox} build={report.flags} /> : null}
             {match?.missingCases.length ? <p className="text-warn">Casos públicos do exercício ausentes ou alterados neste relatório: {match.missingCases.join('; ')}.</p> : null}
             {report.artifacts.length ? <p>Assembly gravado ao lado do relatório: {report.artifacts.map((a) => `${a.source} → ${a.file}`).join(', ')}.</p> : null}
             <p>

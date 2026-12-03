@@ -84,6 +84,8 @@ export const CEILING = {
   totalRunMs: 300_000,
   outputBytes: 65_536,
   artifactBytes: 8 * 1024 * 1024,
+  /** Binário que o Cerne Sandbox extrai do container de build. */
+  binaryBytes: 64 * 1024 * 1024,
   reportBytes: 16 * 1024 * 1024,
   /** Diagnósticos que o executor local registra; a contagem de warnings usa todos. */
   diagnostics: 500,
@@ -102,9 +104,10 @@ export type Origin = (typeof ORIGINS)[number];
 /**
  * Onde o binário rodou:
  *  - 'service-sandbox'  no sandbox do serviço remoto;
- *  - 'none'             na máquina do aluno, com as permissões dele.
+ *  - 'container'        em um container Docker local restrito (Cerne Sandbox);
+ *  - 'none'             na máquina do aluno, com as permissões dele (Cerne Native).
  */
-export const ISOLATIONS = ['service-sandbox', 'none'] as const;
+export const ISOLATIONS = ['service-sandbox', 'container', 'none'] as const;
 export type Isolation = (typeof ISOLATIONS)[number];
 
 export interface Toolchain {
@@ -201,12 +204,74 @@ export interface ExecutionReport {
   build: BuildResult;
   cases: CaseResult[];
   artifacts: Artifact[];
+  /** Só com `isolation: 'container'`. Relatórios anteriores à Fase 1B não têm o campo. */
+  sandbox?: SandboxInfo;
   status: ReportStatus;
+}
+
+/** Limites de recursos de um container do Cerne Sandbox. */
+export interface ContainerLimits {
+  cpus: number;
+  memoryBytes: number;
+  pids: number;
+  /** Soma dos tmpfs graváveis (a memória deles conta na do container). */
+  tmpfsBytes: number;
+}
+
+/** Fatos lidos de dentro do container, antes de qualquer código do exercício rodar nele. */
+export interface ObservedIsolation {
+  uid: number;
+  /** Capabilities efetivas em hexadecimal (`0000000000000000` sem nenhuma). */
+  capEff: string;
+  noNewPrivs: boolean;
+  /** 2 = filtro seccomp ativo. */
+  seccompMode: number;
+  /** Interfaces de rede além de `lo`. */
+  foreignInterfaces: number;
+}
+
+/**
+ * Identidade do ambiente do Cerne Sandbox. Descreve o que o Runtime aplicou e
+ * observou; no relatório importado é uma declaração, não uma prova.
+ */
+export interface SandboxInfo {
+  /** Identifica a execução e rotula os containers dela. */
+  runId: string;
+  /** `Docker Engine 29.9.3 · linux/amd64`. */
+  engine: string;
+  image: {
+    reference: string;
+    /** `sha256:…` — identidade do conteúdo da imagem. */
+    id: string;
+    /** Hash do contexto de construção (Dockerfile e supervisor). */
+    contextHash: string;
+  };
+  seccomp: { profile: string; sha256: string };
+  /** Usuário imposto a todo container. */
+  user: string;
+  build: ContainerLimits;
+  run: ContainerLimits;
+  observed: ObservedIsolation;
 }
 
 export interface Executor {
   readonly origin: Origin;
   run(subject: Subject, request: ExecutionRequest, signal?: AbortSignal): Promise<ExecutionReport>;
+}
+
+/** O pedido foi cancelado antes de haver qualquer resultado a relatar. */
+export class CancelledError extends Error {
+  override name = 'CancelledError';
+}
+
+/** Docker ou o sistema operacional falhou: nada a ver com o código do aluno. Nenhum relatório é produzido. */
+export class InfrastructureError extends Error {
+  override name = 'InfrastructureError';
+}
+
+/** Uma proteção obrigatória não pôde ser aplicada ou confirmada: nada foi executado. */
+export class IsolationError extends Error {
+  override name = 'IsolationError';
 }
 
 /** O executor não consegue atender ao pedido como ele foi feito — e não o degrada em silêncio. */

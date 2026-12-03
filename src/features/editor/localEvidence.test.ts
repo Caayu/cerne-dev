@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  */
 const importPath = [
   ...['LocalRuntime.tsx', 'ExecutionResult.tsx', 'exerciseRequest.ts', 'exerciseCases.ts', 'latestRun.ts'].map((f) => `src/features/editor/${f}`),
-  ...['src/runtime', 'cli'].flatMap((dir) => readdirSync(dir).filter((f) => /\.ts$/.test(f) && !f.endsWith('.test.ts') && !f.endsWith('.verify.test.ts')).map((f) => `${dir}/${f}`)),
+  ...['src/runtime', 'cli', 'cli/sandbox'].flatMap((dir) => readdirSync(dir).filter((f) => /\.ts$/.test(f) && !f.endsWith('.test.ts') && !f.endsWith('.verify.test.ts')).map((f) => `${dir}/${f}`)),
 ];
 
 describe('relatório local e evidências', () => {

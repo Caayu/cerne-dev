@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Check, TriangleAlert, X } from 'lucide-react';
 import type { CaseResult, ExecutionReport } from '@/runtime/contract';
-import { BUILD_LABEL, OUTCOME_LABEL } from '@/runtime/labels';
+import { BUILD_LABEL, OUTCOME_HELP, OUTCOME_LABEL } from '@/runtime/labels';
 
 const pre = 'overflow-auto rounded-sm border border-line bg-canvas px-3 py-2 font-mono whitespace-pre-wrap';
 
@@ -36,23 +36,40 @@ function Verdict({ report }: { report: ExecutionReport }) {
   const finding = cases.find((c) => c.finding)?.finding;
   if (finding) return <Headline tone="danger" icon={fail}>{finding.tool} interrompeu o programa: <span className="font-mono">{finding.kind}</span>. A pilha de chamadas está em stderr.</Headline>;
   if (cases.some((c) => c.outcome === 'timeout')) return <Headline tone="danger" icon={fail}>Compilou, mas a execução excedeu o limite de tempo{origin === 'compiler-explorer' ? ' do sandbox' : ''}.</Headline>;
+  if (cases.some((c) => c.outcome === 'output-limit')) return <Headline tone="danger" icon={fail}>Compilou, mas o programa escreveu mais do que o limite de saída e foi interrompido.</Headline>;
+  const fell = cases.find((c) => c.outcome === 'crash');
+  if (fell) return <Headline tone="danger" icon={fail}>Compilou, mas o processo foi derrubado{fell.termination ? <>: <span className="font-mono">{fell.termination}</span></> : null}. Rode com um sanitizer para localizar a causa.</Headline>;
   if (cases.every((c) => c.outcome === 'passed')) return <Headline tone="warn" icon={alert}>As saídas estão corretas, mas o build emitiu warnings; a verificação exige um build limpo.</Headline>;
   return <Headline tone="warn" icon={alert}>A verificação não passou em todos os critérios: confira a saída, warnings, código de retorno e os casos abaixo.</Headline>;
 }
 
 function CaseRow({ result }: { result: CaseResult }) {
   const tone = result.outcome === 'passed' ? 'text-ok' : result.outcome === 'not-run' ? 'text-muted' : 'text-warn';
+  const facts = [
+    result.finding ? `${result.finding.tool}: ${result.finding.kind}` : null,
+    result.termination ?? null,
+    result.exitCode !== null && result.exitCode !== 0 ? `código de saída ${result.exitCode}` : null,
+  ].filter(Boolean);
+  const help = OUTCOME_HELP[result.outcome];
   return (
     <li className="rounded border border-line p-2 text-sm">
       <p className={tone}>
         {result.label} — {OUTCOME_LABEL[result.outcome]}
         {result.durationMs !== null ? <span className="ml-2 text-2xs text-faint tabular">{result.durationMs} ms de processo</span> : null}
       </p>
+      {facts.length ? <p className="mt-0.5 font-mono text-xs text-danger/90">{facts.join(' · ')}</p> : null}
       {result.outcome === 'not-run' ? null : (
         <pre className="font-mono text-xs break-words whitespace-pre-wrap">
           {`Entrada: ${result.stdin.trim() || '(vazia)'}\n${result.expectedStdout === undefined ? '' : `Esperado: ${result.expectedStdout.trim() || '(vazia)'}\n`}Obtido: ${result.stdout.trim() || '(vazia)'}`}
         </pre>
       )}
+      {help && result.outcome !== 'not-run' ? <p className="mt-1 text-[0.8rem] text-muted">{help}</p> : null}
+      {result.stderr && result.outcome !== 'not-run' ? (
+        <details className="mt-1">
+          <summary className="cursor-pointer text-2xs text-faint hover:text-fg">stderr deste caso</summary>
+          <pre className={`${pre} mt-1 max-h-60 text-[0.76rem] text-danger/90`}>{result.stderr}</pre>
+        </details>
+      ) : null}
     </li>
   );
 }

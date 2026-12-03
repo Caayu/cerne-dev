@@ -30,6 +30,7 @@ Abra http://localhost:5173. Build de produção: `npm run build` e depois `npm r
 | `npm test` | Integridade do conteúdo, modelos dos laboratórios, motor de aprendizagem e persistência |
 | `npm run verify:cpp` | Compila **de verdade** cada solução de exercício de C++ no Compiler Explorer e confere a saída (precisa de rede) |
 | `npm run verify:runtime` | Compila e executa **na sua máquina**, com cada compilador instalado, os cenários do Cerne Runtime e todas as soluções |
+| `npm run verify:sandbox` | Executa de verdade, em containers Docker locais, a suíte do Cerne Sandbox (isolamento, limites, ciclo de vida, sanitizers). Sem Docker, termina bloqueada (código 3), nunca "aprovada" |
 | `npm run build` | Typecheck + build de produção |
 
 Para verificar uma aula só: `npm run verify:cpp -- -t "cpp-build-pipeline"`.
@@ -87,6 +88,26 @@ A avaliação de domínio feita antes de estudar funciona como diagnóstico: pas
   avisado e continua vivo. Um descendente cujo pai intermediário já morreu (Windows) ou que saiu do grupo com `setsid`
   (POSIX) pode nem ser encontrado, e encerrar o CLI à força também o deixa vivo. Para código que não é seu, use o
   Compiler Explorer. `node cli/cerne.mjs doctor` mostra o que está instalado.
+- **Cerne Sandbox (execução local isolada, opcional)**: o mesmo CLI, mas compilando **e** executando dentro de um
+  container Docker restrito (`--sandbox`, exclusivo com `--trust-host-code`). Nada é instalado nem baixado
+  automaticamente; prepare e confira o ambiente com comandos explícitos:
+
+  ```bash
+  node cli/cerne.mjs sandbox doctor          # engine, imagem e prova do isolamento num container real
+  node cli/cerne.mjs sandbox build           # constrói a imagem (Ubuntu 24.04, GCC, Clang, ASan, UBSan)
+  node cli/cerne.mjs run examples/runtime/use-after-free/cerne.json --sandbox
+  node cli/cerne.mjs sandbox list            # containers deste Runtime (por rótulos de propriedade)
+  node cli/cerne.mjs sandbox clean           # remove só os órfãos do Runtime; --all remove todos os dele
+  ```
+
+  Aplicado em cada container (compilação e cada caso): usuário não root, sem rede, sem capabilities,
+  `no-new-privileges`, seccomp derivado do perfil padrão do Docker, rootfs somente leitura, tmpfs limitado, limites
+  de CPU, memória, processos e saída, sem socket do Docker, sem montagens do host. Os fontes entram e os artefatos
+  saem por tar; o julgamento e as saídas esperadas ficam fora do container. Se uma proteção não puder ser aplicada,
+  a execução é **recusada** — nunca há fallback para execução nativa. `--snapshot AAAAMMDDTHHMMSSZ|none` escolhe a
+  origem dos pacotes ao construir a imagem. **Limitações:** o container compartilha o kernel do host e não é uma
+  garantia absoluta contra código malicioso; o relatório é um arquivo e continua forjável (evidência, não
+  atestado); o `ptrace` é mantido porque o LeakSanitizer o exige; cgroup v1 é obsoleto no Docker.
 - **Unreal Engine**: não é executada nem simulada. Práticas que dependem dela são feitas na sua instalação e
   registradas por evidência.
 

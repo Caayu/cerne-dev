@@ -177,7 +177,7 @@ export async function findToolchains(signal?: AbortSignal): Promise<LocalToolcha
 const MSVC_OPT = { O0: '/Od', O1: '/O1', O2: '/O2' } as const;
 
 /** As únicas flags usadas. Derivam só dos campos enumerados de `BuildConfig`. */
-export function flagsFor(t: LocalToolchain, build: BuildConfig): { compile: string[]; link: string[] } {
+export function flagsFor(t: Pick<LocalToolchain, 'family'>, build: BuildConfig, windows = WINDOWS): { compile: string[]; link: string[] } {
   const instrumented = build.sanitizers.length > 0;
   if (t.family === 'msvc') {
     return {
@@ -185,9 +185,9 @@ export function flagsFor(t: LocalToolchain, build: BuildConfig): { compile: stri
       link: ['/NOLOGO', '/INCREMENTAL:NO', ...(instrumented ? ['/DEBUG'] : [])],
     };
   }
-  const windowsMsvcAbi = WINDOWS && t.family === 'clang';
+  const windowsMsvcAbi = windows && t.family === 'clang';
   const common = [
-    ...(WINDOWS ? [] : ['-pthread']),
+    ...(windows ? [] : ['-pthread']),
     ...(windowsMsvcAbi ? ['-fms-runtime-lib=dll'] : []),
     ...(instrumented ? ['-g', `-fsanitize=${build.sanitizers.join(',')}`] : []),
     ...(build.sanitizers.includes('undefined') ? ['-fno-sanitize-recover=undefined'] : []),
@@ -195,17 +195,17 @@ export function flagsFor(t: LocalToolchain, build: BuildConfig): { compile: stri
   return { compile: [`-std=${build.standard}`, `-${build.optimization}`, '-Wall', '-Wextra', '-fdiagnostics-color=never', ...common], link: common };
 }
 
-export const objectName = (t: LocalToolchain, index: number): string => `${index}.${t.family === 'msvc' ? 'obj' : 'o'}`;
-export const assemblyName = (t: LocalToolchain, index: number): string => `${index}.${t.family === 'msvc' ? 'asm' : 's'}`;
+export const objectName = (t: Pick<LocalToolchain, 'family'>, index: number): string => `${index}.${t.family === 'msvc' ? 'obj' : 'o'}`;
+export const assemblyName = (t: Pick<LocalToolchain, 'family'>, index: number): string => `${index}.${t.family === 'msvc' ? 'asm' : 's'}`;
 
-export function compileArgs(t: LocalToolchain, flags: string[], source: string, object: string): string[] {
+export function compileArgs(t: Pick<LocalToolchain, 'family'>, flags: string[], source: string, object: string): string[] {
   return t.family === 'msvc' ? [...flags, '/c', source, `/Fo${object}`] : [...flags, '-c', source, '-o', object];
 }
 
-export function assemblyArgs(t: LocalToolchain, flags: string[], source: string, output: string, object: string): string[] {
+export function assemblyArgs(t: Pick<LocalToolchain, 'family'>, flags: string[], source: string, output: string, object: string): string[] {
   return t.family === 'msvc' ? [...flags, '/c', source, '/FA', `/Fa${output}`, `/Fo${object}`] : [...flags, '-S', '-masm=intel', source, '-o', output];
 }
 
-export function linkArgs(t: LocalToolchain, flags: string[], objects: string[], exe: string): string[] {
+export function linkArgs(t: Pick<LocalToolchain, 'family'>, flags: string[], objects: string[], exe: string): string[] {
   return t.family === 'msvc' ? [...flags, ...objects, `/OUT:${exe}`] : [...objects, '-o', exe, ...flags];
 }

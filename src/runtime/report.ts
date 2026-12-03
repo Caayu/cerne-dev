@@ -10,8 +10,10 @@ import {
   REPORT_STATUSES,
   type Artifact,
   type CaseResult,
+  type ContainerLimits,
   type Diagnostic,
   type ExecutionReport,
+  type SandboxInfo,
   type SanitizerFinding,
   type SourceFile,
 } from './contract.ts';
@@ -31,7 +33,7 @@ export function hashSources(files: SourceFile[]): Promise<ExecutionReport['sourc
   return Promise.all(files.map(async (f) => ({ path: f.path, sha256: await sha256(f.content) })));
 }
 
-const REPORT_KEYS = ['format', 'version', 'origin', 'isolation', 'producedAt', 'platform', 'subject', 'sources', 'toolchain', 'config', 'limits', 'flags', 'build', 'cases', 'artifacts', 'status'] as const;
+const REPORT_KEYS = ['format', 'version', 'origin', 'isolation', 'producedAt', 'platform', 'subject', 'sources', 'toolchain', 'config', 'limits', 'flags', 'build', 'cases', 'artifacts', 'sandbox', 'status'] as const;
 const CASE_EXTRA = ['outcome', 'stdout', 'stderr', 'exitCode', 'termination', 'finding', 'durationMs'] as const;
 
 /** Lê um arquivo escolhido pelo usuário. O tamanho é conferido antes: o conteúdo só vai para a memória se couber no limite. */
@@ -141,14 +143,56 @@ export function parseReport(text: string): ExecutionReport {
     };
   });
 
+  const sandbox = o.sandbox === undefined ? undefined : checkSandbox(c, o.sandbox);
   const status = c.oneOf(o.status, 'status', REPORT_STATUSES);
   // A coerência só se discute entre campos bem formados.
   c.finish(what);
-  const report = { format: REPORT_FORMAT, version: CONTRACT_VERSION, origin, isolation, producedAt, platform, subject, sources, toolchain, config, limits, flags, build, cases, artifacts } as const;
+  const report = { format: REPORT_FORMAT, version: CONTRACT_VERSION, origin, isolation, producedAt, platform, subject, sources, toolchain, config, limits, flags, build, cases, artifacts, ...(sandbox ? { sandbox } : {}) } as const;
   if (deriveStatus(build, cases) !== status) c.fail('status', 'não corresponde aos resultados registrados');
   checkCoherence(c, report);
   c.finish(what);
   return { ...report, status };
+}
+
+function checkContainerLimits(c: Checker, value: unknown, at: string): ContainerLimits {
+  const l = c.object(value, at, ['cpus', 'memoryBytes', 'pids', 'tmpfsBytes']);
+  return {
+    cpus: c.int(l.cpus, `${at}.cpus`, 1, 256),
+    memoryBytes: c.int(l.memoryBytes, `${at}.memoryBytes`, 1, Number.MAX_SAFE_INTEGER),
+    pids: c.int(l.pids, `${at}.pids`, 1, 1_000_000),
+    tmpfsBytes: c.int(l.tmpfsBytes, `${at}.tmpfsBytes`, 0, Number.MAX_SAFE_INTEGER),
+  };
+}
+
+function checkSandbox(c: Checker, value: unknown): SandboxInfo {
+  const o = c.object(value, 'sandbox', ['runId', 'engine', 'image', 'seccomp', 'user', 'build', 'run', 'observed']);
+  const image = c.object(o.image, 'sandbox.image', ['reference', 'id', 'contextHash']);
+  const seccomp = c.object(o.seccomp, 'sandbox.seccomp', ['profile', 'sha256']);
+  const seen = c.object(o.observed, 'sandbox.observed', ['uid', 'capEff', 'noNewPrivs', 'seccompMode', 'foreignInterfaces']);
+  const hex = (text: string, at: string, size: number, prefix = '') => {
+    if (!new RegExp(`^${prefix}[0-9a-f]{${size}}$`).test(text)) c.fail(at, `deveria ser hexadecimal de ${size} dígitos`);
+    return text;
+  };
+  return {
+    runId: c.line(o.runId, 'sandbox.runId', 64),
+    engine: c.line(o.engine, 'sandbox.engine'),
+    image: {
+      reference: c.line(image.reference, 'sandbox.image.reference', 200),
+      id: hex(c.line(image.id, 'sandbox.image.id', 80), 'sandbox.image.id', 64, 'sha256:'),
+      contextHash: hex(c.line(image.contextHash, 'sandbox.image.contextHash', 80), 'sandbox.image.contextHash', 64),
+    },
+    seccomp: { profile: c.line(seccomp.profile, 'sandbox.seccomp.profile'), sha256: hex(c.line(seccomp.sha256, 'sandbox.seccomp.sha256', 80), 'sandbox.seccomp.sha256', 64) },
+    user: c.line(o.user, 'sandbox.user', 40),
+    build: checkContainerLimits(c, o.build, 'sandbox.build'),
+    run: checkContainerLimits(c, o.run, 'sandbox.run'),
+    observed: {
+      uid: c.int(seen.uid, 'sandbox.observed.uid', 0, 4_294_967_295),
+      capEff: hex(c.line(seen.capEff, 'sandbox.observed.capEff', 40), 'sandbox.observed.capEff', 16),
+      noNewPrivs: c.bool(seen.noNewPrivs, 'sandbox.observed.noNewPrivs'),
+      seccompMode: c.int(seen.seccompMode, 'sandbox.observed.seccompMode', 0, 2),
+      foreignInterfaces: c.int(seen.foreignInterfaces, 'sandbox.observed.foreignInterfaces', 0, 1_000),
+    },
+  };
 }
 
 /** Saída de um processo: cada byte inválido vira um caractere de três bytes, e a redação de caminhos pode alongar o texto. */
@@ -191,6 +235,20 @@ function caseProblem(r: CaseResult, { origin, config, limits, build }: Facts): s
 /** Coerência entre as partes do relatório. Não autentica nada: um relatório coerente ainda pode ter sido escrito à mão. */
 function checkCoherence(c: Checker, r: Omit<ExecutionReport, 'status'>): void {
   const local = r.origin === 'cerne-runtime';
+  const contained = r.isolation === 'container';
+  if (contained !== (r.sandbox !== undefined)) c.fail('sandbox', contained ? 'um relatório de container identifica o ambiente' : 'só um relatório de container tem esta seção');
+  if (contained && !local) c.fail('isolation', 'o container é do Cerne Runtime');
+  if (contained && r.toolchain.family === 'msvc') c.fail('toolchain.family', 'o Cerne Sandbox compila com GCC ou Clang');
+  if (contained && r.platform !== null && !r.platform.startsWith('linux')) c.fail('platform', 'os containers do Cerne Sandbox são Linux');
+  // O relatório não prova nada, mas não pode contradizer o que ele mesmo observou.
+  const seen = r.sandbox?.observed;
+  if (seen) {
+    if (seen.uid === 0) c.fail('sandbox.observed.uid', 'um container isolado não executa como root');
+    if (/[^0]/.test(seen.capEff)) c.fail('sandbox.observed.capEff', 'um container isolado não mantém capabilities');
+    if (!seen.noNewPrivs) c.fail('sandbox.observed.noNewPrivs', 'no-new-privileges é obrigatório');
+    if (seen.seccompMode !== 2) c.fail('sandbox.observed.seccompMode', 'o filtro seccomp é obrigatório');
+    if (seen.foreignInterfaces !== 0) c.fail('sandbox.observed.foreignInterfaces', 'a rede é desabilitada');
+  }
   const unique = (values: string[], at: (i: number) => string, message: string) => values.forEach((v, i) => values.indexOf(v) !== i && c.fail(at(i), message));
 
   // O sistema de arquivos do Windows não distingue maiúsculas.

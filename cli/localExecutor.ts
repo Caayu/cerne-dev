@@ -3,8 +3,6 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import {
   CEILING,
-  CONTRACT_VERSION,
-  REPORT_FORMAT,
   UnsupportedError,
   type Artifact,
   type BuildConfig,
@@ -18,10 +16,11 @@ import {
   type Executor,
   type Sanitizer,
 } from '../src/runtime/contract.ts';
+import { assembleReport } from '../src/runtime/assemble.ts';
+import { POSITIVE_CONTROL } from '../src/runtime/controls.ts';
 import { parseDiagnostics, sanitizerFinding, windowsTermination } from '../src/runtime/diagnostics.ts';
 import { isTranslationUnit, pathProblem } from '../src/runtime/manifest.ts';
-import { hashSources } from '../src/runtime/report.ts';
-import { deriveStatus, judgeCase } from '../src/runtime/verdict.ts';
+import { caseResultFrom, notRunCase } from '../src/runtime/verdict.ts';
 import { sweepDescendants, type ProcessSpan } from './descendants.ts';
 import { runProcess, type ProcessResult } from './process.ts';
 import { assemblyArgs, assemblyName, baseEnv, compileArgs, flagsFor, linkArgs, objectName, type LocalToolchain } from './toolchains.ts';
@@ -30,12 +29,6 @@ const BUILD_OUTPUT_BYTES = 256 * 1024;
 /** Teto do que vai para o relatório. */
 const REPORTED_OUTPUT_CHARS = 512 * 1024;
 const EXE = process.platform === 'win32' ? 'program.exe' : 'program';
-
-/** Defeitos propositais: um sanitizer só é usado depois de acusar o seu. */
-const POSITIVE_CONTROL: Record<Sanitizer, string> = {
-  address: 'int main() { int* p = new int(1); delete p; volatile int* q = p; return *q; }\n',
-  undefined: 'int main() { volatile int x = 2147483647; x = x + 1; return 0; }\n',
-};
 
 export interface LocalExecutorOptions {
   toolchain: LocalToolchain;
@@ -103,27 +96,20 @@ export function createLocalExecutor({ toolchain, onArtifact, onNotice, tmpRoot =
         const artifacts = request.build.assembly && build.status === 'ok' ? await assembly(join(root, 'src'), join(root, 'build'), objects) : [];
         const cases: CaseResult[] = [];
         for (const [i, test] of request.cases.entries()) {
-          cases.push(build.status === 'ok' ? await runCase(root, exe, test, i, redact) : notRun(test));
+          cases.push(build.status === 'ok' ? await runCase(root, exe, test, i, redact) : notRunCase(test));
         }
 
-        return {
-          format: REPORT_FORMAT,
-          version: CONTRACT_VERSION,
-          origin: 'cerne-runtime',
+        return assembleReport({
           isolation: 'none',
-          producedAt: new Date().toISOString(),
           platform: `${process.platform} ${process.arch}`,
           subject,
-          sources: await hashSources(request.files),
+          request,
           toolchain: { family: toolchain.family, name: toolchain.name },
-          config: request.build,
-          limits: request.limits,
           flags: flagsFor(toolchain, request.build),
           build,
           cases,
           artifacts,
-          status: deriveStatus(build, cases),
-        };
+        });
       }
 
       async function sweep(): Promise<number> {
@@ -228,21 +214,8 @@ export function createLocalExecutor({ toolchain, onArtifact, onNotice, tmpRoot =
         const cwd = join(root, `case-${index}`);
         await mkdir(cwd);
         const r = await program(exe, cwd, test.stdin, request.limits.runTimeoutMs);
-        const finding = sanitizerFinding(r.stderr, request.build.sanitizers);
-        const stopped = r.timedOut || r.outputLimited || r.cancelled;
-        const termination = stopped ? undefined : (r.signal ?? (process.platform === 'win32' ? windowsTermination(r.exitCode) : undefined));
-        const facts = { ...r, finding, termination };
-        return {
-          ...test,
-          outcome: judgeCase(test, facts),
-          stdout: r.stdout.replace(/\r\n/g, '\n'),
-          stderr: redact(r.stderr.replace(/\r\n/g, '\n')),
-          // Um processo que o Runtime encerrou não tem código de saída próprio.
-          exitCode: stopped ? null : r.exitCode,
-          ...(termination ? { termination } : {}),
-          ...(finding ? { finding } : {}),
-          durationMs: r.durationMs,
-        };
+        const termination = r.signal ?? (process.platform === 'win32' ? windowsTermination(r.exitCode) : undefined);
+        return caseResultFrom(test, { ...r, termination }, request.build.sanitizers, redact);
       }
 
       async function assembly(src: string, out: string, objects: string[]): Promise<Artifact[]> {
@@ -267,8 +240,4 @@ export function createLocalExecutor({ toolchain, onArtifact, onNotice, tmpRoot =
       }
     },
   };
-}
-
-function notRun(test: ExecutionCase): CaseResult {
-  return { ...test, outcome: 'not-run', stdout: '', stderr: '', exitCode: null, durationMs: null };
 }

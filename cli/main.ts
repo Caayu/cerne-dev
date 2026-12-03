@@ -1,30 +1,46 @@
 import { basename, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { SANITIZERS, UnsupportedError, type BuildConfig, type ExecutionReport, type Sanitizer } from '../src/runtime/contract.ts';
+import { CancelledError, InfrastructureError, IsolationError, SANITIZERS, UnsupportedError, type BuildConfig, type ExecutionReport, type Sanitizer } from '../src/runtime/contract.ts';
 import { BUILD_LABEL, OUTCOME_LABEL } from '../src/runtime/labels.ts';
 import { fileStem } from '../src/runtime/manifest.ts';
 import { InvalidDocument } from '../src/runtime/validate.ts';
 import { createLocalExecutor } from './localExecutor.ts';
 import { openOutput, OutputError } from './output.ts';
 import { loadProject } from './project.ts';
+import { diagnose, listOwned, prepareEnvironment, removeOwned, selectOrphans } from './sandbox/environment.ts';
+import { Docker, findDocker, inspectEngine } from './sandbox/docker.ts';
+import { buildImage, locateImage } from './sandbox/image.ts';
+import { createSandboxExecutor, type SandboxFamily } from './sandbox/sandboxExecutor.ts';
 import { findToolchains, type LocalToolchain } from './toolchains.ts';
 
-export const EXIT = { ok: 0, failed: 1, invalid: 2, unsupported: 3, untrusted: 4, cancelled: 130 } as const;
+export const EXIT = { ok: 0, failed: 1, invalid: 2, unsupported: 3, untrusted: 4, infrastructure: 5, isolation: 6, cancelled: 130 } as const;
 
 const USAGE = `Cerne Runtime — compila e executa C++ de verdade, na sua máquina.
 
   node cli/cerne.mjs doctor                    mostra o que está instalado
   node cli/cerne.mjs validate <manifesto>      confere o manifesto, sem compilar
-  node cli/cerne.mjs run <manifesto> --trust-host-code [opções]
+  node cli/cerne.mjs run <manifesto> --sandbox [opções]            Cerne Sandbox: container Docker restrito
+  node cli/cerne.mjs run <manifesto> --trust-host-code [opções]    Cerne Native: sem isolamento
+
+  node cli/cerne.mjs sandbox doctor            verifica o Docker, a imagem e o isolamento de verdade
+  node cli/cerne.mjs sandbox build             constrói a imagem (baixa a base e os pacotes: só por este comando)
+  node cli/cerne.mjs sandbox list              lista os containers criados pelo Runtime
+  node cli/cerne.mjs sandbox clean [--all]     remove os containers órfãos do Runtime (e só eles)
 
 Opções de run:
+  --sandbox               compila e executa em um container Docker local, sem rede e sem privilégios
   --trust-host-code       você confia neste código: ele roda sem isolamento, com as suas permissões
-  --toolchain <família>   msvc, clang ou gcc (padrão: o primeiro que atende ao pedido)
+  --toolchain <família>   sandbox: gcc (padrão) ou clang · native: msvc, clang ou gcc (padrão: o primeiro que atende)
   --sanitize <lista>      address, undefined ou address,undefined
   --assembly              grava o Assembly ao lado do relatório
   --out <arquivo.json>    destino do relatório
 
-Saída: 0 aprovado ou executado · 1 reprovado · 2 manifesto ou uso inválido · 3 sem suporte · 4 sem confiança declarada · 130 cancelado`;
+Opções de sandbox build:
+  --snapshot <data|none>  snapshot do Ubuntu dos pacotes (padrão: o do Dockerfile); none = repositório corrente
+  --proxy-from-env        repassa HTTP_PROXY/HTTPS_PROXY do terminal ao build
+
+Saída: 0 aprovado ou executado · 1 reprovado · 2 manifesto ou uso inválido · 3 sem suporte (Docker ou imagem ausentes, por exemplo)
+       4 sem modalidade escolhida · 5 falha de infraestrutura (Docker) · 6 isolamento não garantido, nada executado · 130 cancelado`;
 
 export interface Io {
   out: (line: string) => void;
@@ -32,7 +48,6 @@ export interface Io {
 }
 
 class UsageError extends Error {}
-class Cancelled extends Error {}
 
 /** O texto vem de programas e manifestos: não pode comandar o terminal. */
 const printable = (text: string): string => text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, '�');
@@ -45,12 +60,25 @@ const STATUS: Record<ExecutionReport['status'], string> = {
   cancelled: 'CANCELADO',
 };
 
+function isolationLines(r: ExecutionReport): string[] {
+  const sb = r.sandbox;
+  if (r.isolation !== 'container' || !sb) return ['isolamento  nenhum: o programa rodou com as suas permissões'];
+  const mib = (n: number) => `${Math.round(n / 1024 / 1024)} MiB`;
+  return [
+    `isolamento  container Docker restrito (${sb.engine}) · execução ${sb.runId}`,
+    `imagem      ${sb.image.reference} · ${sb.image.id}`,
+    `proteções   usuário ${sb.user} · sem rede · sem capabilities · no-new-privileges · seccomp ${sb.seccomp.profile} · raiz somente leitura`,
+    `observado   uid ${sb.observed.uid} · capabilities ${sb.observed.capEff} · seccomp modo ${sb.observed.seccompMode} · interfaces além de lo: ${sb.observed.foreignInterfaces}`,
+    `limites     build ${sb.build.cpus} CPU, ${mib(sb.build.memoryBytes)}, ${sb.build.pids} processos · casos ${sb.run.cpus} CPU, ${mib(sb.run.memoryBytes)}, ${sb.run.pids} processos`,
+  ];
+}
+
 export function formatReport(r: ExecutionReport): string {
   const lines = [
     `${r.subject.id} — ${r.subject.title}`,
     `compilador  ${r.toolchain.name}`,
     `flags       ${[...r.flags.compile, ...(r.flags.link.length ? ['| link:', ...r.flags.link] : [])].join(' ')}`,
-    `isolamento  nenhum: o programa rodou com as suas permissões`,
+    ...isolationLines(r),
     `build       ${BUILD_LABEL[r.build.status]}${r.build.warnings ? ` · ${r.build.warnings} warning(s)` : ''} · ${r.build.durationMs} ms`,
   ];
   if (r.build.output) lines.push(...r.build.output.split('\n').map((l) => `  ${l}`));
@@ -76,29 +104,51 @@ function sanitizersFrom(list: string | undefined, declared: Sanitizer[]): Saniti
 async function chooseToolchain(family: string | undefined, build: BuildConfig, signal: AbortSignal): Promise<LocalToolchain> {
   if (family !== undefined && !['msvc', 'clang', 'gcc'].includes(family)) throw new UsageError(`Toolchain desconhecida: "${family}".`);
   const all = await findToolchains(signal);
-  if (signal.aborted) throw new Cancelled('Cancelado antes de compilar: nada foi executado nem gravado.');
+  if (signal.aborted) throw new CancelledError('Cancelado antes de compilar: nada foi executado nem gravado.');
   const candidates = all.filter((t) => family === undefined || t.family === family);
   if (!candidates.length) throw new UnsupportedError(`Nenhum compilador C++ ${family ?? 'conhecido'} foi encontrado. Nada é instalado automaticamente; use o Compiler Explorer na plataforma ou instale uma toolchain.`);
   // Sem preferência declarada, vale o primeiro que atende; com preferência, o executor recusa o que ela não oferece.
   return candidates.find((t) => build.sanitizers.every((s) => t.sanitizers.includes(s))) ?? candidates[0];
 }
 
+async function nativeExecutor(family: string | undefined, build: BuildConfig, output: Awaited<ReturnType<typeof openOutput>>, io: Io, signal: AbortSignal) {
+  const toolchain = await chooseToolchain(family, build, signal);
+  io.err('AVISO: executando sem isolamento, com as suas permissões, porque você declarou confiar neste código.');
+  return createLocalExecutor({ toolchain, onArtifact: output.writeArtifact, onNotice: (message) => io.err(printable(`AVISO: ${message}`)) });
+}
+
+/** Sem Docker, sem imagem ou sem proteção disponível, a execução é recusada: nunca há reserva nativa. */
+async function sandboxExecutor(family: string | undefined, output: Awaited<ReturnType<typeof openOutput>>, io: Io, signal: AbortSignal) {
+  if (family !== undefined && family !== 'gcc' && family !== 'clang') {
+    if (['msvc'].includes(family)) throw new UnsupportedError('O Cerne Sandbox usa containers Linux: só há gcc e clang. O MSVC existe apenas no Cerne Native (--trust-host-code).');
+    throw new UsageError(`Toolchain desconhecida: "${family}".`);
+  }
+  const env = await prepareEnvironment(signal);
+  if (signal.aborted) throw new CancelledError('Cancelado antes de compilar: nada foi executado nem gravado.');
+  io.err(`Cerne Sandbox: ${env.image.reference} (${env.image.id.slice(0, 19)}…) em ${env.engine.os}/${env.engine.arch}, Docker ${env.engine.serverVersion}.`);
+  return createSandboxExecutor({ env, family: (family ?? 'gcc') as SandboxFamily, onArtifact: output.writeArtifact, onNotice: (message) => io.err(printable(`AVISO: ${message}`)) });
+}
+
 async function run(manifestPath: string, options: Record<string, string | boolean | undefined>, io: Io, signal: AbortSignal): Promise<number> {
   const { subject, request } = await loadProject(manifestPath);
   request.build = { ...request.build, sanitizers: sanitizersFrom(options.sanitize as string | undefined, request.build.sanitizers), assembly: request.build.assembly || options.assembly === true };
 
-  if (options['trust-host-code'] !== true) {
+  const sandbox = options.sandbox === true;
+  const native = options['trust-host-code'] === true;
+  if (sandbox && native) throw new UsageError('Escolha uma modalidade: --sandbox (container) ou --trust-host-code (sem isolamento), não as duas.');
+  if (!sandbox && !native) {
     io.err(
       printable(
         [
           `Nada foi compilado nem executado: ${subject.id} — ${subject.title}`,
           ...request.files.map((f) => `  ${f.path} (${Buffer.byteLength(f.content)} bytes)`),
           '',
-          'O Cerne Runtime não tem execução isolada nesta versão. C++ compilado roda com as suas permissões: pode ler,',
-          'alterar e apagar seus arquivos e usar a rede. Pasta temporária, tempo limite e validação não são um sandbox.',
-          '',
-          '- Código que você escreveu ou leu por inteiro: repita o comando com --trust-host-code.',
-          '- Código de terceiros: não execute aqui. Use o Compiler Explorer, que roda no sandbox do serviço.',
+          'Escolha como executar:',
+          '- --sandbox: compila e executa em um container Docker restrito (sem rede, sem root, sem acesso aos seus arquivos).',
+          '  Exige o Docker e a imagem preparada: node cli/cerne.mjs sandbox doctor',
+          '- --trust-host-code: Cerne Native, sem isolamento. O programa roda com as suas permissões: pode ler, alterar e apagar',
+          '  seus arquivos e usar a rede. Só para código que você escreveu ou leu por inteiro.',
+          '- Código de terceiros: use --sandbox ou o Compiler Explorer. Nunca --trust-host-code.',
         ].join('\n'),
       ),
     );
@@ -109,13 +159,7 @@ async function run(manifestPath: string, options: Record<string, string | boolea
   const out = resolve(typeof options.out === 'string' ? options.out : `${stem}.cerne-report.json`);
   const output = await openOutput(out, request.build.assembly);
 
-  const toolchain = await chooseToolchain(options.toolchain as string | undefined, request.build, signal);
-  io.err('AVISO: executando sem isolamento, com as suas permissões, porque você declarou confiar neste código.');
-  const executor = createLocalExecutor({
-    toolchain,
-    onArtifact: output.writeArtifact,
-    onNotice: (message) => io.err(printable(`AVISO: ${message}`)),
-  });
+  const executor = sandbox ? await sandboxExecutor(options.toolchain as string | undefined, output, io, signal) : await nativeExecutor(options.toolchain as string | undefined, request.build, output, io, signal);
   const report = await executor.run(subject, request, signal);
   // O resultado aparece mesmo que a gravação falhe.
   io.out(formatReport(report));
@@ -129,8 +173,43 @@ async function doctor(io: Io): Promise<number> {
   const toolchains = await findToolchains();
   if (!toolchains.length) io.out('compiladores: nenhum encontrado (Visual Studio com C++, LLVM ou g++ no PATH)');
   for (const t of toolchains) io.out(printable(`${t.family.padEnd(6)} ${t.name}\n       ${t.compiler}\n       sanitizers declarados: ${t.sanitizers.join(', ') || 'nenhum'} (cada uso é confirmado com um defeito de controle)`));
-  io.out('isolamento: não implementado nesta versão — só código em que você confia, com --trust-host-code');
-  return toolchains.length ? EXIT.ok : EXIT.unsupported;
+  io.out('Cerne Native (--trust-host-code): sem isolamento; só para código em que você confia.');
+  const docker = findDocker();
+  io.out(docker ? 'Cerne Sandbox (--sandbox): Docker encontrado; rode `sandbox doctor` para a verificação completa.' : 'Cerne Sandbox (--sandbox): indisponível — o comando docker não está no PATH.');
+  return toolchains.length || docker ? EXIT.ok : EXIT.unsupported;
+}
+
+async function sandboxCommand(action: string | undefined, options: Record<string, string | boolean | undefined>, io: Io, signal: AbortSignal): Promise<number> {
+  if (action === 'doctor') return (await diagnose((line) => io.out(printable(line)), signal)) ? EXIT.ok : EXIT.unsupported;
+  const path = findDocker();
+  if (!path) throw new UnsupportedError('O comando `docker` não está no PATH. Instale o Docker Desktop ou o Docker Engine; a Cerne não instala nada por conta própria.');
+  const docker = new Docker(path);
+  if (action === 'build') {
+    await inspectEngine(docker, signal);
+    const snapshot = options.snapshot as string | undefined;
+    if (snapshot !== undefined && snapshot !== 'none' && !/^\d{8}T\d{6}Z$/.test(snapshot)) throw new UsageError('--snapshot deve ser AAAAMMDDTHHMMSSZ ou none.');
+    io.err('Construindo a imagem do Cerne Sandbox: o Docker vai baixar a imagem-base e os pacotes (rede) — este é o único comando que faz isso.');
+    const code = await buildImage(docker, { snapshot, proxyFromEnv: options['proxy-from-env'] === true, signal });
+    if (code !== 0) throw new InfrastructureError(`docker build terminou com código ${code}.`);
+    const image = await locateImage(docker, signal);
+    io.out(printable(`imagem pronta: ${image.reference}\nid: ${image.id}\nsnapshot dos pacotes: ${image.snapshot}\nConfira com: node cli/cerne.mjs sandbox doctor`));
+    return EXIT.ok;
+  }
+  if (action === 'list' || action === 'clean') {
+    await inspectEngine(docker, signal);
+    const owned = await listOwned(docker);
+    const { remove, keep } = selectOrphans(owned, Date.now(), action === 'clean' && options.all === true);
+    if (action === 'list') {
+      if (!owned.length) io.out('Nenhum container criado pelo Runtime.');
+      for (const c of owned) io.out(printable(`${c.name}  ${c.state}  execução ${c.runId}  prazo ${new Date(c.expires).toISOString()}  ${remove.includes(c) ? 'ÓRFÃO' : 'em uso'}`));
+      return EXIT.ok;
+    }
+    const { removed, failed } = await removeOwned(docker, remove);
+    io.out(`${removed} container(s) do Runtime removido(s); ${keep.length} em uso mantido(s). Containers de outros projetos não são tocados.`);
+    for (const f of failed) io.err(printable(`não removido: ${f}`));
+    return failed.length ? EXIT.infrastructure : EXIT.ok;
+  }
+  throw new UsageError('Comando de sandbox não reconhecido (doctor, build, list, clean).');
 }
 
 export async function main(argv: string[], io: Io, signal: AbortSignal): Promise<number> {
@@ -141,6 +220,10 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
       strict: true,
       options: {
         'trust-host-code': { type: 'boolean' },
+        sandbox: { type: 'boolean' },
+        snapshot: { type: 'string' },
+        'proxy-from-env': { type: 'boolean' },
+        all: { type: 'boolean' },
         toolchain: { type: 'string' },
         sanitize: { type: 'string' },
         assembly: { type: 'boolean' },
@@ -154,6 +237,7 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
       return values.help ? EXIT.ok : EXIT.invalid;
     }
     if (command === 'doctor' && target === undefined) return await doctor(io);
+    if (command === 'sandbox' && target !== undefined && !rest.length) return await sandboxCommand(target, values, io, signal);
     if ((command === 'validate' || command === 'run') && target !== undefined && !rest.length) {
       if (command === 'run') return await run(target, values, io, signal);
       const { subject, request } = await loadProject(target);
@@ -174,9 +258,17 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
       io.err(printable(err.message));
       return EXIT.invalid;
     }
-    if (err instanceof Cancelled) {
+    if (err instanceof CancelledError) {
       io.err(err.message);
       return EXIT.cancelled;
+    }
+    if (err instanceof InfrastructureError) {
+      io.err(printable(`Falha de infraestrutura (o Docker ou o sistema, não o seu código): ${err.message}\nNenhum relatório foi produzido.`));
+      return EXIT.infrastructure;
+    }
+    if (err instanceof IsolationError) {
+      io.err(printable(`Isolamento não garantido: ${err.message}\nNão há execução nativa de reserva.`));
+      return EXIT.isolation;
     }
     if (err instanceof UsageError || (err as NodeJS.ErrnoException).code?.startsWith('ERR_PARSE_ARGS')) {
       io.err(printable(`${(err as Error).message}\n\n${USAGE}`));

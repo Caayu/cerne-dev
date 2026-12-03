@@ -1,0 +1,88 @@
+{
+  "format": "cerne-runtime-report",
+  "version": 1,
+  "origin": "cerne-runtime",
+  "isolation": "none",
+  "producedAt": "2026-12-03T19:38:39.261Z",
+  "platform": "linux x64",
+  "subject": {
+    "id": "cpp-build-pipeline/t-toolchain",
+    "title": "O pipeline à mão: player.h, player.cpp e main.cpp"
+  },
+  "sources": [
+    {
+      "path": "main.cpp",
+      "sha256": "49cac55179a498129a3db4aa987557285f36e4ef294f42cbd430dead289c7ee7"
+    },
+    {
+      "path": "player.cpp",
+      "sha256": "2765a87b3c6f2af09d40478b3812b464fa42835244511516633ab832858490ea"
+    },
+    {
+      "path": "player.h",
+      "sha256": "01bc19f61e8bd0b893bc436a947b83f1b1d350aca81e7eb631460b6e34c542fe"
+    }
+  ],
+  "toolchain": {
+    "family": "gcc",
+    "name": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "config": {
+    "standard": "c++20",
+    "optimization": "O1",
+    "sanitizers": [],
+    "assembly": true
+  },
+  "limits": {
+    "buildTimeoutMs": 60000,
+    "runTimeoutMs": 5000,
+    "maxOutputBytes": 65536
+  },
+  "flags": {
+    "compile": [
+      "-std=c++20",
+      "-O1",
+      "-Wall",
+      "-Wextra",
+      "-fdiagnostics-color=never",
+      "-pthread"
+    ],
+    "link": [
+      "-pthread"
+    ]
+  },
+  "build": {
+    "status": "ok",
+    "warnings": 0,
+    "diagnostics": [],
+    "output": "",
+    "durationMs": 375
+  },
+  "cases": [
+    {
+      "label": "Dano de 30",
+      "stdin": "",
+      "expectedStdout": "HP: 70\n",
+      "outcome": "passed",
+      "stdout": "HP: 70\n",
+      "stderr": "",
+      "exitCode": 0,
+      "durationMs": 3
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "assembly",
+      "source": "main.cpp",
+      "file": "0.s",
+      "bytes": 1348
+    },
+    {
+      "kind": "assembly",
+      "source": "player.cpp",
+      "file": "1.s",
+      "bytes": 728
+    }
+  ],
+  "status": "passed"
+}

@@ -1,0 +1,110 @@
+{
+  "format": "cerne-runtime-report",
+  "version": 1,
+  "origin": "cerne-runtime",
+  "isolation": "container",
+  "producedAt": "2026-12-03T19:50:13.017Z",
+  "platform": "linux x86_64",
+  "subject": {
+    "id": "cpp-stack-heap-lifetime/t-asan",
+    "title": "Fazer o AddressSanitizer apontar um use-after-free"
+  },
+  "sources": [
+    {
+      "path": "uaf.cpp",
+      "sha256": "6de04677f469edcbee1803f2b4464ad8dbe3e79944cf82c8cc586f569cad8cdd"
+    }
+  ],
+  "toolchain": {
+    "family": "gcc",
+    "name": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "config": {
+    "standard": "c++20",
+    "optimization": "O0",
+    "sanitizers": [
+      "address"
+    ],
+    "assembly": false
+  },
+  "limits": {
+    "buildTimeoutMs": 60000,
+    "runTimeoutMs": 5000,
+    "maxOutputBytes": 65536
+  },
+  "flags": {
+    "compile": [
+      "-std=c++20",
+      "-O0",
+      "-Wall",
+      "-Wextra",
+      "-fdiagnostics-color=never",
+      "-pthread",
+      "-g",
+      "-fsanitize=address"
+    ],
+    "link": [
+      "-pthread",
+      "-g",
+      "-fsanitize=address"
+    ]
+  },
+  "build": {
+    "status": "ok",
+    "warnings": 0,
+    "diagnostics": [],
+    "output": "",
+    "durationMs": 265
+  },
+  "cases": [
+    {
+      "label": "Sem defeito de memória",
+      "stdin": "",
+      "expectedStdout": "",
+      "outcome": "sanitizer",
+      "stdout": "",
+      "stderr": "=================================================================\n==32==ERROR: AddressSanitizer: heap-use-after-free on address 0x502000000010 at pc 0x55dae065b275 bp 0x7ffea7d63fe0 sp 0x7ffea7d63fd0\nWRITE of size 4 at 0x502000000010 thread T0\n    #0 0x55dae065b274 in main uaf.cpp:5\n    #1 0x7f828eace1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)\n    #2 0x7f828eace28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)\n    #3 0x55dae065b104 in _start (bin/program+0x1104) (BuildId: 32ed26cd3cc56cbee3ea3b7e473bc2c3ca025386)\n\n0x502000000010 is located 0 bytes inside of 4-byte region [0x502000000010,0x502000000014)\nfreed by thread T0 here:\n    #0 0x7f828f14b5e8 in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:164\n    #1 0x55dae065b23d in main uaf.cpp:4\n    #2 0x7f828eace1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)\n    #3 0x7f828eace28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)\n    #4 0x55dae065b104 in _start (bin/program+0x1104) (BuildId: 32ed26cd3cc56cbee3ea3b7e473bc2c3ca025386)\n\npreviously allocated by thread T0 here:\n    #0 0x7f828f14a548 in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:95\n    #1 0x55dae065b1de in main uaf.cpp:2\n    #2 0x7f828eace1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)\n    #3 0x7f828eace28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8cebda42d140fc2b09639f8b13a5d5f2e617ef09)\n    #4 0x55dae065b104 in _start (bin/program+0x1104) (BuildId: 32ed26cd3cc56cbee3ea3b7e473bc2c3ca025386)\n\nSUMMARY: AddressSanitizer: heap-use-after-free uaf.cpp:5 in main\nShadow bytes around the buggy address:\n  0x501ffffffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x502000000000: fa fa[fd]fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==32==ABORTING\n",
+      "exitCode": 1,
+      "finding": {
+        "tool": "AddressSanitizer",
+        "kind": "heap-use-after-free"
+      },
+      "durationMs": 17
+    }
+  ],
+  "artifacts": [],
+  "sandbox": {
+    "runId": "e87c50dd-cafb-479e-aa8e-ec6058cbcc9a",
+    "engine": "Docker Engine 29.9.3 · linux/x86_64",
+    "image": {
+      "reference": "cerne-sandbox:1-a33c1d12027d",
+      "id": "sha256:73b5030d78e0bb9018981f83bbdab5ec4cd2ad059df7ee53c95031df3021fa37",
+      "contextHash": "a33c1d12027dedf248a6b6a10105d39843541483b42b2072dd828c1e55f61933"
+    },
+    "seccomp": {
+      "profile": "cerne-sandbox/1",
+      "sha256": "f4ab68008b906b059b4c7ce13698f2f12d43bb5a4af4302981ab8027f9888974"
+    },
+    "user": "10001:10001",
+    "build": {
+      "cpus": 2,
+      "memoryBytes": 1610612736,
+      "pids": 512,
+      "tmpfsBytes": 276955136
+    },
+    "run": {
+      "cpus": 1,
+      "memoryBytes": 536870912,
+      "pids": 128,
+      "tmpfsBytes": 92405760
+    },
+    "observed": {
+      "uid": 10001,
+      "capEff": "0000000000000000",
+      "noNewPrivs": true,
+      "seccompMode": 2,
+      "foreignInterfaces": 0
+    }
+  },
+  "status": "failed"
+}
