@@ -3,12 +3,13 @@ import { Download, Upload } from 'lucide-react';
 import type { CodeExercise } from '@/content/schema';
 import type { ExecutionReport } from '@/runtime/contract';
 import { fileStem } from '@/runtime/manifest';
-import { parseReport } from '@/runtime/report';
+import { readReport } from '@/runtime/report';
 import { InvalidDocument } from '@/runtime/validate';
 import { CopyButton } from '@/ui/code/CodeBlock';
 import { Button } from '@/ui/primitives';
 import { ExecutionResult } from './ExecutionResult';
 import { exerciseManifest, exerciseSubject, matchReport, type ReportMatch } from './exerciseRequest';
+import { useLatestRun } from './latestRun';
 
 export interface LocalReport {
   report: ExecutionReport;
@@ -28,6 +29,7 @@ const MAX_ISSUES = 6;
 /** Exporta o exercício para o CLI e importa o relatório. O navegador não executa nada na máquina. */
 export function LocalRuntimePanel({ id, lessonId, exercise, code, onReport }: PanelProps) {
   const input = useRef<HTMLInputElement>(null);
+  const importing = useLatestRun();
   const [exported, setExported] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
 
@@ -48,13 +50,17 @@ export function LocalRuntimePanel({ id, lessonId, exercise, code, onReport }: Pa
   };
 
   const read = async (file: File) => {
+    const signal = importing.begin();
     setProblems([]);
     try {
-      const report = parseReport(await file.text());
+      const report = await readReport(file);
       // Recusa relatórios de outro exercício ou de outra origem.
       await matchReport(lessonId, exercise, code, report);
+      // Outro arquivo foi escolhido, ou o painel foi fechado, enquanto este era lido.
+      if (signal.aborted) return;
       onReport({ report, fileName: file.name });
     } catch (err) {
+      if (signal.aborted) return;
       onReport(null);
       if (err instanceof InvalidDocument) {
         const all = err.issues.map((i) => (i.path ? `${i.path}: ${i.message}` : i.message));

@@ -82,6 +82,8 @@ export function pickCompiler(): Promise<CompilerInfo> {
 
 export async function compileAndRun(source: string, stdin = '', signal?: AbortSignal, flags = COMPILER_FLAGS): Promise<RunResult> {
   const compiler = await pickCompiler();
+  // Cancelado enquanto o compilador era escolhido: o código não chega a ser enviado.
+  signal?.throwIfAborted();
   const res = await fetch(`${API}/compiler/${compiler.id}/compile`, {
     method: 'POST',
     signal,

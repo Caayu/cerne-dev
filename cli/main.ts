@@ -1,11 +1,11 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { basename, join, resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { REPORT_FORMAT, SANITIZERS, UnsupportedError, type BuildConfig, type ExecutionReport, type Sanitizer } from '../src/runtime/contract.ts';
+import { SANITIZERS, UnsupportedError, type BuildConfig, type ExecutionReport, type Sanitizer } from '../src/runtime/contract.ts';
 import { BUILD_LABEL, OUTCOME_LABEL } from '../src/runtime/labels.ts';
 import { fileStem } from '../src/runtime/manifest.ts';
 import { InvalidDocument } from '../src/runtime/validate.ts';
 import { createLocalExecutor } from './localExecutor.ts';
+import { openOutput, OutputError } from './output.ts';
 import { loadProject } from './project.ts';
 import { findToolchains, type LocalToolchain } from './toolchains.ts';
 
@@ -32,6 +32,7 @@ export interface Io {
 }
 
 class UsageError extends Error {}
+class Cancelled extends Error {}
 
 /** O texto vem de programas e manifestos: não pode comandar o terminal. */
 const printable = (text: string): string => text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, '�');
@@ -72,30 +73,14 @@ function sanitizersFrom(list: string | undefined, declared: Sanitizer[]): Saniti
   return SANITIZERS.filter((s) => asked.includes(s) || declared.includes(s));
 }
 
-async function chooseToolchain(family: string | undefined, build: BuildConfig): Promise<LocalToolchain> {
+async function chooseToolchain(family: string | undefined, build: BuildConfig, signal: AbortSignal): Promise<LocalToolchain> {
   if (family !== undefined && !['msvc', 'clang', 'gcc'].includes(family)) throw new UsageError(`Toolchain desconhecida: "${family}".`);
-  const all = await findToolchains();
+  const all = await findToolchains(signal);
+  if (signal.aborted) throw new Cancelled('Cancelado antes de compilar: nada foi executado nem gravado.');
   const candidates = all.filter((t) => family === undefined || t.family === family);
   if (!candidates.length) throw new UnsupportedError(`Nenhum compilador C++ ${family ?? 'conhecido'} foi encontrado. Nada é instalado automaticamente; use o Compiler Explorer na plataforma ou instale uma toolchain.`);
   // Sem preferência declarada, vale o primeiro que atende; com preferência, o executor recusa o que ela não oferece.
   return candidates.find((t) => build.sanitizers.every((s) => t.sanitizers.includes(s))) ?? candidates[0];
-}
-
-/** Só sobrescreve um arquivo que seja um relatório do próprio Runtime. */
-async function ensureWritable(path: string): Promise<void> {
-  let existing: string;
-  try {
-    existing = await readFile(path, 'utf8');
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return;
-    throw new UsageError(`Não é possível gravar em ${path}: ${(err as Error).message}`);
-  }
-  try {
-    if ((JSON.parse(existing) as { format?: unknown }).format === REPORT_FORMAT) return;
-  } catch {
-    // Não é JSON: cai na recusa abaixo.
-  }
-  throw new UsageError(`${path} já existe e não é um relatório do Cerne Runtime; escolha outro --out.`);
 }
 
 async function run(manifestPath: string, options: Record<string, string | boolean | undefined>, io: Io, signal: AbortSignal): Promise<number> {
@@ -122,24 +107,21 @@ async function run(manifestPath: string, options: Record<string, string | boolea
 
   const stem = fileStem(subject.id);
   const out = resolve(typeof options.out === 'string' ? options.out : `${stem}.cerne-report.json`);
-  if (!out.endsWith('.json')) throw new UsageError('--out deve terminar em .json.');
-  await ensureWritable(out);
-  const artifactsDir = out.replace(/\.json$/, '-artifacts');
+  const output = await openOutput(out, request.build.assembly);
 
-  const toolchain = await chooseToolchain(options.toolchain as string | undefined, request.build);
+  const toolchain = await chooseToolchain(options.toolchain as string | undefined, request.build, signal);
   io.err('AVISO: executando sem isolamento, com as suas permissões, porque você declarou confiar neste código.');
   const executor = createLocalExecutor({
     toolchain,
-    onArtifact: async (file, content) => {
-      await mkdir(artifactsDir, { recursive: true });
-      await writeFile(join(artifactsDir, file), content);
-    },
+    onArtifact: output.writeArtifact,
+    onNotice: (message) => io.err(printable(`AVISO: ${message}`)),
   });
   const report = await executor.run(subject, request, signal);
-  await writeFile(out, `${JSON.stringify(report, null, 2)}\n`);
+  // O resultado aparece mesmo que a gravação falhe.
   io.out(formatReport(report));
+  await output.writeReport(report);
   io.out(`relatório   ${out}`);
-  if (report.artifacts.length) io.out(`assembly    ${artifactsDir} (${report.artifacts.map((a) => `${a.source} → ${basename(a.file)}`).join(', ')})`);
+  if (report.artifacts.length) io.out(`assembly    ${output.directory} (${report.artifacts.map((a) => `${a.source} → ${basename(a.file)}`).join(', ')})`);
   return report.status === 'passed' || report.status === 'executed' ? EXIT.ok : report.status === 'cancelled' ? EXIT.cancelled : EXIT.failed;
 }
 
@@ -187,6 +169,14 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
     if (err instanceof UnsupportedError) {
       io.err(printable(err.message));
       return EXIT.unsupported;
+    }
+    if (err instanceof OutputError) {
+      io.err(printable(err.message));
+      return EXIT.invalid;
+    }
+    if (err instanceof Cancelled) {
+      io.err(err.message);
+      return EXIT.cancelled;
     }
     if (err instanceof UsageError || (err as NodeJS.ErrnoException).code?.startsWith('ERR_PARSE_ARGS')) {
       io.err(printable(`${(err as Error).message}\n\n${USAGE}`));

@@ -7,10 +7,12 @@ if (major < 22 || (major === 22 && minor < 18)) {
 
 const { main } = await import('./main.ts');
 const controller = new AbortController();
-// O primeiro Ctrl+C cancela, encerra o programa e grava o relatório; o segundo interrompe o CLI.
-process.once('SIGINT', () => {
+// O primeiro sinal cancela, encerra o programa e grava o relatório; o segundo interrompe o CLI.
+const interrupt = () => {
+  if (controller.signal.aborted) process.exit(130);
   console.error('\nCancelando…');
   controller.abort();
-});
-process.once('SIGTERM', () => controller.abort());
+};
+// SIGHUP é o fechamento do terminal; SIGBREAK, o Ctrl+Break do Windows.
+for (const name of ['SIGINT', 'SIGTERM', 'SIGHUP', ...(process.platform === 'win32' ? ['SIGBREAK'] : [])]) process.on(name, interrupt);
 process.exitCode = await main(process.argv.slice(2), { out: (l) => console.log(l), err: (l) => console.error(l) }, controller.signal);

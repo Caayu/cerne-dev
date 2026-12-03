@@ -82,7 +82,9 @@ A avaliação de domínio feita antes de estudar funciona como diagnóstico: pas
   ```
 
   **Não há isolamento**: o programa roda com as suas permissões, e por isso nada é compilado sem `--trust-host-code`.
-  Tempo limite, limite de saída, validação de caminhos e ambiente reduzido evitam acidentes, não código malicioso. Para
+  Tempo limite, limite de saída, validação de caminhos e ambiente reduzido evitam acidentes, não código malicioso. O
+  que o programa deixa rodando é procurado e encerrado por melhor esforço: um descendente cujo pai intermediário já
+  morreu (Windows) ou que saiu do grupo com `setsid` (POSIX) escapa, e encerrar o CLI à força também o deixa vivo. Para
   código que não é seu, use o Compiler Explorer. `node cli/cerne.mjs doctor` mostra o que está instalado.
 - **Unreal Engine**: não é executada nem simulada. Práticas que dependem dela são feitas na sua instalação e
   registradas por evidência.

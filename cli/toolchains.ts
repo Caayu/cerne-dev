@@ -90,9 +90,19 @@ function onPath(names: string[]): string | null {
   return null;
 }
 
-async function probe(compiler: string, args: string[], env: Record<string, string>): Promise<string> {
+/** Prazo de toda a procura por compiladores, não de cada tentativa. */
+const DISCOVERY_MS = 20_000;
+
+/** Prazo e cancelamento comuns às tentativas de uma procura. */
+interface Discovery {
+  deadline: number;
+  signal?: AbortSignal;
+}
+
+async function probe(compiler: string, args: string[], env: Record<string, string>, { deadline, signal }: Discovery): Promise<string> {
   try {
-    const r = await runProcess({ command: compiler, args, cwd: dirname(compiler), env, timeoutMs: 15_000, maxOutputBytes: 65_536 });
+    const r = await runProcess({ command: compiler, args, cwd: dirname(compiler), env, timeoutMs: Math.floor(deadline - performance.now()), maxOutputBytes: 65_536, signal });
+    if (r.timedOut || r.cancelled) return '';
     return `${r.stdout}\n${r.stderr}`;
   } catch {
     return '';
@@ -101,8 +111,8 @@ async function probe(compiler: string, args: string[], env: Record<string, strin
 
 const firstLine = (text: string): string => text.split(/\r?\n/).find((l) => l.trim())?.trim() ?? '';
 
-async function gnuToolchain(family: 'gcc' | 'clang', compiler: string, env: Record<string, string>): Promise<LocalToolchain | null> {
-  const version = await probe(compiler, ['--version'], env);
+async function gnuToolchain(family: 'gcc' | 'clang', compiler: string, env: Record<string, string>, discovery: Discovery): Promise<LocalToolchain | null> {
+  const version = await probe(compiler, ['--version'], env, discovery);
   const name = firstLine(version);
   if (!name) return null;
   const target = version.match(/^Target: (\S+)/m)?.[1];
@@ -110,7 +120,7 @@ async function gnuToolchain(family: 'gcc' | 'clang', compiler: string, env: Reco
   const actual = /clang/i.test(name) ? 'clang' : family;
   let sanitizerRuntime: string | undefined;
   if (WINDOWS && actual === 'clang') {
-    const dir = join(firstLine(await probe(compiler, ['-print-resource-dir'], env)), 'lib', 'windows');
+    const dir = join(firstLine(await probe(compiler, ['-print-resource-dir'], env, discovery)), 'lib', 'windows');
     if (existsSync(join(dir, 'clang_rt.asan_dynamic-x86_64.dll'))) sanitizerRuntime = dir;
   }
   const sanitizers: Sanitizer[] = WINDOWS ? (sanitizerRuntime ? ['address', 'undefined'] : []) : ['address', 'undefined'];
@@ -118,7 +128,8 @@ async function gnuToolchain(family: 'gcc' | 'clang', compiler: string, env: Reco
 }
 
 /** Procura compiladores já instalados. Não instala nada. Ordem: preferência de uso. */
-export async function findToolchains(): Promise<LocalToolchain[]> {
+export async function findToolchains(signal?: AbortSignal): Promise<LocalToolchain[]> {
+  const discovery: Discovery = { deadline: performance.now() + DISCOVERY_MS, signal };
   const found: LocalToolchain[] = [];
   const seen = new Set<string>();
   const add = (t: LocalToolchain | null) => {
@@ -138,7 +149,7 @@ export async function findToolchains(): Promise<LocalToolchain[]> {
       const env = { ...baseEnv([bin, sdk.bin]), ...libs };
       const cl = join(bin, 'cl.exe');
       // Sem argumentos, o cl.exe imprime a versão em stderr e o uso em stdout.
-      const name = firstLine((await probe(cl, [], env)).match(/^.*Microsoft.*$/m)?.[0] ?? '');
+      const name = firstLine((await probe(cl, [], env, discovery)).match(/^.*Microsoft.*$/m)?.[0] ?? '');
       if (name) {
         const asan = existsSync(join(bin, 'clang_rt.asan_dynamic-x86_64.dll'));
         add({ family: 'msvc', name, compiler: cl, linker: join(bin, 'link.exe'), env, sanitizers: asan ? ['address'] : [], ...(asan ? { sanitizerRuntime: bin } : {}) });
@@ -146,7 +157,7 @@ export async function findToolchains(): Promise<LocalToolchain[]> {
       const candidates = [...studios.map((s) => join(s.vc, 'Tools', 'Llvm', 'x64', 'bin', 'clang++.exe')), join(process.env.ProgramFiles ?? 'C:\\Program Files', 'LLVM', 'bin', 'clang++.exe')];
       const clang = candidates.find((f) => existsSync(f));
       // Sem a pasta do MSVC no PATH: a DLL de ASan dele tem o mesmo nome da do Clang e não é compatível.
-      if (clang) add(await gnuToolchain('clang', clang, { ...baseEnv([dirname(clang)]), ...libs }));
+      if (clang) add(await gnuToolchain('clang', clang, { ...baseEnv([dirname(clang)]), ...libs }, discovery));
     }
   }
 
@@ -154,7 +165,7 @@ export async function findToolchains(): Promise<LocalToolchain[]> {
   const clang = onPath(['clang++']);
   const generic = WINDOWS ? [gcc] : [gcc, clang];
   for (const compiler of generic) {
-    if (compiler) add(await gnuToolchain(compiler === gcc ? 'gcc' : 'clang', compiler, baseEnv([dirname(compiler)])));
+    if (compiler) add(await gnuToolchain(compiler === gcc ? 'gcc' : 'clang', compiler, baseEnv([dirname(compiler)]), discovery));
   }
   return found;
 }

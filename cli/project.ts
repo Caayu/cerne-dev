@@ -10,7 +10,7 @@ export interface Project {
 }
 
 /** Lê um arquivo comum até o limite; o tamanho é conferido no arquivo já aberto. */
-async function readLimited(path: string, maxBytes: number): Promise<string> {
+export async function readLimited(path: string, maxBytes: number): Promise<string> {
   const file = await open(path, 'r');
   try {
     const stat = await file.stat();

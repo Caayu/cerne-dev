@@ -85,7 +85,12 @@ export const CEILING = {
   outputBytes: 65_536,
   artifactBytes: 8 * 1024 * 1024,
   reportBytes: 16 * 1024 * 1024,
+  /** Diagnósticos que o executor local registra; a contagem de warnings usa todos. */
+  diagnostics: 500,
 } as const;
+
+/** Nome que o executor local dá a um artefato: o índice da unidade de tradução. */
+export const ARTIFACT_FILE = /^\d+\.(?:s|asm)$/;
 
 /* ------------------------------------------------------------------ */
 /* Resultado                                                           */

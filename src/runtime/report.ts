@@ -1,4 +1,5 @@
 import {
+  ARTIFACT_FILE,
   BUILD_STATUSES,
   CASE_OUTCOMES,
   CEILING,
@@ -14,9 +15,9 @@ import {
   type SanitizerFinding,
   type SourceFile,
 } from './contract.ts';
-import { checkBuild, checkCase, checkLimits, checkSubject } from './manifest.ts';
-import { Checker, parseJson } from './validate.ts';
-import { deriveStatus, sameOutput } from './verdict.ts';
+import { checkBuild, checkCase, checkLimits, checkSubject, isTranslationUnit, pathProblem } from './manifest.ts';
+import { Checker, InvalidDocument, parseJson, utf8Bytes } from './validate.ts';
+import { deriveStatus, judgeCase } from './verdict.ts';
 
 /** SHA-256 em hexadecimal, ou null onde a Web Crypto não existe (página fora de contexto seguro). */
 export async function sha256(text: string): Promise<string | null> {
@@ -32,6 +33,12 @@ export function hashSources(files: SourceFile[]): Promise<ExecutionReport['sourc
 
 const REPORT_KEYS = ['format', 'version', 'origin', 'isolation', 'producedAt', 'platform', 'subject', 'sources', 'toolchain', 'config', 'limits', 'flags', 'build', 'cases', 'artifacts', 'status'] as const;
 const CASE_EXTRA = ['outcome', 'stdout', 'stderr', 'exitCode', 'termination', 'finding', 'durationMs'] as const;
+
+/** Lê um arquivo escolhido pelo usuário. O tamanho é conferido antes: o conteúdo só vai para a memória se couber no limite. */
+export async function readReport(file: { size: number; text(): Promise<string> }): Promise<ExecutionReport> {
+  if (file.size > CEILING.reportBytes) throw new InvalidDocument('Relatório inválido', [{ path: '', message: `o arquivo passa do limite de ${CEILING.reportBytes} bytes` }]);
+  return parseReport(await file.text());
+}
 
 /**
  * Valida um relatório importado. Ele é um arquivo que o usuário forneceu, não
@@ -64,7 +71,10 @@ export function parseReport(text: string): ExecutionReport {
     const f = c.object(value, `sources[${i}]`, ['path', 'sha256']);
     const hash = f.sha256 === null ? null : c.line(f.sha256, `sources[${i}].sha256`);
     if (hash !== null && !/^[0-9a-f]{64}$/.test(hash)) c.fail(`sources[${i}].sha256`, 'deveria ser um SHA-256 em hexadecimal');
-    return { path: c.line(f.path, `sources[${i}].path`), sha256: hash };
+    const path = c.line(f.path, `sources[${i}].path`);
+    const problem = path ? pathProblem(path) : null;
+    if (problem) c.fail(`sources[${i}].path`, problem);
+    return { path, sha256: hash };
   });
 
   const t = c.object(o.toolchain, 'toolchain', ['family', 'name']);
@@ -96,8 +106,6 @@ export function parseReport(text: string): ExecutionReport {
     output: output(b.output, 'build.output'),
     durationMs: nullableInt(b.durationMs, 'build.durationMs', 0, Number.MAX_SAFE_INTEGER),
   };
-  if (build.status === 'ok' && build.diagnostics.some((d) => d.severity === 'error')) c.fail('build', 'há erro registrado em um build bem-sucedido');
-  if (build.warnings < build.diagnostics.filter((d) => d.severity === 'warning').length) c.fail('build.warnings', 'menor que os warnings registrados');
 
   const cases = c.array(o.cases, 'cases', 1, CEILING.cases).map((value, i): CaseResult => {
     const at = `cases[${i}]`;
@@ -120,8 +128,6 @@ export function parseReport(text: string): ExecutionReport {
       ...(finding ? { finding } : {}),
       durationMs: nullableInt(raw.durationMs, `${at}.durationMs`, 0, Number.MAX_SAFE_INTEGER),
     };
-    const problem = build.status !== 'ok' && result.outcome !== 'not-run' ? 'um caso não pode ter executado sem build' : incoherence(result, config.sanitizers.length > 0);
-    if (problem) c.fail(`${at}.outcome`, problem);
     return result;
   });
 
@@ -136,18 +142,90 @@ export function parseReport(text: string): ExecutionReport {
   });
 
   const status = c.oneOf(o.status, 'status', REPORT_STATUSES);
-  if (deriveStatus(build, cases) !== status) c.fail('status', 'não corresponde aos resultados registrados');
+  // A coerência só se discute entre campos bem formados.
   c.finish(what);
-  return { format: REPORT_FORMAT, version: CONTRACT_VERSION, origin, isolation, producedAt, platform, subject, sources, toolchain, config, limits, flags, build, cases, artifacts, status };
+  const report = { format: REPORT_FORMAT, version: CONTRACT_VERSION, origin, isolation, producedAt, platform, subject, sources, toolchain, config, limits, flags, build, cases, artifacts } as const;
+  if (deriveStatus(build, cases) !== status) c.fail('status', 'não corresponde aos resultados registrados');
+  checkCoherence(c, report);
+  c.finish(what);
+  return { ...report, status };
 }
 
-function incoherence(r: CaseResult, instrumented: boolean): string | null {
-  if (r.outcome === 'passed') {
-    if (r.expectedStdout === undefined) return 'aprovado sem saída esperada';
-    if (r.exitCode !== 0 || r.finding || r.termination) return 'aprovado sem terminar com código 0';
-    if (!sameOutput(r.stdout, r.expectedStdout)) return 'aprovado com saída diferente da esperada';
+/** Saída de um processo: cada byte inválido vira um caractere de três bytes, e a redação de caminhos pode alongar o texto. */
+const OUTPUT_GROWTH = 4;
+/** Os temporizadores podem disparar um pouco antes do prazo. */
+const TIMER_SLACK_MS = 50;
+
+type Facts = Pick<ExecutionReport, 'origin' | 'config' | 'limits' | 'build'>;
+
+/** Por que o resultado do caso não segue dos fatos que ele mesmo registra. */
+function caseProblem(r: CaseResult, { origin, config, limits, build }: Facts): string | null {
+  const local = origin === 'cerne-runtime';
+  if (build.status !== 'ok') {
+    if (r.outcome !== 'not-run') return 'um caso não pode ter executado sem build';
+  } else if (r.outcome === 'not-run') return 'com o build concluído, todo caso é executado';
+  if (r.outcome === 'not-run') {
+    return r.stdout || r.stderr || r.exitCode !== null || r.durationMs !== null || r.termination || r.finding ? 'um caso não executado não tem saída, código nem duração' : null;
   }
-  if (r.outcome === 'executed' && (r.expectedStdout !== undefined || r.exitCode !== 0)) return 'não corresponde aos fatos do caso';
-  if (r.outcome === 'sanitizer' && (!r.finding || !instrumented)) return 'achado de sanitizer sem instrumentação';
+
+  const stopped = r.outcome === 'timeout' || r.outcome === 'output-limit' || r.outcome === 'cancelled';
+  if (r.finding && !config.sanitizers.includes(r.finding.tool === 'UndefinedBehaviorSanitizer' ? 'undefined' : 'address')) return 'achado de sanitizer sem instrumentação';
+  if (r.termination && (stopped || r.exitCode === 0)) return 'o processo não pode ter caído e também terminado de outra forma';
+  // Um processo interrompido pelo Runtime não chega a ter resultado próprio; os demais são recalculados.
+  if (!stopped) {
+    const outcome = judgeCase(r, { ...r, timedOut: false });
+    if (outcome !== r.outcome) return `os fatos registrados correspondem a "${outcome}"`;
+  }
+  if (!local) return r.outcome === 'output-limit' || r.outcome === 'cancelled' || r.outcome === 'crash' ? 'resultado que o Compiler Explorer não produz' : null;
+
+  if (r.durationMs === null) return 'falta a duração';
+  if (stopped && r.exitCode !== null) return 'um processo interrompido não tem código de saída próprio';
+  if (r.outcome === 'nonzero-exit' && r.exitCode === null) return 'falta o código de saída';
+  if (limits) {
+    if (r.outcome === 'timeout' && r.durationMs < limits.runTimeoutMs - TIMER_SLACK_MS) return 'tempo esgotado antes do limite declarado';
+    if (Math.max(utf8Bytes(r.stdout), utf8Bytes(r.stderr)) > limits.maxOutputBytes * OUTPUT_GROWTH) return 'saída maior que o limite declarado';
+  }
   return null;
+}
+
+/** Coerência entre as partes do relatório. Não autentica nada: um relatório coerente ainda pode ter sido escrito à mão. */
+function checkCoherence(c: Checker, r: Omit<ExecutionReport, 'status'>): void {
+  const local = r.origin === 'cerne-runtime';
+  const unique = (values: string[], at: (i: number) => string, message: string) => values.forEach((v, i) => values.indexOf(v) !== i && c.fail(at(i), message));
+
+  // O sistema de arquivos do Windows não distingue maiúsculas.
+  unique(r.sources.map((s) => s.path.toLowerCase()), (i) => `sources[${i}].path`, 'arquivo repetido');
+  if (r.sources.length && !r.sources.some((s) => isTranslationUnit(s.path))) c.fail('sources', 'nenhuma unidade de tradução');
+  unique(r.cases.map((x) => x.label), (i) => `cases[${i}].label`, 'rótulo repetido');
+
+  for (const [key, present] of [['limits', r.limits !== null], ['platform', r.platform !== null], ['build.durationMs', r.build.durationMs !== null]] as const) {
+    if (present !== local) c.fail(key, local ? 'obrigatório em um relatório do Cerne Runtime' : 'não é informado pelo Compiler Explorer');
+  }
+  if (local && r.sources.some((s) => s.sha256 === null)) c.fail('sources', 'um relatório do Cerne Runtime identifica todas as fontes');
+
+  const instrumented = r.flags.compile.flatMap((f) => f.match(/^[-/]fsanitize=(.*)$/)?.[1].split(',') ?? []);
+  if ([...instrumented].sort().join() !== [...r.config.sanitizers].sort().join()) c.fail('flags.compile', 'não correspondem aos sanitizers da configuração');
+
+  const { status, warnings, diagnostics } = r.build;
+  const errors = diagnostics.filter((d) => d.severity === 'error');
+  const listed = diagnostics.filter((d) => d.severity === 'warning').length;
+  if (status === 'ok' && errors.length) c.fail('build', 'há erro registrado em um build bem-sucedido');
+  if (status === 'link-error' && errors.some((d) => d.stage === 'compile')) c.fail('build.status', 'há erro de compilação registrado: o linking não teria acontecido');
+  if (local && status === 'compile-error' && diagnostics.some((d) => d.stage === 'link')) c.fail('build.status', 'há mensagem do linker em um build que parou na compilação');
+  if (!local && (status === 'timeout' || status === 'cancelled')) c.fail('build.status', 'estado que o Compiler Explorer não produz');
+  if (warnings < listed || (local && diagnostics.length < CEILING.diagnostics && warnings !== listed)) c.fail('build.warnings', 'não corresponde aos warnings registrados');
+
+  r.cases.forEach((x, i) => {
+    const problem = caseProblem(x, r);
+    if (problem) c.fail(`cases[${i}].outcome`, problem);
+    else if (x.outcome !== 'cancelled' && r.cases[i - 1]?.outcome === 'cancelled') c.fail(`cases[${i}].outcome`, 'depois do cancelamento, nenhum caso é executado');
+  });
+
+  if (r.artifacts.length && (!local || !r.config.assembly || status !== 'ok')) c.fail('artifacts', 'não há artefato sem um build local bem-sucedido que o peça');
+  unique(r.artifacts.map((a) => a.file), (i) => `artifacts[${i}].file`, 'artefato repetido');
+  unique(r.artifacts.map((a) => a.source), (i) => `artifacts[${i}].source`, 'artefato repetido');
+  r.artifacts.forEach((a, i) => {
+    if (!ARTIFACT_FILE.test(a.file)) c.fail(`artifacts[${i}].file`, 'nome inválido');
+    if (!isTranslationUnit(a.source) || !r.sources.some((s) => s.path === a.source)) c.fail(`artifacts[${i}].source`, 'não é uma unidade de tradução do relatório');
+  });
 }

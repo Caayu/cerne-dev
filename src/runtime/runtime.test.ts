@@ -4,7 +4,7 @@ import { exerciseManifest } from '@/features/editor/exerciseRequest';
 import { CEILING, DEFAULT_BUILD, DEFAULT_LIMITS, type CaseResult, type ExecutionReport } from './contract';
 import { failedStage, parseDiagnostics, sanitizerFinding, windowsTermination } from './diagnostics';
 import { parseManifest, pathProblem } from './manifest';
-import { hashSources, parseReport, sha256 } from './report';
+import { hashSources, parseReport, readReport, sha256 } from './report';
 import { InvalidDocument } from './validate';
 import { deriveStatus, judgeCase } from './verdict';
 
@@ -205,6 +205,85 @@ describe('relatório', () => {
     ['tipo errado', { ...report(), cases: 'x' }],
     ['outro documento', { app: 'cerne', version: 1 }],
   ])('recusa: %s', (_, doc) => expect(() => read(doc)).toThrow(InvalidDocument));
+
+  const build = report().build;
+  const asan = { config: { ...DEFAULT_BUILD, sanitizers: ['address' as const] }, flags: { compile: ['/fsanitize=address'], link: [] } };
+  const assembly = { config: { ...DEFAULT_BUILD, assembly: true }, artifacts: [{ kind: 'assembly' as const, source: 'main.cpp', file: '0.asm', bytes: 3 }] };
+  const notRun: CaseResult = { label: 'A', stdin: '', outcome: 'not-run', stdout: '', stderr: '', exitCode: null, durationMs: null };
+  const failedBuild = (status: ExecutionReport['build']['status'], change: Partial<ExecutionReport['build']> = {}) => report({ build: { ...build, status, ...change }, cases: [notRun], status: 'build-failed' });
+  const single = (change: Partial<CaseResult>, rest: Partial<ExecutionReport> = {}) => report({ cases: [{ ...passed, ...change }], status: 'failed', ...rest });
+  const remote = (change: Partial<ExecutionReport> = {}) =>
+    report({ origin: 'compiler-explorer', isolation: 'service-sandbox', platform: null, limits: null, build: { ...build, durationMs: null }, cases: [{ ...passed, durationMs: null }], ...change });
+  const finding = { tool: 'AddressSanitizer' as const, kind: 'heap-use-after-free' };
+  const error = (stage: 'compile' | 'link') => ({ stage, severity: 'error' as const, message: 'x' });
+
+  it.each<[string, ExecutionReport]>([
+    ['Compiler Explorer', remote()],
+    ['saída errada', single({ outcome: 'wrong-output', stdout: '5' })],
+    ['queda no Windows', single({ outcome: 'crash', exitCode: 3221225477, termination: 'STATUS_ACCESS_VIOLATION' })],
+    ['queda por sinal', single({ outcome: 'crash', exitCode: null, termination: 'SIGSEGV' })],
+    ['sanitizer que derruba o processo', single({ outcome: 'sanitizer', exitCode: null, termination: 'SIGABRT', finding }, asan)],
+    ['tempo esgotado depois de um achado', single({ outcome: 'timeout', exitCode: null, finding, durationMs: 5_000 }, asan)],
+    ['cancelado antes de começar', single({ outcome: 'cancelled', exitCode: null, stdout: '', durationMs: 0 }, { status: 'cancelled' })],
+    ['build com tempo esgotado', failedBuild('timeout')],
+    ['erro de linking', failedBuild('link-error', { diagnostics: [error('link')] })],
+    ['Assembly', report(assembly)],
+    ['warnings além dos registrados, com a lista cheia', report({ build: { ...build, warnings: 900, diagnostics: Array.from({ length: CEILING.diagnostics }, () => ({ stage: 'compile' as const, severity: 'warning' as const, message: 'x' })) }, status: 'failed' })],
+  ])('aceita: %s', (_, doc) => expect(read(doc)).toEqual(doc));
+
+  it.each<[string, ExecutionReport, string]>([
+    ['queda que é um sucesso', single({ outcome: 'crash' }), 'passed'],
+    ['saída errada que está certa', single({ outcome: 'wrong-output' }), 'passed'],
+    ['reprovado por código 0', single({ outcome: 'nonzero-exit' }), 'passed'],
+    ['sucesso disfarçado de saída errada', single({ outcome: 'wrong-output', exitCode: 3 }), 'nonzero-exit'],
+    ['executado que tinha saída esperada', report({ cases: [{ ...passed, outcome: 'executed' }], status: 'executed' }), 'passed'],
+    ['sanitizer sem achado', single({ outcome: 'sanitizer' }, asan), 'passed'],
+    ['achado de sanitizer que não foi pedido', single({ outcome: 'sanitizer', exitCode: 1, finding: { tool: 'UndefinedBehaviorSanitizer', kind: 'x' } }, asan), 'instrumentação'],
+    ['queda com código 0', single({ outcome: 'crash', termination: 'SIGSEGV' }), 'outra forma'],
+    ['queda em um processo interrompido', single({ outcome: 'timeout', exitCode: null, termination: 'SIGKILL', durationMs: 5_000 }), 'outra forma'],
+    ['não executado com build concluído', report({ cases: [notRun], status: 'failed' }), 'todo caso é executado'],
+    ['não executado com saída', report({ build: { ...build, status: 'timeout' }, cases: [{ ...notRun, stdout: 'x' }], status: 'build-failed' }), 'não executado'],
+    ['não executado com duração', report({ build: { ...build, status: 'timeout' }, cases: [{ ...notRun, durationMs: 3 }], status: 'build-failed' }), 'não executado'],
+    ['tempo esgotado cedo demais', single({ outcome: 'timeout', exitCode: null, durationMs: 10 }), 'antes do limite'],
+    ['tempo esgotado com código de saída', single({ outcome: 'timeout', exitCode: 0, durationMs: 5_000 }), 'código de saída'],
+    ['código diferente de zero ausente', single({ outcome: 'nonzero-exit', exitCode: null }), 'falta o código'],
+    ['execução sem duração', report({ cases: [{ ...passed, durationMs: null }] }), 'duração'],
+    ['saída maior que o limite', single({ outcome: 'wrong-output', stdout: 'x'.repeat(4 * DEFAULT_LIMITS.maxOutputBytes + 1) }), 'maior que o limite'],
+    ['caso executado depois do cancelamento', report({ cases: [{ ...passed, outcome: 'cancelled', exitCode: null }, { ...passed, label: 'B' }], status: 'cancelled' }), 'depois do cancelamento'],
+    ['casos duplicados', report({ cases: [passed, passed] }), 'rótulo repetido'],
+    ['fontes duplicadas', report({ sources: [...report().sources, { ...report().sources[0], path: 'MAIN.cpp' }] }), 'arquivo repetido'],
+    ['fonte fora do projeto', report({ sources: [{ path: '../main.cpp', sha256: 'a'.repeat(64) }] }), 'sair do projeto'],
+    ['nenhuma unidade de tradução', report({ sources: [{ path: 'a.h', sha256: 'a'.repeat(64) }] }), 'unidade de tradução'],
+    ['linking depois de erro de compilação', failedBuild('link-error', { diagnostics: [error('compile')] }), 'linking'],
+    ['mensagem do linker em erro de compilação', failedBuild('compile-error', { diagnostics: [error('link')] }), 'linker'],
+    ['build com erro registrado', report({ build: { ...build, diagnostics: [error('compile')] } }), 'erro registrado'],
+    ['warnings a mais que os registrados', report({ build: { ...build, warnings: 1 }, status: 'failed' }), 'warnings registrados'],
+    ['sanitizer sem a flag', report({ config: asan.config }), 'sanitizers da configuração'],
+    ['flag sem o sanitizer', report({ flags: asan.flags }), 'sanitizers da configuração'],
+    ['relatório local sem limites', report({ limits: null }), 'obrigatório'],
+    ['relatório local sem plataforma', report({ platform: null }), 'obrigatório'],
+    ['relatório local sem hash', report({ sources: [{ path: 'main.cpp', sha256: null }] }), 'identifica'],
+    ['Compiler Explorer com limites', remote({ limits: DEFAULT_LIMITS }), 'não é informado'],
+    ['Compiler Explorer cancelado', remote({ build: { ...build, status: 'cancelled', durationMs: null }, cases: [notRun], status: 'cancelled' }), 'não produz'],
+    ['Assembly não pedido', report({ artifacts: assembly.artifacts }), 'artefato'],
+    ['Assembly de um build que falhou', { ...failedBuild('timeout'), ...assembly }, 'artefato'],
+    ['Assembly repetido', report({ ...assembly, artifacts: [...assembly.artifacts, ...assembly.artifacts] }), 'repetido'],
+    ['Assembly com caminho', report({ ...assembly, artifacts: [{ ...assembly.artifacts[0], file: '../0.asm' }] }), 'nome inválido'],
+    ['Assembly de outra fonte', report({ ...assembly, artifacts: [{ ...assembly.artifacts[0], source: 'outro.cpp' }] }), 'unidade de tradução'],
+  ])('recusa, pelo motivo certo: %s', (_, doc, reason) => {
+    expect(() => read(doc)).toThrow(InvalidDocument);
+    expect(() => read(doc)).toThrow(reason);
+  });
+
+  it('confere o tamanho do arquivo antes de lê-lo', async () => {
+    let reads = 0;
+    const file = (size: number, text: string) => ({ size, text: async () => (reads++, text) });
+    await expect(readReport(file(CEILING.reportBytes + 1, JSON.stringify(report())))).rejects.toThrow('limite');
+    expect(reads).toBe(0);
+    expect(await readReport(file(CEILING.reportBytes, JSON.stringify(report())))).toEqual(report());
+    // Um tamanho declarado menor que o conteúdo não contorna o limite.
+    await expect(readReport(file(1, ' '.repeat(CEILING.reportBytes + 1)))).rejects.toThrow('limite');
+  });
 
   it('recusa texto que não é JSON ou grande demais', () => {
     expect(() => parseReport('x')).toThrow(InvalidDocument);

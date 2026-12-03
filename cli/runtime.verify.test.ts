@@ -163,6 +163,38 @@ describe.skipIf(!enabled).each(toolchains)('$family · $name', (toolchain) => {
     }
   });
 
+  it.runIf(process.platform === 'win32')('um processo deixado pelo programa é encerrado e o workspace é apagado', async () => {
+    const source = [
+      '#include <windows.h>',
+      '#include <iostream>',
+      'int main(int argc, char**) {',
+      '    if (argc > 1) { Sleep(60000); return 0; }',
+      '    char self[MAX_PATH];',
+      '    GetModuleFileNameA(nullptr, self, MAX_PATH);',
+      '    char command[] = "program child";',
+      '    STARTUPINFOA startup{};',
+      '    startup.cb = sizeof(startup);',
+      '    PROCESS_INFORMATION child{};',
+      '    if (!CreateProcessA(self, command, nullptr, nullptr, FALSE, DETACHED_PROCESS, nullptr, nullptr, &startup, &child)) return 1;',
+      '    CloseHandle(child.hThread);',
+      '    CloseHandle(child.hProcess);',
+      '    std::cout << "ok";',
+      '}',
+      '',
+    ].join('\n');
+    const root = await mkdtemp(join(tmpdir(), 'cerne-orfao-'));
+    const notices: string[] = [];
+    try {
+      const report = await createLocalExecutor({ toolchain, tmpRoot: root, onNotice: (m) => notices.push(m) }).run(subject, { files: main_(source), build: DEFAULT_BUILD, cases: [{ label: 'A', stdin: '', expectedStdout: 'ok' }], limits: DEFAULT_LIMITS });
+      expect(report).toMatchObject({ status: 'passed', cases: [{ outcome: 'passed' }] });
+      expect(notices).toEqual([expect.stringContaining('program.exe')]);
+      // Um executável ainda em uso não poderia ser apagado.
+      expect(await readdir(root)).toEqual([]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('todas as soluções publicadas passam em todos os casos', async () => {
     const problems: string[] = [];
     let total = 0;

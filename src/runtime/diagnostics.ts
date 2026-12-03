@@ -67,7 +67,7 @@ export function sanitizerFinding(stderr: string, enabled: Sanitizer[]): Sanitize
   }
   if (enabled.includes('undefined')) {
     const m = stderr.match(/:\d+:\d+: runtime error: (.*)/);
-    if (m) return { tool: 'UndefinedBehaviorSanitizer', kind: m[1].trim() };
+    if (m) return { tool: 'UndefinedBehaviorSanitizer', kind: m[1].trim().slice(0, 500) };
   }
   return undefined;
 }

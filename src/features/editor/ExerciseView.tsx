@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { Check, Columns2, ExternalLink, Eye, Lightbulb, Play, TerminalSquare, TriangleAlert, Undo2 } from 'lucide-react';
 import type { CodeExercise, ExerciseKind } from '@/content/schema';
 import { baseline } from '@/content/baseline';
@@ -13,6 +13,7 @@ import { explorerUrl } from './compilerExplorer';
 import { createCompilerExplorerExecutor } from './compilerExplorerExecutor';
 import { ExecutionResult } from './ExecutionResult';
 import { exerciseRequest, exerciseSubject, matchReport, type ReportMatch } from './exerciseRequest';
+import { useLatestRun } from './latestRun';
 import { LocalReportResult, LocalRuntimePanel, type LocalReport } from './LocalRuntime';
 
 const compilerExplorer = createCompilerExplorerExecutor();
@@ -50,7 +51,7 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
   const [solution, setSolution] = useState<'hidden' | 'confirm' | 'shown'>('hidden');
   const [diff, setDiff] = useState(false);
   const [selfOpen, setSelfOpen] = useState(false);
-  const abort = useRef<AbortController | null>(null);
+  const compilation = useLatestRun();
   const [localOpen, setLocalOpen] = useState(false);
   const [local, setLocal] = useState<LocalReport | null>(null);
   const [match, setMatch] = useState<ReportMatch | null>(null);
@@ -78,24 +79,22 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
   }, [run, code, local, match]);
 
   const compile = async () => {
-    abort.current?.abort();
-    const controller = new AbortController();
-    abort.current = controller;
+    const signal = compilation.begin();
     setRun({ status: 'running' });
     try {
-      const report = await compilerExplorer.run(exerciseSubject(lessonId, exercise), exerciseRequest(exercise, code), controller.signal);
-      if (controller.signal.aborted) return;
+      const report = await compilerExplorer.run(exerciseSubject(lessonId, exercise), exerciseRequest(exercise, code), signal);
+      if (signal.aborted) return;
       setRun({ status: 'done', report, source: code });
       recordExercise(lessonId, exercise.id, { status: report.status === 'passed' ? 'verified' : 'attempted' });
     } catch (err) {
-      if (controller.signal.aborted) return;
+      if (signal.aborted) return;
       setRun({ status: 'failed', message: err instanceof Error ? err.message : String(err) });
       setSelfOpen(true);
     }
   };
 
   const cancel = () => {
-    abort.current?.abort();
+    compilation.cancel();
     setRun({ status: 'idle' });
   };
 
