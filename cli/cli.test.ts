@@ -1,4 +1,4 @@
-import { link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, link, mkdir, mkdtemp, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { InvalidDocument } from '../src/runtime/validate.ts';
 import { CEILING, REPORT_FORMAT, UnsupportedError, DEFAULT_BUILD, DEFAULT_LIMITS, type ExecutionReport, type ExecutionRequest } from '../src/runtime/contract.ts';
 import { parseReport } from '../src/runtime/report.ts';
-import { parseSnapshot, survivorsOf, sweepDescendants } from './descendants.ts';
+import { parseSnapshot, snapshot, survivorsOf, sweepDescendants, terminateConfirmed, type ProcessRow } from './descendants.ts';
 import { createLocalExecutor } from './localExecutor.ts';
 import { EXIT, main } from './main.ts';
 import { openOutput, OutputError } from './output.ts';
@@ -99,35 +99,127 @@ describe('processos', () => {
     expect(await readdir(dir)).toEqual([]);
   });
 
+  /** Uma cópia do Node dentro de `dir` faz o papel do programa compilado no workspace. */
+  const program = async (script: string, change: Partial<ProcessRequest> = {}) => {
+    const exe = join(await realpath(dir), 'program.exe');
+    await copyFile(process.execPath, exe);
+    return node(script, { command: exe, ownsDescendants: true, ...change });
+  };
+  const windows = process.platform === 'win32';
+  const child = (script: string, stdio: string, command = 'process.execPath') => `require("child_process").spawn(${command}, ["-e", ${JSON.stringify(script)}], { stdio: "${stdio}", windowsHide: true, detached: ${windows} })`;
+  const idle = 'setInterval(() => {}, 1000)';
+
   it.each(['inherit', 'ignore'])('encerra o que o programa deixou rodando depois de terminar (stdio %s)', async (stdio) => {
-    const script = `const c = require("child_process").spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "${stdio}", windowsHide: true, detached: ${process.platform === 'win32'} }); c.unref(); console.log(c.pid); process.exit(0)`;
-    const r = await node(script, { ownsDescendants: true });
+    const r = await program(`const c = ${child(idle, stdio)}; c.unref(); console.log(c.pid); process.exit(0)`);
     const orphan = Number(r.stdout);
     expect(r).toMatchObject({ exitCode: 0, timedOut: false });
     // Em POSIX o grupo cai na saída; no Windows, na varredura.
-    const swept = await sweepDescendants([r.span!]);
-    expect(swept.incomplete).toBe(false);
+    const swept = await sweepDescendants([r.span!], await realpath(dir));
+    expect(swept).toMatchObject({ incomplete: false, unconfirmed: [] });
     expect(await gone(orphan)).toBe(true);
-    if (process.platform === 'win32') expect(swept.killed.map((p) => p.pid)).toEqual([orphan]);
+    if (windows) expect(swept.killed.map((p) => p.pid)).toEqual([orphan]);
   }, 20_000);
 
-  it.runIf(process.platform === 'win32')('a varredura alcança descendentes do que sobrou e poupa quem não descende', async () => {
-    const bystander = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore', windowsHide: true });
+  it.runIf(windows)('a varredura alcança descendentes do que sobrou, mesmo de fora do workspace, e poupa quem não descende', async () => {
+    const bystander = spawn(process.execPath, ['-e', idle], { stdio: 'ignore', windowsHide: true });
     try {
-      const leaf = 'setInterval(() => {}, 1000)';
-      const middle = `const c = require("child_process").spawn(process.execPath, ["-e", ${JSON.stringify(leaf)}], { stdio: "ignore", windowsHide: true }); require("fs").writeSync(1, c.pid + "\\n"); setInterval(() => {}, 1000)`;
-      const script = `const c = require("child_process").spawn(process.execPath, ["-e", ${JSON.stringify(middle)}], { stdio: "inherit", windowsHide: true, detached: true }); console.log(c.pid); setTimeout(() => process.exit(0), 1000)`;
-      const r = await node(script, { ownsDescendants: true });
+      // O neto executa um programa de fora do workspace; o pai dele, confirmado e vivo, responde por ele.
+      const middle = `const c = ${child(idle, 'ignore', JSON.stringify(process.execPath))}; require("fs").writeSync(1, c.pid + "\\n"); ${idle}`;
+      const r = await program(`const c = ${child(middle, 'inherit')}; console.log(c.pid); setTimeout(() => process.exit(0), 1000)`);
       expect(r.leftover).toBe('pipes');
       const pids = r.stdout.trim().split(/\s+/).map(Number);
       expect(pids).toHaveLength(2);
-      expect((await sweepDescendants([r.span!])).killed.map((p) => p.pid).sort()).toEqual([...pids].sort());
+      const swept = await sweepDescendants([r.span!], await realpath(dir));
+      expect(swept.killed.map((p) => p.pid).sort()).toEqual([...pids].sort());
+      expect(swept.unconfirmed).toEqual([]);
       for (const pid of pids) expect(await gone(pid)).toBe(true);
       expect(alive(bystander.pid!)).toBe(true);
     } finally {
       bystander.kill();
     }
   }, 20_000);
+
+  it.runIf(windows)('o que parece descender do programa, mas não se confirma, é relatado e continua vivo', async () => {
+    // Filho direto de um programa já terminado, com executável de fora do workspace: só o PID do pai o liga a nós.
+    const r = await program(`const c = ${child(idle, 'ignore', JSON.stringify(process.execPath))}; c.unref(); console.log(c.pid); process.exit(0)`);
+    const suspect = Number(r.stdout);
+    try {
+      expect(await sweepDescendants([r.span!], await realpath(dir))).toMatchObject({ killed: [], unconfirmed: [{ pid: suspect }], incomplete: false });
+      expect(alive(suspect)).toBe(true);
+    } finally {
+      process.kill(suspect);
+    }
+  }, 20_000);
+
+  describe.runIf(windows)('PID reutilizado entre a identificação e o encerramento', () => {
+    let exe = '';
+    let workspace = '';
+    const started: ReturnType<typeof spawn>[] = [];
+    /** Processo real, com executável dentro do workspace: seria encerrado se a identidade conferisse. */
+    const start = async (command = exe): Promise<ProcessRow> => {
+      const p = spawn(command, ['-e', idle], { stdio: 'ignore', windowsHide: true });
+      started.push(p);
+      await new Promise((ok, fail) => p.once('spawn', ok).once('error', fail));
+      return (await snapshot()).find((r) => r.pid === p.pid)!;
+    };
+    beforeEach(async () => {
+      workspace = await realpath(dir);
+      exe = join(workspace, 'program.exe');
+      await copyFile(process.execPath, exe);
+    });
+    afterEach(async () => {
+      for (const p of started.splice(0)) {
+        const exited = p.exitCode !== null || p.signalCode !== null ? null : new Promise((ok) => p.once('exit', ok));
+        p.kill();
+        await exited;
+      }
+    });
+
+    it('o PID agora é de outro processo: não encerra', async () => {
+      const now = await start();
+      // Identificado antes como um processo mais antigo, com o mesmo PID.
+      for (const createdUs of [now.createdUs - 1, now.createdUs + 1, now.createdUs - 60_000_000]) {
+        expect(await terminateConfirmed([{ pid: now.pid, createdUs }], workspace)).toEqual(new Map([[now.pid, 'gone']]));
+      }
+      expect(alive(now.pid)).toBe(true);
+      // Controle: com a identidade certa, encerra.
+      expect(await terminateConfirmed([now], workspace)).toEqual(new Map([[now.pid, 'killed']]));
+      expect(await gone(now.pid)).toBe(true);
+    }, 30_000);
+
+    it('um PID que ninguém usa mais não é confundido com outro', async () => {
+      const row = await start();
+      started[0].kill();
+      expect(await gone(row.pid)).toBe(true);
+      expect((await terminateConfirmed([row], workspace)).get(row.pid)).not.toBe('killed');
+    }, 20_000);
+
+    it('identidade igual, mas sem prova de que é desta execução: incerto, e continua vivo', async () => {
+      const outside = await start(process.execPath);
+      expect(await terminateConfirmed([outside], workspace)).toEqual(new Map([[outside.pid, 'uncertain']]));
+      // Pasta de nome parecido não é o workspace.
+      const inside = await start();
+      expect(await terminateConfirmed([inside], workspace.slice(0, -1))).toEqual(new Map([[inside.pid, 'uncertain']]));
+      expect(await terminateConfirmed([inside], '')).toEqual(new Map([[inside.pid, 'uncertain']]));
+      expect([outside.pid, inside.pid].map(alive)).toEqual([true, true]);
+    }, 30_000);
+
+    it('um pai alegado que não confere não autoriza encerrar o filho', async () => {
+      const parent = await start();
+      const other = await start(process.execPath);
+      // O pai real de `other` é este processo de teste, não `parent`.
+      expect(await terminateConfirmed([parent, other], workspace)).toEqual(new Map([[parent.pid, 'killed'], [other.pid, 'uncertain']]));
+      expect(alive(other.pid)).toBe(true);
+    }, 20_000);
+
+    it('uma varredura não atinge quem herdou o PID do programa', async () => {
+      const heir = await start();
+      const now = heir.createdUs / 1000;
+      // O intervalo é de um programa que já terminou; o PID dele hoje é de `heir`.
+      expect(await sweepDescendants([{ pid: heir.pid, startedAt: now - 5_000, endedAt: now - 1_000 }], workspace)).toEqual({ killed: [], unconfirmed: [], incomplete: false });
+      expect(alive(heir.pid)).toBe(true);
+    }, 20_000);
+  });
 
   it('o CLI encerrado no meio leva junto o programa e os filhos dele', async () => {
     const program = 'const c = require("child_process").spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" }); require("fs").writeFileSync("pids", process.pid + " " + c.pid); setInterval(() => {}, 1000)';
@@ -173,7 +265,7 @@ describe('processos', () => {
 
 describe('descendentes', () => {
   const span = { pid: 100, startedAt: 1_000, endedAt: 2_000 };
-  const row = (pid: number, parent: number, createdAt: number, name = 'a.exe') => ({ pid, parent, createdAt, name });
+  const row = (pid: number, parent: number, createdAt: number, name = 'a.exe') => ({ pid, parent, createdUs: createdAt * 1000, name });
   const pids = (rows: ReturnType<typeof row>[], spans = [span]) => survivorsOf(spans, rows).map((r) => r.pid).sort();
 
   it('segue a árvore a partir do que nasceu enquanto o PID era nosso', () => {
@@ -189,10 +281,14 @@ describe('descendentes', () => {
   it('tolera a divergência entre o relógio do Node e o do sistema, nos dois sentidos', () => {
     expect(pids([row(1, 100, 2_008), row(2, 100, 992)])).toEqual([1, 2]);
   });
+  it('pais vêm antes de filhos, para a confirmação seguir a cadeia', () => {
+    const order = survivorsOf([span], [row(3, 2, 1_700), row(2, 1, 1_600), row(1, 100, 1_500)]).map((r) => r.pid);
+    expect(order).toEqual([1, 2, 3]);
+  });
   it('ignora os auxiliares do sistema', () => expect(pids([row(1, 100, 1_500, 'conhost.exe'), row(2, 100, 1_500, 'WerFault.exe')])).toEqual([]));
   it('limite conhecido: um elo intermediário morto interrompe a busca', () => expect(pids([row(3, 50, 1_500)])).toEqual([]));
   it('lê a lista de processos', () => {
-    expect(parseSnapshot('12 4 1700000000000 a b.exe\r\nlixo\r\n')).toEqual([{ pid: 12, parent: 4, createdAt: 1_700_000_000_000, name: 'a b.exe' }]);
+    expect(parseSnapshot('12 4 1700000000000000 a b.exe\r\nlixo\r\n')).toEqual([{ pid: 12, parent: 4, createdUs: 1_700_000_000_000_000, name: 'a b.exe' }]);
   });
 });
 

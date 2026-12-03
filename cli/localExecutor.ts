@@ -127,10 +127,13 @@ export function createLocalExecutor({ toolchain, onArtifact, onNotice, tmpRoot =
       }
 
       async function sweep(): Promise<number> {
-        const { killed, incomplete } = await sweepDescendants(spans.splice(0));
+        const { killed, unconfirmed, incomplete } = await sweepDescendants(spans.splice(0), workspace);
         if (killed.length) onNotice?.(`O programa deixou ${killed.length} processo(s) em execução, encerrado(s) pelo Runtime: ${killed.map((p) => p.name).join(', ')}.`);
+        if (unconfirmed.length) {
+          onNotice?.(`Pode ter restado em execução: ${unconfirmed.map((p) => `${p.name} (PID ${p.pid})`).join(', ')}. Nada foi encerrado: não foi possível confirmar que é deste programa.`);
+        }
         if (incomplete) onNotice?.('Não foi possível confirmar que nenhum processo do programa continua em execução.');
-        return killed.length;
+        return killed.length + unconfirmed.length;
       }
 
       function tool(command: string, args: string[], cwd: string): Promise<ProcessResult> {

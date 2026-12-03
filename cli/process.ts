@@ -54,33 +54,24 @@ function killGroup(pid: number): boolean {
   }
 }
 
-/** Encerra o processo e os descendentes que ainda se ligam a ele; resolve quando o pedido foi concluído. */
-function killTree(child: ChildProcess): Promise<void> {
+/**
+ * Encerra o processo e os descendentes que ainda se ligam a ele. Só vale para um
+ * filho cujo fim o Node ainda não processou. No Windows é síncrono de propósito:
+ * com o event loop parado, o handle do filho continua aberto e o PID não pode ser
+ * reaproveitado entre o pedido e o encerramento.
+ */
+function killTree(child: ChildProcess): void {
   const { pid } = child;
-  if (pid === undefined) return Promise.resolve();
-  if (!WINDOWS) {
-    if (!killGroup(pid)) child.kill('SIGKILL');
-    return Promise.resolve();
-  }
-  return new Promise((resolve) => {
-    const direct = () => {
-      child.kill('SIGKILL');
-      resolve();
-    };
-    spawn(taskkill(), ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, shell: false, timeout: KILL_DEADLINE_MS })
-      .on('error', direct)
-      .on('close', (code) => (code === 0 ? resolve() : direct()));
-  });
+  if (pid === undefined || child.exitCode !== null || child.signalCode !== null) return;
+  const done = WINDOWS ? spawnSync(taskkill(), ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: KILL_DEADLINE_MS }).status === 0 : killGroup(pid);
+  // Pelo handle (Windows) ou pelo filho ainda não recolhido (POSIX): também não alcança outro processo.
+  if (!done) child.kill('SIGKILL');
 }
 
 /** Se o próprio CLI terminar antes, o que estiver rodando vai junto. Não cobre o CLI ser morto à força. */
 const active = new Set<ChildProcess>();
 process.on('exit', () => {
-  for (const child of active) {
-    if (child.pid === undefined || child.exitCode !== null || child.signalCode !== null) continue;
-    if (WINDOWS) spawnSync(taskkill(), ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: KILL_DEADLINE_MS });
-    else killGroup(child.pid);
-  }
+  for (const child of active) killTree(child);
 });
 
 export function runProcess(request: ProcessRequest): Promise<ProcessResult> {
@@ -108,7 +99,6 @@ export function runProcess(request: ProcessRequest): Promise<ProcessResult> {
     let finished = false;
     let endedAt: number | undefined;
     let leftover: ProcessResult['leftover'];
-    let killing: Promise<void> = Promise.resolve();
     let grace: NodeJS.Timeout | undefined;
     let deadline: NodeJS.Timeout | undefined;
     const stop = (reason: keyof typeof outcome) => {
@@ -118,7 +108,7 @@ export function runProcess(request: ProcessRequest): Promise<ProcessResult> {
       if (exited && reason !== 'outputLimited') return;
       outcome[reason] = true;
       if (exited) return;
-      killing = killTree(child);
+      killTree(child);
       deadline = setTimeout(() => {
         child.kill('SIGKILL');
         // Só é um processo que resistiu se ele não terminou; os pipes têm o próprio prazo.
@@ -171,9 +161,6 @@ export function runProcess(request: ProcessRequest): Promise<ProcessResult> {
         ...(leftover ? { leftover } : {}),
       });
     };
-    /** O resultado só sai depois que o pedido de encerramento terminou (ou do prazo acima). */
-    const settle = () => void killing.then(finish);
-
     child.on('error', (err) => {
       // Com PID, o erro é de um pedido de encerramento recusado: o prazo acima resolve.
       if (finished || child.pid !== undefined) return;
@@ -186,10 +173,10 @@ export function runProcess(request: ProcessRequest): Promise<ProcessResult> {
       if (!WINDOWS && request.ownsDescendants && child.pid !== undefined) killGroup(child.pid);
       grace = setTimeout(() => {
         leftover = 'pipes';
-        settle();
+        finish();
       }, PIPE_GRACE_MS);
     });
-    child.on('close', settle);
+    child.on('close', finish);
     // O programa pode terminar sem ler a entrada.
     child.stdin.on('error', () => {});
     child.stdin.end(request.stdin ?? '');
