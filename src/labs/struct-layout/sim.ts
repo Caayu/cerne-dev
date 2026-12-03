@@ -89,14 +89,18 @@ export function alignUp(offset: number, align: number): number {
  *  4. os membros ficam na ordem em que foram declarados — o compilador não reordena.
  */
 export function computeLayout(members: Pick<Member, 'type'>[]): Layout {
+  return layoutFields(members.map((m) => fieldType(m.type)));
+}
+
+/** As mesmas regras para quaisquer pares (tamanho, alinhamento) — usado também pelo Memory Workbench, com outras ABIs. */
+export function layoutFields(fields: { size: number; align: number }[]): Layout {
   const segments: Segment[] = [];
   const offsets: number[] = [];
   let cursor = 0;
   let align = 1;
   let data = 0;
 
-  members.forEach((m, index) => {
-    const t = fieldType(m.type);
+  fields.forEach((t, index) => {
     const offset = alignUp(cursor, t.align);
     if (offset > cursor) segments.push({ kind: 'padding', offset: cursor, size: offset - cursor, member: index, reason: 'before-member' });
     segments.push({ kind: 'member', offset, size: t.size, member: index });
@@ -107,7 +111,7 @@ export function computeLayout(members: Pick<Member, 'type'>[]): Layout {
   });
 
   // Um struct sem membros ainda ocupa 1 byte em C++: todo objeto precisa de um endereço próprio.
-  const size = members.length === 0 ? 1 : alignUp(cursor, align);
+  const size = fields.length === 0 ? 1 : alignUp(cursor, align);
   if (size > cursor) segments.push({ kind: 'padding', offset: cursor, size: size - cursor, reason: 'tail' });
 
   return { segments, offsets, size, align, data, padding: size - data };

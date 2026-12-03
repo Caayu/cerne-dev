@@ -1,7 +1,7 @@
 import { code } from '../helpers';
 import type { DebugDemo } from './types';
 
-export { suggestedLine, type DebugDemo } from './types';
+export { suggestedLine, type DebugDemo, type SuggestedBreakpoint } from './types';
 
 /** Catálogo do Debugger Workbench. Os programas são compilados e depurados de verdade em `npm run verify:debugger`. */
 export const debugDemos: DebugDemo[] = [

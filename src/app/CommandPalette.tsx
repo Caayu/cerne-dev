@@ -10,6 +10,7 @@ const KIND_TONE: Record<SearchEntry['kind'], string> = {
   seção: 'text-muted',
   termo: 'text-teal',
   laboratório: 'text-info',
+  experimento: 'text-info',
   conceito: 'text-violet',
   área: 'text-muted',
   planejada: 'text-faint',

@@ -4,8 +4,9 @@ import { glossaryTerms } from '@/content/glossary';
 import { lessons } from '@/content/lessons';
 import { labs } from '@/labs/registry';
 import { plainText } from '@/ui/inline';
+import { allEntries, experimentPath } from '@/workbenches/catalog';
 
-export type SearchKind = 'página' | 'aula' | 'seção' | 'termo' | 'laboratório' | 'conceito' | 'planejada' | 'área';
+export type SearchKind = 'página' | 'experimento' | 'aula' | 'seção' | 'termo' | 'laboratório' | 'conceito' | 'planejada' | 'área';
 
 export interface SearchEntry {
   kind: SearchKind;
@@ -31,6 +32,7 @@ export const pages: { title: string; to: string; detail: string }[] = [
   { title: 'Revisão', to: '/revisao', detail: 'Flashcards com repetição espaçada e prática cumulativa' },
   { title: 'Mapa de conceitos', to: '/mapa', detail: 'Conceitos, pré-requisitos e sua força em cada um' },
   { title: 'Laboratórios', to: '/laboratorios', detail: 'Simulações interativas das aulas' },
+  { title: 'Workbenches', to: '/workbenches', detail: 'Experimentos de memória, CPU, concorrência e rendering' },
   { title: 'Debugger Workbench', to: '/debugger', detail: 'Programas C++ reais com GDB: variáveis, pilha, memória, registradores e Assembly' },
   { title: 'Glossário', to: '/glossario', detail: 'Vocabulário técnico em inglês, com uso em contexto' },
   { title: 'Projeto', to: '/projeto', detail: 'Vertical slice de RPG 3D — marcos e portfólio' },
@@ -64,6 +66,7 @@ export function searchIndex(): SearchEntry[] {
   labs
     .filter((lab) => producedIds.has(lab.lessonId))
     .forEach((lab) => entries.push({ kind: 'laboratório', title: lab.title, detail: lab.objective, to: `/laboratorios/${lab.id}`, rank: 5 }));
+  allEntries().forEach(({ bench, entry }) => entries.push({ kind: 'experimento', title: entry.title, detail: `${bench.title} · ${plainText(entry.summary)}`, to: experimentPath(bench.id, entry.id), rank: 5 }));
   concepts
     .filter((c) => producedIds.has(c.lessonId))
     .forEach((c) => entries.push({ kind: 'conceito', title: c.name, detail: c.summary, to: `/mapa?conceito=${c.id}`, rank: 4 }));

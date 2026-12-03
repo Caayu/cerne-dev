@@ -20,7 +20,7 @@ export interface DebugDemo {
 }
 
 /** Linha (1-based) de um breakpoint sugerido. */
-export function suggestedLine(demo: DebugDemo, b: SuggestedBreakpoint): number {
+export function suggestedLine(demo: Pick<DebugDemo, 'id' | 'files'>, b: SuggestedBreakpoint): number {
   const file = demo.files.find((f) => f.path === b.file);
   if (!file) throw new Error(`${demo.id}: ${b.file} não existe`);
   const hits = file.content.split('\n').flatMap((text, i) => (text.includes(b.at) ? [i + 1] : []));
