@@ -1,11 +1,12 @@
 import { suggestedLine, type SuggestedBreakpoint } from '@/content/debugDemos';
+import { concurrencyPrograms } from './concurrency';
 import { cpuPrograms } from './cpu';
 import { memoryPrograms } from './memory';
 import type { LabProgram, ProgramSource } from './types';
 
 export type { LabProgram, ProgramSource } from './types';
 
-export const labPrograms: LabProgram[] = [...memoryPrograms, ...cpuPrograms];
+export const labPrograms: LabProgram[] = [...memoryPrograms, ...cpuPrograms, ...concurrencyPrograms];
 export const getProgram = (id: string | undefined): LabProgram | undefined => labPrograms.find((p) => p.id === id);
 
 /** Linha sugerida, achada pelo trecho (único no arquivo). */

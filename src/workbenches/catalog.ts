@@ -40,6 +40,18 @@ export const workbenches: WorkbenchInfo[] = [
       { id: 'simd', title: 'SIMD: lanes, resto e organização', summary: 'NEON, SSE e AVX no mesmo laço, com resto e dados desfavoráveis.', load: () => import('./cpu/simd') },
     ],
   },
+  {
+    id: 'concorrencia',
+    title: 'Concurrency Workbench',
+    summary: 'Que ordens são possíveis, quais estão certas e o que a linguagem de fato garante.',
+    experiments: [
+      { id: 'escalonamento', title: 'Concorrência e paralelismo: o escalonador', summary: 'Tarefas, núcleos, quantum, espera e custo de troca.', load: () => import('./concurrency/scheduling') },
+      { id: 'interleaving', title: 'Interleaving: escolha a ordem', summary: 'Lost update, check-then-act, atômicos, CAS e mutex em ordens que você monta.', load: () => import('./concurrency/interleaving') },
+      { id: 'deadlock', title: 'Deadlock: ciclo de espera', summary: 'Locks em ordens opostas, mesa circular e estratégias que impedem o ciclo.', load: () => import('./concurrency/deadlock') },
+      { id: 'memory-order', title: 'Ordem de memória: o que C++ permite', summary: 'Litmus tests com `relaxed`, release/acquire e `seq_cst`.', load: () => import('./concurrency/memory-order') },
+      { id: 'jobs', title: 'Job system: dependências e caminho crítico', summary: 'Grafos de jobs, filas, workers e a anomalia de Graham.', load: () => import('./concurrency/jobs') },
+    ],
+  },
 ];
 
 export const experimentPath = (workbench: string, experiment: string): string => `/workbenches/${workbench}/${experiment}`;
