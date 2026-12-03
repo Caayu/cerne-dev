@@ -133,8 +133,21 @@ export const exercises: CodeExercise[] = [
           return v;
       }
 
-      // TODO: devolver o transform de MUNDO do nó 'index'.
+      // Devolve o transform de MUNDO do nó 'index'.
       Transform worldOf(const std::vector<Node>& nodes, int index) {
+          // Identifique o caso em que o nó não depende de nenhum outro.
+
+          // Para os demais, obtenha o transform de MUNDO do pai antes de combinar.
+          // Pense em quem já sabe calcular esse valor.
+
+          // Calcule o deslocamento deste nó aplicando, na ordem do enunciado, os
+          // efeitos do pai sobre a posição relativa.
+
+          // Posicione o deslocamento no mundo.
+
+          // Acumule rotação e escala conforme a regra de cada uma.
+
+          // Entregue o transform composto. O return abaixo só vale para um dos casos.
           return nodes[index].relative;
       }
 
@@ -190,19 +203,30 @@ export const exercises: CodeExercise[] = [
         }
 
         Transform worldOf(const std::vector<Node>& nodes, int index) {
+            // Referência const: acessa o nó sem copiá-lo.
             const Node& node = nodes[index];
+            // Caso base da recursão: na raiz, relativo e mundo são iguais.
             if (node.parent < 0) {
                 return node.relative;
             }
 
+            // A chamada recursiva resolve todos os ancestrais. Cada nível usa um frame de
+            // stack, e consultar muitos nós recalcula cadeias; uma engine guarda o resultado.
             const Transform parent = worldOf(nodes, node.parent);
+            // Primeiro a escala de mundo do pai sobre a posição relativa.
             const Vec2 scaled{node.relative.position.x * parent.scale, node.relative.position.y * parent.scale};
+            // Depois a rotação de mundo do pai. Inverter a ordem muda o significado da
+            // composição quando a escala não é uniforme.
             const Vec2 offset = rotate(scaled, parent.quarterTurns);
 
             Transform world;
+            // Por último a translação: soma a posição de mundo do pai.
             world.position = Vec2{parent.position.x + offset.x, parent.position.y + offset.y};
+            // Rotações em quartos de volta se acumulam por soma.
             world.quarterTurns = parent.quarterTurns + node.relative.quarterTurns;
+            // Escalas uniformes se acumulam por multiplicação.
             world.scale = parent.scale * node.relative.scale;
+            // Devolve um valor próprio; nenhum nó foi modificado.
             return world;
         }
 
@@ -223,10 +247,10 @@ export const exercises: CodeExercise[] = [
       explanation:
         'A recursão espelha a definição: mundo(filho) = mundo(pai) ∘ relativo(filho). No nó 2, o pai tem posição de mundo `(100, 90)`, um quarto de volta e escala 2; o relativo `(10, 5)` vira `(20, 10)` pela escala, `(-10, 20)` pela rotação e `(90, 110)` pela soma. Repare que esta versão recalcula a cadeia inteira a cada chamada. Uma engine não pode se dar a esse luxo: ela guarda o transform de mundo de cada componente e o recalcula só quando algum ancestral muda — é a propagação de transform cujo custo a aula discute.',
       notes: [
-        { line: 32, text: 'Caso base: a raiz não tem pai, então relativo e mundo coincidem.' },
-        { line: 36, text: 'O transform de mundo do pai já carrega o efeito de todos os ancestrais.' },
-        { line: 37, text: 'Escala primeiro: usa a escala **de mundo** do pai.' },
-        { line: 38, text: 'Depois a rotação de mundo do pai; a translação vem na linha 41.' },
+        { line: 34, text: 'Caso base: a raiz não tem pai, então relativo e mundo coincidem.' },
+        { line: 40, text: 'O transform de mundo do pai já carrega o efeito de todos os ancestrais.' },
+        { line: 42, text: 'Escala primeiro: usa a escala **de mundo** do pai.' },
+        { line: 45, text: 'Depois a rotação de mundo do pai; a translação vem na linha 49.' },
       ],
     },
   },
@@ -289,13 +313,17 @@ export const exercises: CodeExercise[] = [
               for (Component* c : components_) c->beginPlay();
           }
 
-          // TODO 1: só os componentes que pediram tick devem recebê-lo.
+          // Nem todo componente quer atualização por frame. Consulte a escolha de cada um
+          // antes de chamá-lo.
           void tick(float dt) {
               for (Component* c : components_) c->tick(dt);
           }
 
-          // TODO 2: a entidade é dona dos componentes. Destrua-os na ordem inversa da criação.
-          // TODO 3: impeça que uma Entity seja copiada.
+          // A entidade criou cada componente, então precisa encerrá-los quando ela
+          // acabar, começando pelo criado por último.
+
+          // Duas entidades não podem possuir os mesmos ponteiros. Proíba cada forma
+          // de copiar, e verifique se criar uma Entity vazia continua possível.
 
       private:
           std::vector<Component*> components_;
@@ -352,18 +380,28 @@ export const exercises: CodeExercise[] = [
 
         class Entity {
         public:
+            // Mantém a construção sem argumentos, que deixaria de ser gerada porque um
+            // construtor de cópia foi declarado.
             Entity() = default;
+            // A entidade é a dona: o destrutor é o lugar da liberação.
             ~Entity() {
+                // Percorre de trás para frente, imitando a ordem inversa de construção. O índice
+                // é sem sinal, por isso a condição é i > 0.
                 for (std::size_t i = components_.size(); i > 0; --i) {
+                    // Pelo destrutor virtual de Component, o tipo derivado é destruído por inteiro.
                     delete components_[i - 1];
                 }
             }
+            // Uma cópia membro a membro duplicaria os ponteiros e causaria double free.
             Entity(const Entity&) = delete;
+            // A atribuição teria o mesmo problema.
             Entity& operator=(const Entity&) = delete;
 
             template <typename T>
             T* add() {
+                // Cada componente é uma alocação separada no heap.
                 T* component = new T();
+                // O vector guarda o ponteiro; ele não destrói o objeto apontado.
                 components_.push_back(component);
                 return component;
             }
@@ -374,6 +412,7 @@ export const exercises: CodeExercise[] = [
 
             void tick(float dt) {
                 for (Component* c : components_) {
+                    // Filtra antes da chamada virtual, evitando trabalho por frame desnecessário.
                     if (c->canEverTick) c->tick(dt);
                 }
             }
@@ -395,9 +434,9 @@ export const exercises: CodeExercise[] = [
       explanation:
         'As três correções são as três responsabilidades de um dono. Filtrar o tick é a versão em miniatura de `bCanEverTick`: quem não pediu não paga. Destruir na ordem inversa repete a regra dos destrutores de C++ — o que foi criado por último pode depender do que veio antes. E remover a cópia impede que duas entidades acreditem ser donas dos mesmos componentes, o que terminaria em dois `delete` no mesmo endereço. Na Unreal você não escreve nenhuma dessas três coisas: a posse é declarada com `UPROPERTY`, e a destruição é feita pela engine. O que não muda é a pergunta “quem é o dono disto?”.',
       notes: [
-        { line: 34, text: 'Necessário porque a linha 40 declara um construtor: sem isto, `Entity torch;` não compilaria.' },
-        { line: 36, text: 'Índice sem sinal: a condição `i > 0` com acesso em `i - 1` evita o estouro que `i >= 0` causaria.' },
-        { line: 56, text: 'Com o filtro, `Health::tick` deixa de ser chamado e a linha “wasted” some da saída.' },
+        { line: 36, text: 'Necessário porque a linha 47 declara um construtor: sem isto, `Entity torch;` não compilaria.' },
+        { line: 41, text: 'Índice sem sinal: a condição `i > 0` com acesso em `i - 1` evita o estouro que `i >= 0` causaria.' },
+        { line: 67, text: 'Com o filtro, `Health::tick` deixa de ser chamado e a linha “wasted” some da saída.' },
       ],
     },
   },
@@ -422,10 +461,15 @@ export const exercises: CodeExercise[] = [
 
       class Enemy {
       public:
+          // Este construtor roda para todo objeto, inclusive o modelo. Quais linhas
+          // preparam o objeto e quais afetam algo fora dele?
           Enemy() : health_(200) {
               ++g_aliveEnemies;   // "um inimigo entrou no jogo"
           }
+          // Este é o momento em que o inimigo passa a participar do jogo. O que deve
+          // acontecer aqui?
           void beginPlay() {}
+          // Este é o evento oposto. Mantenha a contagem coerente com a entrada.
           void endPlay() {}
           int health() const { return health_; }
 
@@ -463,9 +507,14 @@ export const exercises: CodeExercise[] = [
 
         class Enemy {
         public:
+            // O construtor só inicializa o próprio objeto. Pode rodar para o modelo sem
+            // alterar o estado do jogo.
             Enemy() : health_(200) {}
+            // Entrar no jogo é um evento explícito; só aqui o inimigo é contado.
             void beginPlay() { ++g_aliveEnemies; }
+            // Desfaz exatamente o efeito da entrada, mantendo o par simétrico.
             void endPlay() { --g_aliveEnemies; }
+            // Leitura sem modificação.
             int health() const { return health_; }
 
         private:
@@ -473,6 +522,7 @@ export const exercises: CodeExercise[] = [
         };
 
         // Como na engine: um objeto-modelo por classe, criado antes de o jogo começar.
+        // Existe antes de main, como o CDO existe antes do jogo; não chama beginPlay.
         const Enemy g_classDefault;
 
         int main() {
@@ -480,6 +530,7 @@ export const exercises: CodeExercise[] = [
 
             Enemy a;
             Enemy b;
+            // Somente objetos que entram em jogo afetam o contador.
             a.beginPlay();
             b.beginPlay();
             std::cout << "alive: " << g_aliveEnemies << '\n';
@@ -491,9 +542,9 @@ export const exercises: CodeExercise[] = [
       explanation:
         'O original imprimia `alive: 3`: o construtor rodou três vezes, e uma delas foi para o objeto-modelo, que nunca entrou em jogo algum. O defeito não é a existência do modelo, e sim o construtor ter um efeito fora do próprio objeto. Na Unreal é a mesma situação, com consequências maiores: o CDO passa pelo seu construtor quando o módulo carrega, e qualquer registro, contagem ou spawn feito ali acontece para um objeto que não está em mundo nenhum. Entrar no jogo é `BeginPlay`; sair é `EndPlay`.',
       notes: [
-        { line: 7, text: 'O construtor agora só inicializa o próprio objeto. Pode rodar quantas vezes a engine quiser.' },
-        { line: 8, text: 'O efeito global mora no evento que realmente significa “entrou no jogo”.' },
-        { line: 9, text: 'E é desfeito no evento simétrico. O par é o que mantém a contagem correta.' },
+        { line: 9, text: 'O construtor agora só inicializa o próprio objeto. Pode rodar quantas vezes a engine quiser.' },
+        { line: 11, text: 'O efeito global mora no evento que realmente significa “entrou no jogo”.' },
+        { line: 13, text: 'E é desfeito no evento simétrico. O par é o que mantém a contagem correta.' },
       ],
     },
   },
@@ -578,9 +629,11 @@ export const exercises: CodeExercise[] = [
             AChest();
 
         protected:
+            // O override de Tick foi removido junto com o trabalho por frame inexistente.
             virtual void BeginPlay() override;
 
         private:
+            // UPROPERTY torna a referência visível à reflexão e ao garbage collector.
             UPROPERTY(VisibleAnywhere)
             TObjectPtr<UStaticMeshComponent> Body;
 
@@ -590,26 +643,34 @@ export const exercises: CodeExercise[] = [
             UPROPERTY(EditAnywhere)
             int32 Gold = 50;
 
+            // Estado de runtime, derivado do valor configurado em Gold.
             int32 GoldLeft = 0;
         };
 
         // ---------- Chest.cpp ----------
         AChest::AChest()
         {
+            // Desliga a atualização por frame, economizando CPU em cada baú.
             PrimaryActorTick.bCanEverTick = false;
 
+            // Subobjetos padrão são criados no construtor.
             Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
+            // O corpo é a referência espacial do Actor.
             SetRootComponent(Body);
 
             Lid = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Lid"));
+            // A tampa é filha do corpo: pode girar sem mover o baú inteiro.
             Lid->SetupAttachment(Body);
         }
 
         void AChest::BeginPlay()
         {
+            // Executa a inicialização da base primeiro.
             Super::BeginPlay();
 
+            // No construtor, o valor editado na instância ainda não estava aplicado.
             GoldLeft = Gold;
+            // Criar outro Actor exige um mundo em jogo.
             GetWorld()->SpawnActor<AGlowEffect>(GetActorLocation(), GetActorRotation());
             UE_LOG(LogTemp, Log, TEXT("%s pronto"), *GetName());
         }
@@ -617,11 +678,11 @@ export const exercises: CodeExercise[] = [
       explanation:
         'Os sete problemas: (1) `Body` é um ponteiro sem `UPROPERTY` — invisível para o garbage collector e para o editor, então ninguém consegue atribuir a mesh do corpo. (2) A raiz é `Lid`, a peça que gira: abrir o baú giraria o próprio Actor e tudo o que dependesse da posição dele. A raiz deve ser o corpo, fixo. (3) `Body` não é anexado a nada: fica solto, fora da hierarquia, e não acompanha o Actor. Depois da correção, `Lid` é filho de `Body`. (4) `GoldLeft = Gold` no construtor copia sempre o default da classe, ignorando o valor editado por instância. (5) `SpawnActor` no construtor quebra na criação do CDO, que não tem mundo. Os dois vão para `BeginPlay`. (6) `BeginPlay` não chama `Super::BeginPlay()`: componentes e Blueprint derivado não recebem o evento. (7) O Tick está habilitado para um corpo vazio, que ainda por cima não chama `Super::Tick`: custo por frame em cada baú do jogo, sem função. A correção remove o override e desliga o tick. Uma versão melhor ainda colocaria um pivô (`USceneComponent`) na dobradiça, como pai da tampa — foi o desenho da porta nesta aula.',
       notes: [
-        { line: 14, text: 'Agora a engine conhece o membro, e o designer consegue selecionar o componente.' },
-        { line: 29, text: 'Um baú parado não tem o que atualizar a cada frame.' },
-        { line: 32, text: 'A raiz é a peça que não se move.' },
-        { line: 40, text: 'Primeira linha de qualquer override de `BeginPlay`.' },
-        { line: 42, text: 'Lido depois que o valor da instância foi aplicado.' },
+        { line: 16, text: 'Agora a engine conhece o membro, e o designer consegue selecionar o componente.' },
+        { line: 33, text: 'Um baú parado não tem o que atualizar a cada frame.' },
+        { line: 38, text: 'A raiz é a peça que não se move.' },
+        { line: 48, text: 'Primeira linha de qualquer override de `BeginPlay`.' },
+        { line: 51, text: 'Lido depois que o valor da instância foi aplicado.' },
       ],
     },
   },

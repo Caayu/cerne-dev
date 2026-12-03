@@ -436,14 +436,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '10 99\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> a{10,20};\n    std::vector<int>& b=a; b[0]=99;\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> a{10,20};\n    // Esta declaração dá um segundo nome ao mesmo inventário. Faça b possuir os seus\n    // próprios elementos.\n    std::vector<int>& b=a; b[0]=99;\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "10 99\n",
       "hints": [
         "Referência cria alias.",
         "Crie b por valor, sem &."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> a{10,20};\n    std::vector<int> b=a; b[0]=99;\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    // O vector é dono de um buffer com os dois elementos.\n    std::vector<int> a{10,20};\n    // Inicialização por cópia: b aloca o próprio buffer e copia os valores. O custo\n    // cresce com a quantidade de elementos. A escrita em b[0] não alcança a.\n    std::vector<int> b=a; b[0]=99;\n    // Mostra que os dois estados são independentes.\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    // Os dois vectors liberam seus buffers automaticamente.\n    return 0;\n}",
         "explanation": "Copiar vector cria seus próprios elementos. A referência do código inicial acessa a mesma sequência, por isso modifica também a origem."
       }
     },
@@ -461,14 +461,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '9 7\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n#include <vector>\n#include <utility>\n\nint main() {\n    std::vector<int> a{7};\n    std::vector<int> b=std::move(a);\n    a={5};\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n#include <vector>\n#include <utility>\n\nint main() {\n    std::vector<int> a{7};\n    std::vector<int> b=std::move(a);\n    // Depois de ter o conteúdo transferido, a continua válido para receber um novo\n    // valor. Confira se é o valor pedido.\n    a={5};\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "9 7\n",
       "hints": [
         "Não leia elemento de origem sem saber estado.",
         "Atribua a={9} antes de ler."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <vector>\n#include <utility>\n\nint main() {\n    std::vector<int> a{7};\n    std::vector<int> b=std::move(a);\n    a={9};\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n#include <vector>\n#include <utility>\n\nint main() {\n    // Origem com um elemento.\n    std::vector<int> a{7};\n    // std::move apenas permite escolher o construtor de movimento; é ele que\n    // transfere o buffer para b, sem copiar os elementos.\n    std::vector<int> b=std::move(a);\n    // O estado de a após o movimento é válido, mas não deve ser presumido. Atribuir\n    // um novo conteúdo antes de ler é seguro.\n    a={9};\n    // a tem o valor novo e b conserva o 7 recebido.\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    // Cada vector destrói o que possui.\n    return 0;\n}",
         "explanation": "Após move, a continua válido para operações permitidas. A atribuição de nova lista estabelece tamanho e conteúdo conhecidos antes de indexar."
       }
     },
@@ -487,7 +487,7 @@ export const lesson: Lesson = {
         "Use semântica de valor com std::vector.",
         "Não transforme a cópia em referência."
       ],
-      "starter": "#include <iostream>\n#include <vector>\nstruct Inventory {\n    std::vector<int> items;\n};\nint main() {\n    int a0{},a1{},v{};\n    if(!(std::cin>>a0>>a1>>v))return 1;\n    Inventory a{{a0,a1}};\n    Inventory& b=a;\n    b.items[0]=v;\n    std::cout<<a.items[0]<<\" \"<<b.items[0]<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\n#include <vector>\nstruct Inventory {\n    std::vector<int> items;\n};\nint main() {\n    int a0{},a1{},v{};\n    if(!(std::cin>>a0>>a1>>v))return 1;\n    Inventory a{{a0,a1}};\n    // A alteração feita em b não pode aparecer em a. Escolha a forma de declarar b\n    // que lhe dá um inventário próprio.\n    Inventory& b=a;\n    b.items[0]=v;\n    std::cout<<a.items[0]<<\" \"<<b.items[0]<<\"\\n\";\n}\n",
       "expectedStdout": "1 9\n",
       "testCases": [
         {
@@ -511,7 +511,7 @@ export const lesson: Lesson = {
         "`Inventory& b=a` seria outro nome para o mesmo objeto."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <vector>\nstruct Inventory {\n    std::vector<int> items;\n};\nint main() {\n    int a0{},a1{},v{};\n    if(!(std::cin>>a0>>a1>>v))return 1;\n    Inventory a{{a0,a1}};\n    Inventory b=a;\n    b.items[0]=v;\n    std::cout<<a.items[0]<<\" \"<<b.items[0]<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n#include <vector>\nstruct Inventory {\n    // O membro gerencia sozinho a memória; Inventory não precisa de operações\n    // especiais próprias (regra de zero).\n    std::vector<int> items;\n};\nint main() {\n    int a0{},a1{},v{};\n    // Lê os dois itens e o valor novo, encerrando se a entrada falhar.\n    if(!(std::cin>>a0>>a1>>v))return 1;\n    // Chaves externas inicializam o struct; internas, o vector.\n    Inventory a{{a0,a1}};\n    // A cópia gerada copia cada membro, e a do vector duplica os elementos.\n    Inventory b=a;\n    // Altera só o buffer da cópia.\n    b.items[0]=v;\n    // Original primeiro, cópia depois, para comparar.\n    std::cout<<a.items[0]<<\" \"<<b.items[0]<<\"\\n\";\n}\n",
         "explanation": "A composição permite usar as operações geradas e preservar semântica de valor. O caso de valores iguais isoladamente não detectaria aliasing; os outros casos mostram a diferença."
       }
     }

@@ -412,7 +412,7 @@ export const lesson: Lesson = {
         "Alinhe o início.",
         "Não mude cursor se não couber."
       ],
-      "starter": "#include <iostream>\nint main() {\n    int cap{},cur{},n{},a{};\n    if(!(std::cin>>cap>>cur>>n>>a)||a<=0||cur<0||cur>cap||n<0)return 1;\n    if(n<=cap-cur)std::cout<<cur<<\" \"<<cur+n<<\"\\n\";\n    else std::cout<<\"FAIL \"<<cur<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nint main() {\n    int cap{},cur{},n{},a{};\n    if(!(std::cin>>cap>>cur>>n>>a)||a<=0||cur<0||cur>cap||n<0)return 1;\n    // Calcule quanto avançar para que o início respeite o alinhamento.\n\n    // Decida se o preenchimento e o bloco cabem no espaço que resta, escrevendo a\n    // conta de forma que ela não possa estourar.\n\n    // Em caso de sucesso, informe o início alinhado e o novo cursor; em falha, o\n    // cursor não muda. Adapte as duas saídas abaixo.\n    if(n<=cap-cur)std::cout<<cur<<\" \"<<cur+n<<\"\\n\";\n    else std::cout<<\"FAIL \"<<cur<<\"\\n\";\n}\n",
       "expectedStdout": "8 12\n",
       "testCases": [
         {
@@ -441,7 +441,7 @@ export const lesson: Lesson = {
         "Compare tamanho com capacidade - início somente após validar início."
       ],
       "solution": {
-        "code": "#include <iostream>\nint main() {\n    int cap{},cur{},n{},a{};\n    if(!(std::cin>>cap>>cur>>n>>a)||a<=0||cur<0||cur>cap||n<0)return 1;\n    int pad=(a-cur%a)%a;\n    if(pad>cap-cur||n>cap-cur-pad) {\n        std::cout<<\"FAIL \"<<cur<<\"\\n\";\n    }else {\n        int start=cur+pad;\n        std::cout<<start<<\" \"<<start+n<<\"\\n\";\n    }\n}\n",
+        "code": "#include <iostream>\nint main() {\n    int cap{},cur{},n{},a{};\n    if(!(std::cin>>cap>>cur>>n>>a)||a<=0||cur<0||cur>cap||n<0)return 1;\n    // Bytes até o próximo múltiplo; o segundo % faz o resultado ser zero quando já\n    // está alinhado.\n    int pad=(a-cur%a)%a;\n    // Compara com o espaço restante usando subtrações já protegidas, sem somar cur,\n    // pad e n, o que poderia estourar.\n    if(pad>cap-cur||n>cap-cur-pad) {\n        // Falha sem efeito colateral: o cursor permanece.\n        std::cout<<\"FAIL \"<<cur<<\"\\n\";\n    }else {\n        // Início do bloco alinhado.\n        int start=cur+pad;\n        // O novo cursor é o fim do bloco. A arena aloca só avançando um número, e libera\n        // tudo de uma vez no reset.\n        std::cout<<start<<\" \"<<start+n<<\"\\n\";\n    }\n}\n",
         "explanation": "O teste de padding precede a subtração adicional, e a falha conserva estado. O exemplo usa offsets pequenos e base já alinhada; alocador de armazenamento real exige validar requisitos de alinhamento e lifetime."
       }
     },
@@ -459,7 +459,7 @@ export const lesson: Lesson = {
         "Não acesse índice negativo ou maior que 2.",
         "Respeite estado ocupado."
       ],
-      "starter": "#include <iostream>\nint main() {\n    int a{},b{},c{},release{};\n    if(!(std::cin>>a>>b>>c>>release))return 1;\n    bool used[3]{a!=0,b!=0,c!=0};\n    for(int i=0;i<3;++i)if(!used[i]) {\n        std::cout<<i<<\"\\n\";\n        return 0;\n    }\n    std::cout<<-1<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nint main() {\n    int a{},b{},c{},release{};\n    if(!(std::cin>>a>>b>>c>>release))return 1;\n    bool used[3]{a!=0,b!=0,c!=0};\n    // Antes da busca, aplique o pedido de liberação, apenas quando ele apontar para\n    // um slot existente e ocupado.\n\n    for(int i=0;i<3;++i)if(!used[i]) {\n        std::cout<<i<<\"\\n\";\n        return 0;\n    }\n    std::cout<<-1<<\"\\n\";\n}\n",
       "expectedStdout": "1\n",
       "testCases": [
         {
@@ -488,7 +488,7 @@ export const lesson: Lesson = {
         "Varra apenas índices 0..2."
       ],
       "solution": {
-        "code": "#include <iostream>\nint main() {\n    int a{},b{},c{},release{};\n    if(!(std::cin>>a>>b>>c>>release))return 1;\n    bool used[3]{a!=0,b!=0,c!=0};\n    if(release>=0&&release<3&&used[release])used[release]=false;\n    for(int i=0;i<3;++i)if(!used[i]) {\n        std::cout<<i<<\"\\n\";\n        return 0;\n    }\n    std::cout<<-1<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\nint main() {\n    int a{},b{},c{},release{};\n    if(!(std::cin>>a>>b>>c>>release))return 1;\n    // Estado dos três slots de tamanho fixo.\n    bool used[3]{a!=0,b!=0,c!=0};\n    // A faixa é conferida antes do acesso; o curto-circuito protege used[release].\n    // Liberar muda só o estado, sem devolver memória ao sistema.\n    if(release>=0&&release<3&&used[release])used[release]=false;\n    // Busca linear pelo menor slot livre; é O(n), enquanto pools reais costumam\n    // guardar uma lista dos slots livres (free list).\n    for(int i=0;i<3;++i)if(!used[i]) {\n        std::cout<<i<<\"\\n\";\n        return 0;\n    }\n    // Pool esgotado.\n    std::cout<<-1<<\"\\n\";\n}\n",
         "explanation": "A checagem impede acesso fora do array e permite recuperar um slot. Um pool de produção manteria uma free list, verificaria double free e gerenciaria construção e destruição dos objetos."
       }
     }

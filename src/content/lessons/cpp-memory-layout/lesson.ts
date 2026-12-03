@@ -411,7 +411,7 @@ export const lesson: Lesson = {
         "Preserve offset já alinhado.",
         "Não arredonde para baixo."
       ],
-      "starter": "#include <iostream>\nint roundUp(int x,int a) {\n    return x/a*a;\n}\nint main() {\n    int x{},a{};\n    if(!(std::cin>>x>>a)||x<0||a<=0)return 1;\n    std::cout<<roundUp(x,a)<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nint roundUp(int x,int a) {\n    // Descubra se x já está em um múltiplo de a.\n\n    // Se não estiver, avance até o próximo múltiplo; o cálculo abaixo recua.\n    return x/a*a;\n}\nint main() {\n    int x{},a{};\n    if(!(std::cin>>x>>a)||x<0||a<=0)return 1;\n    std::cout<<roundUp(x,a)<<\"\\n\";\n}\n",
       "expectedStdout": "8\n",
       "testCases": [
         {
@@ -435,7 +435,7 @@ export const lesson: Lesson = {
         "Se resto é zero, não some nada."
       ],
       "solution": {
-        "code": "#include <iostream>\nint roundUp(int x,int a) {\n    int r=x%a;\n    return r==0?x:x+a-r;\n}\nint main() {\n    int x{},a{};\n    if(!(std::cin>>x>>a)||x<0||a<=0)return 1;\n    std::cout<<roundUp(x,a)<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\nint roundUp(int x,int a) {\n    // O resto é a distância desde o múltiplo anterior.\n    int r=x%a;\n    // Alinhado fica como está; senão, soma o que falta. Em alocadores, é este passo\n    // que cria o padding antes de um objeto.\n    return r==0?x:x+a-r;\n}\nint main() {\n    int x{},a{};\n    // Rejeita alinhamento zero, que causaria divisão por zero.\n    if(!(std::cin>>x>>a)||x<0||a<=0)return 1;\n    // Exibe o offset alinhado.\n    std::cout<<roundUp(x,a)<<\"\\n\";\n}\n",
         "explanation": "O resto informa o quanto já avançamos dentro do múltiplo. Somar a diferença somente quando necessária preserva alinhamento e evita padding extra; domínio de entrada limita overflow."
       }
     },
@@ -453,7 +453,7 @@ export const lesson: Lesson = {
         "Retorne zero para n=0.",
         "Conte mudança de índice de linha, não cada elemento."
       ],
-      "starter": "#include <iostream>\nint main() {\n    int n{},s{},l{};\n    if(!(std::cin>>n>>s>>l)||n<0||s<=0||l<=0)return 1;\n    std::cout<<n<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nint main() {\n    int n{},s{},l{};\n    if(!(std::cin>>n>>s>>l)||n<0||s<=0||l<=0)return 1;\n    // Prepare o que precisa ser lembrado entre um elemento e o próximo.\n\n    // Para cada elemento, descubra em qual linha de cache o endereço dele cai.\n\n    // Conte uma linha apenas quando ela ainda não tiver sido contada.\n\n    // Exiba a contagem no lugar do valor abaixo.\n    std::cout<<n<<\"\\n\";\n}\n",
       "expectedStdout": "2\n",
       "testCases": [
         {
@@ -482,7 +482,7 @@ export const lesson: Lesson = {
         "Compare line com previous iniciado em -1."
       ],
       "solution": {
-        "code": "#include <iostream>\nint main() {\n    int n{},s{},l{};\n    if(!(std::cin>>n>>s>>l)||n<0||s<=0||l<=0)return 1;\n    int count=0,previous=-1;\n    for(int i=0;i<n;++i) {\n        int line=i*s/l;\n        if(line!=previous) {\n            ++count;\n            previous=line;\n        }\n    }\n    std::cout<<count<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\nint main() {\n    int n{},s{},l{};\n    if(!(std::cin>>n>>s>>l)||n<0||s<=0||l<=0)return 1;\n    // previous começa com um índice impossível, para a primeira linha ser contada.\n    int count=0,previous=-1;\n    // Percorre os elementos em endereços crescentes; com n zero, não executa.\n    for(int i=0;i<n;++i) {\n        // i*s é o endereço no modelo; a divisão inteira dá o índice da linha.\n        int line=i*s/l;\n        // Como os endereços só crescem, basta comparar com a linha anterior.\n        if(line!=previous) {\n            // Nova linha tocada.\n            ++count;\n            // Memoriza para os próximos elementos da mesma linha, que não somam.\n            previous=line;\n        }\n    }\n    // Estimativa do modelo, não uma medição de cache real.\n    std::cout<<count<<\"\\n\";\n}\n",
         "explanation": "A divisão inteira mapeia cada endereço para índice de linha. Como o acesso cresce monotonamente, contar mudanças basta. A métrica é cobertura, não quantidade de faltas de cache."
       }
     }

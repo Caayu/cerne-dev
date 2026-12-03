@@ -406,14 +406,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '50\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int xp{0};\n    for(int i=0;i<=5;++i) { xp+=10; }\n    std::cout << xp << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int xp{0};\n    // Anote os valores de i para os quais o corpo é executado e conte-os.\n    // Ajuste o limite para que a contagem seja a pedida.\n    for(int i=0;i<=5;++i) { xp+=10; }\n    std::cout << xp << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "50\n",
       "hints": [
         "Liste os valores de i.",
         "Troque <= por <."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int xp{0};\n    for(int i=0;i<5;++i) { xp+=10; }\n    std::cout << xp << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // Acumulador criado fora do laço, para sobreviver de uma volta à outra.\n    int xp{0};\n    // i começa em 0 e o corpo roda enquanto i < 5: valores 0 a 4, cinco voltas,\n    // 10 de xp em cada. Com <= haveria uma sexta volta.\n    for(int i=0;i<5;++i) { xp+=10; }\n    // O total é mostrado uma única vez, depois que o laço termina.\n    std::cout << xp << \"\\n\";\n    return 0;\n}",
         "explanation": "O limite exclusivo permite índices 0 até 4, portanto são cinco iterações. Com <=, i igual a 5 também executaria o corpo."
       }
     },
@@ -431,14 +431,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '0\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int count{4};\n    while(count > 1) { --count; }\n    std::cout << count << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int count{4};\n    // Rastreie count a cada volta. Com qual valor o laço para hoje, e com qual\n    // ele precisa parar?\n    while(count > 1) { --count; }\n    std::cout << count << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "0\n",
       "hints": [
         "Observe o último valor antes de parar.",
         "Mantenha a condição count > 0."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int count{4};\n    while(count > 0) { --count; }\n    std::cout << count << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // Quantidade de unidades que ainda faltam descontar.\n    int count{4};\n    // A condição é testada antes de cada volta. Enquanto houver ao menos uma\n    // unidade, --count retira 1; quando count chega a 0 a condição fica falsa.\n    // O decremento é o que garante que o laço termina.\n    while(count > 0) { --count; }\n    // Confirma o estado deixado pelo laço.\n    std::cout << count << \"\\n\";\n    return 0;\n}",
         "explanation": "O teste deve permanecer verdadeiro para count igual a 1, permitindo o último decremento. Quando chega a zero, o próximo teste encerra o laço."
       }
     }

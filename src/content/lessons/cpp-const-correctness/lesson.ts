@@ -406,14 +406,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '100\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nstruct Stats { int hp{100}; int read() { return hp; } };\n\nint main() {\n    Stats hero;\n    std::cout << hero.read()-1 << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\n// read apenas consulta. O que a declaração dela precisa prometer para poder ser\n// chamada em um objeto que não pode mudar?\nstruct Stats { int hp{100}; int read() { return hp; } };\n\nint main() {\n    // O enunciado fala de um Stats que não pode ser modificado. Declare-o assim.\n    Stats hero;\n    // Confira se a saída altera o valor lido sem necessidade.\n    std::cout << hero.read()-1 << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "100\n",
       "hints": [
         "Observe o qualificador do método.",
         "Use int read() const."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nstruct Stats { int hp{100}; int read() const { return hp; } };\n\nint main() {\n    const Stats hero;\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// O const depois dos parênteses declara que read não modifica o objeto; sem ele,\n// a chamada em um Stats const não compila.\nstruct Stats { int hp{100}; int read() const { return hp; } };\n\nint main() {\n    // Objeto constante: seus membros comuns não podem ser alterados.\n    const Stats hero;\n    // read devolve uma cópia do int; mostrar o valor sem contas preserva o estado.\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
         "explanation": "O método de consulta qualificado const aceita objetos const e comunica que não modificará seus membros comuns por esse acesso."
       }
     },
@@ -431,14 +431,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '75\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nstruct Stats { int hp; };\nint inspect(Stats s) { return s.hp+1; }\n\nint main() {\n    Stats hero{75};\n    std::cout << inspect(hero) << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nstruct Stats { int hp; };\n// Revise o parâmetro: a função só consulta e não precisa de uma cópia própria.\n// Verifique também se o valor devolvido é exatamente a vida.\nint inspect(Stats s) { return s.hp+1; }\n\nint main() {\n    Stats hero{75};\n    std::cout << inspect(hero) << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "75\n",
       "hints": [
         "Leia a assinatura.",
         "Use const Stats& e retorne s.hp."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nstruct Stats { int hp; };\nint inspect(const Stats& s) { return s.hp; }\n\nint main() {\n    Stats hero{75};\n    std::cout << inspect(hero) << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// Agregado simples com um único campo.\nstruct Stats { int hp; };\n// const& evita a cópia e impede escrita por este caminho; devolve a vida sem\n// ajustes. Para um tipo tão pequeno o ganho é irrelevante, mas o contrato fica\n// explícito.\nint inspect(const Stats& s) { return s.hp; }\n\nint main() {\n    // Inicializa hp com 75.\n    Stats hero{75};\n    // A referência é válida porque hero vive durante toda a chamada.\n    std::cout << inspect(hero) << \"\\n\";\n    return 0;\n}",
         "explanation": "O contrato de consulta aceita referência const e não cria uma cópia de Stats na passagem do parâmetro. O resultado devolvido é um inteiro."
       }
     }

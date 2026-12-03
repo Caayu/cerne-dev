@@ -406,14 +406,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '30\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nnamespace combat { int points() { return 10; } }\nnamespace quest { int points() { return 30; } }\n\nint main() {\n    std::cout << combat::points() << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nnamespace combat { int points() { return 10; } }\nnamespace quest { int points() { return 30; } }\n\nint main() {\n    // Existem duas funções chamadas points. O nome qualificado escolhe qual delas\n    // é chamada: confira se é a do assunto pedido.\n    std::cout << combat::points() << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "30\n",
       "hints": [
         "Leia o prefixo antes de ::.",
         "Use quest::points()."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nnamespace combat { int points() { return 10; } }\nnamespace quest { int points() { return 30; } }\n\nint main() {\n    std::cout << quest::points() << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// Cada namespace é uma região de nomes: por isso as duas funções points\n// convivem sem conflito.\nnamespace combat { int points() { return 10; } }\n// Esta é a definição que o enunciado pede.\nnamespace quest { int points() { return 30; } }\n\nint main() {\n    // O operador :: diz em qual região procurar points. quest:: seleciona a função\n    // que devolve 30; nenhuma definição precisou mudar.\n    std::cout << quest::points() << \"\\n\";\n    return 0;\n}",
         "explanation": "A qualificação seleciona a declaração correta mesmo quando existem funções com o mesmo nome em namespaces diferentes."
       }
     },
@@ -431,14 +431,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '80\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int hp{100};\n    { int hp{80}; std::cout << hp << \"\\n\"; }\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int hp{100};\n    // Dentro deste bloco existe um segundo hp, diferente do de fora. O bloco\n    // deve mudar a variável externa em vez de criar outra com o mesmo nome.\n    { int hp{80}; std::cout << hp << \"\\n\"; }\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "80\n",
       "hints": [
         "int cria uma nova variável.",
         "Retire a nova declaração e atribua ao nome existente."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    { hp = 80; }\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // Variável do escopo de main; vive até o fim da função.\n    int hp{100};\n    // Sem o tipo antes do nome, isto é atribuição, não declaração: o nome hp se\n    // refere à variável externa, visível dentro do bloco. Escrever int de novo\n    // criaria uma segunda variável que ocultaria a primeira e morreria no fecha\n    // chaves.\n    { hp = 80; }\n    // A mudança permanece depois do bloco, porque foi feita na variável externa.\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
         "explanation": "A atribuição sem int encontra hp do escopo externo. Declarar outra variável com mesmo nome ocultaria o objeto original em vez de atualizá-lo."
       }
     }

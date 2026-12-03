@@ -429,14 +429,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '20\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int game{9},render{7},gpu{20};\n    std::cout<<game+render+gpu<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int game{9},render{7},gpu{20};\n    // No modelo ideal, os estágios se sobrepõem. Descubra o mais demorado,\n    // comparando um candidato por vez.\n\n    // Troque o valor exibido: a soma abaixo representa execução sem sobreposição.\n    std::cout<<game+render+gpu<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "20\n",
       "hints": [
         "Estamos estimando throughput sobreposto.",
         "Use o maior tempo, não a soma."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int game{9},render{7},gpu{20};\n    int slow=game; if(render>slow){slow=render;} if(gpu>slow){slow=gpu;}\n    std::cout<<slow<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // Tempo de cada estágio, em milissegundos.\n    int game{9},render{7},gpu{20};\n    // Começa supondo que Game é o maior e substitui o candidato quando outro o\n    // supera. O resultado é o estágio que limita o intervalo entre frames.\n    int slow=game; if(render>slow){slow=render;} if(gpu>slow){slow=gpu;}\n    // No modelo com sobreposição perfeita, vale o máximo; em um jogo real há\n    // dependências e sincronizações que precisam ser medidas.\n    std::cout<<slow<<\"\\n\";\n    return 0;\n}",
         "explanation": "A GPU é o estágio mais lento neste modelo ideal. A soma representa trabalho serial hipotético e não o intervalo sustentável entre frames quando existe sobreposição."
       }
     },
@@ -454,14 +454,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '2667\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int budget{16667},gpu{14000};\n    std::cout<<budget+gpu<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int budget{16667},gpu{14000};\n    // Margem é o que sobra do orçamento depois do consumo. Ajuste a operação.\n    std::cout<<budget+gpu<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "2667\n",
       "hints": [
         "Margem é o orçamento restante.",
         "Subtraia gpu do budget."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int budget{16667},gpu{14000};\n    std::cout<<budget-gpu<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // Valores em microssegundos para trabalhar com inteiros.\n    int budget{16667},gpu{14000};\n    // Orçamento menos custo. Positivo indica folga; negativo indicaria estouro da\n    // meta de frame.\n    std::cout<<budget-gpu<<\"\\n\";\n    return 0;\n}",
         "explanation": "A margem é a diferença entre meta temporal e custo observado. Os valores inteiros em microssegundos evitam discrepâncias de formatação de ponto flutuante."
       }
     },
@@ -480,7 +480,7 @@ export const lesson: Lesson = {
         "Use máximo, não soma, sob hipótese de sobreposição ideal.",
         "Permita margem negativa."
       ],
-      "starter": "#include <iostream>\nint main() {\n    int fps{},g{},r{},gpu{};\n    if(!(std::cin>>fps>>g>>r>>gpu)||fps<=0)return 1;\n    std::cout<<1000000/fps-g-r-gpu<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nint main() {\n    int fps{},g{},r{},gpu{};\n    if(!(std::cin>>fps>>g>>r>>gpu)||fps<=0)return 1;\n    // Converta a meta de quadros por segundo no tempo disponível por frame.\n\n    // Determine o intervalo imposto pelos três estágios sob sobreposição ideal.\n\n    // Exiba a folga; ela pode ser negativa. A linha abaixo supõe estágios em série.\n    std::cout<<1000000/fps-g-r-gpu<<\"\\n\";\n}\n",
       "expectedStdout": "2666\n",
       "testCases": [
         {
@@ -509,7 +509,7 @@ export const lesson: Lesson = {
         "Converta FPS em microssegundos antes de subtrair."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <algorithm>\nint main() {\n    int fps{},g{},r{},gpu{};\n    if(!(std::cin>>fps>>g>>r>>gpu)||fps<=0)return 1;\n    int slow=std::max({g,r,gpu});\n    std::cout<<1000000/fps-slow<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n#include <algorithm>\nint main() {\n    int fps{},g{},r{},gpu{};\n    // Rejeita leitura falha e fps não positivo, o que evita divisão por zero.\n    if(!(std::cin>>fps>>g>>r>>gpu)||fps<=0)return 1;\n    // std::max aceita uma lista entre chaves e devolve o maior valor: o estágio\n    // limitante deste modelo.\n    int slow=std::max({g,r,gpu});\n    // A divisão inteira descarta a fração, que é o floor pedido para positivos.\n    // Subtrair o máximo dá a margem do frame.\n    std::cout<<1000000/fps-slow<<\"\\n\";\n}\n",
         "explanation": "O máximo dos estágios limita o intervalo ideal quando trabalham sobre frames diferentes sem outras dependências. A divisão inteira trunca orçamento em microssegundos; a margem não é latência medida e não é universal para uma captura real."
       }
     }

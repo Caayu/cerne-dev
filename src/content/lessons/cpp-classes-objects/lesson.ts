@@ -1750,6 +1750,8 @@ export const lesson: Lesson = {
             ~Blade() { std::puts("lamina guardada"); }
         };
 
+        // Leia o aviso do compilador e responda: o que, nesta classe, determina a ordem
+        // em que os membros são construídos? Ajuste isso.
         class Smithy {
         public:
             Smithy() : m_forge(), m_blade(m_forge.temperature()) {}
@@ -1789,24 +1791,31 @@ export const lesson: Lesson = {
               ~Blade() { std::puts("lamina guardada"); }
           };
 
+          // A lâmina depende da forja, então a forja precisa ser construída primeiro.
           class Smithy {
           public:
+              // A lista descreve como inicializar cada membro, mas não define a ordem. Agora
+              // ela coincide com a ordem real e pode ser lida sem engano.
               Smithy() : m_forge(), m_blade(m_forge.temperature()) {}
 
           private:
+              // Declarado primeiro: construído primeiro e destruído por último.
               Forge m_forge;
+              // Construído depois, quando m_forge já existe; é destruído antes dele. Ler um
+              // membro ainda não construído seria comportamento indefinido.
               Blade m_blade;
           };
 
           int main() {
+              // O fim do escopo dispara os destrutores na ordem inversa da construção.
               Smithy smithy;
           }
         `,
         explanation:
           'Os membros são construídos na ordem em que aparecem na classe, e destruídos na ordem inversa; a lista de inicialização não muda isso. No código original, `m_blade` era construído primeiro e chamava `temperature()` sobre uma forja que ainda não existia — comportamento indefinido, que só “funcionava” porque essa função não lê nenhum campo. Esse é o pior tipo de defeito: o que passa nos testes. Repare que a correção consertou também a destruição, sem que você tocasse nela: a lâmina agora é guardada antes de a forja apagar.',
         notes: [
-          { line: 24, text: 'A ordem das declarações é a ordem de construção. Quando um membro depende de outro, essa dependência precisa estar visível aqui — vale um comentário.' },
-          { line: 21, text: 'Com a lista na mesma ordem da declaração, o código diz o que acontece e o aviso `-Wreorder` desaparece.' },
+          { line: 28, text: 'A ordem das declarações é a ordem de construção. Quando um membro depende de outro, essa dependência precisa estar visível aqui — vale um comentário.' },
+          { line: 24, text: 'Com a lista na mesma ordem da declaração, o código diz o que acontece e o aviso `-Wreorder` desaparece.' },
         ],
       },
     },
@@ -1832,10 +1841,23 @@ export const lesson: Lesson = {
             explicit Health(int max) : m_current(max), m_max(max) {}
 
             // Mantenha o invariante: 0 <= m_current <= m_max
-            void takeDamage(int amount) { m_current -= amount; }
-            void heal(int amount)       { m_current += amount; }
+            void takeDamage(int amount) {
+                // Rejeite quantidades que não representam dano.
+
+                // Reduza a vida sem permitir que o limite inferior seja ultrapassado.
+                // O desconto simples abaixo ainda não garante isso.
+                m_current -= amount;
+            }
+            void heal(int amount) {
+                // Rejeite quantidades que não representam cura.
+
+                // Aumente a vida respeitando o máximo. Considere também um argumento
+                // enorme: a conta intermediária precisa continuar válida.
+                m_current += amount;
+            }
 
             int  current() const { return m_current; }
+            // Com o invariante garantido, qual valor exato de vida significa morte?
             bool isDead() const  { return m_current < 0; }
 
         private:
@@ -1871,22 +1893,32 @@ export const lesson: Lesson = {
 
           class Health {
           public:
+              // A vida começa cheia; explicit impede conversão implícita de int em Health.
               explicit Health(int max) : m_current(max), m_max(max) {}
 
               void takeDamage(int amount) {
+                  // Dano nulo ou negativo é ignorado, senão viraria cura.
                   if (amount <= 0) return;
+                  // Compara antes de subtrair: o resultado nunca passa por um valor negativo.
                   m_current = amount >= m_current ? 0 : m_current - amount;
               }
 
               void heal(int amount) {
+                  // Mesma proteção para a cura: valores inválidos não alteram o estado.
                   if (amount <= 0) return;
+                  // Compara a cura com o espaço restante. Assim a soma só é feita quando cabe, o
+                  // que evita overflow de int com sinal (comportamento indefinido).
                   m_current = amount >= m_max - m_current ? m_max : m_current + amount;
               }
 
+              // Consulta const: lê o estado sem poder alterá-lo.
               int  current() const { return m_current; }
+              // Como a vida nunca fica abaixo de zero, morto equivale a vida igual a zero.
               bool isDead() const  { return m_current == 0; }
 
           private:
+              // Privados: só as funções acima podem mudá-los, e é isso que sustenta o
+              // invariante.
               int m_current;
               int m_max;
           };
@@ -1910,9 +1942,9 @@ export const lesson: Lesson = {
         explanation:
           'O código inicial imprimia `70`, `120`, `160` e `-90 morto`: três violações em quatro linhas. Na solução, cada função valida a entrada e satura o resultado, de modo que nenhum caminho deixa o objeto fora do intervalo. Outras formas são aceitáveis — `std::min` e `std::max`, por exemplo — desde que a conta intermediária não possa estourar. O ganho não está nas quatro linhas de lógica, e sim em onde elas moram: agora existe um único lugar no programa capaz de alterar a vida.',
         notes: [
-          { line: 9, text: 'Comparar antes de subtrair evita passar por um valor negativo.' },
-          { line: 14, text: '`m_max - m_current` é o espaço que falta até o máximo. Comparar `amount` com ele evita a soma `m_current + amount`, que poderia estourar com um argumento enorme.' },
-          { line: 18, text: 'Com o invariante garantido, “morto” é exatamente “vida igual a zero”.' },
+          { line: 12, text: 'Comparar antes de subtrair evita passar por um valor negativo.' },
+          { line: 20, text: '`m_max - m_current` é o espaço que falta até o máximo. Comparar `amount` com ele evita a soma `m_current + amount`, que poderia estourar com um argumento enorme.' },
+          { line: 26, text: 'Com o invariante garantido, “morto” é exatamente “vida igual a zero”.' },
         ],
       },
     },
@@ -1935,6 +1967,8 @@ export const lesson: Lesson = {
 
         class Weapon {
         public:
+            // O objeto será destruído através de um ponteiro para a base. O que esta
+            // declaração precisa informar para o destrutor certo ser escolhido?
             ~Weapon() { std::puts("~Weapon"); }
 
             virtual void attack() const { std::puts("golpe"); }
@@ -1944,6 +1978,8 @@ export const lesson: Lesson = {
         public:
             ~Bow() { std::puts("~Bow: flechas devolvidas"); }
 
+            // Compare esta assinatura com a da base, inclusive o que vem depois dos
+            // parênteses. Peça ao compilador que verifique a sobrescrita.
             void attack() { std::puts("flecha"); }
         };
 
@@ -1965,29 +2001,38 @@ export const lesson: Lesson = {
 
           class Weapon {
           public:
+              // Destrutor virtual: delete por Weapon* chama primeiro o destrutor do tipo real.
+              // Sem isso o comportamento é indefinido.
               virtual ~Weapon() { std::puts("~Weapon"); }
 
+              // Função virtual: a versão é escolhida em execução pelo tipo dinâmico, com uma
+              // chamada indireta.
               virtual void attack() const { std::puts("golpe"); }
           };
 
           class Bow : public Weapon {
           public:
+              // override pede ao compilador que confirme a sobrescrita do destrutor virtual.
               ~Bow() override { std::puts("~Bow: flechas devolvidas"); }
 
+              // Com o const, a assinatura coincide com a da base. Sem ele seria uma função
+              // nova, e a chamada pela base continuaria usando a versão de Weapon.
               void attack() const override { std::puts("flecha"); }
           };
 
           int main() {
+              // Objeto dinâmico visto por um ponteiro de base.
               Weapon* weapon = new Bow;
               weapon->attack();
+              // Executa ~Bow e depois ~Weapon, e libera a memória.
               delete weapon;
           }
         `,
         explanation:
           'O original imprimia `golpe` e `~Weapon`. Primeiro defeito: sem o `const`, `Bow::attack()` era uma função nova que escondia a da base; pelo ponteiro `Weapon*`, a chamada continuava indo para `Weapon::attack`. Segundo: com destrutor não virtual, `delete weapon` escolhia `~Weapon()` pelo tipo do ponteiro e `~Bow()` nunca rodava — comportamento indefinido. As duas correções são uma palavra cada. `override` no destrutor é opcional, mas faz o compilador confirmar que o da base é virtual.',
         notes: [
-          { line: 5, text: 'Com `virtual`, o destrutor ganha um slot na vtable e é escolhido pelo tipo dinâmico do objeto.' },
-          { line: 14, text: 'Agora a assinatura é idêntica à da base, e `override` garante que continue sendo.' },
+          { line: 7, text: 'Com `virtual`, o destrutor ganha um slot na vtable e é escolhido pelo tipo dinâmico do objeto.' },
+          { line: 21, text: 'Agora a assinatura é idêntica à da base, e `override` garante que continue sendo.' },
         ],
       },
     },
@@ -2016,7 +2061,19 @@ export const lesson: Lesson = {
             virtual int manaCost() const = 0;
         };
 
-        // Escreva aqui as classes Fireball e Blink.
+        // Primeira habilidade: declare um tipo que possa ser usado onde se espera uma
+        // Ability.
+
+        // Dentro dele, informe o nome da bola de fogo cumprindo o contrato da base.
+
+        // E informe o custo de mana dela, também com a assinatura exata da base.
+
+        // Segunda habilidade: um tipo independente do anterior, ligado à mesma
+        // interface.
+
+        // Faça-o responder com o próprio nome.
+
+        // Faça-o responder com o próprio custo, conforme o enunciado.
 
         // Tenta usar a habilidade: desconta a mana, ou avisa que ela não basta.
         bool tryCast(const Ability& ability, int& mana) {
@@ -2053,25 +2110,35 @@ export const lesson: Lesson = {
 
           class Ability {
           public:
+              // Destrutor virtual para permitir destruição segura pela interface.
               virtual ~Ability() = default;
 
+              // O "= 0" torna a função pura: Ability não pode ser instanciada.
               virtual const char* name() const = 0;
               virtual int manaCost() const = 0;
           };
 
+          // Herança pública: Fireball pode ser usada como uma Ability.
           class Fireball : public Ability {
           public:
+              // Literal de texto com duração estática, então o ponteiro segue válido.
               const char* name() const override { return "Fireball"; }
+              // override faz o compilador conferir a assinatura; const permite a chamada por
+              // referência constante.
               int manaCost() const override { return 30; }
           };
 
+          // Segunda implementação, sem qualquer mudança em tryCast.
           class Blink : public Ability {
           public:
+              // Nome próprio desta habilidade.
               const char* name() const override { return "Blink"; }
+              // Custo próprio; não há dado armazenado no objeto, só o comportamento.
               int manaCost() const override { return 12; }
           };
 
           // Tenta usar a habilidade: desconta a mana, ou avisa que ela não basta.
+          // Conhece apenas a interface; a versão chamada é decidida em execução.
           bool tryCast(const Ability& ability, int& mana) {
               if (ability.manaCost() > mana) {
                   std::printf("%s: mana insuficiente\n", ability.name());
@@ -2097,8 +2164,8 @@ export const lesson: Lesson = {
         explanation:
           '`tryCast` foi escrita e compilada sem saber que `Fireball` e `Blink` existem: ela depende só do contrato de `Ability`. Uma terceira habilidade entra no jogo sem tocar nessa função — é para isso que serve uma interface. Note também o que **não** foi preciso: nenhum construtor, nenhum destrutor, nenhum campo. O destrutor virtual herdado de `Ability` já cobre as derivadas. Uma pergunta para levar adiante: nome e custo são apenas dados; uma única classe `Ability` com dois campos resolveria este caso sem herança. Funções virtuais se justificam quando o **comportamento** varia, não só os valores.',
         notes: [
-          { line: 11, text: 'Herança pública: um `Fireball` pode ser passado onde se espera `const Ability&`.' },
-          { line: 13, text: 'Mesma assinatura da base, com `const`. Sem ele, `override` acusaria o erro.' },
+          { line: 14, text: 'Herança pública: um `Fireball` pode ser passado onde se espera `const Ability&`.' },
+          { line: 17, text: 'Mesma assinatura da base, com `const`. Sem ele, `override` acusaria o erro.' },
         ],
       },
     },
@@ -2165,10 +2232,14 @@ export const lesson: Lesson = {
               GENERATED_BODY()
 
           public:
+              // Só o construtor permanece: a limpeza de jogo não pertence a um destrutor.
               ATrainingDummy();
 
           protected:
+              // override obriga a assinatura a coincidir com a da base; sem isso a função
+              // poderia nunca ser chamada pela engine.
               virtual void BeginPlay() override;
+              // Ponto de encerramento que informa por que o Actor está saindo.
               virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
           private:
@@ -2179,13 +2250,17 @@ export const lesson: Lesson = {
           // TrainingDummy.cpp (trecho)
           ATrainingDummy::ATrainingDummy()
           {
+              // O construtor só configura o próprio objeto. Ele roda também para o CDO, quando
+              // não existe mundo: chamar GetWorld ali derrubava o editor.
               PrimaryActorTick.bCanEverTick = false;
           }
 
           void ATrainingDummy::BeginPlay()
           {
+              // Preserva o comportamento da classe base antes do código próprio.
               Super::BeginPlay();
 
+              // Aqui o Actor está em jogo, então o mundo existe.
               SpawnTime = GetWorld()->GetTimeSeconds();
               UE_LOG(LogTemp, Display, TEXT("%s pronto para o combate"), *GetName());
           }
@@ -2194,15 +2269,16 @@ export const lesson: Lesson = {
           {
               UE_LOG(LogTemp, Display, TEXT("%s saiu de jogo"), *GetName());
 
+              // A base é chamada depois da limpeza própria.
               Super::EndPlay(EndPlayReason);
           }
         `,
         explanation:
           '**(1)** O construtor roda também para o Class Default Object, criado quando o módulo é carregado. Esse objeto não pertence a mundo algum: `GetWorld()` devolve nulo e a linha seguinte desreferencia um ponteiro nulo — o editor cai ao abrir. **(2)** O log “pronto para o combate” no construtor seria emitido para o CDO e para cada instância criada no editor, sem jogo rodando. **(3)** O destrutor de um Actor roda quando o garbage collector da engine decide, não quando o Actor sai de jogo; a limpeza de gameplay pertence a `EndPlay`. **(4)** `BeginPlay` sem `override` não é conferido contra a base, e sem `Super::BeginPlay()` corta o que `AActor` faz naquele ponto, incluindo o evento BeginPlay de Blueprints derivados. O valor inicial de `Health` já está no inicializador do membro; repeti-lo em `BeginPlay` era ruído.',
         notes: [
-          { line: 11, text: 'Na base, `BeginPlay` e `EndPlay` são `protected`; manter o mesmo nível evita ampliar a interface pública do Actor.' },
-          { line: 29, text: 'Aqui existe um mundo: o Actor já foi colocado em jogo.' },
-          { line: 37, text: 'Em funções de encerramento, a convenção é fazer a sua limpeza primeiro e chamar `Super::` por último — a ordem inversa da inicialização, como nos destrutores.' },
+          { line: 14, text: 'Na base, `BeginPlay` e `EndPlay` são `protected`; manter o mesmo nível evita ampliar a interface pública do Actor.' },
+          { line: 37, text: 'Aqui existe um mundo: o Actor já foi colocado em jogo.' },
+          { line: 46, text: 'Em funções de encerramento, a convenção é fazer a sua limpeza primeiro e chamar `Super::` por último — a ordem inversa da inicialização, como nos destrutores.' },
         ],
       },
     },

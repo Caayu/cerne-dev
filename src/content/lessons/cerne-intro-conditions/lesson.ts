@@ -406,14 +406,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente 'Closed\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    bool key{true}; bool combat{true};\n    if (key || combat) { std::cout << \"Open\\n\"; } else { std::cout << \"Closed\\n\"; }\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    bool key{true}; bool combat{true};\n    // A condição precisa exigir as duas coisas do enunciado ao mesmo tempo.\n    // Releia: o que se quer sobre a chave? E sobre o combate?\n    if (key || combat) { std::cout << \"Open\\n\"; } else { std::cout << \"Closed\\n\"; }\n    return 0;\n}",
       "expectedStdout": "Closed\n",
       "hints": [
         "Exija as duas condições.",
         "Use key && !combat."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    bool key{true}; bool combat{true};\n    if (key && !combat) { std::cout << \"Open\\n\"; } else { std::cout << \"Closed\\n\"; }\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // Dois fatos independentes sobre a situação, cada um verdadeiro ou falso.\n    bool key{true}; bool combat{true};\n    // && só é verdadeiro se os dois lados forem; ! inverte combat. Assim a porta\n    // abre apenas com chave e fora de combate. Se key fosse falso, o lado direito\n    // nem seria avaliado (curto-circuito). Só um dos dois blocos é executado.\n    if (key && !combat) { std::cout << \"Open\\n\"; } else { std::cout << \"Closed\\n\"; }\n    return 0;\n}",
         "explanation": "A conjunção exige que a chave exista e que o combate seja falso. O ramo alternativo comunica por que a porta permanece fechada."
       }
     },
@@ -431,14 +431,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente 'Dead\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int hp{0};\n    if (hp >= 0) { std::cout << \"Alive\\n\"; } else { std::cout << \"Dead\\n\"; }\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int hp{0};\n    // Teste a fronteira à mão: com este comparador, em qual bloco cai o valor\n    // exatamente igual a zero? Em qual deveria cair?\n    if (hp >= 0) { std::cout << \"Alive\\n\"; } else { std::cout << \"Dead\\n\"; }\n    return 0;\n}",
       "expectedStdout": "Dead\n",
       "hints": [
         "Pense no caso de fronteira.",
         "Use > em vez de >=."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int hp{0};\n    if (hp > 0) { std::cout << \"Alive\\n\"; } else { std::cout << \"Dead\\n\"; }\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // O caso de teste é justamente o valor da fronteira.\n    int hp{0};\n    // Só vida estritamente positiva é Alive. Com >=, o zero era aceito como vivo.\n    // Zero e negativos seguem para o else.\n    if (hp > 0) { std::cout << \"Alive\\n\"; } else { std::cout << \"Dead\\n\"; }\n    return 0;\n}",
         "explanation": "A condição estrita representa vida positiva. Testar a fronteira zero evita aceitar erroneamente um personagem sem vida como vivo."
       }
     }

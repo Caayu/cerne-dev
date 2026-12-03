@@ -835,7 +835,10 @@ export const lesson: Lesson = {
             std::cout << rollDamage(12, 3) << '\n';
         }
 
+        // Leia antes a mensagem do linker. Que assinatura ele procura, e o que esta
+        // definição oferece?
         int rollDamage(int base) {
+            // Complete o cálculo para refletir a fórmula do dano final do enunciado.
             return base * 2;
         }
       `,
@@ -849,19 +852,26 @@ export const lesson: Lesson = {
         code: code`
           #include <iostream>
 
+          // Declaração: basta para o compilador gerar a chamada em main, deixando uma
+          // referência a um símbolo que o linker terá de resolver.
           int rollDamage(int base, int bonus);
 
           int main() {
+              // A chamada referencia a versão com dois parâmetros int.
               std::cout << rollDamage(12, 3) << '\n';
           }
 
+          // Definição com a mesma lista de parâmetros. Em C++ os tipos dos parâmetros
+          // fazem parte da identidade da função: uma versão com um só parâmetro seria
+          // outra função, e a procurada continuaria sem definição.
           int rollDamage(int base, int bonus) {
+              // Aplica a fórmula pedida; a multiplicação é feita antes da soma.
               return base * 2 + bonus;
           }
         `,
         explanation:
           'O compilador aceitou o original porque, para ele, havia duas funções válidas: `rollDamage(int, int)`, apenas declarada, e `rollDamage(int)`, definida e nunca usada. A chamada em `main` casou com a declaração, e o object file ficou com uma referência a `rollDamage(int, int)` que ninguém satisfaz. Repare que o erro aparece mesmo com tudo em um arquivo: linking não tem a ver com quantidade de arquivos, e sim com símbolos.',
-        notes: [{ line: 9, text: 'Agora o nome decorado da definição é o mesmo que a chamada referencia.' }],
+        notes: [{ line: 15, text: 'Agora o nome decorado da definição é o mesmo que a chamada referencia.' }],
       },
     },
     {
@@ -880,7 +890,11 @@ export const lesson: Lesson = {
       starter: code`
         #include <iostream>
 
-        // Acrescente aqui apenas o necessário.
+        // Anuncie a função que main chama: o compilador precisa conhecer retorno,
+        // nome e parâmetros, mas ainda não o corpo.
+
+        // Há outra função usada antes de aparecer no arquivo. Anuncie-a também, antes
+        // do ponto em que é chamada.
 
         int main() {
             std::cout << healthAfterHit(100, 35, 10) << '\n';
@@ -905,26 +919,32 @@ export const lesson: Lesson = {
         code: code`
           #include <iostream>
 
+          // Declarações: informam as assinaturas ao compilador, que lê o arquivo de cima
+          // para baixo. Não geram código nem ocupam memória.
           int healthAfterHit(int health, int rawDamage, int armor);
           int mitigate(int rawDamage, int armor);
 
           int main() {
+              // Já pode ser compilada, porque healthAfterHit foi declarada acima.
               std::cout << healthAfterHit(100, 35, 10) << '\n';
           }
 
           int healthAfterHit(int health, int rawDamage, int armor) {
+              // Usa mitigate antes da definição dela; é a segunda declaração que permite.
               int remaining = health - mitigate(rawDamage, armor);
+              // Impede vida negativa: escolhe 0 ou o valor calculado.
               return remaining < 0 ? 0 : remaining;
           }
 
           int mitigate(int rawDamage, int armor) {
+              // A armadura reduz o dano, mas nunca o torna negativo.
               return rawDamage > armor ? rawDamage - armor : 0;
           }
         `,
         explanation:
           'As duas linhas acrescentadas são exatamente o conteúdo de um header. Um `.h` nada mais é do que esse bloco de declarações extraído para um arquivo que várias translation units podem colar. Diferente de TypeScript ou JavaScript, não há *hoisting* de funções: o que não foi declarado acima do ponto de uso não existe.',
         notes: [
-          { line: 3, text: 'Os nomes dos parâmetros são opcionais em declarações, mas documentam a intenção — mantenha-os.' },
+          { line: 5, text: 'Os nomes dos parâmetros são opcionais em declarações, mas documentam a intenção — mantenha-os.' },
         ],
       },
     },
@@ -944,11 +964,15 @@ export const lesson: Lesson = {
       starter: code`
         #include <iostream>
 
+        // Antes de editar, escreva à mão o texto que o pré-processador coloca na linha
+        // do std::cout. Depois substitua esta macro por uma função que receba um valor
+        // já calculado e devolva o dobro dele.
         #define DOUBLE_DAMAGE(x) x * 2
 
         int main() {
             int base = 10;
             int bonus = 5;
+            // Passe a usar a sua função, entregando a ela a soma inteira.
             std::cout << DOUBLE_DAMAGE(base + bonus) << '\n';
         }
       `,
@@ -962,13 +986,19 @@ export const lesson: Lesson = {
         code: code`
           #include <iostream>
 
+          // Função no lugar da macro: o argumento é avaliado antes da chamada e os tipos
+          // são verificados. constexpr permite, sem obrigar, avaliar em compilação.
           constexpr int doubleDamage(int value) {
+              // value já é a soma completa, então a precedência não é mais alterada. Com a
+              // macro, o texto virava base + bonus * 2.
               return value * 2;
           }
 
           int main() {
+              // Os dois valores continuam sendo definidos como antes.
               int base = 10;
               int bonus = 5;
+              // base + bonus vale 15 antes de entrar na função; o dobro é 30.
               std::cout << doubleDamage(base + bonus) << '\n';
           }
         `,

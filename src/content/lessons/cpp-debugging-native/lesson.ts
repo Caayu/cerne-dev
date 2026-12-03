@@ -405,14 +405,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '70\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    // Antes de editar, anote o valor esperado e acompanhe hp linha a linha. Quantas\n    // vezes o dano é aplicado, e quantas deveria ser?\n    int hp=100;\n    hp=hit(hp,30);\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "70\n",
       "hints": [
         "Rastreie chamadas, não apenas fórmula.",
         "Remova segunda aplicação."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// Função pura: calcula sem alterar nada externo, e continua intacta.\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    // Entrada mínima do cenário.\n    int hp=100;\n    // Uma única aplicação. O defeito estava na chamada repetida, não na fórmula, o\n    // que um step over revela.\n    hp=hit(hp,30);\n    // Compare com o valor previsto antes de executar: 70.\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
         "explanation": "A primeira chamada já produz o estado esperado. A segunda era a causa da divergência; remover duplicação preserva a função correta e corrige fluxo."
       }
     },
@@ -430,14 +430,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente 'PASS\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100; hp=hit(hp,30);\n    if(hp==40){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100; hp=hit(hp,30);\n    // Um teste de regressão precisa afirmar o comportamento correto. Confira à mão\n    // qual valor a regra deve produzir neste cenário.\n    if(hp==40){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    return 0;\n}",
       "expectedStdout": "PASS\n",
       "hints": [
         "A expectativa deve vir do requisito, não do bug.",
         "Compare com 70."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100; hp=hit(hp,30);\n    if(hp==70){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// A regra sob teste.\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    // Prepara a entrada e executa a ação uma vez.\n    int hp=100; hp=hit(hp,30);\n    // A expectativa vem da especificação, calculada de forma independente do código.\n    // Um teste com valor errado reprova um programa correto.\n    if(hp==70){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    // O programa imprime o veredito; o código de saída continua zero.\n    return 0;\n}",
         "explanation": "O teste deve codificar o requisito de uma aplicação de dano, e não o resultado incorreto observado. Isso impede que duplicação seja normalizada como sucesso."
       }
     }

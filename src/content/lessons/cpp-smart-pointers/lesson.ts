@@ -407,14 +407,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '7 1\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n#include <memory>\n#include <utility>\n\nint main() {\n    auto a=std::make_unique<int>(7);\n    auto b=std::make_unique<int>(4);\n    std::cout<<*b<<\" \"<<(a==nullptr)<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n#include <memory>\n#include <utility>\n\nint main() {\n    auto a=std::make_unique<int>(7);\n    // b não deve criar um objeto novo: ele precisa assumir o que a possui. Como se\n    // expressa a transferência de um dono único?\n    auto b=std::make_unique<int>(4);\n    std::cout<<*b<<\" \"<<(a==nullptr)<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "7 1\n",
       "hints": [
         "A posse exclusiva é transferível por move.",
         "Use auto b=std::move(a)."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <memory>\n#include <utility>\n\nint main() {\n    auto a=std::make_unique<int>(7);\n    auto b=std::move(a);\n    std::cout<<*b<<\" \"<<(a==nullptr)<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n#include <memory>\n#include <utility>\n\nint main() {\n    // Aloca um int no heap com um único proprietário.\n    auto a=std::make_unique<int>(7);\n    // unique_ptr não pode ser copiado. O movimento entrega o ponteiro a b e deixa a\n    // nulo; não há nova alocação.\n    auto b=std::move(a);\n    // *b lê o objeto transferido; a==nullptr mostra 1 porque a ficou vazio.\n    std::cout<<*b<<\" \"<<(a==nullptr)<<\"\\n\";\n    // b libera o int ao sair de escopo, sem delete manual.\n    return 0;\n}",
         "explanation": "O construtor de movimento de unique_ptr transfere a posse e deixa a origem vazia. b passa a ser o único responsável pelo objeto."
       }
     },
@@ -432,14 +432,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente 'Expired\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto a=std::make_shared<int>(9);\n    auto w=a;\n    a.reset();\n    if (w) {std::cout<<\"Live\\n\";} else {std::cout<<\"Expired\\n\";}\n    return 0;\n}",
+      "starter": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto a=std::make_shared<int>(9);\n    // auto aqui produz mais um proprietário. Declare w como alguém que observa sem\n    // manter o objeto vivo.\n    auto w=a;\n    a.reset();\n    // Um observador não é acessado diretamente. Peça acesso temporário e teste se\n    // ele foi concedido.\n    if (w) {std::cout<<\"Live\\n\";} else {std::cout<<\"Expired\\n\";}\n    return 0;\n}",
       "expectedStdout": "Expired\n",
       "hints": [
         "A cópia de shared_ptr mantém posse forte.",
         "Use weak_ptr e verifique lock()."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto a=std::make_shared<int>(9);\n    std::weak_ptr<int> w=a;\n    a.reset();\n    if (w.lock()) {std::cout<<\"Live\\n\";} else {std::cout<<\"Expired\\n\";}\n    return 0;\n}",
+        "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    // Dono compartilhado, com contador de referências fortes.\n    auto a=std::make_shared<int>(9);\n    // weak_ptr não incrementa a contagem forte; apenas observa.\n    std::weak_ptr<int> w=a;\n    // Era o último dono: o int é destruído. O bloco de controle, onde ficam as\n    // contagens, continua enquanto houver observadores.\n    a.reset();\n    // lock devolve um shared_ptr vazio se o objeto já morreu. Quando funciona, ele\n    // mantém o objeto vivo durante o uso.\n    if (w.lock()) {std::cout<<\"Live\\n\";} else {std::cout<<\"Expired\\n\";}\n    // w libera o bloco de controle ao ser destruído.\n    return 0;\n}",
         "explanation": "O observador fraco não mantém o objeto gerenciado vivo. Quando a última posse forte acaba, lock não consegue obter novo proprietário válido."
       }
     }

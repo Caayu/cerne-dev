@@ -209,6 +209,35 @@ laboratórios respondendo, persistência após recarregar.
 - Toda aula nova precisa respeitar os contratos do schema e os testes existentes; não reduza critérios para aprovar conteúdo.
 
 
+## Contrato de comentários em exercícios (obrigatório em toda aula, nova ou revisada)
+
+Vale para `starter` e `solution.code` de todo exercício. Antes de comentar, releia a aula, os pré-requisitos, o nível,
+o enunciado, os requisitos, o starter, a solução e os casos de teste daquele exercício. Revise um a um: sem
+substituição global por regex e sem texto repetido entre exercícios.
+
+**Starter**
+
+- Proibido comentário genérico (`// TODO`, `// Coloque seu código aqui`, `// Acrescente aqui o necessário`). Um rótulo
+  numerado só é aceito quando o enunciado o cita, e ainda assim com instrução específica.
+- A instrução fica exatamente onde o aluno implementa ou altera a operação. Várias operações significativas pedem um
+  comentário cada, seguido de espaço para o código. A solução do aluno não precisa ter o mesmo número de linhas.
+- Oriente o raciocínio sem entregar a sintaxe. Em exercícios avançados, de debug ou de revisão, descreva etapas,
+  responsabilidades e perguntas: não revele o algoritmo, a decisão arquitetural nem o defeito que o aluno deve achar.
+- Quando o próprio código é o objeto de um code review e qualquer comentário entregaria os problemas, deixe o starter
+  sem comentários novos.
+
+**Solução**
+
+- Comente cada operação relevante: o que faz, por que é necessária e, quando pertinente, a relação com memória,
+  performance ou comportamento da linguagem.
+- Use só o que o aluno já aprendeu até aquele ponto, ou explique o termo no próprio comentário.
+
+**Ao editar**
+
+- Mudou as linhas de uma solução? Atualize `solution.notes[].line` e os textos que citam número de linha.
+- Preserve IDs, enunciados, requisitos e casos de teste. Rascunhos salvos continuam valendo sobre o starter novo.
+- O starter continua sem resolver o exercício e a solução continua sem warnings (`npm run verify:cpp`).
+
 ## Contrato Cerne — revisão 02 e verificação por casos
 
 - Ao produzir exercício com entrada variável, declare testCases (stdin, expectedStdout, label), com casos de fronteira e pelo menos duas entradas distintas. expectedStdout continua refletindo o primeiro caso.

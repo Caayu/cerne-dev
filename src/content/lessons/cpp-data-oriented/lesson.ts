@@ -412,7 +412,7 @@ export const lesson: Lesson = {
         "Mantenha arrays separados.",
         "Atualize cada índice duas vezes."
       ],
-      "starter": "#include <iostream>\nint main() {\n    int x[2]{},v[2]{};\n    if(!(std::cin>>x[0]>>x[1]>>v[0]>>v[1]))return 1;\n    for(int i=0;i<2;++i)x[i]+=v[i];\n    std::cout<<x[0]<<\" \"<<x[1]<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nint main() {\n    int x[2]{},v[2]{};\n    if(!(std::cin>>x[0]>>x[1]>>v[0]>>v[1]))return 1;\n    // O laço atual simula um único passo para cada entidade. Organize a repetição\n    // para o número de passos pedido, mantendo os arrays separados.\n    for(int i=0;i<2;++i)x[i]+=v[i];\n    std::cout<<x[0]<<\" \"<<x[1]<<\"\\n\";\n}\n",
       "expectedStdout": "5 8\n",
       "testCases": [
         {
@@ -436,7 +436,7 @@ export const lesson: Lesson = {
         "Não troque velocidades entre entidades."
       ],
       "solution": {
-        "code": "#include <iostream>\nint main() {\n    int x[2]{},v[2]{};\n    if(!(std::cin>>x[0]>>x[1]>>v[0]>>v[1]))return 1;\n    for(int step=0;step<2;++step)for(int i=0;i<2;++i)x[i]+=v[i];\n    std::cout<<x[0]<<\" \"<<x[1]<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\nint main() {\n    // Structure of arrays: posições contíguas em um array, velocidades em outro.\n    int x[2]{},v[2]{};\n    if(!(std::cin>>x[0]>>x[1]>>v[0]>>v[1]))return 1;\n    // O laço externo é o tempo e o interno percorre as entidades em ordem, o que\n    // mantém acesso sequencial e favorece cache e vetorização.\n    for(int step=0;step<2;++step)for(int i=0;i<2;++i)x[i]+=v[i];\n    // O mesmo índice identifica a mesma entidade nos dois arrays.\n    std::cout<<x[0]<<\" \"<<x[1]<<\"\\n\";\n}\n",
         "explanation": "Os dados de posição e velocidade usam o mesmo índice. O passo de atualização não precisa acessar dados frios. Os testes incluem sinais diferentes e zero para demonstrar equivalência."
       }
     },
@@ -454,7 +454,7 @@ export const lesson: Lesson = {
         "Mova todos os campos.",
         "Remova um elemento lógico, sem acesso fora do array."
       ],
-      "starter": "#include <iostream>\nint main() {\n    int id[3]{},hp[3]{},r{};\n    for(int& x:id)if(!(std::cin>>x))return 1;\n    for(int& x:hp)if(!(std::cin>>x))return 1;\n    if(!(std::cin>>r)||r<0||r>2)return 1;\n    id[r]=id[2];\n    std::cout<<id[0]<<\":\"<<hp[0]<<\" \"<<id[1]<<\":\"<<hp[1]<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nint main() {\n    int id[3]{},hp[3]{},r{};\n    for(int& x:id)if(!(std::cin>>x))return 1;\n    for(int& x:hp)if(!(std::cin>>x))return 1;\n    if(!(std::cin>>r)||r<0||r>2)return 1;\n    // Uma entidade é descrita por mais de um array. Mantenha todos os campos dela\n    // juntos na troca.\n\n    id[r]=id[2];\n    std::cout<<id[0]<<\":\"<<hp[0]<<\" \"<<id[1]<<\":\"<<hp[1]<<\"\\n\";\n}\n",
       "expectedStdout": "30:3 20:2\n",
       "testCases": [
         {
@@ -478,7 +478,7 @@ export const lesson: Lesson = {
         "Copie id e hp para a posição removida."
       ],
       "solution": {
-        "code": "#include <iostream>\nint main() {\n    int id[3]{},hp[3]{},r{};\n    for(int& x:id)if(!(std::cin>>x))return 1;\n    for(int& x:hp)if(!(std::cin>>x))return 1;\n    if(!(std::cin>>r)||r<0||r>2)return 1;\n    id[r]=id[2];\n    hp[r]=hp[2];\n    std::cout<<id[0]<<\":\"<<hp[0]<<\" \"<<id[1]<<\":\"<<hp[1]<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\nint main() {\n    int id[3]{},hp[3]{},r{};\n    // Lê o array de identificadores.\n    for(int& x:id)if(!(std::cin>>x))return 1;\n    // Lê o array paralelo de vida.\n    for(int& x:hp)if(!(std::cin>>x))return 1;\n    // Valida o índice antes de escrever.\n    if(!(std::cin>>r)||r<0||r>2)return 1;\n    // Traz o último para a posição removida: O(1), mas a ordem não é preservada.\n    id[r]=id[2];\n    // Move o campo correspondente; esquecer isto associaria a vida a outro id.\n    hp[r]=hp[2];\n    // Só as duas primeiras posições fazem parte do conjunto lógico.\n    std::cout<<id[0]<<\":\"<<hp[0]<<\" \"<<id[1]<<\":\"<<hp[1]<<\"\\n\";\n}\n",
         "explanation": "O swap-and-pop preserva correspondência entre arrays; remover o último não altera os dois primeiros. Um sistema real também atualizaria mapas de identidade e validaria handles existentes."
       }
     }

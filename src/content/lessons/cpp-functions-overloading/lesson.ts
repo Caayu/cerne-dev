@@ -406,14 +406,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '16\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(8.0) << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    // Há duas funções com o mesmo nome. O tipo do argumento escrito aqui decide\n    // qual é escolhida: ajuste-o para selecionar a versão pedida.\n    std::cout << damage(8.0) << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "16\n",
       "hints": [
         "Leia o tipo do literal.",
         "Remova .0 para chamar int."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(8) << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// Dois overloads: mesmo nome, parâmetros de tipos diferentes.\nint damage(int v) { return v*2; }\n// Versão para double, com outra fórmula.\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    // O literal 8 é int, correspondência exata com damage(int). Já 8.0 é double e\n    // selecionaria o outro. A escolha é feita na compilação, sem teste em execução.\n    std::cout << damage(8) << \"\\n\";\n    return 0;\n}",
         "explanation": "A chamada com literal inteiro corresponde exatamente ao parâmetro int. Com literal double, o outro overload é escolhido, gerando fórmula diferente."
       }
     },
@@ -431,14 +431,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '80\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nconstexpr int twice(int x) { return x+2; }\n\nint main() {\n    constexpr int hp = twice(40);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\n// Confira se a conta corresponde ao nome da função.\nconstexpr int twice(int x) { return x+2; }\n\nint main() {\n    constexpr int hp = twice(40);\n    // Acrescente antes desta saída uma verificação que o compilador faça do valor\n    // esperado.\n\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "80\n",
       "hints": [
         "Corrija a fórmula, não o valor de teste.",
         "Retorne x*2."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nconstexpr int twice(int x) { return x*2; }\n\nint main() {\n    constexpr int hp = twice(40);\n    static_assert(hp == 80);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// constexpr permite avaliar em compilação quando o argumento é constante; a\n// mesma função continua utilizável em execução.\nconstexpr int twice(int x) { return x*2; }\n\nint main() {\n    // Como hp é constexpr, o valor precisa ser calculado pelo compilador.\n    constexpr int hp = twice(40);\n    // Falha o build se a fórmula regredir; não existe custo em execução.\n    static_assert(hp == 80);\n    // O programa só exibe um valor já conhecido.\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
         "explanation": "O inicializador constexpr exige expressão constante válida. O static_assert transforma a regra esperada em verificação durante tradução, antes de executar o programa."
       }
     }

@@ -406,14 +406,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '0.5\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int hp{50};\n    std::cout << hp / 100 << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int hp{50};\n    // Observe os tipos dos dois lados desta divisão. O que precisa ser verdade\n    // sobre pelo menos um deles para a parte fracionária não se perder?\n    std::cout << hp / 100 << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "0.5\n",
       "hints": [
         "Verifique os tipos antes da divisão.",
         "Troque o divisor por 100.0."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int hp{50};\n    std::cout << hp / 100.0 << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // A vida atual é um número inteiro; as chaves dão o valor inicial.\n    int hp{50};\n    // 100.0 é um double. Com um operando double, hp é convertido só para este\n    // cálculo e a divisão mantém a fração. Entre dois int, 50 / 100 daria 0.\n    // A variável hp continua sendo int.\n    std::cout << hp / 100.0 << \"\\n\";\n    return 0;\n}",
         "explanation": "A expressão com double conserva a parte fracionária; alterar apenas o tipo de uma variável que recebe a divisão inteira não corrigiria a operação."
       }
     },
@@ -431,14 +431,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '5\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int ammo{23};\n    std::cout << ammo / 6 << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int ammo{23};\n    // A conta atual responde quantos pacotes completos existem. O enunciado\n    // pergunta outra coisa: escolha a operação que responde a essa pergunta.\n    std::cout << ammo / 6 << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "5\n",
       "hints": [
         "O quociente não é a sobra.",
         "Use o operador de resto %."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int ammo{23};\n    std::cout << ammo % 6 << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // Total de munições, inteiro porque não existe meia munição.\n    int ammo{23};\n    // O operador % devolve o resto da divisão inteira: 23 são 3 pacotes de 6 e\n    // sobram 5. O operador / daria a outra metade da resposta, os 3 pacotes.\n    std::cout << ammo % 6 << \"\\n\";\n    return 0;\n}",
         "explanation": "O quociente inteiro é 3; três pacotes consomem 18 unidades e restam 5. O operador % calcula diretamente esse resto."
       }
     }

@@ -159,7 +159,13 @@ export const exercises: CodeExercise[] = [
 
       int computeDamage(int base, int bonus) {
           int result = base * 2 + bonus;
+          // Abra aqui um trecho que o pré-processador só mantém quando o build não é
+          // Shipping.
+
           std::cout << "[debug] computeDamage(" << base << ", " << bonus << ") = " << result << '\n';
+      // Encerre o trecho condicional logo após a linha de diagnóstico: o resultado
+      // precisa continuar sendo devolvido nos dois builds.
+
           return result;
       }
 
@@ -177,25 +183,31 @@ export const exercises: CodeExercise[] = [
       code: code`
         #include <iostream>
 
+        // Simula a configuração do build. É resolvida antes da compilação.
         #define UE_BUILD_SHIPPING 1
 
         int computeDamage(int base, int bonus) {
+            // O cálculo existe em todas as configurações.
             int result = base * 2 + bonus;
+        // Com a macro valendo 1, a condição é falsa e o pré-processador remove o
+        // trecho: o compilador nem o vê, então não há custo em execução.
         #if !UE_BUILD_SHIPPING
             std::cout << "[debug] computeDamage(" << base << ", " << bonus << ") = " << result << '\n';
         #endif
+            // Fora do bloco condicional, para a função sempre devolver o dano.
             return result;
         }
 
         int main() {
+            // Esta saída é o produto do programa, não diagnóstico, por isso permanece.
             std::cout << computeDamage(12, 3) << '\n';
         }
       `,
       explanation:
         'O pré-processador avalia `!UE_BUILD_SHIPPING` antes de o compilador rodar. Com a macro valendo 1, a condição é falsa e a linha de diagnóstico é removida da translation unit: o executável não contém nem o texto `[debug]` nem a chamada. É diferente de um `if` comum, que manteria o código no programa e apenas deixaria de executá-lo. Na Unreal você não define `UE_BUILD_SHIPPING`: o UBT o faz conforme a configuração escolhida.',
       notes: [
-        { line: 7, text: 'Diretivas do pré-processador ocupam a linha inteira e, por convenção, ficam sem indentação.' },
-        { line: 9, text: 'Tudo entre `#if` e `#endif` some quando a condição é falsa.' },
+        { line: 11, text: 'Diretivas do pré-processador ocupam a linha inteira e, por convenção, ficam sem indentação.' },
+        { line: 13, text: 'Tudo entre `#if` e `#endif` some quando a condição é falsa.' },
       ],
     },
   },
@@ -224,6 +236,9 @@ export const exercises: CodeExercise[] = [
       }
       #endif
 
+      // Esta função é compilada nos dois builds. Tudo o que ela menciona também
+      // existe nos dois? Separe o valor que vale sempre da parte que depende do
+      // editor.
       int spawnBudget() {
           return 10 + selectedActorCount();
       }
@@ -242,8 +257,10 @@ export const exercises: CodeExercise[] = [
       code: code`
         #include <iostream>
 
+        // Simula o build do jogo, sem editor.
         #define WITH_EDITOR 0
 
+        // A definição só existe em builds com editor.
         #if WITH_EDITOR
         int selectedActorCount() {
             return 3;
@@ -251,10 +268,14 @@ export const exercises: CodeExercise[] = [
         #endif
 
         int spawnBudget() {
+            // Parte comum a todos os targets.
             int budget = 10;
         #if WITH_EDITOR
+            // O uso fica sob a mesma condição da definição; assim o build sem editor não
+            // encontra um nome que nunca foi declarado.
             budget = budget + selectedActorCount();
         #endif
+            // Um único retorno, válido nas duas configurações.
             return budget;
         }
 
@@ -265,8 +286,8 @@ export const exercises: CodeExercise[] = [
       explanation:
         'Com `WITH_EDITOR` valendo 0, o pré-processador remove a definição de `selectedActorCount`, mas a chamada em `spawnBudget` continuava no texto: o compilador encontrava um nome nunca declarado. A regra é de simetria — todo uso de algo que só existe sob uma condição precisa estar sob a mesma condição. Em um projeto real, o erro costuma aparecer longe de quem o causou: no servidor de build, que compila o target Game, dias depois do commit.',
       notes: [
-        { line: 12, text: 'O valor que vale em qualquer target fica fora da condição.' },
-        { line: 13, text: 'A parte que depende do editor fica sob a mesma condição da definição, na linha 5.' },
+        { line: 15, text: 'O valor que vale em qualquer target fica fora da condição.' },
+        { line: 16, text: 'A parte que depende do editor fica sob a mesma condição da definição, na linha 7.' },
       ],
     },
   },
@@ -286,6 +307,8 @@ export const exercises: CodeExercise[] = [
     starter: code`
       #include <iostream>
 
+      // Só depois de conferir sua previsão, escolha os valores destas duas macros:
+      // qual delas descreve o target e qual descreve a configuração?
       #define WITH_EDITOR 1
       #define UE_BUILD_SHIPPING 0
 
@@ -315,16 +338,22 @@ export const exercises: CodeExercise[] = [
         #define WITH_EDITOR 0
         #define UE_BUILD_SHIPPING 1
 
+        // O pré-processador decide, antes de compilar, qual lado de cada condição
+        // permanece no arquivo.
         int main() {
         #if WITH_EDITOR
+            // Removida do programa quando WITH_EDITOR vale 0.
             std::cout << "editor\n";
         #else
+            // Lado do #else: é o texto que sobra para o target Game.
             std::cout << "game\n";
         #endif
 
         #if UE_BUILD_SHIPPING
+            // Mantida porque UE_BUILD_SHIPPING vale 1.
             std::cout << "sem console\n";
         #else
+            // Descartada nesta configuração: não há teste desta condição em execução.
             std::cout << "com console\n";
         #endif
         }
@@ -357,8 +386,12 @@ export const exercises: CodeExercise[] = [
       {
           public MyGame(ReadOnlyTargetRules Target) : base(Target)
           {
+              // Para cada módulo novo, descubra qual arquivo o inclui. Esta lista é para o
+              // que a interface de MyGame expõe a quem depende dele.
               PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine" });
 
+              // Aqui ficam as dependências que são apenas detalhe de implementação. Atenção:
+              // mencionar um tipo e incluir o header dele não são a mesma coisa.
               PrivateDependencyModuleNames.AddRange(new string[] { });
           }
       }
@@ -376,8 +409,13 @@ export const exercises: CodeExercise[] = [
         {
             public MyGame(ReadOnlyTargetRules Target) : base(Target)
             {
+                // AIModule é público porque um header de Public/ inclui AIController.h: quem
+                // incluir esse header precisa enxergar o módulo, sem declará-lo de novo.
                 PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "AIModule" });
 
+                // MyInventory e UMG só são incluídos em arquivos de Private/. A forward
+                // declaration em HealthBar.h não exige o header de UMG. Dependência privada não
+                // se propaga, o que reduz recompilações em módulos dependentes.
                 PrivateDependencyModuleNames.AddRange(new string[] { "MyInventory", "UMG" });
             }
         }
@@ -385,8 +423,8 @@ export const exercises: CodeExercise[] = [
       explanation:
         '`AIModule` é pública porque `AIController.h` é incluído por um header de `Public/`: qualquer módulo que inclua `EnemyController.h` precisa encontrar esse arquivo, e a dependência pública propaga o caminho. `MyInventory` e `UMG` são usados só em arquivos `.cpp`, então ficam privados e invisíveis para quem depende de `MyGame`. O caso de `UMG` mostra o ganho da forward declaration: sem ela, `HealthBar.h` teria de incluir `Blueprint/UserWidget.h` e a dependência seria pública.',
       notes: [
-        { line: 7, text: 'Pública: aparece em um header da interface do módulo.' },
-        { line: 9, text: 'Privadas: detalhe de implementação. Mudanças nesses módulos não recompilam quem depende de MyGame.' },
+        { line: 9, text: 'Pública: aparece em um header da interface do módulo.' },
+        { line: 14, text: 'Privadas: detalhe de implementação. Mudanças nesses módulos não recompilam quem depende de MyGame.' },
       ],
     },
   },

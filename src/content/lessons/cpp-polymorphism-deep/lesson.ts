@@ -407,14 +407,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '30\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\nstruct Boss:Enemy{int damage() const override{return 30;}};\nint attack(Enemy e){return e.damage();}\n\nint main() {\n    Boss b; std::cout<<attack(b)<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\nstruct Boss:Enemy{int damage() const override{return 30;}};\n// Pense no que chega a e quando um Boss é passado. A forma do parâmetro precisa\n// preservar o objeto original.\nint attack(Enemy e){return e.damage();}\n\nint main() {\n    Boss b; std::cout<<attack(b)<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "30\n",
       "hints": [
         "Veja o tipo do parâmetro.",
         "Use const Enemy&."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\nstruct Boss:Enemy{int damage() const override{return 30;}};\nint attack(const Enemy& e){return e.damage();}\n\nint main() {\n    Boss b; std::cout<<attack(b)<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// Base com destrutor e função virtuais.\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\n// override confirma que a função da base está sendo substituída.\nstruct Boss:Enemy{int damage() const override{return 30;}};\n// A referência mantém o objeto Boss inteiro. Por valor, apenas a parte Enemy\n// seria copiada (slicing) e a versão da base seria chamada. Também evita cópia.\nint attack(const Enemy& e){return e.damage();}\n\nint main() {\n    // O tipo dinâmico visto dentro de attack é Boss.\n    Boss b; std::cout<<attack(b)<<\"\\n\";\n    return 0;\n}",
         "explanation": "A referência não cria um novo objeto Enemy; a chamada virtual observa a implementação de Boss. A passagem por valor cria um objeto base separado."
       }
     },
@@ -432,14 +432,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '10 30 30\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\nstruct Boss:Enemy{int damage() const override{return 30;}};\n\nint main() {\n    Enemy e; Boss b;\n    const Enemy& view=e;\n    std::cout<<e.damage()<<\" \"<<b.damage()<<\" \"<<view.damage()<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\nstruct Boss:Enemy{int damage() const override{return 30;}};\n\nint main() {\n    Enemy e; Boss b;\n    // A referência tem tipo de base, mas o que ela observa é escolha desta linha.\n    // Ligue-a ao objeto que produz a terceira saída pedida.\n    const Enemy& view=e;\n    std::cout<<e.damage()<<\" \"<<b.damage()<<\" \"<<view.damage()<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "10 30 30\n",
       "hints": [
         "A referência pode vincular-se à base de Boss.",
         "Inicialize view com b."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\nstruct Boss:Enemy{int damage() const override{return 30;}};\n\nint main() {\n    Enemy e; Boss b;\n    const Enemy& view=b;\n    std::cout<<e.damage()<<\" \"<<b.damage()<<\" \"<<view.damage()<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\nstruct Boss:Enemy{int damage() const override{return 30;}};\n\nint main() {\n    // Um objeto de cada tipo.\n    Enemy e; Boss b;\n    // Referência de base ligada ao Boss: não há cópia, e o tipo dinâmico continua\n    // sendo Boss.\n    const Enemy& view=b;\n    // As chamadas diretas dão 10 e 30. Por view, o despacho virtual escolhe a versão\n    // de Boss em execução.\n    std::cout<<e.damage()<<\" \"<<b.damage()<<\" \"<<view.damage()<<\"\\n\";\n    return 0;\n}",
         "explanation": "A referência aponta para o subobjeto de base do Boss. A chamada virtual usa o tipo dinâmico do objeto e retorna o comportamento sobrescrito."
       }
     }

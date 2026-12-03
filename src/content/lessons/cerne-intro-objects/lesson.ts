@@ -406,14 +406,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '70 100\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nstruct Stats { int hp{100}; };\n\nint main() {\n    Stats hero; Stats enemy;\n    enemy.hp = 70;\n    std::cout << hero.hp << \" \" << enemy.hp << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nstruct Stats { int hp{100}; };\n\nint main() {\n    Stats hero; Stats enemy;\n    // Há dois objetos do mesmo tipo, cada um com seu próprio hp. Confira qual\n    // deles o enunciado manda alterar.\n    enemy.hp = 70;\n    std::cout << hero.hp << \" \" << enemy.hp << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "70 100\n",
       "hints": [
         "Qual objeto deve receber a atribuição?",
         "Use hero.hp = 70."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nstruct Stats { int hp{100}; };\n\nint main() {\n    Stats hero; Stats enemy;\n    hero.hp = 70;\n    std::cout << hero.hp << \" \" << enemy.hp << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// Descrição do tipo: todo Stats nasce com o seu campo hp valendo 100.\nstruct Stats { int hp{100}; };\n\nint main() {\n    // Duas instâncias independentes, cada uma com memória própria para hp.\n    Stats hero; Stats enemy;\n    // O ponto escolhe o campo de um objeto específico. Só hero muda.\n    hero.hp = 70;\n    // Exibir os dois demonstra que o inimigo não foi afetado.\n    std::cout << hero.hp << \" \" << enemy.hp << \"\\n\";\n    return 0;\n}",
         "explanation": "Cada objeto contém seu próprio membro não estático. Selecionar o objeto correto antes do ponto permite atualizar a vida sem alterar o outro personagem."
       }
     },
@@ -431,14 +431,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '0\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nclass Health { int hp{100}; public: void hit(int amount) { hp -= amount; } int read() { return hp; } };\n\nint main() {\n    Health hero; hero.hit(120);\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\n// O membro hp é privado: só funções da classe conseguem alterá-lo. É dentro\n// de hit que a regra do limite precisa ser garantida.\nclass Health { int hp{100}; public: void hit(int amount) {\n    hp -= amount;\n    // Depois do desconto, verifique se a vida passou do limite inferior e,\n    // nesse caso, corrija-a.\n\n} int read() { return hp; } };\n\nint main() {\n    Health hero; hero.hit(120);\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "0\n",
       "hints": [
         "O método pode modificar hp.",
         "Depois de subtrair, se hp < 0 atribua 0."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nclass Health { int hp{100}; public: void hit(int amount) { hp -= amount; if(hp<0) { hp=0; } } int read() { return hp; } };\n\nint main() {\n    Health hero; hero.hit(120);\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// hp vem antes de public:, então é privado (padrão de class). hit é a porta de\n// entrada: desconta o dano e, na mesma operação, repõe o limite zero. Assim\n// quem usa o objeto nunca observa vida negativa. read apenas consulta.\nclass Health { int hp{100}; public: void hit(int amount) { hp -= amount; if(hp<0) { hp=0; } } int read() { return hp; } };\n\nint main() {\n    // Cria o objeto e pede que ele mesmo aplique o dano.\n    Health hero; hero.hit(120);\n    // Lê o valor pela função pública, sem acesso direto ao campo.\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
         "explanation": "A classe concentra o controle do estado. A condição impede que o resultado negativo se torne um estado observável para os valores pequenos usados neste exercício."
       }
     }

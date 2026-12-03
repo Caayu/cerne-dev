@@ -400,14 +400,14 @@ export const lesson: Lesson = {
         "Preserve main e a inicialização do valor.",
         "Calcule por atribuições, sem escrever diretamente o número final; a saída deve corresponder ao cálculo."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int health = 80;\n    std::cout << health << \"\\n\";\n    return 0;\n}\n",
+      "starter": "#include <iostream>\n\nint main() {\n    int health = 80;\n    // Retire da vida o dano descrito no enunciado e guarde o resultado\n    // na própria variável, antes de mostrá-la.\n\n    std::cout << health << \"\\n\";\n    return 0;\n}\n",
       "expectedStdout": "65\n",
       "hints": [
         "Faça a atualização antes da instrução de saída.",
         "Escreva uma atribuição no formato `nome = nome + valor;` ou `nome = nome - valor;`, conforme a operação."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int health = 80;\n    health = health - 15;\n    std::cout << health << \"\\n\";\n    return 0;\n}\n",
+        "code": "#include <iostream>\n\nint main() {\n    // Cria a variável que guarda a vida e coloca nela o valor inicial, 80.\n    int health = 80;\n    // Lê o valor atual, subtrai 15 e grava o resultado de volta na mesma\n    // variável. O valor anterior (80) é substituído.\n    health = health - 15;\n    // Mostra o valor que a variável tem agora. A ordem importa: esta linha vem\n    // depois da atualização.\n    std::cout << health << \"\\n\";\n    // Encerra main informando que o programa terminou sem erro.\n    return 0;\n}\n",
         "explanation": "A variável guarda o estado entre instruções. Cada atribuição usa o valor anterior para calcular o novo, de modo que alterar a entrada muda a saída sem precisar substituir manualmente o resultado."
       }
     },
@@ -425,14 +425,14 @@ export const lesson: Lesson = {
         "Preserve main e a inicialização do valor.",
         "Calcule por atribuições, sem escrever diretamente o número final; a saída deve corresponder ao cálculo."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int stamina = 30;\n    std::cout << stamina << \"\\n\";\n    return 0;\n}\n",
+      "starter": "#include <iostream>\n\nint main() {\n    int stamina = 30;\n    // Primeiro evento: o personagem recupera stamina. Atualize a variável.\n\n    // Segundo evento: ele gasta stamina. Parta do valor já recuperado.\n\n    std::cout << stamina << \"\\n\";\n    return 0;\n}\n",
       "expectedStdout": "37\n",
       "hints": [
         "Faça a atualização antes da instrução de saída.",
         "Escreva uma atribuição no formato `nome = nome + valor;` ou `nome = nome - valor;`, conforme a operação."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int stamina = 30;\n    stamina = stamina + 12;\n    stamina = stamina - 5;\n    std::cout << stamina << \"\\n\";\n    return 0;\n}\n",
+        "code": "#include <iostream>\n\nint main() {\n    // Estado inicial da stamina.\n    int stamina = 30;\n    // Recuperação: o novo valor é o anterior mais 12.\n    stamina = stamina + 12;\n    // Gasto: usa o valor deixado pela linha de cima, porque as instruções são\n    // executadas uma após a outra.\n    stamina = stamina - 5;\n    // Só o estado final é exibido; os valores intermediários não são mostrados.\n    std::cout << stamina << \"\\n\";\n    // Informa término normal do programa.\n    return 0;\n}\n",
         "explanation": "A variável guarda o estado entre instruções. Cada atribuição usa o valor anterior para calcular o novo, de modo que alterar a entrada muda a saída sem precisar substituir manualmente o resultado."
       }
     },
@@ -451,7 +451,7 @@ export const lesson: Lesson = {
         "Use as variáveis lidas, não números fixos.",
         "Mantenha a leitura de entrada fornecida."
       ],
-      "starter": "#include <iostream>\nint main() {\n    int hp=0,damage=0;\n    if(!(std::cin>>hp>>damage))return 1;\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}\n",
+      "starter": "#include <iostream>\nint main() {\n    int hp=0,damage=0;\n    // Já pronto: lê a vida e o dano digitados na entrada e encerra o programa\n    // se a leitura falhar. Os dois valores só são conhecidos depois dela.\n    if(!(std::cin>>hp>>damage))return 1;\n    // Aplique o dano que foi lido à vida que foi lida, guardando o resultado.\n    // Não escreva números fixos: cada execução recebe valores diferentes.\n\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}\n",
       "expectedStdout": "75\n",
       "testCases": [
         {
@@ -480,7 +480,7 @@ export const lesson: Lesson = {
         "hp = hp - damage."
       ],
       "solution": {
-        "code": "#include <iostream>\nint main() {\n    int hp=0,damage=0;\n    if(!(std::cin>>hp>>damage))return 1;\n    hp=hp-damage;\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}\n",
+        "code": "#include <iostream>\nint main() {\n    // Duas variáveis começam em zero para nunca ficarem sem valor definido.\n    int hp=0,damage=0;\n    // std::cin preenche hp e depois damage com o que chega na entrada. Se isso\n    // falhar, main devolve 1, que sinaliza erro.\n    if(!(std::cin>>hp>>damage))return 1;\n    // Subtrai o dano usando os valores desta execução. Não há limite mínimo, por\n    // isso o resultado pode ser negativo.\n    hp=hp-damage;\n    // Exibe somente a vida resultante, seguida de uma quebra de linha.\n    std::cout<<hp<<\"\\n\";\n    // Devolve zero: a execução deu certo.\n    return 0;\n}\n",
         "explanation": "A variável hp recebe o resultado da subtração usando os dois valores recebidos. O exemplo propositalmente não aplica clamping; os resultados negativos ajudam a separar a regra atual de uma política posterior de vida mínima."
       }
     }

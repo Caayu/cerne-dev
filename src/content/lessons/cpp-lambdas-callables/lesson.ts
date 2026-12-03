@@ -410,7 +410,7 @@ export const lesson: Lesson = {
         "Não inclua mortos.",
         "O filtro deve depender do limite recebido."
       ],
-      "starter": "#include <iostream>\nint main() {\n    int limit{},x{};\n    if(!(std::cin>>limit))return 1;\n    auto filter=[limit](int hp) {\n        return hp<limit;\n    };\n    int n=0;\n    for(int i=0;i<3;++i) {\n        if(!(std::cin>>x))return 1;\n        if(filter(x))++n;\n    }\n    std::cout<<n<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nint main() {\n    int limit{},x{};\n    if(!(std::cin>>limit))return 1;\n    auto filter=[limit](int hp) {\n        // A regra de filtro tem duas exigências sobre o valor de vida. Releia o\n        // enunciado e complete a expressão devolvida.\n        return hp<limit;\n    };\n    int n=0;\n    for(int i=0;i<3;++i) {\n        if(!(std::cin>>x))return 1;\n        if(filter(x))++n;\n    }\n    std::cout<<n<<\"\\n\";\n}\n",
       "expectedStdout": "1\n",
       "testCases": [
         {
@@ -434,7 +434,7 @@ export const lesson: Lesson = {
         "Combine hp>0 e hp<limit."
       ],
       "solution": {
-        "code": "#include <iostream>\nint main() {\n    int limit{},x{};\n    if(!(std::cin>>limit))return 1;\n    auto filter=[limit](int hp) {\n        return hp>0&&hp<limit;\n    };\n    int n=0;\n    for(int i=0;i<3;++i) {\n        if(!(std::cin>>x))return 1;\n        if(filter(x))++n;\n    }\n    std::cout<<n<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\nint main() {\n    int limit{},x{};\n    if(!(std::cin>>limit))return 1;\n    // A lambda é um objeto com uma cópia de limit como membro; o tipo é anônimo, por\n    // isso se usa auto.\n    auto filter=[limit](int hp) {\n        // Conta só quem está vivo e abaixo do limite.\n        return hp>0&&hp<limit;\n    };\n    int n=0;\n    // Processa os três valores sem guardá-los.\n    for(int i=0;i<3;++i) {\n        if(!(std::cin>>x))return 1;\n        // Chamada direta do objeto, que o compilador normalmente consegue expandir\n        // inline, sem alocação.\n        if(filter(x))++n;\n    }\n    // Exibe a contagem final.\n    std::cout<<n<<\"\\n\";\n}\n",
         "explanation": "O filtro combina duas condições e captura o limite definido pelo chamador. O laço usa a mesma regra para cada entidade, sem depender de valores fixos no programa."
       }
     },
@@ -452,7 +452,7 @@ export const lesson: Lesson = {
         "Snapshot usa o valor original.",
         "Observador usa o novo valor durante lifetime válido."
       ],
-      "starter": "#include <iostream>\nint main() {\n    int bonus{},next{},damage{};\n    if(!(std::cin>>bonus>>next>>damage))return 1;\n    auto snapshot=[&bonus](int d) {\n        return d+bonus;\n    };\n    auto live=[&bonus](int d) {\n        return d+bonus;\n    };\n    bonus=next;\n    std::cout<<snapshot(damage)<<\" \"<<live(damage)<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nint main() {\n    int bonus{},next{},damage{};\n    if(!(std::cin>>bonus>>next>>damage))return 1;\n    // Um destes callables deve lembrar o bônus do momento da criação. Revise a lista\n    // de captura dele.\n    auto snapshot=[&bonus](int d) {\n        return d+bonus;\n    };\n    // Este deve acompanhar mudanças posteriores. Confirme que a captura atende e que\n    // a variável continua viva enquanto ele é usado.\n    auto live=[&bonus](int d) {\n        return d+bonus;\n    };\n    bonus=next;\n    std::cout<<snapshot(damage)<<\" \"<<live(damage)<<\"\\n\";\n}\n",
       "expectedStdout": "25 30\n",
       "testCases": [
         {
@@ -476,7 +476,7 @@ export const lesson: Lesson = {
         "Atualize bônus só após criar as lambdas."
       ],
       "solution": {
-        "code": "#include <iostream>\nint main() {\n    int bonus{},next{},damage{};\n    if(!(std::cin>>bonus>>next>>damage))return 1;\n    auto snapshot=[bonus](int d) {\n        return d+bonus;\n    };\n    auto live=[&bonus](int d) {\n        return d+bonus;\n    };\n    bonus=next;\n    std::cout<<snapshot(damage)<<\" \"<<live(damage)<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\nint main() {\n    int bonus{},next{},damage{};\n    if(!(std::cin>>bonus>>next>>damage))return 1;\n    // Captura por valor: a lambda guarda sua cópia, feita agora.\n    auto snapshot=[bonus](int d) {\n        return d+bonus;\n    };\n    // Captura por referência: lê a variável no momento da chamada. Se a lambda\n    // sobrevivesse a bonus, a referência ficaria pendurada.\n    auto live=[&bonus](int d) {\n        return d+bonus;\n    };\n    // Muda depois da criação das duas, o que torna a diferença observável.\n    bonus=next;\n    // Primeiro o bônus antigo, depois o novo.\n    std::cout<<snapshot(damage)<<\" \"<<live(damage)<<\"\\n\";\n}\n",
         "explanation": "A diferença é o estado armazenado pelo closure. A captura por referência só é segura aqui porque ambas as chamadas acontecem antes do fim do escopo da variável bonus."
       }
     }

@@ -1462,7 +1462,12 @@ export const lesson: Lesson = {
             DoorClass c;
             c.functions["open"] = [](Door& d) { d.open(); };
             c.functions["close"] = [](Door& d) { d.close(); };
-            // TODO: registrar "toggle" e a propriedade "timesOpened".
+            // Torne a alternância alcançável por nome, no mesmo formato das entradas
+            // acima.
+
+            // Descreva também a propriedade inteira, para ser lida sem citar um objeto
+            // específico.
+
             return c;
         }
 
@@ -1470,7 +1475,12 @@ export const lesson: Lesson = {
         int run(const DoorClass& meta, Door& door, const std::vector<std::string>& script) {
             int unknown = 0;
             for (const std::string& name : script) {
-                // TODO: at() lança std::out_of_range quando o nome não existe.
+                // Procure o nome na tabela sem provocar exceção quando ele faltar.
+                // A linha com at, abaixo, é o que precisa ser substituído.
+
+                // Se não existir, avise no formato pedido, contabilize e passe ao próximo.
+
+                // Se existir, execute a entrada encontrada sobre a porta.
                 meta.functions.at(name)(door);
                 std::cout << name << " -> " << (door.isOpen ? "aberta" : "fechada") << '\n';
             }
@@ -1520,6 +1530,7 @@ export const lesson: Lesson = {
               }
           };
 
+          // Um único tipo de ponteiro de função permite guardar ações diferentes juntas.
           using Thunk = void (*)(Door&);
 
           struct DoorClass {
@@ -1531,7 +1542,11 @@ export const lesson: Lesson = {
               DoorClass c;
               c.functions["open"] = [](Door& d) { d.open(); };
               c.functions["close"] = [](Door& d) { d.close(); };
+              // Uma lambda sem captura converte para ponteiro de função; ela é a cola entre o
+              // nome e o método.
               c.functions["toggle"] = [](Door& d) { d.toggle(); };
+              // Ponteiro para membro: identifica o campo dentro de qualquer Door, não um
+              // endereço de um objeto concreto.
               c.ints["timesOpened"] = &Door::timesOpened;
               return c;
           }
@@ -1540,12 +1555,17 @@ export const lesson: Lesson = {
           int run(const DoorClass& meta, Door& door, const std::vector<std::string>& script) {
               int unknown = 0;
               for (const std::string& name : script) {
+                  // find devolve um iterador e não insere nem lança quando a chave falta.
                   const auto it = meta.functions.find(name);
+                  // end() indica ausência: é um caso normal do fluxo.
                   if (it == meta.functions.end()) {
                       std::cout << "? " << name << '\n';
+                      // Registra a falha e segue, sem interromper o script.
                       ++unknown;
                       continue;
                   }
+                  // Chama o thunk já localizado, sem repetir a busca. O custo inclui o hashing da
+                  // string e uma chamada indireta.
                   it->second(door);
                   std::cout << name << " -> " << (door.isOpen ? "aberta" : "fechada") << '\n';
               }
@@ -1553,6 +1573,7 @@ export const lesson: Lesson = {
           }
 
           int readInt(const DoorClass& meta, const Door& door, const std::string& name) {
+              // O operador .* aplica o ponteiro para membro a este objeto.
               return door.*meta.ints.at(name);
           }
 
@@ -1567,9 +1588,9 @@ export const lesson: Lesson = {
         explanation:
           'O que estava faltando não era lógica da porta, e sim **registro**: `toggle` existia e compilava, mas não constava na tabela — exatamente a situação de uma função C++ sem `UFUNCTION`. A segunda mudança troca uma falha fatal por um erro tratado: quem executa nomes escolhidos fora do programa precisa esperar que um nome não exista, que é o que a engine faz ao carregar um Blueprint que cita uma função renomeada.',
         notes: [
-          { line: 34, text: 'O thunk de `toggle` tem a mesma assinatura dos outros. A tabela não sabe, nem precisa saber, o que cada um faz.' },
-          { line: 35, text: 'Ponteiro para membro: “o `int` chamado `timesOpened` de um `Door` qualquer”. `readInt` o aplica a um objeto concreto com `.*`.' },
-          { line: 43, text: '`find` em vez de `at`: a ausência do nome vira um caso normal do fluxo, não uma exceção.' },
+          { line: 37, text: 'O thunk de `toggle` tem a mesma assinatura dos outros. A tabela não sabe, nem precisa saber, o que cada um faz.' },
+          { line: 40, text: 'Ponteiro para membro: “o `int` chamado `timesOpened` de um `Door` qualquer”. `readInt` o aplica a um objeto concreto com `.*`.' },
+          { line: 49, text: '`find` em vez de `at`: a ausência do nome vira um caso normal do fluxo, não uma exceção.' },
         ],
       },
     },
@@ -1616,6 +1637,9 @@ export const lesson: Lesson = {
             int result = 0;
         };
 
+        // As funções de Chest estão corretas. Investigue a camada de cola abaixo: para
+        // cada nome, confira o caminho completo, da tabela até o valor que volta ao
+        // chamador.
         // Toda função exposta é alcançada por um thunk com ESTA assinatura.
         using Thunk = void (*)(Chest&, Frame&);
 
@@ -1683,6 +1707,7 @@ export const lesson: Lesson = {
           };
 
           // O "frame" de uma chamada: argumentos na ida, resultado na volta.
+          // Um formato único é o que permite a todos os thunks terem a mesma assinatura.
           struct Frame {
               std::vector<int> args;
               int result = 0;
@@ -1692,16 +1717,21 @@ export const lesson: Lesson = {
           using Thunk = void (*)(Chest&, Frame&);
 
           void execUnlock(Chest& chest, Frame& frame) {
+              // Desempacota o argumento, chama a função e converte o bool para int no frame.
               frame.result = chest.unlock(frame.args.at(0));
           }
 
           void execTakeGold(Chest& chest, Frame& frame) {
+              // Sem gravar o retorno, o chamador veria o zero inicial do frame.
               frame.result = chest.takeGold(frame.args.at(0));
           }
 
           const std::unordered_map<std::string, Thunk>& chestFunctions() {
+              // static: a tabela é construída uma vez e reutilizada nas próximas chamadas.
               static const std::unordered_map<std::string, Thunk> table = {
                   {"Unlock", execUnlock},
+                  // O nome precisa apontar para o thunk da própria função. Como todos têm o mesmo
+                  // tipo, o compilador não detecta uma troca.
                   {"TakeGold", execTakeGold},
               };
               return table;
@@ -1709,8 +1739,12 @@ export const lesson: Lesson = {
 
           // A "VM": monta o frame, chama pelo nome, devolve o resultado.
           int call(Chest& chest, const std::string& name, std::vector<int> args) {
+              // std::move deixa o vector do frame assumir a memória de args em vez de
+              // copiar os elementos; por isso args não é mais lido depois desta linha.
               Frame frame{std::move(args), 0};
+              // Busca pelo nome e chamada indireta: este é o custo da travessia.
               chestFunctions().at(name)(chest, frame);
+              // O resultado é lido do frame depois da execução.
               return frame.result;
           }
 
@@ -1727,8 +1761,8 @@ export const lesson: Lesson = {
         explanation:
           'Os dois defeitos estavam na cola, e o compilador não tinha como apontá-los: como todos os thunks têm o mesmo tipo, registrar `"TakeGold"` com o thunk de `Unlock` é perfeitamente válido para ele; e descartar o retorno de uma função também é. É por isso que na Unreal essa camada é **gerada**: uma ferramenta que escreve o registro e os thunks a partir da declaração não comete nenhum dos dois erros. O exercício também mostra de onde vem o custo de uma travessia — montar o frame, procurar pelo nome, copiar argumentos e resultado — mesmo quando a função chamada é trivial.',
         notes: [
-          { line: 37, text: 'Defeito 2: o thunk chamava a função e jogava o resultado fora. A VM lia `frame.result` ainda com o valor inicial.' },
-          { line: 43, text: 'Defeito 1: o nome `"TakeGold"` estava registrado com o thunk de `Unlock`. O tipo uniforme que permite a tabela existir é o mesmo que impede o compilador de notar a troca.' },
+          { line: 40, text: 'Defeito 2: o thunk chamava a função e jogava o resultado fora. A VM lia `frame.result` ainda com o valor inicial.' },
+          { line: 49, text: 'Defeito 1: o nome `"TakeGold"` estava registrado com o thunk de `Unlock`. O tipo uniforme que permite a tabela existir é o mesmo que impede o compilador de notar a troca.' },
         ],
       },
     },
@@ -1789,29 +1823,36 @@ export const lesson: Lesson = {
               GENERATED_BODY()
 
           public:
+              // Única entrada que muda o estado de consumo: a regra fica em C++.
               /** Cura o coletor e marca o pickup como consumido. Sem efeito se já consumido. */
               UFUNCTION(BlueprintCallable, Category = "Pickup")
               void Consume(AActor* Collector);
 
+              // Consulta barata e sem efeitos, adequada a um nó pure.
               UFUNCTION(BlueprintPure, Category = "Pickup")
               bool IsConsumed() const;
 
           protected:
+              // O C++ anuncia o acontecimento; o Blueprint escolhe a apresentação.
               /** Anunciado depois do consumo. Para som, partículas e esconder o mesh. */
               UFUNCTION(BlueprintImplementableEvent, Category = "Pickup")
               void OnConsumed(AActor* Collector);
 
+              // Configurado por tipo e somente leitura no grafo; o editor limita o mínimo.
               UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Pickup",
                         meta = (ClampMin = "0.0"))
               float HealAmount = 25.0f;
 
+              // EditAnywhere permite ajustar uma instância colocada no level.
               UPROPERTY(EditAnywhere, Category = "Pickup", meta = (ClampMin = "0.0"))
               float RespawnSeconds = 10.0f;
 
           private:
+              // Privado e apenas visível: serve para depuração, sem permitir adulteração.
               UPROPERTY(VisibleInstanceOnly, Category = "Pickup|Debug")
               bool bConsumed = false;
 
+              // Com UPROPERTY, o garbage collector conhece esta referência.
               UPROPERTY()
               TObjectPtr<AActor> LastCollector;
           };
@@ -1819,9 +1860,9 @@ export const lesson: Lesson = {
         explanation:
           'A superfície caiu de três nós Set, três funções e um ponteiro invisível para uma ação, uma consulta e um evento. `bConsumed` deixou de ser gravável: o grafo pergunta por `IsConsumed`. `HealAmount` é tuning por tipo (`EditDefaultsOnly`) e somente leitura no grafo. `RespawnSeconds` continua `EditAnywhere`, porque o requisito pede ajuste por instância, mas saiu do Blueprint — nenhum grafo precisa dele. `LastCollector` ganhou `UPROPERTY()` vazio, só para a engine conhecer a referência. `PlayPickupEffects` foi invertida: virou `OnConsumed`, um evento que o C++ dispara e o Blueprint implementa. `FindActorsInHealRadius` foi removida da API: era um nó pure caro, não `const`, que devolvia um array — e ninguém pediu por ela. `Abstract` registra que a classe existe para ser derivada.',
         notes: [
-          { line: 9, text: 'O nome foi mantido. Se já existissem Blueprints chamando `Consume`, qualquer renomeação exigiria um Core Redirect.' },
-          { line: 17, text: 'O evento recebe o coletor: o grafo pode, por exemplo, tocar o som na posição dele sem precisar de acesso a `LastCollector`.' },
-          { line: 23, text: 'Decisão discutível, e é bom que seja discutida na revisão: se todo ajuste de respawn for por tipo, `EditDefaultsOnly` evita valores divergentes espalhados pelos levels.' },
+          { line: 10, text: 'O nome foi mantido. Se já existissem Blueprints chamando `Consume`, qualquer renomeação exigiria um Core Redirect.' },
+          { line: 20, text: 'O evento recebe o coletor: o grafo pode, por exemplo, tocar o som na posição dele sem precisar de acesso a `LastCollector`.' },
+          { line: 28, text: 'Decisão discutível, e é bom que seja discutida na revisão: se todo ajuste de respawn for por tipo, `EditDefaultsOnly` evita valores divergentes espalhados pelos levels.' },
         ],
       },
     },
@@ -1855,21 +1896,31 @@ export const lesson: Lesson = {
             GENERATED_BODY()
 
         public:
-            // TODO 1: o grafo de uma alavanca ou do jogador precisa chamar Loot.
+            // TODO 1: uma alavanca ou o jogador, em Blueprint, precisa disparar o saque.
+            // Declare essa intenção para o sistema de reflexão.
+
             void Loot(AActor* Looter);
 
         protected:
-            // TODO 2: fórmula padrão em C++ (BaseGold); o Blueprint pode substituir.
+            // TODO 2: existe um comportamento nativo, mas um filho pode trocá-lo.
+            // Escolha o specifier que expressa isso e declare o que ele exige.
+
             int32 RollGold() const;
 
-            // TODO 3: aviso para o Blueprint. C++ não tem nada a fazer aqui.
+            // TODO 3: o C++ apenas anuncia; quem reage é o Blueprint. Escolha o tipo de
+            // evento sem corpo nativo.
+
             void OnLooted(AActor* Looter, int32 Gold);
 
-            // TODO 4: ajustado por tipo de baú; o grafo pode ler.
+            // TODO 4: valor configurado nos padrões da classe e consultável pelo grafo,
+            // sem permitir gravação em jogo.
+
             int32 BaseGold = 50;
 
         private:
-            // TODO 5: estado de runtime. Quem pode ver? Quem pode alterar?
+            // TODO 5: estado que muda em jogo. Decida o que o painel mostra e quem tem
+            // permissão de alterar.
+
             bool bLooted = false;
         };
 
@@ -1878,7 +1929,15 @@ export const lesson: Lesson = {
 
         void AChest::Loot(AActor* Looter)
         {
-            // TODO 6: saquear uma única vez, rolar o ouro e avisar o Blueprint.
+            // TODO 6: se o saque já aconteceu, não faça nada.
+
+            // Registre o saque antes de entregar o controle a código externo.
+
+            // Obtenha o ouro pela fórmula (que pode ter sido substituída) e proteja-se
+            // de um valor inválido.
+
+            // Anuncie o acontecimento com quem saqueou e quanto saiu.
+
         }
       `,
       hints: [
@@ -1902,28 +1961,35 @@ export const lesson: Lesson = {
               GENERATED_BODY()
 
           public:
+              // Callable: tem efeito, então aparece como nó com pino de execução.
               /** Saqueia o baú. Sem efeito se já tiver sido saqueado. */
               UFUNCTION(BlueprintCallable, Category = "Chest")
               void Loot(AActor* Looter);
 
+              // Expõe a consulta sem expor a variável para escrita.
               UFUNCTION(BlueprintPure, Category = "Chest")
               bool IsLooted() const;
 
           protected:
+              // BlueprintNativeEvent: um override em Blueprint substitui a versão nativa.
               /** Quanto ouro este baú entrega. Padrão: BaseGold. */
               UFUNCTION(BlueprintNativeEvent, Category = "Chest")
               int32 RollGold() const;
+              // É aqui que mora o comportamento padrão em C++.
               virtual int32 RollGold_Implementation() const;
 
+              // Sem corpo nativo: a engine gera a chamada para o grafo.
               /** Chamado uma única vez, depois do saque. Para som e efeitos. */
               UFUNCTION(BlueprintImplementableEvent, Category = "Chest")
               void OnLooted(AActor* Looter, int32 Gold);
 
+              // EditDefaultsOnly para ajuste por tipo; BlueprintReadOnly impede gravação.
               UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Chest",
                         meta = (ClampMin = "0"))
               int32 BaseGold = 50;
 
           private:
+              // Visível na instância para depurar, sem edição por painel ou grafo.
               UPROPERTY(VisibleInstanceOnly, Category = "Chest|Debug")
               bool bLooted = false;
           };
@@ -1933,34 +1999,41 @@ export const lesson: Lesson = {
 
           void AChest::Loot(AActor* Looter)
           {
+              // Garante que o saque aconteça uma única vez.
               if (bLooted)
               {
                   return;
               }
 
+              // Marcado antes de chamar Blueprint: uma reentrada em Loot já encontra o estado
+              // consistente.
               bLooted = true;
 
+              // O valor de um override é tratado como entrada externa; negativo vira zero.
               const int32 Gold = FMath::Max(0, RollGold());
+              // Notifica o Blueprint com o mesmo valor que foi validado.
               OnLooted(Looter, Gold);
           }
 
           bool AChest::IsLooted() const
           {
+              // Leitura sem efeitos.
               return bLooted;
           }
 
           int32 AChest::RollGold_Implementation() const
           {
+              // Fórmula padrão quando nenhum filho a substitui.
               return BaseGold;
           }
         `,
         explanation:
           '`Loot` é `BlueprintCallable` porque quem chama é o grafo e quem implementa é o C++. `RollGold` é `BlueprintNativeEvent`: há um padrão nativo em `RollGold_Implementation` e um override opcional. `OnLooted` é `BlueprintImplementableEvent`: só o Blueprint sabe o que tocar. Dentro de `Loot`, três decisões protegem a classe de quem a estende: `bLooted` muda **antes** de qualquer código de Blueprint rodar, de modo que uma reentrada cai no `return`; o C++ chama `RollGold`, nunca a `_Implementation`, para respeitar o override; e o valor devolvido passa por `FMath::Max`, porque um override é código escrito por outra pessoa. Entregar o ouro ao inventário de quem saqueou fica para quando o inventário existir — o contrato já carrega a informação necessária.',
         notes: [
-          { line: 18, text: '`IsLooted` não estava nos TODOs, mas é o que permite manter `bLooted` fora do grafo: uma consulta pure no lugar de uma variável exposta.' },
-          { line: 25, text: 'Declarada como `virtual` para que uma subclasse C++ também possa mudar a fórmula. Comportamento observado: se você omitir esta declaração, o UHT a inclui no código gerado; declará-la deixa a assinatura visível para quem lê o header.' },
-          { line: 50, text: 'O estado fica consistente antes de a execução sair do código nativo.' },
-          { line: 52, text: 'O ponto em que o controle vai para o Blueprint e volta. Tudo que vem de lá é tratado como entrada externa.' },
+          { line: 20, text: '`IsLooted` não estava nos TODOs, mas é o que permite manter `bLooted` fora do grafo: uma consulta pure no lugar de uma variável exposta.' },
+          { line: 29, text: 'Declarada como `virtual` para que uma subclasse C++ também possa mudar a fórmula. Comportamento observado: se você omitir esta declaração, o UHT a inclui no código gerado; declará-la deixa a assinatura visível para quem lê o header.' },
+          { line: 60, text: 'O estado fica consistente antes de a execução sair do código nativo.' },
+          { line: 63, text: 'O ponto em que o controle vai para o Blueprint e volta. Tudo que vem de lá é tratado como entrada externa.' },
         ],
       },
     },

@@ -406,14 +406,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '70\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int hp{100};\n    int* p = &hp;\n    std::cout << *p << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int hp{100};\n    int* p = &hp;\n    // Use o ponteiro para gravar o novo valor no objeto que ele aponta, sem\n    // mencionar o nome hp nessa operação.\n\n    // Confira também o que a saída mostra: o enunciado é sobre o valor de hp.\n    std::cout << *p << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "70\n",
       "hints": [
         "p representa o endereço.",
         "Escreva *p = 70."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    int* p = &hp;\n    *p = 70;\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // O objeto que guarda a vida.\n    int hp{100};\n    // &hp é o endereço de hp; p guarda esse endereço. A vida não é copiada: p\n    // só registra onde ela está.\n    int* p = &hp;\n    // *p significa o objeto apontado. A escrita muda o próprio hp, e é segura\n    // porque hp está vivo.\n    *p = 70;\n    // Ler hp pelo nome comprova que a escrita pelo ponteiro atingiu o original.\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
         "explanation": "O operador * em uma expressão dá acesso ao objeto apontado. A alteração modifica hp, não o endereço armazenado em p."
       }
     },
@@ -431,14 +431,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '80 80\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int hp{100};\n    int ref = hp;\n    ref = 80;\n    std::cout << hp << \" \" << ref << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int hp{100};\n    // Esta declaração cria um segundo número independente. O que a declaração\n    // precisa dizer para ref ser outro nome do mesmo hp?\n    int ref = hp;\n    ref = 80;\n    std::cout << hp << \" \" << ref << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "80 80\n",
       "hints": [
         "O código inicial declara cópia.",
         "Use int& ref = hp."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    int& ref = hp;\n    ref = 80;\n    std::cout << hp << \" \" << ref << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // Objeto original.\n    int hp{100};\n    // O & na declaração cria uma referência: um outro nome para hp, ligado na\n    // inicialização e que não pode ser religado depois.\n    int& ref = hp;\n    // Atribuir pela referência grava no próprio hp.\n    ref = 80;\n    // Os dois nomes mostram 80 porque existe um só objeto.\n    std::cout << hp << \" \" << ref << \"\\n\";\n    return 0;\n}",
         "explanation": "A referência se vincula ao objeto hp. Os dois nomes acessam o mesmo valor, por isso ambos imprimem 80 depois da atribuição."
       }
     }

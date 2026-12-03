@@ -411,7 +411,7 @@ export const lesson: Lesson = {
         "Não converta o double para int.",
         "Use um único template de função e imprima os dois resultados."
       ],
-      "starter": "#include <iostream>\ntemplate<class T> T limit(T v, T m) {\n    (void)m;\n    return v;\n}\nint main() {\n    int a{},b{};\n    double c{},d{};\n    if(!(std::cin>>a>>b>>c>>d))return 1;\n    std::cout<<limit(a,b)<<\" \"<<limit(c,d)<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\ntemplate<class T> T limit(T v, T m) {\n    // (void)m só silencia o aviso enquanto o máximo não é usado.\n    (void)m;\n    // Decida qual dos dois valores deve sair, de um modo que sirva a qualquer tipo\n    // comparável.\n    return v;\n}\nint main() {\n    int a{},b{};\n    double c{},d{};\n    if(!(std::cin>>a>>b>>c>>d))return 1;\n    std::cout<<limit(a,b)<<\" \"<<limit(c,d)<<\"\\n\";\n}\n",
       "expectedStdout": "10 2\n",
       "testCases": [
         {
@@ -435,7 +435,7 @@ export const lesson: Lesson = {
         "Compare os valores e devolva o menor."
       ],
       "solution": {
-        "code": "#include <iostream>\ntemplate<class T> T limit(T v, T m) {\n    return v>m?m:v;\n}\nint main() {\n    int a{},b{};\n    double c{},d{};\n    if(!(std::cin>>a>>b>>c>>d))return 1;\n    std::cout<<limit(a,b)<<\" \"<<limit(c,d)<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n// O compilador gera uma versão concreta para cada T usado; aqui, int e double.\n// Os dois argumentos precisam deduzir o mesmo tipo.\ntemplate<class T> T limit(T v, T m) {\n    // Devolve o menor. Exige apenas operator> de T e não converte double em int.\n    return v>m?m:v;\n}\nint main() {\n    int a{},b{};\n    double c{},d{};\n    // Lê um par de cada tipo.\n    if(!(std::cin>>a>>b>>c>>d))return 1;\n    // Duas instanciações a partir da mesma definição, sem custo de despacho em\n    // execução.\n    std::cout<<limit(a,b)<<\" \"<<limit(c,d)<<\"\\n\";\n}\n",
         "explanation": "A função mantém o tipo escolhido e não duplica a lógica. Comparar antes de retornar conserva tanto inteiros quanto frações. O contrato é limitado aos valores comparáveis e finitos dos testes."
       }
     },
@@ -453,7 +453,7 @@ export const lesson: Lesson = {
         "Itere apenas pelos N elementos.",
         "Retorne um T inicializado, sem tamanho fixado em 3 dentro do método."
       ],
-      "starter": "#include <iostream>\ntemplate<class T,int N> struct Bag {\n    T items[N] {\n    };\n    T sum()const{return T{};\n    }\n};\nint main() {\n    Bag<int,3> b;\n    for(int& x:b.items)if(!(std::cin>>x))return 1;\n    std::cout<<b.sum()<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\ntemplate<class T,int N> struct Bag {\n    T items[N] {\n    };\n    // Prepare um acumulador do mesmo tipo dos itens, com valor inicial.\n\n    // Percorra os elementos, usando o tamanho que o próprio template conhece.\n\n    // Entregue o total; o return deste ponto precisa refletir o acumulado.\n    T sum()const{return T{};\n    }\n};\nint main() {\n    Bag<int,3> b;\n    for(int& x:b.items)if(!(std::cin>>x))return 1;\n    std::cout<<b.sum()<<\"\\n\";\n}\n",
       "expectedStdout": "6\n",
       "testCases": [
         {
@@ -477,7 +477,7 @@ export const lesson: Lesson = {
         "Use i < N."
       ],
       "solution": {
-        "code": "#include <iostream>\ntemplate<class T,int N> struct Bag {\n    T items[N] {\n    };\n    T sum()const{T total{};\n    for(int i=0;i<N;++i)total+=items[i];\n    return total;\n    }\n};\nint main() {\n    Bag<int,3> b;\n    for(int& x:b.items)if(!(std::cin>>x))return 1;\n    std::cout<<b.sum()<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n// T é o tipo dos itens e N é um valor conhecido na compilação.\ntemplate<class T,int N> struct Bag {\n    // Armazenamento embutido no objeto, sem heap; as chaves zeram os elementos.\n    T items[N] {\n    };\n    // total{} inicializa por valor, o que para números significa zero.\n    T sum()const{T total{};\n    // N delimita o laço, então a função serve a qualquer capacidade.\n    for(int i=0;i<N;++i)total+=items[i];\n    // Devolve por valor; sum const não altera a bolsa.\n    return total;\n    }\n};\nint main() {\n    Bag<int,3> b;\n    // Referências permitem preencher o array original.\n    for(int& x:b.items)if(!(std::cin>>x))return 1;\n    std::cout<<b.sum()<<\"\\n\";\n}\n",
         "explanation": "N é parte do tipo, portanto sum funciona para outras capacidades positivas sem reescrever o laço. O acumulador começa em T{}; os testes usam inteiros pequenos para evitar overflow."
       }
     }

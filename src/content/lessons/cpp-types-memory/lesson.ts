@@ -1220,6 +1220,12 @@ export const lesson: Lesson = {
         #include <iostream>
 
         std::uint8_t addStacks(std::uint8_t current, std::uint8_t amount) {
+            // Faça a soma e guarde-a em um tipo que comporte o total sem dar a volta.
+
+            // Compare o total com o maior valor que o tipo de retorno representa e limite.
+
+            // Devolva o valor já limitado, convertendo de forma explícita para o tipo da
+            // assinatura (adapte o return abaixo).
             return current + amount;
         }
 
@@ -1227,9 +1233,11 @@ export const lesson: Lesson = {
             std::uint8_t stacks = 100;
 
             stacks = addStacks(stacks, 50);
+            // Veja o que aparece para este valor. O objetivo é exibir o número.
             std::cout << stacks << '\n';
 
             stacks = addStacks(stacks, 200);
+            // A segunda exibição tem o mesmo problema de representação; trate-a também.
             std::cout << stacks << '\n';
         }
       `,
@@ -1246,26 +1254,36 @@ export const lesson: Lesson = {
           #include <limits>
 
           std::uint8_t addStacks(std::uint8_t current, std::uint8_t amount) {
+              // current e amount são promovidos a int antes da soma; guardar em int mantém o
+              // total verdadeiro.
               const int sum = current + amount;
+              // Pergunta ao tipo qual é o seu máximo (255), em vez de repetir um número solto.
               const int max = std::numeric_limits<std::uint8_t>::max();
+              // Primeiro satura, depois estreita para 8 bits. O static_cast torna visível uma
+              // conversão que agora é segura.
               return static_cast<std::uint8_t>(sum > max ? max : sum);
           }
 
           int main() {
               std::uint8_t stacks = 100;
 
+              // O valor volta para uma variável de 1 byte.
               stacks = addStacks(stacks, 50);
+              // std::uint8_t costuma ser um tipo de caractere: sem converter para int, o
+              // stream escreveria um símbolo e não o número.
               std::cout << static_cast<int>(stacks) << '\n';
 
+              // Esta soma passaria de 255; o resultado fica saturado.
               stacks = addStacks(stacks, 200);
+              // Mesma conversão, só para a exibição; a variável continua ocupando 1 byte.
               std::cout << static_cast<int>(stacks) << '\n';
           }
         `,
         explanation:
           'A soma nunca esteve errada: operandos de 8 bits são promovidos para `int`, e 150 + 200 = 350 cabe com folga. O valor se perdia no `return`, na conversão implícita de volta para 8 bits (350 módulo 256 = 94). A correção aproveita a promoção: compara enquanto o valor ainda está em `int` e converte só depois de garantir a faixa — o `static_cast` marca o ponto em que a conversão é intencional. O outro defeito era só de exibição: `std::uint8_t` é impresso como caractere. Vale notar o que não mudou: o tipo de armazenamento continua sendo de 1 byte.',
         notes: [
-          { line: 6, text: 'A soma é feita e guardada em `int`: nada se perde aqui.' },
-          { line: 8, text: '`condição ? a : b` vale `a` se a condição for verdadeira e `b` caso contrário, como em TypeScript. Depois da comparação, o valor está garantidamente entre 0 e 255.' },
+          { line: 8, text: 'A soma é feita e guardada em `int`: nada se perde aqui.' },
+          { line: 13, text: '`condição ? a : b` vale `a` se a condição for verdadeira e `b` caso contrário, como em TypeScript. Depois da comparação, o valor está garantidamente entre 0 e 255.' },
         ],
       },
     },
@@ -1288,7 +1306,11 @@ export const lesson: Lesson = {
         #include <iostream>
 
         bool nearlyEqual(float a, float b, float tolerance) {
-            // TODO: comparar a distância entre a e b com a tolerância
+            // Descubra quão distantes estão os dois valores, sem importar qual é o maior.
+
+            // Responda se essa distância cabe na tolerância recebida, incluindo o caso em
+            // que é exatamente igual a ela (adapte o return abaixo).
+
             return a == b;
         }
 
@@ -1316,16 +1338,21 @@ export const lesson: Lesson = {
           #include <iostream>
 
           bool nearlyEqual(float a, float b, float tolerance) {
+              // a - b é a diferença com sinal; std::abs descarta o sinal. Comparar com uma
+              // tolerância absorve o erro de arredondamento do float, que não representa 0,1
+              // exatamente. A tolerância absoluta serve para magnitudes conhecidas como esta.
               return std::abs(a - b) <= tolerance;
           }
 
           int main() {
               float progress = 0.0f;
               for (int i = 0; i < 10; ++i) {
+                  // Cada soma arredonda o resultado; o erro se acumula.
                   progress += 0.1f;
               }
 
               std::cout << std::boolalpha;
+              // Mostra que a igualdade exata falha depois das dez somas.
               std::cout << (progress == 1.0f) << '\n';
               std::cout << nearlyEqual(progress, 1.0f, 0.0001f) << '\n';
               std::cout << nearlyEqual(progress, 1.1f, 0.0001f) << '\n';
@@ -1333,7 +1360,7 @@ export const lesson: Lesson = {
         `,
         explanation:
           'Depois de dez somas, `progress` vale 1,00000012: a um passo de distância de 1. A comparação exata falha; a comparação com tolerância aceita. A tolerância é uma decisão de domínio: 0,0001 é adequada para um valor entre 0 e 1. Ela não serviria para posições a 100 km da origem, onde o passo do `float` é 1 e qualquer tolerância menor que isso se comporta como `==`. Para valores de magnitude muito variável, usa-se uma tolerância relativa, proporcional ao maior dos dois números. Na Unreal, a função equivalente é `FMath::IsNearlyEqual`.',
-        notes: [{ line: 5, text: '`<=` e não `<`: com tolerância zero, a função ainda considera iguais dois valores idênticos.' }],
+        notes: [{ line: 8, text: '`<=` e não `<`: com tolerância zero, a função ainda considera iguais dois valores idênticos.' }],
       },
     },
     {
@@ -1353,6 +1380,8 @@ export const lesson: Lesson = {
         #include <cstdint>
         #include <iostream>
 
+        // Antes de mexer, anote tamanho, alinhamento e offset de cada membro, marcando
+        // os bytes de padding. Reordene para reduzir esses vazios.
         struct EnemyState {
             bool          isAlive;
             double        health;
@@ -1362,6 +1391,9 @@ export const lesson: Lesson = {
             float         speed;
             std::uint16_t flags;
         };
+
+        // Registre aqui, em tempo de compilação, o tamanho que o struct não pode
+        // ultrapassar sem alguém perceber.
 
         int main() {
             std::cout << sizeof(EnemyState) << ' ' << alignof(EnemyState) << '\n';
@@ -1379,24 +1411,32 @@ export const lesson: Lesson = {
           #include <iostream>
 
           struct EnemyState {
+              // Membros do maior alinhamento para o menor. O double (8) abre o struct no
+              // offset 0.
               double        health;
+              // Dois membros de 4 bytes ocupam os offsets 8 e 12 sem buracos.
               std::int32_t  level;
               float         speed;
+              // 2 bytes no offset 16.
               std::uint16_t flags;
+              // Os três campos de 1 byte preenchem 18, 19 e 20; sobram 3 bytes de padding
+              // final para o tamanho ser múltiplo de 8.
               bool          isAlive;
               std::uint8_t  team;
               bool          isStunned;
           };
 
+          // Verificado pelo compilador: não gera código nem custo em execução.
           static_assert(sizeof(EnemyState) == 24, "EnemyState cresceu: revise a ordem dos membros");
 
           int main() {
+              // Confirma tamanho e alinhamento nesta plataforma.
               std::cout << sizeof(EnemyState) << ' ' << alignof(EnemyState) << '\n';
           }
         `,
         explanation:
           'Na ordem original os offsets eram 0, 8, 16, 20, 24, 28 e 32, com 19 bytes de padding em quatro lugares: 40 bytes. Na nova ordem os offsets são 0, 8, 12, 16, 18, 19 e 20: os dados terminam em 21, e só restam 3 bytes de padding final para completar um múltiplo de 8. O alinhamento continua 8, porque depende do membro mais exigente e não da ordem. O `static_assert` transforma a expectativa em regra do build. O que a ordem por alinhamento não considera é quais membros são usados juntos — quando isso importar, será preciso medir.',
-        notes: [{ line: 14, text: 'Se alguém inserir um `bool` no topo do struct, o build falha com esta mensagem.' }],
+        notes: [{ line: 21, text: 'Se alguém inserir um `bool` no topo do struct, o build falha com esta mensagem.' }],
       },
     },
     {
@@ -1419,6 +1459,8 @@ export const lesson: Lesson = {
         int main() {
             std::int32_t gold = 2'000'000'000;
             std::int32_t reward = 500'000'000;
+            // Antes de editar, anote o tipo de cada operando e o tipo em que a soma é
+            // calculada. Corrija apenas esta linha.
             std::int64_t total = gold + reward;
             std::cout << total << '\n';
         }
@@ -1435,15 +1477,20 @@ export const lesson: Lesson = {
           #include <iostream>
 
           int main() {
+              // Cada valor cabe em 32 bits; o apóstrofo só separa os milhares na leitura.
               std::int32_t gold = 2'000'000'000;
               std::int32_t reward = 500'000'000;
+              // Converter um operando antes da soma faz o outro ser convertido também, e a
+              // conta é feita em 64 bits. Converter o resultado seria tarde: o overflow de
+              // inteiro com sinal já teria ocorrido, e isso é comportamento indefinido.
               std::int64_t total = static_cast<std::int64_t>(gold) + reward;
+              // Exibe o valor completo de 64 bits.
               std::cout << total << '\n';
           }
         `,
         explanation:
           'O compilador decide o tipo de `gold + reward` olhando apenas para os operandos: dois `std::int32_t`, soma em 32 bits. O resultado matemático não cabe: é overflow de inteiro com sinal, undefined behavior. No GCC usado pela plataforma, o programa original imprime −1794967296 — mas nenhum resultado é garantido. Só depois dessa soma o valor seria convertido para 64 bits, tarde demais. Convertendo um operando antes, a soma inteira passa a ser feita em 64 bits. O mesmo raciocínio explica `float ratio = a / b;` com dois inteiros: a divisão é inteira, e a conversão para `float` chega depois.',
-        notes: [{ line: 7, text: 'Um operando de 64 bits basta: o outro é convertido para o tipo mais largo antes da soma.' }],
+        notes: [{ line: 11, text: 'Um operando de 64 bits basta: o outro é convertido para o tipo mais largo antes da soma.' }],
       },
     },
     {
@@ -1489,30 +1536,40 @@ export const lesson: Lesson = {
         code: code`
           struct FLootDrop
           {
+              // Valores iniciais em todos os membros: nenhum nasce indeterminado. float basta
+              // para uma probabilidade e ocupa metade de um double.
               float DropChance = 0.0f;
+              // Membros ordenados por alinhamento reduzem padding, o que importa com dezenas
+              // de milhares de instâncias em memória.
               int32 Quantity = 1;
+              // Campos de 1 byte ficam juntos no final.
               uint8 Rarity = 0;
               bool bIsQuestItem = false;
               bool bWasLooted = false;
           };
 
+          // Trava o tamanho calculado: um membro mal posicionado quebra a compilação.
           static_assert(sizeof(FLootDrop) == 12, "FLootDrop: revise a ordem dos membros");
 
           int32 ScaleQuantity(int32 Quantity, int32 BonusPercent)
           {
+              // Multiplica antes de dividir. Na versão original, BonusPercent / 100 era
+              // divisão inteira e dava 0 para qualquer bônus abaixo de 100.
               return Quantity * (100 + BonusPercent) / 100;
           }
 
           bool ShouldDrop(float Roll, float Chance)
           {
+              // Um sorteio acontece quando o valor rolado fica abaixo da chance; igualdade
+              // exata entre floats praticamente nunca ocorre.
               return Roll < Chance;
           }
         `,
         explanation:
           'Cinco pontos. (1) Layout: na ordem original o struct tem 32 bytes para 15 de dados; só reordenar já o levaria a 16. (2) `DropChance` é uma probabilidade entre 0 e 1: `float` sobra, e sem o `double` o alinhamento cai para 4 e o tamanho para 12 bytes — menos de metade do original. (3) Nenhum membro tinha valor inicial; um `FLootDrop` criado sem inicializador nasceria com lixo. (4) `BonusPercent / 100` é divisão inteira: vale 0 para qualquer bônus abaixo de 100, e a função devolvia a quantidade sem alteração. Multiplicar antes de dividir resolve; o resultado continua truncado (13, não 13,5), o que deve ser uma escolha consciente. (5) `Roll == Chance` compara dois valores de ponto flutuante por igualdade: praticamente nunca é verdadeiro. A intenção é “o sorteio ficou abaixo da chance”, que se escreve com `<`. Em uma revisão real, vale ainda perguntar a faixa de `Quantity` e se esse struct é salvo ou replicado.',
         notes: [
-          { line: 3, text: 'Do maior alinhamento para o menor: 4, 4, 1, 1, 1. São 11 bytes de dados e 1 de padding final.' },
-          { line: 14, text: '`Quantity * (100 + BonusPercent)` pode passar do limite de `int32` com quantidades na casa das dezenas de milhões; se essa faixa for possível, faça a conta em `int64`.' },
+          { line: 5, text: 'Do maior alinhamento para o menor: 4, 4, 1, 1, 1. São 11 bytes de dados e 1 de padding final.' },
+          { line: 22, text: '`Quantity * (100 + BonusPercent)` pode passar do limite de `int32` com quantidades na casa das dezenas de milhões; se essa faixa for possível, faça a conta em `int64`.' },
         ],
       },
     },

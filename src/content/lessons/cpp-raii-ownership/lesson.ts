@@ -436,14 +436,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente 'Acquire\\nWork\\nRelease\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nstruct Scope { Scope(){std::cout<<\"Acquire\\n\";} ~Scope(){} };\n\nint main() {\n    { Scope g; std::cout<<\"Work\\n\"; }\n    return 0;\n}",
+      "starter": "#include <iostream>\n\n// A aquisição já acontece na construção. Escreva a ação oposta no ponto que o\n// C++ executa automaticamente quando o objeto deixa de existir.\nstruct Scope { Scope(){std::cout<<\"Acquire\\n\";} ~Scope(){\n\n} };\n\nint main() {\n    { Scope g; std::cout<<\"Work\\n\"; }\n    return 0;\n}",
       "expectedStdout": "Acquire\nWork\nRelease\n",
       "hints": [
         "Use a sintaxe ~Scope().",
         "Imprima Release no destrutor."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nstruct Scope { Scope(){std::cout<<\"Acquire\\n\";} ~Scope(){std::cout<<\"Release\\n\";} };\n\nint main() {\n    { Scope g; std::cout<<\"Work\\n\"; }\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// RAII: o construtor adquire e o destrutor libera. A liberação fica presa ao\n// lifetime do objeto, sem chamada manual que possa ser esquecida.\nstruct Scope { Scope(){std::cout<<\"Acquire\\n\";} ~Scope(){std::cout<<\"Release\\n\";} };\n\nint main() {\n    // Work acontece enquanto g vive; ao fechar o bloco, o destrutor roda e imprime\n    // Release.\n    { Scope g; std::cout<<\"Work\\n\"; }\n    return 0;\n}",
         "explanation": "O destrutor é acionado ao terminar o bloco normal. Assim a ação de liberação fica associada ao ciclo de vida, sem precisar ser lembrada em cada saída."
       }
     },
@@ -461,14 +461,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '1\\n2\\n-2\\n-1\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nstruct Guard { int id; Guard(int n):id(n){std::cout<<id<<\"\\n\";} ~Guard(){std::cout<<-id<<\"\\n\";} };\n\nint main() {\n    { Guard b{2}; Guard a{1}; }\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nstruct Guard { int id; Guard(int n):id(n){std::cout<<id<<\"\\n\";} ~Guard(){std::cout<<-id<<\"\\n\";} };\n\nint main() {\n    // Observe a sequência desejada. A ordem das declarações controla a construção e,\n    // por consequência, a destruição.\n    { Guard b{2}; Guard a{1}; }\n    return 0;\n}",
       "expectedStdout": "1\n2\n-2\n-1\n",
       "hints": [
         "A ordem de declaração importa.",
         "Construa a antes de b."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nstruct Guard { int id; Guard(int n):id(n){std::cout<<id<<\"\\n\";} ~Guard(){std::cout<<-id<<\"\\n\";} };\n\nint main() {\n    { Guard a{1}; Guard b{2}; }\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// Imprime o id ao nascer e o id negativo ao morrer, tornando o lifetime visível.\nstruct Guard { int id; Guard(int n):id(n){std::cout<<id<<\"\\n\";} ~Guard(){std::cout<<-id<<\"\\n\";} };\n\nint main() {\n    // Objetos automáticos são construídos na ordem de declaração e destruídos na\n    // ordem inversa: 1, 2, -2, -1. Isso permite que o segundo dependa do primeiro.\n    { Guard a{1}; Guard b{2}; }\n    // Os dois guards já foram destruídos ao sair do bloco.\n    return 0;\n}",
         "explanation": "No bloco, os objetos automáticos são destruídos na ordem inversa da conclusão de construção. Isso explica por que o guard 2 é liberado antes do guard 1."
       }
     },
@@ -487,7 +487,7 @@ export const lesson: Lesson = {
         "Proíba cópia do guard.",
         "Libere no destrutor, não em cada return."
       ],
-      "starter": "#include <iostream>\nstruct Guard {\n    bool& used;\n    explicit Guard(bool& s):used(s) {\n        used=true;\n    }\n    Guard(const Guard&)=delete;\n    Guard& operator=(const Guard&)=delete;\n    ~Guard() {\n    }\n};\nvoid work(bool& slot,bool cancel) {\n    Guard g(slot);\n    if(cancel)return;\n    std::cout<<\"WORK \";\n}\nint main() {\n    int cancel{};\n    if(!(std::cin>>cancel))return 1;\n    bool slot=false;\n    work(slot,cancel!=0);\n    std::cout<<slot<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nstruct Guard {\n    bool& used;\n    explicit Guard(bool& s):used(s) {\n        used=true;\n    }\n    Guard(const Guard&)=delete;\n    Guard& operator=(const Guard&)=delete;\n    // O guard é dono do slot enquanto vive. Devolva-o aqui, no único ponto que\n    // atende tanto ao retorno antecipado quanto ao fim normal.\n    ~Guard() {\n    }\n};\nvoid work(bool& slot,bool cancel) {\n    Guard g(slot);\n    if(cancel)return;\n    std::cout<<\"WORK \";\n}\nint main() {\n    int cancel{};\n    if(!(std::cin>>cancel))return 1;\n    bool slot=false;\n    work(slot,cancel!=0);\n    std::cout<<slot<<\"\\n\";\n}\n",
       "expectedStdout": "WORK 0\n",
       "testCases": [
         {
@@ -506,7 +506,7 @@ export const lesson: Lesson = {
         "Destrutor deve restaurar false."
       ],
       "solution": {
-        "code": "#include <iostream>\nstruct Guard {\n    bool& used;\n    explicit Guard(bool& s):used(s) {\n        used=true;\n    }\n    Guard(const Guard&)=delete;\n    Guard& operator=(const Guard&)=delete;\n    ~Guard() {\n        used=false;\n    }\n};\nvoid work(bool& slot,bool cancel) {\n    Guard g(slot);\n    if(cancel)return;\n    std::cout<<\"WORK \";\n}\nint main() {\n    int cancel{};\n    if(!(std::cin>>cancel))return 1;\n    bool slot=false;\n    work(slot,cancel!=0);\n    std::cout<<slot<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\nstruct Guard {\n    bool& used;\n    // Guarda uma referência ao slot do chamador e marca a ocupação na construção.\n    explicit Guard(bool& s):used(s) {\n        used=true;\n    }\n    // Posse exclusiva: duas cópias liberariam o mesmo slot.\n    Guard(const Guard&)=delete;\n    // Também impede transferir posse por atribuição.\n    Guard& operator=(const Guard&)=delete;\n    ~Guard() {\n        // Liberação no destrutor: executada em qualquer saída normal do escopo.\n        used=false;\n    }\n};\nvoid work(bool& slot,bool cancel) {\n    // Adquire o recurso; o nome mantém o objeto vivo até o fim da função.\n    Guard g(slot);\n    // Retorno antecipado sem código de limpeza: o destrutor cuida disso.\n    if(cancel)return;\n    std::cout<<\"WORK \";\n}\nint main() {\n    int cancel{};\n    if(!(std::cin>>cancel))return 1;\n    bool slot=false;\n    work(slot,cancel!=0);\n    // Depois de work, o slot precisa estar livre (0).\n    std::cout<<slot<<\"\\n\";\n}\n",
         "explanation": "A liberação está encapsulada no destrutor e acontece em ambos os caminhos. O tipo não pode ser copiado; sua referência é válida enquanto work executa. O slot é um modelo simples de recurso, não uma implementação concorrente."
       }
     }

@@ -416,7 +416,7 @@ export const lesson: Lesson = {
         "Retorne soma exata em todas as entradas.",
         "Use uma única operação RMW por incremento; não use load/store separados."
       ],
-      "starter": "#include <iostream>\n#include <atomic>\n#include <thread>\nint main() {\n    int a{},b{};\n    if(!(std::cin>>a>>b)||a<0||b<0)return 1;\n    std::atomic<int> n{0};\n    auto work=[&](int k) {\n        for(int i=0;i<k;++i)n.fetch_add(2,std::memory_order_relaxed);\n    };\n    std::thread x(work,a),y(work,b);\n    x.join();\n    y.join();\n    std::cout<<n.load()<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\n#include <atomic>\n#include <thread>\nint main() {\n    int a{},b{};\n    if(!(std::cin>>a>>b)||a<0||b<0)return 1;\n    std::atomic<int> n{0};\n    auto work=[&](int k) {\n        // Cada volta representa um incremento. Confira quanto a operação atômica\n        // acrescenta de cada vez.\n        for(int i=0;i<k;++i)n.fetch_add(2,std::memory_order_relaxed);\n    };\n    std::thread x(work,a),y(work,b);\n    x.join();\n    y.join();\n    std::cout<<n.load()<<\"\\n\";\n}\n",
       "expectedStdout": "30\n",
       "testCases": [
         {
@@ -445,7 +445,7 @@ export const lesson: Lesson = {
         "Crie duas threads e chame join."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <atomic>\n#include <thread>\nint main() {\n    int a{},b{};\n    if(!(std::cin>>a>>b)||a<0||b<0)return 1;\n    std::atomic<int> n{0};\n    auto work=[&](int k) {\n        for(int i=0;i<k;++i)n.fetch_add(1,std::memory_order_relaxed);\n    };\n    std::thread x(work,a),y(work,b);\n    x.join();\n    y.join();\n    std::cout<<n.load()<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n#include <atomic>\n#include <thread>\nint main() {\n    int a{},b{};\n    if(!(std::cin>>a>>b)||a<0||b<0)return 1;\n    // Contador compartilhado, seguro para escritas simultâneas.\n    std::atomic<int> n{0};\n    // Captura n por referência; é válido porque os threads terminam antes dele.\n    auto work=[&](int k) {\n        // Leitura, soma e escrita indivisíveis. relaxed basta porque nenhum outro dado\n        // é publicado por este contador. A disputa pela mesma linha de cache tem custo.\n        for(int i=0;i<k;++i)n.fetch_add(1,std::memory_order_relaxed);\n    };\n    // Dois workers executam o mesmo trabalho em paralelo.\n    std::thread x(work,a),y(work,b);\n    // join espera o fim e estabelece a ordem que torna os incrementos visíveis.\n    x.join();\n    y.join();\n    // Lido depois dos dois joins, o total é exato.\n    std::cout<<n.load()<<\"\\n\";\n}\n",
         "explanation": "fetch_add torna cada incremento atômico; join garante que ambas as threads terminaram antes da leitura. A contagem não depende da ordem de agendamento. O starter é seguro mas incrementa duas vezes o valor desejado."
       }
     },
@@ -463,7 +463,7 @@ export const lesson: Lesson = {
         "Proteja toda atualização sob mesmo mutex.",
         "Nunca permita estoque negativo."
       ],
-      "starter": "#include <iostream>\n#include <mutex>\n#include <thread>\nint main() {\n    int available{},a{},b{};\n    if(!(std::cin>>available>>a>>b)||available<0||a<0||b<0)return 1;\n    int reserved=0;\n    std::mutex m;\n    auto work=[&](int n) {\n        for(int i=0;i<n;++i) {\n            std::lock_guard<std::mutex> g(m);\n            if(available>0) {\n                --available;\n            }\n        }\n    };\n    std::thread x(work,a),y(work,b);\n    x.join();\n    y.join();\n    std::cout<<available<<\" \"<<reserved<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\n#include <mutex>\n#include <thread>\nint main() {\n    int available{},a{},b{};\n    if(!(std::cin>>available>>a>>b)||available<0||a<0||b<0)return 1;\n    int reserved=0;\n    std::mutex m;\n    auto work=[&](int n) {\n        for(int i=0;i<n;++i) {\n            std::lock_guard<std::mutex> g(m);\n            if(available>0) {\n                // O estoque diminui, mas falta registrar a reserva. Faça isso de modo que as\n                // duas mudanças sejam vistas como uma só operação protegida.\n\n                --available;\n            }\n        }\n    };\n    std::thread x(work,a),y(work,b);\n    x.join();\n    y.join();\n    std::cout<<available<<\" \"<<reserved<<\"\\n\";\n}\n",
       "expectedStdout": "0 5\n",
       "testCases": [
         {
@@ -492,7 +492,7 @@ export const lesson: Lesson = {
         "Se available>0, faça --available e ++reserved."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <mutex>\n#include <thread>\nint main() {\n    int available{},a{},b{};\n    if(!(std::cin>>available>>a>>b)||available<0||a<0||b<0)return 1;\n    int reserved=0;\n    std::mutex m;\n    auto work=[&](int n) {\n        for(int i=0;i<n;++i) {\n            std::lock_guard<std::mutex> g(m);\n            if(available>0) {\n                --available;\n                ++reserved;\n            }\n        }\n    };\n    std::thread x(work,a),y(work,b);\n    x.join();\n    y.join();\n    std::cout<<available<<\" \"<<reserved<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n#include <mutex>\n#include <thread>\nint main() {\n    int available{},a{},b{};\n    if(!(std::cin>>available>>a>>b)||available<0||a<0||b<0)return 1;\n    int reserved=0;\n    // Um único mutex protege available e reserved.\n    std::mutex m;\n    auto work=[&](int n) {\n        for(int i=0;i<n;++i) {\n            // Trava aqui e destrava no fim do bloco, inclusive em saída antecipada (RAII).\n            std::lock_guard<std::mutex> g(m);\n            // A checagem acontece dentro do lock, para outro thread não mudar o estoque\n            // entre testar e consumir.\n            if(available>0) {\n                // Consome uma unidade.\n                --available;\n                // Atualizado na mesma seção crítica: a soma estoque mais reservado se conserva.\n                ++reserved;\n            }\n        }\n    };\n    std::thread x(work,a),y(work,b);\n    // Espera os dois workers antes de ler o resultado sem lock.\n    x.join();\n    y.join();\n    std::cout<<available<<\" \"<<reserved<<\"\\n\";\n}\n",
         "explanation": "O lock cobre teste e atualização dos dois campos, evitando violar invariante entre workers. O resultado individual de cada pedido pode depender da ordem, mas a soma final é determinística para este contrato."
       }
     }

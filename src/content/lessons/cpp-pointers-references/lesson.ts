@@ -1318,11 +1318,15 @@ export const lesson: Lesson = {
         };
 
         // Soma as cargas de veneno e desconta 5 de vida por carga recebida.
+        // O chamador precisa enxergar as mudanças feitas aqui? Revise como o parâmetro
+        // recebe o personagem.
         void applyPoison(Character target, int stacks) {
             target.poisonStacks += stacks;
             target.health -= 5 * stacks;
         }
 
+        // Esta função só consulta. Escolha uma forma de receber que não duplique o
+        // objeto nem permita alterá-lo.
         void printStatus(Character c) {
             std::cout << c.health << ' ' << c.poisonStacks << '\n';
         }
@@ -1350,27 +1354,34 @@ export const lesson: Lesson = {
           };
 
           // Soma as cargas de veneno e desconta 5 de vida por carga recebida.
+          // Referência não const: target é o próprio objeto do chamador. Por valor, a
+          // função alteraria uma cópia descartada no retorno.
           void applyPoison(Character& target, int stacks) {
+              // Acumula as cargas no herói original.
               target.poisonStacks += stacks;
+              // Aplica 5 de dano para cada carga recebida nesta chamada.
               target.health -= 5 * stacks;
           }
 
+          // Referência para const: nenhuma cópia, e o compilador impede escrita.
           void printStatus(const Character& c) {
               std::cout << c.health << ' ' << c.poisonStacks << '\n';
           }
 
           int main() {
               Character hero;
+              // A chamada não muda de forma; a assinatura é que define a passagem.
               applyPoison(hero, 3);
               applyPoison(hero, 1);
+              // Mostra o efeito acumulado das duas aplicações.
               printStatus(hero);
           }
         `,
         explanation:
           'Dois caracteres resolvem o bug: o `&` em `Character& target` faz o parâmetro ser outro nome para `hero`, em vez de uma cópia. Em `printStatus`, a cópia não causava erro de resultado — só trabalho desnecessário —, e `const Character&` elimina a cópia e ainda impede que alguém, no futuro, altere o personagem dentro de uma função que deveria apenas imprimi-lo. Repare que nenhuma chamada em `main` mudou: com referências, a decisão fica inteira na assinatura.',
         notes: [
-          { line: 9, text: 'Referência não-const: a assinatura anuncia que o argumento será modificado.' },
-          { line: 14, text: 'Referência para const: sem cópia, somente leitura.' },
+          { line: 11, text: 'Referência não-const: a assinatura anuncia que o argumento será modificado.' },
+          { line: 19, text: 'Referência para const: sem cópia, somente leitura.' },
         ],
       },
     },
@@ -1399,13 +1410,25 @@ export const lesson: Lesson = {
         // Devolve um ponteiro para o inimigo VIVO (health > 0) com menor health.
         // Devolve nullptr se count for 0 ou se nenhum inimigo estiver vivo.
         const Enemy* findWeakest(const Enemy* enemies, int count) {
-            // TODO
+            // Defina o que a função responde enquanto nenhum inimigo serviu.
+
+            // Visite os inimigos, respeitando a quantidade recebida.
+
+            // Descarte quem não pode ser alvo segundo o contrato.
+
+            // Decida quando o inimigo da vez substitui o escolhido até agora. Considere
+            // a situação em que ainda não há escolhido.
+
+            // Entregue a resposta construída (adapte o return abaixo).
             return nullptr;
         }
 
         // Imprime "alvo: <id>" ou, quando não há alvo, "sem alvo".
         void report(const Enemy* target) {
-            // TODO
+            // Trate primeiro a ausência de alvo, antes de qualquer acesso pelo ponteiro.
+
+            // Havendo alvo, mostre o identificador dele no formato pedido.
+
         }
 
         int main() {
@@ -1438,27 +1461,38 @@ export const lesson: Lesson = {
           // Devolve um ponteiro para o inimigo VIVO (health > 0) com menor health.
           // Devolve nullptr se count for 0 ou se nenhum inimigo estiver vivo.
           const Enemy* findWeakest(const Enemy* enemies, int count) {
+              // nullptr representa "ainda não há candidato" e já é a resposta correta para
+              // lista vazia ou sem vivos.
               const Enemy* weakest = nullptr;
+              // count limita o percurso: um ponteiro não carrega o tamanho do array.
               for (int i = 0; i < count; ++i) {
+                  // Guarda o endereço do elemento original, sem copiar o inimigo.
                   const Enemy* candidate = &enemies[i];
+                  // Mortos são ignorados.
                   if (candidate->health <= 0) continue;
+                  // O curto-circuito de || evita desreferenciar weakest quando ele é nulo.
                   if (weakest == nullptr || candidate->health < weakest->health) {
+                      // Só o ponteiro muda; nenhum inimigo é modificado.
                       weakest = candidate;
                   }
               }
+              // O endereço continua válido porque o array pertence ao chamador.
               return weakest;
           }
 
           // Imprime "alvo: <id>" ou, quando não há alvo, "sem alvo".
           void report(const Enemy* target) {
+              // Ausência de alvo é um caso previsto do contrato.
               if (target == nullptr) {
                   std::cout << "sem alvo\n";
                   return;
               }
+              // Neste ponto o ponteiro é comprovadamente não nulo.
               std::cout << "alvo: " << target->id << '\n';
           }
 
           int main() {
+              // O array vive em main durante todas as consultas.
               Enemy wave[4] = {{1, 40}, {2, 0}, {3, 15}, {4, 60}};
 
               report(findWeakest(wave, 4));
@@ -1473,9 +1507,9 @@ export const lesson: Lesson = {
         explanation:
           'O ponteiro `weakest` usa os dois poderes que uma referência não tem: começa sem alvo (`nullptr`) e é reapontado a cada candidato melhor. Na comparação, `weakest == nullptr ||` vem primeiro, e o operador `||` só avalia o lado direito quando o esquerdo é falso — por isso `weakest->health` nunca é lido com o ponteiro nulo. Devolver `&enemies[i]` é seguro porque o array vive no `main`, que continua vivo depois do retorno; devolver o endereço de uma variável local de `findWeakest` não seria. E os ponteiros que saem daqui valem apenas enquanto `wave` existir: quem os guarda herda essa responsabilidade.',
         notes: [
-          { line: 11, text: 'Ponteiro para const que começa nulo: “ainda não achei ninguém”.' },
-          { line: 15, text: 'A ordem importa: o teste de nulo protege a desreferência à direita do `||`.' },
-          { line: 24, text: 'O caso sem alvo é tratado de forma explícita, antes de qualquer `->`.' },
+          { line: 13, text: 'Ponteiro para const que começa nulo: “ainda não achei ninguém”.' },
+          { line: 21, text: 'A ordem importa: o teste de nulo protege a desreferência à direita do `||`.' },
+          { line: 33, text: 'O caso sem alvo é tratado de forma explícita, antes de qualquer `->`.' },
         ],
       },
     },
@@ -1503,15 +1537,19 @@ export const lesson: Lesson = {
             int luck = 3;
         };
 
+        // O que esta função promete ao chamador? Ela precisa poder modificar o que
+        // recebe?
         int attackPower(Stats& s) {
             return s.strength * 2 + s.agility;
         }
 
+        // O efeito desta função precisa sobreviver ao retorno?
         void levelUp(Stats s) {
             s.strength += 2;
             s.vitality += 3;
         }
 
+        // Para uma troca ser observável, o que cada parâmetro precisa representar?
         void swapStats(Stats a, Stats b) {
             Stats temp = a;
             a = b;
@@ -1548,22 +1586,30 @@ export const lesson: Lesson = {
               int luck = 3;
           };
 
+          // const& aceita objetos constantes, evita copiar os quatro inteiros e declara
+          // que a função só lê.
           int attackPower(const Stats& s) {
               return s.strength * 2 + s.agility;
           }
 
+          // Referência não const: o aumento é gravado no objeto do chamador.
           void levelUp(Stats& s) {
               s.strength += 2;
               s.vitality += 3;
           }
 
+          // Duas referências ligam os parâmetros aos dois objetos originais.
           void swapStats(Stats& a, Stats& b) {
+              // Cópia proposital: preserva o conteúdo de a antes de sobrescrevê-lo.
               Stats temp = a;
+              // a passa a ter o conteúdo de b.
               a = b;
+              // b recebe o conteúdo antigo de a, concluindo a troca.
               b = temp;
           }
 
           int main() {
+              // Objeto constante: só pode ser passado a quem promete não alterar.
               const Stats base{};
               std::cout << attackPower(base) << '\n';
 
@@ -1579,9 +1625,9 @@ export const lesson: Lesson = {
         explanation:
           'Três assinaturas, três defeitos diferentes. `attackPower(Stats&)` só lê, mas não prometia isso — e por isso recusava o `base` constante; com `const Stats&` ela aceita qualquer `Stats`. `levelUp(Stats)` e `swapStats(Stats, Stats)` são o bug do veneno outra vez: trabalhavam em cópias. Note a assimetria que torna esse tipo de erro perigoso: falta de `const` é denunciada pelo compilador; falta de `&` não é denunciada por ninguém. Em `swapStats`, `Stats temp = a;` continua sendo uma cópia de verdade — e precisa ser, porque é ela que guarda o valor antigo durante a troca.',
         notes: [
-          { line: 10, text: 'Entrada somente leitura: aceita objetos const e não copia.' },
-          { line: 14, text: 'A função existe para modificar o argumento.' },
-          { line: 19, text: 'Duas referências: `a` e `b` são os objetos do chamador.' },
+          { line: 12, text: 'Entrada somente leitura: aceita objetos const e não copia.' },
+          { line: 17, text: 'A função existe para modificar o argumento.' },
+          { line: 23, text: 'Duas referências: `a` e `b` são os objetos do chamador.' },
         ],
       },
     },

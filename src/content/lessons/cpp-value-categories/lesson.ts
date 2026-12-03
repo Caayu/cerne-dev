@@ -413,7 +413,7 @@ export const lesson: Lesson = {
         "Use std::forward<T>.",
         "Não mova indiscriminadamente."
       ],
-      "starter": "#include <iostream>\n#include <utility>\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\ntemplate<class T>void relay(T&& x) {\n    sink(x);\n}\nint main() {\n    int n{},hp=10;\n    if(!(std::cin>>n))return 1;\n    if(n==0)relay(hp);\n    else relay(10);\n}\n",
+      "starter": "#include <iostream>\n#include <utility>\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\ntemplate<class T>void relay(T&& x) {\n    // Dentro de relay, x tem nome. Repasse-o de modo que sink receba a mesma\n    // categoria do argumento original, sem forçar movimento.\n    sink(x);\n}\nint main() {\n    int n{},hp=10;\n    if(!(std::cin>>n))return 1;\n    if(n==0)relay(hp);\n    else relay(10);\n}\n",
       "expectedStdout": "L\n",
       "testCases": [
         {
@@ -437,7 +437,7 @@ export const lesson: Lesson = {
         "T pode ser referência deduzida."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <utility>\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\ntemplate<class T>void relay(T&& x) {\n    sink(std::forward<T>(x));\n}\nint main() {\n    int n{},hp=10;\n    if(!(std::cin>>n))return 1;\n    if(n==0)relay(hp);\n    else relay(10);\n}\n",
+        "code": "#include <iostream>\n#include <utility>\n// Overload escolhido para lvalues.\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\n// Overload escolhido para rvalues.\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\n// T&& com T deduzido é forwarding reference: T registra a categoria original.\ntemplate<class T>void relay(T&& x) {\n    // Uma expressão com nome é lvalue; std::forward só devolve a condição de rvalue\n    // quando o argumento original era um. É um cast, sem custo próprio.\n    sink(std::forward<T>(x));\n}\nint main() {\n    int n{},hp=10;\n    if(!(std::cin>>n))return 1;\n    // Passa um lvalue.\n    if(n==0)relay(hp);\n    // Passa um prvalue.\n    else relay(10);\n}\n",
         "explanation": "std::forward preserva a intenção expressa na chamada, ao contrário de passar x diretamente, que é lvalue. Nenhuma transferência de recursos acontece no exemplo de diagnóstico."
       }
     },
@@ -455,7 +455,7 @@ export const lesson: Lesson = {
         "Imprima L para lvalue e R para rvalue.",
         "Use std::move apenas no modo 1."
       ],
-      "starter": "#include <iostream>\n#include <utility>\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\nint main() {\n    int mode{},hp=2;\n    if(!(std::cin>>mode))return 1;\n    if(mode==0)sink(hp);\n    else if(mode==1)sink(hp);\n    else sink(2);\n}\n",
+      "starter": "#include <iostream>\n#include <utility>\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\nint main() {\n    int mode{},hp=2;\n    if(!(std::cin>>mode))return 1;\n    if(mode==0)sink(hp);\n    // Este ramo quer tratar hp como algo cujo conteúdo pode ser aproveitado. Altere\n    // apenas a categoria da expressão passada aqui.\n    else if(mode==1)sink(hp);\n    else sink(2);\n}\n",
       "expectedStdout": "L\n",
       "testCases": [
         {
@@ -479,7 +479,7 @@ export const lesson: Lesson = {
         "std::move permite overload &&."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <utility>\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\nint main() {\n    int mode{},hp=2;\n    if(!(std::cin>>mode))return 1;\n    if(mode==0)sink(hp);\n    else if(mode==1)sink(std::move(hp));\n    else sink(2);\n}\n",
+        "code": "#include <iostream>\n#include <utility>\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\nint main() {\n    int mode{},hp=2;\n    if(!(std::cin>>mode))return 1;\n    // Nome de variável é lvalue.\n    if(mode==0)sink(hp);\n    // std::move converte a expressão em xvalue; não move nada por si. Para int, nada\n    // é transferido: só muda o overload selecionado.\n    else if(mode==1)sink(std::move(hp));\n    // Um literal é prvalue e liga ao parâmetro &&.\n    else sink(2);\n}\n",
         "explanation": "As três expressões selecionam overloads distintos conforme categoria. A função sink apenas registra a seleção; isso evidencia que std::move não é, sozinho, uma operação de transferência."
       }
     }

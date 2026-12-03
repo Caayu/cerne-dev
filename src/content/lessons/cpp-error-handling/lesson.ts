@@ -411,7 +411,7 @@ export const lesson: Lesson = {
         "Priorize alvo inválido.",
         "Em falha preserve mana original."
       ],
-      "starter": "#include <iostream>\nint main() {\n    int mana{},cost{},target{};\n    if(!(std::cin>>mana>>cost>>target)||mana<0||cost<0)return 1;\n    mana-=cost;\n    std::cout<<\"OK \"<<mana<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nint main() {\n    int mana{},cost{},target{};\n    if(!(std::cin>>mana>>cost>>target)||mana<0||cost<0)return 1;\n    // Antes de gastar qualquer coisa, trate a falha de maior prioridade.\n\n    // Depois verifique se o recurso é suficiente.\n\n    // Só quando nada impedir, aplique o custo; nos outros casos o estado não muda.\n    mana-=cost;\n    std::cout<<\"OK \"<<mana<<\"\\n\";\n}\n",
       "expectedStdout": "NO_MANA 3\n",
       "testCases": [
         {
@@ -440,7 +440,7 @@ export const lesson: Lesson = {
         "Separe status de mutação."
       ],
       "solution": {
-        "code": "#include <iostream>\nint main() {\n    int mana{},cost{},target{};\n    if(!(std::cin>>mana>>cost>>target)||mana<0||cost<0)return 1;\n    if(!target)std::cout<<\"INVALID \";\n    else if(mana<cost)std::cout<<\"NO_MANA \";\n    else {\n        mana-=cost;\n        std::cout<<\"OK \";\n    }\n    std::cout<<mana<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\nint main() {\n    int mana{},cost{},target{};\n    // Entradas fora do contrato encerram antes de qualquer regra.\n    if(!(std::cin>>mana>>cost>>target)||mana<0||cost<0)return 1;\n    // Primeira prioridade: alvo inválido, mesmo que também falte mana.\n    if(!target)std::cout<<\"INVALID \";\n    // Falha esperada, relatada como resultado em vez de exceção.\n    else if(mana<cost)std::cout<<\"NO_MANA \";\n    else {\n        // Única mutação, feita depois de todas as validações: é isso que torna a\n        // operação tudo ou nada.\n        mana-=cost;\n        std::cout<<\"OK \";\n    }\n    // Mostra o estado final em qualquer ramo.\n    std::cout<<mana<<\"\\n\";\n}\n",
         "explanation": "A prioridade dos erros é parte do contrato; a mutação só ocorre quando ambas as validações passam. Assim o jogador não perde mana por ação rejeitada, e o resultado é observável."
       }
     },
@@ -458,7 +458,7 @@ export const lesson: Lesson = {
         "Não invente valor de objeto ausente.",
         "Use nullopt e value_or."
       ],
-      "starter": "#include <iostream>\n#include <optional>\nstd::optional<int> find(int id) {\n    if(id==1)return 40;\n    return 0;\n}\nint main() {\n    int id{};\n    if(!(std::cin>>id))return 1;\n    std::cout<<find(id).value_or(-1)<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\n#include <optional>\nstd::optional<int> find(int id) {\n    if(id==1)return 40;\n    // Falta atender a outro id válido.\n\n    // E, quando o id não existir, represente a ausência de valor em vez de inventar\n    // um número (adapte o return abaixo).\n    return 0;\n}\nint main() {\n    int id{};\n    if(!(std::cin>>id))return 1;\n    std::cout<<find(id).value_or(-1)<<\"\\n\";\n}\n",
       "expectedStdout": "40\n",
       "testCases": [
         {
@@ -487,7 +487,7 @@ export const lesson: Lesson = {
         "Ausência: std::nullopt."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <optional>\nstd::optional<int> find(int id) {\n    if(id==1)return 40;\n    if(id==3)return 70;\n    return std::nullopt;\n}\nint main() {\n    int id{};\n    if(!(std::cin>>id))return 1;\n    std::cout<<find(id).value_or(-1)<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n#include <optional>\n// O tipo de retorno diz que pode não haver vida para devolver.\nstd::optional<int> find(int id) {\n    // O int é guardado dentro do optional, sem alocação dinâmica.\n    if(id==1)return 40;\n    // Segundo registro conhecido.\n    if(id==3)return 70;\n    // Ausência explícita, distinta de uma vida igual a zero.\n    return std::nullopt;\n}\nint main() {\n    int id{};\n    if(!(std::cin>>id))return 1;\n    // Quem chama decide o substituto; -1 é uma escolha de apresentação.\n    std::cout<<find(id).value_or(-1)<<\"\\n\";\n}\n",
         "explanation": "Zero pode ser valor de vida legítimo, então não o confunda com ausência. optional distingue os estados; o fallback é escolha do chamador e não é armazenado como se fosse entidade real."
       }
     }

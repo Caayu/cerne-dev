@@ -421,14 +421,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '12\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> t{30,8,14,10,12};\n    std::cout<<t[2]<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> t{30,8,14,10,12};\n    // A mediana é definida sobre amostras em ordem. Prepare os dados antes de ler a\n    // posição central.\n    std::cout<<t[2]<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "12\n",
       "hints": [
         "Quantil depende da ordem dos valores.",
         "Ordene o vector antes de ler posição central."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> t{30,8,14,10,12};\n    std::sort(t.begin(),t.end());\n    std::cout<<t[2]<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    // Cinco amostras na ordem em que foram coletadas.\n    std::vector<int> t{30,8,14,10,12};\n    // Ordena no próprio buffer, O(n log n). Em uma ferramenta real, preserve os\n    // dados brutos se a ordem temporal importar.\n    std::sort(t.begin(),t.end());\n    // Com cinco elementos ordenados, o índice 2 é o central.\n    std::cout<<t[2]<<\"\\n\";\n    return 0;\n}",
         "explanation": "A posição central só representa a mediana após ordenar. A amostra ímpar de cinco tem terceiro elemento 12 na ordenação crescente."
       }
     },
@@ -446,14 +446,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '25\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int before{20},after{15};\n    std::cout<<100*(before-after)/after<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int before{20},after{15};\n    // Uma redução percentual é medida em relação a um dos dois tempos. Qual deles é\n    // a referência?\n    std::cout<<100*(before-after)/after<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "25\n",
       "hints": [
         "A referência é o valor original.",
         "Divida a diferença por before."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int before{20},after{15};\n    std::cout<<100*(before-after)/before<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // Baseline e novo resultado, na mesma unidade.\n    int before{20},after{15};\n    // A diferença é dividida pelo valor original. Multiplicar por 100 antes de\n    // dividir evita que a divisão inteira zere a razão.\n    std::cout<<100*(before-after)/before<<\"\\n\";\n    return 0;\n}",
         "explanation": "Redução percentual usa baseline como denominador. Dividir pelo novo valor responde outra pergunta e produziria resultado diferente."
       }
     },
@@ -472,7 +472,7 @@ export const lesson: Lesson = {
         "Ordene primeiro.",
         "Use índice 8 e 9 em sequência de dez elementos."
       ],
-      "starter": "#include <iostream>\n#include <array>\n#include <algorithm>\nint main() {\n    std::array<int,10> t{};\n    for(int& x:t)if(!(std::cin>>x))return 1;\n    std::cout<<t[8]<<\" \"<<t[9]<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\n#include <array>\n#include <algorithm>\nint main() {\n    std::array<int,10> t{};\n    for(int& x:t)if(!(std::cin>>x))return 1;\n    // Os índices do método só fazem sentido sobre uma sequência preparada. Faça essa\n    // preparação antes de ler.\n\n    std::cout<<t[8]<<\" \"<<t[9]<<\"\\n\";\n}\n",
       "expectedStdout": "9 10\n",
       "testCases": [
         {
@@ -496,7 +496,7 @@ export const lesson: Lesson = {
         "P90 não é necessariamente máximo."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <array>\n#include <algorithm>\nint main() {\n    std::array<int,10> t{};\n    for(int& x:t)if(!(std::cin>>x))return 1;\n    std::sort(t.begin(),t.end());\n    std::cout<<t[8]<<\" \"<<t[9]<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n#include <array>\n#include <algorithm>\nint main() {\n    // Tamanho fixo conhecido na compilação, sem alocação no heap.\n    std::array<int,10> t{};\n    // A referência permite gravar a leitura diretamente em cada elemento.\n    for(int& x:t)if(!(std::cin>>x))return 1;\n    // Coloca as amostras em ordem crescente, condição do nearest-rank.\n    std::sort(t.begin(),t.end());\n    // Índice 8 é o P90 deste método e o índice 9 é o máximo.\n    std::cout<<t[8]<<\" \"<<t[9]<<\"\\n\";\n}\n",
         "explanation": "Nearest-rank é uma convenção de quantil. Ordenar antes é indispensável; o máximo pode ser bem maior que o P90. Isso não substitui amostras suficientes e metodologia para medir caudas reais."
       }
     }

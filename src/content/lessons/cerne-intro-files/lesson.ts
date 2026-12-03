@@ -406,14 +406,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '17\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint damage(int);\nint damage(int base) { return base-5; }\n\nint main() {\n    std::cout << damage(12) << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint damage(int);\n// A primeira linha é o contrato e deve ficar como está. O trabalho é no corpo:\n// que cálculo transforma o argumento no resultado pedido?\nint damage(int base) { return base-5; }\n\nint main() {\n    std::cout << damage(12) << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "17\n",
       "hints": [
         "Encontre a definição abaixo da declaração.",
         "Retorne base + 5."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint damage(int);\nint damage(int base) { return base+5; }\n\nint main() {\n    std::cout << damage(12) << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// Declaração: anuncia nome, parâmetro e retorno para que main possa chamar.\nint damage(int);\n// Definição: o corpo que cumpre a declaração, com a mesma assinatura. Somar 5\n// a 12 produz os 17 pedidos.\nint damage(int base) { return base+5; }\n\nint main() {\n    // A chamada foi conferida pelo compilador contra a declaração.\n    std::cout << damage(12) << \"\\n\";\n    return 0;\n}",
         "explanation": "A declaração informa a interface sem impor a fórmula. Corrigir o corpo preserva a chamada e torna a regra disponível para outros usos."
       }
     },
@@ -431,14 +431,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '35 25\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint heal(int);\nint hit(int);\nint heal(int hp) { return hp+5; }\nint hit(int hp) { return hp-5; }\n\nint main() {\n    std::cout << hit(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint heal(int);\nint hit(int);\nint heal(int hp) { return hp+5; }\nint hit(int hp) { return hp-5; }\n\nint main() {\n    // Há duas funções com responsabilidades diferentes. Verifique qual delas cada\n    // metade da saída deveria usar.\n    std::cout << hit(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "35 25\n",
       "hints": [
         "Leia as duas declarações.",
         "A primeira chamada precisa ser heal."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint heal(int);\nint hit(int);\nint heal(int hp) { return hp+5; }\nint hit(int hp) { return hp-5; }\n\nint main() {\n    std::cout << heal(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// Duas declarações, uma por responsabilidade.\nint heal(int);\nint hit(int);\n// Curar soma; recebe uma cópia e devolve o novo valor.\nint heal(int hp) { return hp+5; }\n// Ferir subtrai; também não altera nada fora da função.\nint hit(int hp) { return hp-5; }\n\nint main() {\n    // As duas chamadas partem do mesmo 30 e são independentes: heal dá 35 e hit\n    // dá 25.\n    std::cout << heal(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
         "explanation": "A interface de cada função comunica a operação esperada. Usar hit duas vezes produz uma regra de dano, não uma combinação de cura e dano."
       }
     }

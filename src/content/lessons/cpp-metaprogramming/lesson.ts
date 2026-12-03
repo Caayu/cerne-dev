@@ -410,7 +410,7 @@ export const lesson: Lesson = {
         "Use if constexpr ou trait.",
         "bool é integral na classificação padrão."
       ],
-      "starter": "#include <iostream>\n#include <type_traits>\ntemplate<class T>int category(T) {\n    return 0;\n}\nint main() {\n    int mode{};\n    if(!(std::cin>>mode))return 1;\n    std::cout<<(mode==0?category(2):mode==1?category(2.5):category(true))<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\n#include <type_traits>\ntemplate<class T>int category(T) {\n    // A resposta depende de uma propriedade do tipo T. Consulte essa propriedade\n    // durante a compilação e separe os dois casos; o return abaixo atende só a um.\n\n    return 0;\n}\nint main() {\n    int mode{};\n    if(!(std::cin>>mode))return 1;\n    std::cout<<(mode==0?category(2):mode==1?category(2.5):category(true))<<\"\\n\";\n}\n",
       "expectedStdout": "1\n",
       "testCases": [
         {
@@ -434,7 +434,7 @@ export const lesson: Lesson = {
         "Use std::is_integral_v<T>."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <type_traits>\ntemplate<class T>int category(T) {\n    if constexpr(std::is_integral_v<T>)return 1;\n    else return 0;\n}\nint main() {\n    int mode{};\n    if(!(std::cin>>mode))return 1;\n    std::cout<<(mode==0?category(2):mode==1?category(2.5):category(true))<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n#include <type_traits>\n// Uma instanciação para cada tipo usado em main.\ntemplate<class T>int category(T) {\n    // O trait é uma constante de compilação; o ramo descartado não é instanciado\n    // neste template. bool conta como tipo integral.\n    if constexpr(std::is_integral_v<T>)return 1;\n    // Demais tipos, como double.\n    else return 0;\n}\nint main() {\n    int mode{};\n    if(!(std::cin>>mode))return 1;\n    // A escolha entre os modos é em execução; a categoria de cada tipo já está\n    // fixada pelo compilador.\n    std::cout<<(mode==0?category(2):mode==1?category(2.5):category(true))<<\"\\n\";\n}\n",
         "explanation": "A classificação é propriedade do tipo, não do valor numérico. O compilador pode verificar o trait em cada especialização sem executar operações sobre a variável."
       }
     },
@@ -452,7 +452,7 @@ export const lesson: Lesson = {
         "A tabela deve ser constexpr.",
         "Valide índice antes de acessar; static_assert confirma último valor."
       ],
-      "starter": "#include <iostream>\n#include <array>\nconstexpr std::array<int,4> make() {\n    return {};\n}\nconstexpr auto table=make();\nint main() {\n    int i{};\n    if(!(std::cin>>i))return 1;\n    std::cout<<(i>=0&&i<4?table[i]:-1)<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\n#include <array>\nconstexpr std::array<int,4> make() {\n    // Crie o array local que será preenchido.\n\n    // Preencha cada posição segundo a fórmula do enunciado.\n\n    // Devolva a tabela pronta, no lugar do retorno vazio abaixo.\n    return {};\n}\nconstexpr auto table=make();\n// Registre aqui uma verificação de compilação sobre o último valor.\n\nint main() {\n    int i{};\n    if(!(std::cin>>i))return 1;\n    std::cout<<(i>=0&&i<4?table[i]:-1)<<\"\\n\";\n}\n",
       "expectedStdout": "1\n",
       "testCases": [
         {
@@ -481,7 +481,7 @@ export const lesson: Lesson = {
         "Gere cada elemento em laço constexpr."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <array>\nconstexpr std::array<int,4> make() {\n    std::array<int,4>a{};\n    for(int i=0;i<4;++i)a[i]=2*i+1;\n    return a;\n}\nconstexpr auto table=make();\nstatic_assert(table[3]==7);\nint main() {\n    int i{};\n    if(!(std::cin>>i))return 1;\n    std::cout<<(i>=0&&i<4?table[i]:-1)<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n#include <array>\n// Pode ser executada pelo compilador.\nconstexpr std::array<int,4> make() {\n    // Inicializado, como exige a avaliação constante.\n    std::array<int,4>a{};\n    // Laços são permitidos em funções constexpr.\n    for(int i=0;i<4;++i)a[i]=2*i+1;\n    // Devolve a tabela por valor.\n    return a;\n}\n// Força o cálculo na compilação; o resultado fica pronto no programa.\nconstexpr auto table=make();\n// Quebra o build se a fórmula mudar o último valor.\nstatic_assert(table[3]==7);\nint main() {\n    int i{};\n    if(!(std::cin>>i))return 1;\n    // O índice vem em execução, então ainda precisa ser validado antes do acesso.\n    std::cout<<(i>=0&&i<4?table[i]:-1)<<\"\\n\";\n}\n",
         "explanation": "A inicialização constexpr exige resultado constante e static_assert verifica propriedade da tabela durante build. Em runtime apenas selecionamos índice após validação; não supomos que leitura é sempre mais rápida que aritmética."
       }
     }

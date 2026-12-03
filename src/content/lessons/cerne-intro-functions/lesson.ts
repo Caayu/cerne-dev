@@ -406,14 +406,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '20\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint damage(int base, int bonus) { return base - bonus; }\n\nint main() {\n    std::cout << damage(12,8) << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\n// O corpo desta função devolve um resultado que contradiz o enunciado.\n// Revise como os dois parâmetros devem ser combinados.\nint damage(int base, int bonus) { return base - bonus; }\n\nint main() {\n    std::cout << damage(12,8) << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "20\n",
       "hints": [
         "Os valores chegam por parâmetros.",
         "Retorne base + bonus."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint damage(int base, int bonus) { return base + bonus; }\n\nint main() {\n    std::cout << damage(12,8) << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// base e bonus recebem cópias dos argumentos da chamada. A função só calcula\n// a soma e a devolve; não imprime nem altera nada fora dela.\nint damage(int base, int bonus) { return base + bonus; }\n\nint main() {\n    // A chamada damage(12,8) é substituída pelo valor devolvido, que então é\n    // exibido.\n    std::cout << damage(12,8) << \"\\n\";\n    return 0;\n}",
         "explanation": "A função retorna a soma, sem precisar conhecer a interface que irá exibir o resultado. O chamador imprime o valor retornado."
       }
     },
@@ -431,14 +431,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '15\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    int hp{20};\n    reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    int hp{20};\n    // A função calcula um novo valor, mas o que acontece com ele aqui? Faça a\n    // variável de main refletir o resultado, sem alterar reduce.\n    reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
       "expectedStdout": "15\n",
       "hints": [
         "A função retorna um valor.",
         "Atribua o retorno à variável hp."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    int hp{20};\n    hp = reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// O parâmetro é uma cópia (passagem por valor): calcular hp - 5 aqui não\n// altera a variável de quem chamou.\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    // Variável de main, distinta do parâmetro de mesmo nome.\n    int hp{20};\n    // O valor devolvido é atribuído à variável do chamador. Sem a atribuição, o\n    // resultado seria calculado e descartado.\n    hp = reduce(hp);\n    // Mostra o estado já atualizado.\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
         "explanation": "A função recebe uma cópia e devolve a vida reduzida. A variável original só é atualizada pela atribuição explícita no chamador."
       }
     },
@@ -457,7 +457,7 @@ export const lesson: Lesson = {
         "Não modifique estado externo.",
         "Use if para limitar resultado."
       ],
-      "starter": "#include <iostream>\nint heal(int hp,int amount,int maximum) {\n    (void)maximum;\n    return hp+amount;\n}\nint main() {\n    int hp{},amount{},maximum{};\n    if(!(std::cin>>hp>>amount>>maximum))return 1;\n    std::cout<<heal(hp,amount,maximum)<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nint heal(int hp,int amount,int maximum) {\n    // A linha (void)maximum só evita o aviso de parâmetro não usado. Você pode\n    // removê-la quando passar a usar maximum.\n    (void)maximum;\n    // Calcule a vida que o personagem teria com a cura e guarde-a.\n\n    // Se esse valor ultrapassar o limite recebido, devolva o próprio limite.\n\n    // Caso contrário, devolva o valor calculado (o return abaixo pode ser\n    // adaptado para isso).\n\n    return hp+amount;\n}\nint main() {\n    int hp{},amount{},maximum{};\n    if(!(std::cin>>hp>>amount>>maximum))return 1;\n    std::cout<<heal(hp,amount,maximum)<<\"\\n\";\n}\n",
       "expectedStdout": "25\n",
       "testCases": [
         {
@@ -486,7 +486,7 @@ export const lesson: Lesson = {
         "Se novo hp > maximum, retorne maximum."
       ],
       "solution": {
-        "code": "#include <iostream>\nint heal(int hp,int amount,int maximum) {\n    int result=hp+amount;\n    if(result>maximum)return maximum;\n    return result;\n}\nint main() {\n    int hp{},amount{},maximum{};\n    if(!(std::cin>>hp>>amount>>maximum))return 1;\n    std::cout<<heal(hp,amount,maximum)<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\nint heal(int hp,int amount,int maximum) {\n    // Guarda a soma em uma variável local para testá-la sem repetir a conta.\n    int result=hp+amount;\n    // return encerra a função imediatamente: a cura excedente é descartada. Com\n    // igualdade o if não entra, e a linha seguinte devolve o mesmo número.\n    if(result>maximum)return maximum;\n    // Caminho sem excesso. Nada externo foi modificado: os parâmetros são cópias.\n    return result;\n}\nint main() {\n    int hp{},amount{},maximum{};\n    // Lê os três inteiros; encerra com erro se a entrada não puder ser lida.\n    if(!(std::cin>>hp>>amount>>maximum))return 1;\n    // A função calcula e main decide o que fazer com o resultado: aqui, exibir.\n    std::cout<<heal(hp,amount,maximum)<<\"\\n\";\n}\n",
         "explanation": "A função representa uma regra independente de I/O. O retorno é limitado ao teto do domínio. Casos normais e fronteiras demonstram por que apenas testar uma entrada não verifica a regra completa."
       }
     }

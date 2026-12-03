@@ -425,14 +425,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '2 9\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> v{9,2,4};\n    std::cout<<v[0]<<\" \"<<v[2]<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> v{9,2,4};\n    // Antes de ler as pontas, coloque os valores em ordem usando um algoritmo da\n    // biblioteca sobre o intervalo inteiro.\n\n    std::cout<<v[0]<<\" \"<<v[2]<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "2 9\n",
       "hints": [
         "Use o algoritmo da biblioteca padrão.",
         "Passe begin() e end() a sort."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> v{9,2,4};\n    std::sort(v.begin(),v.end());\n    std::cout<<v[0]<<\" \"<<v[2]<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    // Elementos contíguos na memória.\n    std::vector<int> v{9,2,4};\n    // Ordena o intervalo [begin, end) no próprio buffer, com custo O(n log n). A\n    // contiguidade favorece o uso de cache.\n    std::sort(v.begin(),v.end());\n    // Depois de ordenar, o primeiro é o mínimo e o último índice válido é o máximo.\n    std::cout<<v[0]<<\" \"<<v[2]<<\"\\n\";\n    // O vector libera sua memória sozinho.\n    return 0;\n}",
         "explanation": "sort reorganiza os elementos no intervalo semiaberto. Como os três elementos existem, os índices zero e dois selecionam mínimo e máximo após ordenação."
       }
     },
@@ -450,14 +450,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '1\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n#include <map>\n\nint main() {\n    std::map<int,int> item{{7,50}};\n    int value=item[8];\n    std::cout<<item.size()<<\"\\n\";\n    (void)value;\n    return 0;\n}",
+      "starter": "#include <iostream>\n#include <map>\n\nint main() {\n    std::map<int,int> item{{7,50}};\n    // Esta forma de consulta cria a chave quando ela não existe. Consulte sem\n    // modificar o map e trate a ausência antes de exibir o tamanho.\n    int value=item[8];\n    std::cout<<item.size()<<\"\\n\";\n    // Esta linha só silencia o aviso de variável não usada; reveja se ela ainda faz\n    // sentido depois da sua mudança.\n    (void)value;\n    return 0;\n}",
       "expectedStdout": "1\n",
       "hints": [
         "operator[] pode inserir.",
         "Use find e compare com end."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <map>\n\nint main() {\n    std::map<int,int> item{{7,50}};\n    if(item.find(8)==item.end()){std::cout<<item.size()<<\"\\n\";}\n    return 0;\n}",
+        "code": "#include <iostream>\n#include <map>\n\nint main() {\n    // map ordenado com uma única entrada.\n    std::map<int,int> item{{7,50}};\n    // find apenas procura, em tempo O(log n), e devolve end() se não achar.\n    // operator[] inseriria a chave 8 com valor zero.\n    if(item.find(8)==item.end()){std::cout<<item.size()<<\"\\n\";}\n    // O tamanho continua 1, pois a consulta não alterou o container.\n    return 0;\n}",
         "explanation": "find busca a chave sem inserir um novo valor. A comparação com end identifica ausência e preserva tamanho do mapa."
       }
     },
@@ -476,7 +476,7 @@ export const lesson: Lesson = {
         "Não use indexação antes de inserir.",
         "Soma somente dos elementos construídos."
       ],
-      "starter": "#include <iostream>\n#include <vector>\nint main() {\n    int r{},n{},x{};\n    if(!(std::cin>>r>>n)||r<0||n<0)return 1;\n    std::vector<int> v;\n    v.reserve(r);\n    int sum=0;\n    for(int i=0;i<n;++i) {\n        if(!(std::cin>>x))return 1;\n        sum+=x;\n    }\n    std::cout<<v.size()<<\" \"<<sum<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\n#include <vector>\nint main() {\n    int r{},n{},x{};\n    if(!(std::cin>>r>>n)||r<0||n<0)return 1;\n    std::vector<int> v;\n    v.reserve(r);\n    int sum=0;\n    for(int i=0;i<n;++i) {\n        if(!(std::cin>>x))return 1;\n        // Cada valor lido precisa virar um elemento do vector; reservar espaço não cria\n        // elementos.\n\n        sum+=x;\n    }\n    // Some percorrendo apenas os elementos que realmente existem. Faça isso em\n    // um único lugar, para nenhum valor ser contado duas vezes.\n\n    std::cout<<v.size()<<\" \"<<sum<<\"\\n\";\n}\n",
       "expectedStdout": "0 0\n",
       "testCases": [
         {
@@ -500,7 +500,7 @@ export const lesson: Lesson = {
         "Use push_back e percorra vector."
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <vector>\nint main() {\n    int r{},n{},x{};\n    if(!(std::cin>>r>>n)||r<0||n<0)return 1;\n    std::vector<int> v;\n    v.reserve(r);\n    int sum=0;\n    for(int i=0;i<n;++i) {\n        if(!(std::cin>>x))return 1;\n        v.push_back(x);\n    }\n    for(int value:v)sum+=value;\n    std::cout<<v.size()<<\" \"<<sum<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n#include <vector>\nint main() {\n    int r{},n{},x{};\n    if(!(std::cin>>r>>n)||r<0||n<0)return 1;\n    std::vector<int> v;\n    // Garante capacidade para pelo menos r elementos, reduzindo realocações. O size\n    // continua zero.\n    v.reserve(r);\n    int sum=0;\n    for(int i=0;i<n;++i) {\n        if(!(std::cin>>x))return 1;\n        // Constrói um elemento no fim e aumenta o size. Se a capacidade acabar, o buffer\n        // é realocado e referências antigas se tornam inválidas.\n        v.push_back(x);\n    }\n    // range-for visita somente os elementos construídos, de begin até end.\n    for(int value:v)sum+=value;\n    // Mostra quantidade de elementos (não a capacidade) e a soma.\n    std::cout<<v.size()<<\" \"<<sum<<\"\\n\";\n}\n",
         "explanation": "Reserva inicial é uma decisão de capacidade; inserir elementos é decisão de tamanho. Ao ultrapassar capacidade o vector pode realocar, mas o contrato garante os elementos inseridos. Não se exige capacity exata."
       }
     }

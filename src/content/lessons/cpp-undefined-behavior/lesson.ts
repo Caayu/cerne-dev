@@ -407,14 +407,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '30\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint main() {\n    int a[3]{10,20,30};\n    int index{2};\n    if(index>=0 && index<2){std::cout<<a[index]<<\"\\n\";}else{std::cout<<\"Invalid\\n\";}\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nint main() {\n    int a[3]{10,20,30};\n    int index{2};\n    // Liste os índices que existem neste array e compare com os que a condição\n    // aceita hoje.\n    if(index>=0 && index<2){std::cout<<a[index]<<\"\\n\";}else{std::cout<<\"Invalid\\n\";}\n    return 0;\n}",
       "expectedStdout": "30\n",
       "hints": [
         "O limite superior é exclusivo e igual ao tamanho.",
         "Use index < 3, preserve index >= 0."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint main() {\n    int a[3]{10,20,30};\n    int index{2};\n    if(index>=0 && index<3){std::cout<<a[index]<<\"\\n\";}else{std::cout<<\"Invalid\\n\";}\n    return 0;\n}",
+        "code": "#include <iostream>\n\nint main() {\n    // Três elementos: índices válidos 0, 1 e 2.\n    int a[3]{10,20,30};\n    int index{2};\n    // Os dois limites são testados antes do acesso. O índice 3 fica fora: ler a[3]\n    // seria comportamento indefinido, não um erro garantido.\n    if(index>=0 && index<3){std::cout<<a[index]<<\"\\n\";}else{std::cout<<\"Invalid\\n\";}\n    return 0;\n}",
         "explanation": "O starter rejeita um índice válido; a correção preserva a checagem de limite inferior e usa o tamanho real do array como limite superior exclusivo."
       }
     },
@@ -432,14 +432,14 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente '0 9\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\nint read(const int* p){if(p==nullptr){return 0;} return 0;}\n\nint main() {\n    int hp{9};\n    std::cout<<read(nullptr)<<\" \"<<read(&hp)<<\"\\n\";\n    return 0;\n}",
+      "starter": "#include <iostream>\n\n// O caso sem alvo já está tratado. Falta o outro caminho: o que deve ser\n// devolvido quando o ponteiro é válido?\nint read(const int* p){if(p==nullptr){return 0;} return 0;}\n\nint main() {\n    int hp{9};\n    std::cout<<read(nullptr)<<\" \"<<read(&hp)<<\"\\n\";\n    return 0;\n}",
       "expectedStdout": "0 9\n",
       "hints": [
         "Teste ausência antes de usar *p.",
         "Se p == nullptr, retorne 0; senão retorne *p."
       ],
       "solution": {
-        "code": "#include <iostream>\n\nint read(const int* p){if(p==nullptr){return 0;} return *p;}\n\nint main() {\n    int hp{9};\n    std::cout<<read(nullptr)<<\" \"<<read(&hp)<<\"\\n\";\n    return 0;\n}",
+        "code": "#include <iostream>\n\n// Testa nulo antes de desreferenciar; depois lê o objeto apontado. const impede\n// alterá-lo. O teste não detecta ponteiro dangling: o chamador precisa garantir\n// o lifetime.\nint read(const int* p){if(p==nullptr){return 0;} return *p;}\n\nint main() {\n    // Objeto vivo durante toda a chamada.\n    int hp{9};\n    // Exercita os dois caminhos: sem objeto e com objeto.\n    std::cout<<read(nullptr)<<\" \"<<read(&hp)<<\"\\n\";\n    return 0;\n}",
         "explanation": "A verificação precede a indireção e não depende de observar UB. A solução distingue ausência e valor existente para estes dois casos; em API real, zero também pode ser um valor válido, portanto documente a convenção ou modele ausência separadamente."
       }
     },
@@ -458,7 +458,7 @@ export const lesson: Lesson = {
         "Valide índice negativo e >=3.",
         "Nunca faça acesso antes da checagem."
       ],
-      "starter": "#include <iostream>\nint main() {\n    int a[3]{10,20,30},index{};\n    if(!(std::cin>>index))return 1;\n    (void)a;\n    std::cout<<\"INVALID\\n\";\n}\n",
+      "starter": "#include <iostream>\nint main() {\n    int a[3]{10,20,30},index{};\n    if(!(std::cin>>index))return 1;\n    // (void)a só evita o aviso enquanto o array não é usado.\n    (void)a;\n    // Antes de tocar no array, decida se o índice pertence a ele, olhando os dois\n    // limites.\n\n    // Se pertencer, mostre o elemento correspondente.\n\n    // Caso contrário, use a resposta abaixo, que passa a valer só para esse caso.\n    std::cout<<\"INVALID\\n\";\n}\n",
       "expectedStdout": "10\n",
       "testCases": [
         {
@@ -487,7 +487,7 @@ export const lesson: Lesson = {
         "Use else para saída de falha."
       ],
       "solution": {
-        "code": "#include <iostream>\nint main() {\n    int a[3]{10,20,30},index{};\n    if(!(std::cin>>index))return 1;\n    if(index>=0&&index<3)std::cout<<a[index]<<\"\\n\";\n    else std::cout<<\"INVALID\\n\";\n}\n",
+        "code": "#include <iostream>\nint main() {\n    // O array e o índice, que começa em zero até ser lido.\n    int a[3]{10,20,30},index{};\n    // Não prossegue se a entrada não for um inteiro.\n    if(!(std::cin>>index))return 1;\n    // && avalia da esquerda para a direita; o acesso só acontece depois das duas\n    // verificações. [] em array não confere limites sozinho.\n    if(index>=0&&index<3)std::cout<<a[index]<<\"\\n\";\n    // Entrada fora do intervalo é um resultado previsto, sem acesso à memória.\n    else std::cout<<\"INVALID\\n\";\n}\n",
         "explanation": "O acesso ocorre somente depois das duas comparações. Testar apenas último índice válido não verifica ambos os limites. O starter é seguro mas rejeita todos os casos; a solução implementa a política correta."
       }
     }

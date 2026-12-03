@@ -1078,15 +1078,19 @@ export const lesson: Lesson = {
             int distance;
         };
 
+        // O resultado precisa continuar válido depois que a função terminar. Decida o
+        // que, exatamente, deve ser entregue a quem chamou.
         EnemyInfo* findClosest(int distanceA, int distanceB) {
             EnemyInfo closest{1, distanceA};
             if (distanceB < distanceA) {
                 closest = EnemyInfo{2, distanceB};
             }
+            // Quanto tempo vive o objeto cujo endereço sai por aqui?
             return &closest;
         }
 
         int main() {
+            // Ajuste como o resultado é recebido e acessado conforme a sua decisão.
             EnemyInfo* target = findClosest(40, 25);
             std::cout << "alvo " << target->id << " a " << target->distance << "m\n";
         }
@@ -1106,24 +1110,33 @@ export const lesson: Lesson = {
               int distance;
           };
 
+          // Devolve o objeto por valor: o chamador recebe o seu próprio EnemyInfo, que
+          // não depende do frame desta função.
           EnemyInfo findClosest(int distanceA, int distanceB) {
+              // Objeto automático, no frame da função; morre ao sair dela.
               EnemyInfo closest{1, distanceA};
               if (distanceB < distanceA) {
+                  // Substitui o conteúdo quando o segundo inimigo está mais perto.
                   closest = EnemyInfo{2, distanceB};
               }
+              // O valor é entregue antes de o local deixar de existir. Para 8 bytes o custo é
+              // mínimo, e o compilador pode inclusive eliminar a cópia. Sem new, não há o que
+              // liberar.
               return closest;
           }
 
           int main() {
+              // target tem lifetime próprio, até o fim de main.
               EnemyInfo target = findClosest(40, 25);
+              // Acesso com ponto, pois target é o objeto e não um endereço.
               std::cout << "alvo " << target.id << " a " << target.distance << "m\n";
           }
         `,
         explanation:
           'Devolver por valor copia a informação para fora antes de o frame desaparecer; `target` passa a ser um local de `main`, com o lifetime de que `main` precisa. Repare no que o programa original fazia no compilador da plataforma: o GCC substitui o endereço devolvido por `nullptr`, e a execução cai na primeira leitura. Outros compiladores devolvem o endereço real, e o programa imprime o valor certo até o dia em que outra chamada reutilize aquele trecho da stack. Os dois comportamentos são permitidos, porque o programa não tem comportamento definido.',
         notes: [
-          { line: 8, text: 'O tipo de retorno agora é o próprio struct. Para 8 bytes, a cópia cabe em um registrador.' },
-          { line: 17, text: 'Sem ponteiro, o acesso aos membros usa `.` em vez de `->`.' },
+          { line: 10, text: 'O tipo de retorno agora é o próprio struct. Para 8 bytes, a cópia cabe em um registrador.' },
+          { line: 25, text: 'Sem ponteiro, o acesso aos membros usa `.` em vez de `->`.' },
         ],
       },
     },
@@ -1158,6 +1171,9 @@ export const lesson: Lesson = {
 
         // Quantos golpes de 'damage' são necessários para zerar 'health'?
         // Devolve -1 se o golpe não causa dano.
+        // Antes de editar, liste cada return desta função e anote, para cada um, se há
+        // um bloco adquirido e ainda não liberado. Depois reorganize para que a
+        // liberação tenha um único lugar.
         int hitsToKill(int health, int damage) {
             int* remaining = acquire(health);
             if (damage <= 0) {
@@ -1194,11 +1210,13 @@ export const lesson: Lesson = {
 
           int liveBlocks = 0;
 
+          // Aloca um int no heap e conta o bloco vivo.
           int* acquire(int value) {
               ++liveBlocks;
               return new int(value);
           }
 
+          // Único caminho de devolução: ajusta o contador e libera.
           void release(int* block) {
               --liveBlocks;
               delete block;
@@ -1207,15 +1225,20 @@ export const lesson: Lesson = {
           // Quantos golpes de 'damage' são necessários para zerar 'health'?
           // Devolve -1 se o golpe não causa dano.
           int hitsToKill(int health, int damage) {
+              // Validação antes de qualquer aquisição: sair aqui não deixa nada para trás.
               if (damage <= 0) {
                   return -1;
               }
+              // Adquire apenas quando já se sabe que o bloco será usado.
               int* remaining = acquire(health);
               int hits = 0;
               while (*remaining > 0) {
+                  // Cada golpe atualiza o valor guardado no heap através do ponteiro.
                   *remaining = *remaining - damage;
                   ++hits;
               }
+              // Liberação única, no caminho de saída que possui o bloco. O ponteiro não é
+              // usado depois disto.
               release(remaining);
               return hits;
           }
@@ -1224,14 +1247,15 @@ export const lesson: Lesson = {
               std::cout << hitsToKill(100, 40) << '\n';
               std::cout << hitsToKill(50, 0) << '\n';
               std::cout << hitsToKill(30, 30) << '\n';
+              // Zero comprova que cada acquire teve o seu release.
               std::cout << "blocos vivos: " << liveBlocks << '\n';
           }
         `,
         explanation:
           'A função original tinha três saídas e só uma liberava. Nenhum teste de comportamento percebe: os resultados estão certos. A correção aplica duas regras que valem para qualquer recurso: adquirir o mais tarde possível (depois das validações) e ter um único ponto de liberação. Em uma revisão real, a pergunta seguinte seria por que isto está no heap: `int remaining = health;` resolve o problema sem nada para liberar, e é a melhor versão desta função. Quando a alocação for mesmo necessária, RAII fará o `release` acontecer em todos os caminhos, inclusive nos que alguém acrescentar no futuro.',
         notes: [
-          { line: 18, text: 'A validação vem antes da aquisição: este caminho não tem nada a liberar.' },
-          { line: 27, text: 'Único ponto de liberação, logo antes do único `return` que acontece depois da aquisição.' },
+          { line: 21, text: 'A validação vem antes da aquisição: este caminho não tem nada a liberar.' },
+          { line: 34, text: 'Único ponto de liberação, logo antes do único `return` que acontece depois da aquisição.' },
         ],
       },
     },
@@ -1261,7 +1285,10 @@ export const lesson: Lesson = {
 
         // Simula um frame: calcula o dano contra cada inimigo em um buffer
         // temporário e devolve a soma.
+        // Pergunte: esta função precisa ser dona do buffer ou apenas usá-lo? A resposta
+        // muda o que ela recebe.
         int simulateFrame(int frame, int enemyCount) {
+            // Esta aquisição se repete a cada frame.
             int* damage = allocateScratch(enemyCount);
             int total = 0;
             for (int i = 0; i < enemyCount; ++i) {
@@ -1274,6 +1301,8 @@ export const lesson: Lesson = {
 
         int main() {
             int enemyCount = 8;  // em um jogo, só conhecido em tempo de execução
+            // Quanto tempo o buffer precisa existir para atender todos os frames? Decida
+            // onde criá-lo e garanta a liberação correspondente.
             int sum = 0;
             for (int frame = 0; frame < 5; ++frame) {
                 sum = sum + simulateFrame(frame, enemyCount);
@@ -1301,22 +1330,28 @@ export const lesson: Lesson = {
 
           // Simula um frame: calcula o dano contra cada inimigo no buffer
           // fornecido por quem chama e devolve a soma.
+          // Recebe memória emprestada. Não aloca nem libera: não é dona.
           int simulateFrame(int frame, int enemyCount, int* damage) {
               int total = 0;
               for (int i = 0; i < enemyCount; ++i) {
+                  // Sobrescreve antes de ler, então o conteúdo do frame anterior não interfere.
                   damage[i] = frame + i;
                   total = total + damage[i];
               }
+              // O buffer continua vivo após o retorno, porque pertence ao chamador.
               return total;
           }
 
           int main() {
               int enemyCount = 8;  // em um jogo, só conhecido em tempo de execução
+              // Uma única alocação no heap, fora do laço: evita o custo repetido do alocador.
               int* scratch = allocateScratch(enemyCount);
               int sum = 0;
               for (int frame = 0; frame < 5; ++frame) {
+                  // Reutiliza o mesmo bloco em todos os frames.
                   sum = sum + simulateFrame(frame, enemyCount, scratch);
               }
+              // Quem alocou libera, e com delete[] porque a alocação foi com new[].
               delete[] scratch;
               std::cout << "soma: " << sum << '\n';
               std::cout << "alocacoes: " << allocations << '\n';
@@ -1325,9 +1360,9 @@ export const lesson: Lesson = {
         explanation:
           'O buffer passou a ter o lifetime de quem precisa dele por mais tempo: `main` aloca, empresta o endereço a cada frame e libera no fim. `simulateFrame` deixou de decidir sobre memória; só usa a que recebe. O trade-off é real e você deve saber defendê-lo: a memória agora fica reservada o tempo todo, e o buffer contém os valores do frame anterior no início de cada chamada (aqui eles são sobrescritos antes de serem lidos). Se existisse um limite máximo pequeno para `enemyCount`, um array local de capacidade fixa eliminaria até essa única alocação. Na Unreal, o mesmo padrão é um `TArray` membro com `Reset()` no início do `Tick`.',
         notes: [
-          { line: 12, text: 'O ponteiro recebido aponta para memória do chamador. A função não a libera: não é dona dela.' },
-          { line: 23, text: 'Uma alocação, fora do laço.' },
-          { line: 28, text: 'Quem alocou libera, com a forma que casa com `new[]`.' },
+          { line: 13, text: 'O ponteiro recebido aponta para memória do chamador. A função não a libera: não é dona dela.' },
+          { line: 27, text: 'Uma alocação, fora do laço.' },
+          { line: 34, text: 'Quem alocou libera, com a forma que casa com `new[]`.' },
         ],
       },
     },
@@ -1355,13 +1390,26 @@ export const lesson: Lesson = {
         // Ocupa o slot livre de menor índice e devolve o índice.
         // Devolve -1 se o pool está cheio.
         int spawnProjectile(int damage) {
-            // TODO
+            // Examine os slots começando pelo de menor índice.
+
+            // Para o slot examinado, decida se ele está livre.
+
+            // Se estiver, registre que passou a ser usado.
+
+            // Guarde o dano nesse slot.
+
+            // Informe a quem chamou qual slot foi ocupado e encerre a busca. O return
+            // abaixo é a resposta para quando nenhum slot serviu.
             return -1;
         }
 
         // Libera o slot. Ignora índices inválidos.
         void despawnProjectile(int index) {
-            // TODO
+            // Recuse índices que não correspondem a nenhum slot, antes de tocar nos
+            // arrays.
+
+            // Marque o slot como disponível; pense no caso de ele já estar livre.
+
         }
 
         int damageAt(int index) {
@@ -1413,10 +1461,16 @@ export const lesson: Lesson = {
           // Ocupa o slot livre de menor índice e devolve o índice.
           // Devolve -1 se o pool está cheio.
           int spawnProjectile(int damage) {
+              // Percorre em ordem crescente, o que garante escolher o menor índice livre. O
+              // custo é limitado por kCapacity.
               for (int i = 0; i < kCapacity; ++i) {
+                  // Só um slot inativo pode ser ocupado.
                   if (!active[i]) {
+                      // Marca a ocupação para a próxima busca não reutilizar o slot.
                       active[i] = true;
+                      // Escreve no armazenamento que já existe; nenhuma alocação acontece.
                       damageOf[i] = damage;
+                      // Devolve o índice, que funciona como identificador do projétil.
                       return i;
                   }
               }
@@ -1425,13 +1479,17 @@ export const lesson: Lesson = {
 
           // Libera o slot. Ignora índices inválidos.
           void despawnProjectile(int index) {
+              // Fora do intervalo não há slot. Acessar o array mesmo assim seria
+              // comportamento indefinido.
               if (index < 0 || index >= kCapacity) {
                   return;
               }
+              // Liberar é apenas mudar o estado; repetir a operação não causa dano.
               active[index] = false;
           }
 
           int damageAt(int index) {
+              // A ordem das condições protege o acesso: active só é lido com índice válido.
               if (index < 0 || index >= kCapacity || !active[index]) {
                   return 0;
               }
@@ -1441,6 +1499,7 @@ export const lesson: Lesson = {
           int activeCount() {
               int count = 0;
               for (int i = 0; i < kCapacity; ++i) {
+                  // Conta apenas os slots em uso.
                   if (active[i]) {
                       ++count;
                   }
@@ -1454,6 +1513,7 @@ export const lesson: Lesson = {
               spawnProjectile(30);
               spawnProjectile(40);
               std::cout << spawnProjectile(50) << '\n';
+              // A segunda chamada com b demonstra que liberar duas vezes é inofensivo.
               despawnProjectile(b);
               despawnProjectile(b);
               int c = spawnProjectile(60);
@@ -1467,8 +1527,8 @@ export const lesson: Lesson = {
           'O pool troca o lifetime real dos objetos por um estado: a memória existe do início ao fim do programa (storage estático), e "nascer" e "morrer" viram marcar um slot. O custo de criar um projétil deixa de depender do allocator. Compare com o laboratório: o projétil de dano 60 recebeu o **mesmo slot** que o de dano 20 ocupava, do mesmo jeito que o allocator devolveu o endereço recém-liberado. Quem ainda guardasse o índice `b` depois do `despawn` estaria olhando para outro projétil: o pool elimina a alocação, mas não o equivalente ao dangling pointer. Pools reais guardam um número de geração por slot para detectar exatamente isso.',
         notes: [
           { line: 4, text: 'Storage estático: zerado antes de `main`, então `active` começa todo `false` sem código de inicialização.' },
-          { line: 22, text: 'Validar antes de indexar. Escrever fora dos limites de um array é comportamento indefinido, mesmo em um array global.' },
-          { line: 25, text: 'Liberar duas vezes é inofensivo neste projeto: o estado é idempotente. Compare com o double free de `delete`.' },
+          { line: 30, text: 'Validar antes de indexar. Escrever fora dos limites de um array é comportamento indefinido, mesmo em um array global.' },
+          { line: 34, text: 'Liberar duas vezes é inofensivo neste projeto: o estado é idempotente. Compare com o double free de `delete`.' },
         ],
       },
     },

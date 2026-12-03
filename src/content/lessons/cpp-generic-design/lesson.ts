@@ -410,7 +410,7 @@ export const lesson: Lesson = {
         "Use requisito composto com same_as<int>.",
         "Verifique chamada const e tipo exato."
       ],
-      "starter": "#include <iostream>\n#include <concepts>\ntemplate<class T>concept HealthInt=requires(const T& t) {\n    t.health();\n};\nstruct A {\n    int health()const{return 1;\n    }\n};\nstruct B {\n    double health()const{return 1;\n    }\n};\nint main() {\n    int m{};\n    if(!(std::cin>>m))return 1;\n    std::cout<<(m==0?HealthInt<A>:m==1?HealthInt<B>:HealthInt<int>)<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\n#include <concepts>\ntemplate<class T>concept HealthInt=requires(const T& t) {\n    // O requisito atual só pede que a chamada exista. Expresse também qual deve ser\n    // exatamente o tipo do resultado.\n    t.health();\n};\nstruct A {\n    int health()const{return 1;\n    }\n};\nstruct B {\n    double health()const{return 1;\n    }\n};\nint main() {\n    int m{};\n    if(!(std::cin>>m))return 1;\n    std::cout<<(m==0?HealthInt<A>:m==1?HealthInt<B>:HealthInt<int>)<<\"\\n\";\n}\n",
       "expectedStdout": "1\n",
       "testCases": [
         {
@@ -434,7 +434,7 @@ export const lesson: Lesson = {
         "Dentro das chaves escreva { t.health() } -> std::same_as<int>;"
       ],
       "solution": {
-        "code": "#include <iostream>\n#include <concepts>\ntemplate<class T>concept HealthInt=requires(const T& t) {\n    {\n        t.health()\n    }\n    ->std::same_as<int>;\n};\nstruct A {\n    int health()const{return 1;\n    }\n};\nstruct B {\n    double health()const{return 1;\n    }\n};\nint main() {\n    int m{};\n    if(!(std::cin>>m))return 1;\n    std::cout<<(m==0?HealthInt<A>:m==1?HealthInt<B>:HealthInt<int>)<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n#include <concepts>\n// t é const, então só métodos chamáveis em objeto constante satisfazem.\ntemplate<class T>concept HealthInt=requires(const T& t) {\n    // Requisito composto: exige a expressão e restringe o tipo dela.\n    {\n        t.health()\n    }\n    // same_as não aceita conversões: um retorno double é rejeitado. Tudo é avaliado\n    // na compilação.\n    ->std::same_as<int>;\n};\n// Satisfaz o contrato.\nstruct A {\n    int health()const{return 1;\n    }\n};\n// Tem o método, mas com o tipo errado.\nstruct B {\n    double health()const{return 1;\n    }\n};\nint main() {\n    int m{};\n    if(!(std::cin>>m))return 1;\n    // Um concept usado como expressão vale true ou false, exibido como 1 ou 0.\n    std::cout<<(m==0?HealthInt<A>:m==1?HealthInt<B>:HealthInt<int>)<<\"\\n\";\n}\n",
         "explanation": "O requisito composto verifica expressão e restrição sobre seu tipo. Não execute health para avaliar o concept; o resultado da requires-expression é obtido durante compilação."
       }
     },
@@ -452,7 +452,7 @@ export const lesson: Lesson = {
         "Use requires HasHealth<T> na sobrecarga.",
         "O caso int continua usando fallback."
       ],
-      "starter": "#include <iostream>\ntemplate<class T>concept HasHealth=requires(const T& t) {\n    t.health();\n};\nstruct H {\n    int value;\n    int health()const{return value;\n    }\n};\ntemplate<class T>int inspect(const T&) {\n    return 0;\n}\nint main() {\n    int m{},v{};\n    if(!(std::cin>>m>>v))return 1;\n    std::cout<<(m==0?inspect(H{v}):inspect(v))<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\ntemplate<class T>concept HasHealth=requires(const T& t) {\n    t.health();\n};\nstruct H {\n    int value;\n    int health()const{return value;\n    }\n};\n// Mantenha este fallback geral.\ntemplate<class T>int inspect(const T&) {\n    return 0;\n}\n// Acrescente uma versão que só participe para tipos que cumprem o concept.\n\n// Nela, use a capacidade garantida pela restrição para produzir o resultado.\n\nint main() {\n    int m{},v{};\n    if(!(std::cin>>m>>v))return 1;\n    std::cout<<(m==0?inspect(H{v}):inspect(v))<<\"\\n\";\n}\n",
       "expectedStdout": "9\n",
       "testCases": [
         {
@@ -476,7 +476,7 @@ export const lesson: Lesson = {
         "Não chame health no fallback."
       ],
       "solution": {
-        "code": "#include <iostream>\ntemplate<class T>concept HasHealth=requires(const T& t) {\n    t.health();\n};\nstruct H {\n    int value;\n    int health()const{return value;\n    }\n};\ntemplate<class T>int inspect(const T&) {\n    return 0;\n}\ntemplate<class T>requires HasHealth<T> int inspect(const T& t) {\n    return t.health();\n}\nint main() {\n    int m{},v{};\n    if(!(std::cin>>m>>v))return 1;\n    std::cout<<(m==0?inspect(H{v}):inspect(v))<<\"\\n\";\n}\n",
+        "code": "#include <iostream>\n// Descreve a capacidade necessária: chamar health em um objeto const.\ntemplate<class T>concept HasHealth=requires(const T& t) {\n    t.health();\n};\nstruct H {\n    int value;\n    int health()const{return value;\n    }\n};\n// Versão sem restrição, usada quando a outra não se aplica.\ntemplate<class T>int inspect(const T&) {\n    return 0;\n}\n// Quando as duas são viáveis, a mais restrita vence. Para int, a restrição\n// falha e ela sai da disputa.\ntemplate<class T>requires HasHealth<T> int inspect(const T& t) {\n    // A restrição documenta que esta chamada é válida.\n    return t.health();\n}\nint main() {\n    int m{},v{};\n    if(!(std::cin>>m>>v))return 1;\n    // A seleção é estática: não há tabela virtual nem teste de tipo em execução.\n    std::cout<<(m==0?inspect(H{v}):inspect(v))<<\"\\n\";\n}\n",
         "explanation": "A restrição participa da seleção de overload; o fallback não tenta instanciar uma expressão inválida. O teste muda o valor para verificar que o código lê o objeto e não imprime uma constante."
       }
     }
