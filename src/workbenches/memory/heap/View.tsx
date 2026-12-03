@@ -66,7 +66,7 @@ export default function View({ state, set }: ViewProps<State>) {
           </>
         )}
       </Controls>
-      {state.auto ? <StepControls stepper={stepper} label="Operação" /> : null}
+      {state.auto ? <StepControls fromZero stepper={stepper} label="Operação" /> : null}
       <LabNarration tone={heap.fault ? 'danger' : heap.last.block === null ? 'warn' : 'info'}>
         <RichText plain>{heap.fault ?? heap.last.text}</RichText>
       </LabNarration>

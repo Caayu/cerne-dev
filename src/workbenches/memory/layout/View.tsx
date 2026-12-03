@@ -23,7 +23,7 @@ export default function View({ state, set }: ViewProps<State>) {
         <Slider label="Elementos no array" value={state.count} min={1} max={10000} step={1} onChange={(count) => set({ count })} />
       </Controls>
       <p className="text-[0.84rem] text-muted">{ABIS.find((a) => a.id === abi)!.detail.replace(/`/g, '')}</p>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <LabPanel title="Declaração" aside={<span className="font-mono text-2xs text-muted">sizeof {l.size} · alignof {l.align}</span>}>
           <ol className="space-y-1">
             {fields.map((f, i) => {
@@ -46,7 +46,7 @@ export default function View({ state, set }: ViewProps<State>) {
                       const name = e.target.value.replace(/[^A-Za-z0-9_]/g, '').replace(/^[0-9_]+/, '');
                       if (name && !fields.some((x, k) => k !== i && x.name === name)) edit(i, { name });
                     }}
-                    className="h-6 w-24 rounded-xs border border-line bg-canvas px-1.5 text-fg"
+                    className="h-6 w-20 rounded-xs border border-line bg-canvas px-1.5 text-fg"
                   />
                   <span className="text-faint tabular">
                     +{l.offsets[i]} · {t.size} B / alinha {t.align}

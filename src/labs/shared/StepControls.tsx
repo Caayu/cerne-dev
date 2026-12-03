@@ -71,7 +71,8 @@ function IconBtn({ onClick, disabled, label, children }: { onClick: () => void; 
   );
 }
 
-export function StepControls({ stepper, label = 'Passo', className = '' }: { stepper: Stepper; label?: string; className?: string }) {
+/** `fromZero`: a posição 0 é “nada feito ainda”, e o contador mostra quantos passos já aconteceram. */
+export function StepControls({ stepper, label = 'Passo', fromZero = false, className = '' }: { stepper: Stepper; label?: string; fromZero?: boolean; className?: string }) {
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
@@ -127,7 +128,7 @@ export function StepControls({ stepper, label = 'Passo', className = '' }: { ste
         className="h-1 min-w-24 flex-1 cursor-pointer accent-(--color-accent)"
       />
       <span className="px-1 font-mono text-2xs text-muted tabular" aria-live="polite">
-        {label.toLowerCase()} {stepper.index + 1}/{stepper.length}
+        {label.toLowerCase()} {stepper.index + (fromZero ? 0 : 1)}/{stepper.length - (fromZero ? 1 : 0)}
       </span>
     </div>
   );

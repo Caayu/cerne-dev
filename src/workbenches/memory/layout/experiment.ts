@@ -125,6 +125,6 @@ export const experiment: Experiment<State> = {
     { kind: 'program', program: 'layout', param: (s) => encode(s.fields), why: 'Este struct, do jeito que está na tela, compilado: `sizeof`, `alignof` e offsets reais, ao lado dos calculados.' },
     { kind: 'demo', demo: 'arrays-memoria', why: 'Padding visto byte a byte na memória de um processo.' },
   ],
-  realNote: 'A compilação real usa a ABI da máquina alvo: AArch64 ou x86-64 Linux (LP64) no container e no Compiler Explorer. Com outra ABI selecionada no modelo, a diferença na comparação é esperada — e é o assunto da terceira investigação.',
+  realNote: 'A compilação real usa a ABI da máquina alvo: AArch64 ou x86-64 Linux (LP64) no container e no Compiler Explorer. Por isso a comparação do programa usa sempre a previsão LP64, qualquer que seja a ABI escolhida aqui: LLP64 e i386 ficam só no modelo, sem conferência por execução.',
   relatedLabs: ['struct-layout', 'cpp-memory-layout-lab'],
 };

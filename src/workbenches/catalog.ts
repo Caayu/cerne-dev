@@ -28,6 +28,18 @@ export const workbenches: WorkbenchInfo[] = [
       { id: 'aos-soa', title: 'AoS × SoA: que bytes o laço toca', summary: 'Organização de componentes de entidades conforme o padrão de acesso.', load: () => import('./memory/aos-soa') },
     ],
   },
+  {
+    id: 'cpu',
+    title: 'CPU Workbench',
+    summary: 'O que o processador precisa buscar, em que ordem executa e o que faz de uma vez só.',
+    experiments: [
+      { id: 'cache', title: 'Cache: linhas, conjuntos e substituição', summary: 'Hits e misses acesso a acesso, associatividade e políticas.', load: () => import('./cpu/cache') },
+      { id: 'localidade', title: 'Localidade: a ordem do laço', summary: 'Linhas, colunas, transposta e blocagem em matrizes que crescem.', load: () => import('./cpu/locality') },
+      { id: 'instrucoes', title: 'Instruções: registradores, load e store', summary: 'Uma máquina didática programável, instrução por instrução.', load: () => import('./cpu/isa') },
+      { id: 'pipeline', title: 'Pipeline: dependências e desvios', summary: 'Cinco estágios, stalls, forwarding e reordenação.', load: () => import('./cpu/pipeline') },
+      { id: 'simd', title: 'SIMD: lanes, resto e organização', summary: 'NEON, SSE e AVX no mesmo laço, com resto e dados desfavoráveis.', load: () => import('./cpu/simd') },
+    ],
+  },
 ];
 
 export const experimentPath = (workbench: string, experiment: string): string => `/workbenches/${workbench}/${experiment}`;
