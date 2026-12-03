@@ -161,7 +161,7 @@ export const concurrencyPrograms: LabProgram[] = [
         }
 
         int main() {
-            constexpr int Rounds = 200;
+            constexpr int Rounds = 40;
             int wrong = 0;
             for (int round = 1; round <= Rounds; ++round) {
                 Mailbox box;
@@ -180,11 +180,11 @@ export const concurrencyPrograms: LabProgram[] = [
         }
       `),
       breakpoints: [
-        { file: 'main.cpp', at: 'box.ready.store(true, std::memory_order_release);', why: 'O dado já foi gravado; a bandeira, ainda não.' },
+        { file: 'main.cpp', at: 'box.ready.store(true, std::memory_order_release);', why: 'O dado já foi gravado; a bandeira, ainda não. Há uma parada por rodada: desligue-o para terminar.' },
         { file: 'main.cpp', at: 'return box.damage;', why: 'O leitor viu a bandeira: `damage` já é o publicado.' },
       ],
       expected: [
-        { key: 'rodadas', label: 'Rodadas', value: 200 },
+        { key: 'rodadas', label: 'Rodadas', value: 40 },
         { key: 'leituras erradas', label: 'Leituras erradas', value: 0 },
       ],
     })),
@@ -205,7 +205,7 @@ export const concurrencyPrograms: LabProgram[] = [
 
         struct Backpack {
             std::mutex mutex;
-            int potions = 500;
+            int potions = 100;
         };
 
         void give(Backpack& from, Backpack& to) {
@@ -219,12 +219,12 @@ export const concurrencyPrograms: LabProgram[] = [
             Backpack knight;
             Backpack mage;
             std::thread first([&] {
-                for (int i = 0; i < 400; ++i) {
+                for (int i = 0; i < 40; ++i) {
                     give(knight, mage);
                 }
             });
             std::thread second([&] {
-                for (int i = 0; i < 300; ++i) {
+                for (int i = 0; i < 30; ++i) {
                     give(mage, knight);
                 }
             });
@@ -237,13 +237,13 @@ export const concurrencyPrograms: LabProgram[] = [
         }
       `),
       breakpoints: [
-        { file: 'main.cpp', at: '--from.potions;', why: 'A thread da parada segura os dois mutexes: ninguém mais está entre estas linhas.' },
+        { file: 'main.cpp', at: '--from.potions;', why: 'A thread da parada segura os dois mutexes: ninguém mais está entre estas linhas. Desligue-o para deixar o programa terminar.' },
         { file: 'main.cpp', at: '"cavaleiro = "', why: 'As duas terminaram.' },
       ],
       expected: [
-        { key: 'cavaleiro', label: 'Poções do cavaleiro', value: 500 - 400 + 300 },
-        { key: 'maga', label: 'Poções da maga', value: 500 + 400 - 300 },
-        { key: 'total', label: 'Total preservado', value: 1000 },
+        { key: 'cavaleiro', label: 'Poções do cavaleiro', value: 100 - 40 + 30 },
+        { key: 'maga', label: 'Poções da maga', value: 100 + 40 - 30 },
+        { key: 'total', label: 'Total preservado', value: 200 },
       ],
     })),
     observe: ['As duas threads passam os mutexes em ordens opostas, e o programa termina.', 'Na região protegida, `from` e `to` mudam juntos: nenhuma outra thread vê o item fora das duas mochilas.'],

@@ -32,7 +32,7 @@ export const experiment: Experiment<State> = {
     { name: 'Custo da troca', effect: 'Unidades perdidas ao trocar de tarefa em um núcleo.' },
   ],
   actions: ['Andar no tempo.', 'Comparar o mesmo conjunto com outro número de núcleos.', 'Aumentar o custo da troca e procurar o melhor quantum.'],
-  initial: base,
+  initial: { ...base, quantum: 4 },
   observe: (s) => {
     const r = resultOf(s);
     return { makespan: r.makespan, inProgress: r.maxInProgress, simultaneous: r.maxSimultaneous, switches: r.switches, busy: r.busy, use: Math.round((r.busy / (r.makespan * s.cores)) * 1000) / 10 };

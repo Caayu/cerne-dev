@@ -15,4 +15,10 @@ export const breakpointLine = (source: ProgramSource, b: SuggestedBreakpoint): n
 
 /** Assunto da sessão ou do manifesto: identifica o programa, e não o parâmetro. */
 export const programSubject = (p: LabProgram) => ({ id: `workbench/${p.id}`, title: p.title });
-export const programPath = (id: string, param: string, defaultParam: string): string => `/debugger/lab/${id}${param === defaultParam ? '' : `?p=${encodeURIComponent(param)}`}`;
+/** `from`: experimento de onde o aluno veio, quando não é o dono do programa. */
+export function programPath(id: string, param: string, defaultParam: string, from?: string): string {
+  const query = new URLSearchParams();
+  if (param !== defaultParam) query.set('p', param);
+  if (from) query.set('de', from);
+  return `/debugger/lab/${id}${query.size ? `?${query}` : ''}`;
+}

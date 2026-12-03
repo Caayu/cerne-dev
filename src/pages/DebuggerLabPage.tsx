@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { GuideView } from '@/features/debugger/GuideView';
 import { sameFiles, useDebug } from '@/features/debugger/debugStore';
@@ -11,38 +11,53 @@ import { useWorkbench } from '@/workbenches/store';
 /** Edições valem enquanto a página viver: não tocam rascunhos de exercícios nem de demonstrações. */
 const edits = new Map<string, string>();
 
-function ProgramWorkbench({ program, param, source }: { program: LabProgram; param: string; source: ProgramSource }) {
+function ProgramWorkbench({ program, param, source, from }: { program: LabProgram; param: string; source: ProgramSource; from: string | null }) {
   const [version, setVersion] = useState(0);
   const key = (path: string) => `${program.id}?${param}/${path}`;
   const files = useMemo(() => source.files.map((f) => ({ path: f.path, content: edits.get(key(f.path)) ?? f.content })), [source, version]);
   const edited = files.some((f, i) => f.content !== source.files[i].content);
   const subject = useMemo(() => programSubject(program), [program]);
   const suggested = useMemo(() => (edited ? [] : source.breakpoints.map((b) => ({ file: b.file, line: breakpointLine(source, b) }))), [source, edited]);
-  const entry = findEntry(program.experiment)!;
+  const entry = (from !== null ? findEntry(from) : undefined) ?? findEntry(program.experiment)!;
   const back = experimentPath(entry.bench.id, entry.entry.id);
 
+  // Só vale uma execução que esteve viva nesta página: o fim de uma sessão anterior, de outro parâmetro, não é daqui.
+  const live = useRef(false);
   // Um término normal, observado nesta página, vira “resultado observado” do experimento.
   const status = useDebug((s) => s.status);
+  const output = useDebug((s) => s.console);
   const addRun = useWorkbench((s) => s.addRun);
   const [recorded, setRecorded] = useState<{ equal: boolean } | null>(null);
   useEffect(() => {
     const d = useDebug.getState();
+    if (status.state === 'ready' || status.state === 'running' || status.state === 'paused') live.current = true;
+    if (!live.current) return;
     if (status.state !== 'finished' || !status.exit || !d.launched || !d.target || d.launched.subject.id !== subject.id) return;
-    const changed = !sameFiles(d.launched, source.files);
-    addRun({
-      program: program.id,
-      param,
-      modality: 'debugger',
-      stdout: d.console.filter((c) => c.stream === 'stdout').map((c) => c.text).join('').replace(/\r\n/g, '\n'),
-      exitCode: status.exit.code,
-      compiler: d.target.compiler,
-      target: d.target.target,
-      flags: d.target.flags.join(' '),
-      edited: changed,
-      at: Date.now(),
-    });
-    setRecorded({ equal: !changed });
-  }, [status, addRun, param, program.id, source, subject.id]);
+    const launched = d.launched;
+    const target = d.target;
+    const exit = status.exit;
+    const changed = !sameFiles(launched, source.files);
+    // Sessão aberta com outro parâmetro deste programa: a saída não pertence a esta página.
+    if (changed && !sameFiles(launched, files)) return;
+    // O fim chega pelo GDB e a saída pela ponte, por caminhos separados: espera a saída assentar. Se ainda vier
+    // mais, registra de novo (a mesma execução substitui a anterior).
+    const timer = setTimeout(() => {
+      addRun({
+        program: program.id,
+        param,
+        modality: 'debugger',
+        stdout: output.filter((c) => c.stream === 'stdout').map((c) => c.text).join('').replace(/\r\n/g, '\n'),
+        exitCode: exit.code,
+        compiler: target.compiler,
+        target: target.target,
+        flags: target.flags.join(' '),
+        edited: changed,
+        at: Date.now(),
+      });
+      setRecorded({ equal: !changed });
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [status, output, addRun, param, program.id, source, files, subject.id]);
   useEffect(() => {
     if (status.state === 'running' || status.state === 'compiling') setRecorded(null);
   }, [status.state]);
@@ -100,5 +115,5 @@ export default function DebuggerLabPage() {
   const program = getProgram(programId);
   const param = params.get('p') ?? program?.defaultParam ?? '';
   const source = useMemo(() => program?.build(param) ?? null, [program, param]);
-  return program && source ? <ProgramWorkbench key={`${program.id}?${param}`} program={program} param={param} source={source} /> : <NotFoundPage />;
+  return program && source ? <ProgramWorkbench key={`${program.id}?${param}`} program={program} param={param} source={source} from={params.get('de')} /> : <NotFoundPage />;
 }

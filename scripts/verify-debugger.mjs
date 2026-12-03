@@ -13,6 +13,6 @@ if (probe.status !== 0) {
 }
 console.log(probe.stdout);
 
-const args = ['node_modules/vitest/vitest.mjs', 'run', 'cli/debugger.verify.test.ts', '--testTimeout=90000', '--hookTimeout=180000', ...process.argv.slice(2)];
+const args = ['node_modules/vitest/vitest.mjs', 'run', 'cli/debugger.verify.test.ts', 'cli/workbenches.verify.test.ts', '--no-file-parallelism', '--testTimeout=90000', '--hookTimeout=180000', ...process.argv.slice(2)];
 const result = spawnSync(process.execPath, args, { stdio: 'inherit', env: { ...process.env, VERIFY_DEBUGGER: '1' } });
 process.exit(result.status ?? 1);

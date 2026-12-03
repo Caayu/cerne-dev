@@ -80,7 +80,7 @@ function Run({ run, source, compared }: { run: ObservedRun; source: ProgramSourc
   );
 }
 
-function ProgramCard({ program, param, why }: { program: LabProgram; param: string; why: string }) {
+function ProgramCard({ program, param, why, experiment }: { program: LabProgram; param: string; why: string; experiment: string }) {
   const source = useMemo(() => program.build(param), [program, param]);
   const runs = useWorkbench((s) => s.runs);
   const addRun = useWorkbench((s) => s.addRun);
@@ -154,7 +154,7 @@ function ProgramCard({ program, param, why }: { program: LabProgram; param: stri
         ))}
       </details>
       <div className="flex flex-wrap items-center gap-2">
-        <Link to={programPath(program.id, param, program.defaultParam)} className="inline-flex h-7 items-center gap-1.5 rounded-sm bg-accent px-2.5 text-[0.8rem] font-medium text-accent-ink hover:bg-accent-strong">
+        <Link to={programPath(program.id, param, program.defaultParam, experiment === program.experiment ? undefined : experiment)} className="inline-flex h-7 items-center gap-1.5 rounded-sm bg-accent px-2.5 text-[0.8rem] font-medium text-accent-ink hover:bg-accent-strong">
           <Bug size={13} aria-hidden /> Abrir no Debugger Workbench
         </Link>
         <Button size="sm" disabled={busy} onClick={() => void remote()} title="Envia este código ao Compiler Explorer (godbolt.org), que compila para x86-64 e executa">
@@ -223,7 +223,7 @@ export function RealPanel({ experiment, state }: { experiment: Experiment<any>; 
         {experiment.real.map((link) => {
           if (link.kind === 'program') {
             const program = getProgram(link.program)!;
-            return <ProgramCard key={link.program} program={program} param={link.param ? link.param(state) : program.defaultParam} why={link.why} />;
+            return <ProgramCard key={link.program} program={program} param={link.param ? link.param(state) : program.defaultParam} why={link.why} experiment={experiment.id} />;
           }
           const demo = getDebugDemo(link.demo)!;
           return (

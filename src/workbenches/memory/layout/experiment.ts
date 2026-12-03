@@ -60,7 +60,7 @@ export const experiment: Experiment<State> = {
       title: 'Onde estão os bytes a mais',
       hypothesis: 'O NPC tem 35 bytes de dados: `bool`, `void*`, `char`, `int32`, `bool`, `float[3]`, `double`, nessa ordem. Em LP64, quanto é o `sizeof`?',
       question: { kind: 'number', unit: 'bytes' },
-      setup: { fields: preset('npc'), abi: 'lp64', count: 1000 },
+      setup: { fields: preset('ticket'), abi: 'lp64', count: 1000 },
       task: 'Carregue o NPC, sem mudar a ordem, e percorra o mapa membro a membro.',
       reached: (_o, s) => s.abi === 'lp64' && encode(s.fields) === encode(preset('npc')),
       measure: (o) => Number(o.size),
