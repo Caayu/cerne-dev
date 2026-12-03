@@ -236,10 +236,10 @@ export const exercises: CodeExercise[] = [
       }
       #endif
 
-      // Esta função é compilada nos dois builds. Tudo o que ela menciona também
-      // existe nos dois? Separe o valor que vale sempre da parte que depende do
-      // editor.
       int spawnBudget() {
+          // Esta função é compilada nos dois builds. Tudo o que ela menciona também
+          // existe nos dois? Separe o valor que vale sempre da parte que depende do
+          // editor.
           return 10 + selectedActorCount();
       }
 

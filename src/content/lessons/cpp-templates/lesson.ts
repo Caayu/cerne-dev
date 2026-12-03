@@ -453,7 +453,7 @@ export const lesson: Lesson = {
         "Itere apenas pelos N elementos.",
         "Retorne um T inicializado, sem tamanho fixado em 3 dentro do método."
       ],
-      "starter": "#include <iostream>\ntemplate<class T,int N> struct Bag {\n    T items[N] {\n    };\n    // Prepare um acumulador do mesmo tipo dos itens, com valor inicial.\n\n    // Percorra os elementos, usando o tamanho que o próprio template conhece.\n\n    // Entregue o total; o return deste ponto precisa refletir o acumulado.\n    T sum()const{return T{};\n    }\n};\nint main() {\n    Bag<int,3> b;\n    for(int& x:b.items)if(!(std::cin>>x))return 1;\n    std::cout<<b.sum()<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\ntemplate<class T,int N> struct Bag {\n    T items[N] {\n    };\n    T sum()const{\n        // Prepare um acumulador do mesmo tipo dos itens, com valor inicial.\n\n        // Percorra os elementos, usando o tamanho que o próprio template conhece.\n\n        // Entregue o total; o return deste ponto precisa refletir o acumulado.\n        return T{};\n    }\n};\nint main() {\n    Bag<int,3> b;\n    for(int& x:b.items)if(!(std::cin>>x))return 1;\n    std::cout<<b.sum()<<\"\\n\";\n}\n",
       "expectedStdout": "6\n",
       "testCases": [
         {

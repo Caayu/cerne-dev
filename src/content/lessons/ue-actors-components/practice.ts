@@ -313,9 +313,9 @@ export const exercises: CodeExercise[] = [
               for (Component* c : components_) c->beginPlay();
           }
 
-          // Nem todo componente quer atualização por frame. Consulte a escolha de cada um
-          // antes de chamá-lo.
           void tick(float dt) {
+              // Nem todo componente quer atualização por frame. Consulte a escolha de cada um
+              // antes de chamá-lo.
               for (Component* c : components_) c->tick(dt);
           }
 
@@ -466,11 +466,15 @@ export const exercises: CodeExercise[] = [
           Enemy() : health_(200) {
               ++g_aliveEnemies;   // "um inimigo entrou no jogo"
           }
-          // Este é o momento em que o inimigo passa a participar do jogo. O que deve
-          // acontecer aqui?
-          void beginPlay() {}
-          // Este é o evento oposto. Mantenha a contagem coerente com a entrada.
-          void endPlay() {}
+          void beginPlay() {
+              // Este é o momento em que o inimigo passa a participar do jogo. O que deve
+              // acontecer aqui?
+
+          }
+          void endPlay() {
+              // Este é o evento oposto. Mantenha a contagem coerente com a entrada.
+
+          }
           int health() const { return health_; }
 
       private:

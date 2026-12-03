@@ -436,7 +436,7 @@ export const lesson: Lesson = {
         "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
         "O programa compila em C++20 e imprime exatamente 'Acquire\\nWork\\nRelease\\n'; preserve a responsabilidade de cada operação."
       ],
-      "starter": "#include <iostream>\n\n// A aquisição já acontece na construção. Escreva a ação oposta no ponto que o\n// C++ executa automaticamente quando o objeto deixa de existir.\nstruct Scope { Scope(){std::cout<<\"Acquire\\n\";} ~Scope(){\n\n} };\n\nint main() {\n    { Scope g; std::cout<<\"Work\\n\"; }\n    return 0;\n}",
+      "starter": "#include <iostream>\n\nstruct Scope { Scope(){std::cout<<\"Acquire\\n\";} ~Scope(){\n    // A aquisição já acontece na construção. Escreva a ação oposta no ponto que o\n    // C++ executa automaticamente quando o objeto deixa de existir.\n\n} };\n\nint main() {\n    { Scope g; std::cout<<\"Work\\n\"; }\n    return 0;\n}",
       "expectedStdout": "Acquire\nWork\nRelease\n",
       "hints": [
         "Use a sintaxe ~Scope().",
@@ -487,7 +487,7 @@ export const lesson: Lesson = {
         "Proíba cópia do guard.",
         "Libere no destrutor, não em cada return."
       ],
-      "starter": "#include <iostream>\nstruct Guard {\n    bool& used;\n    explicit Guard(bool& s):used(s) {\n        used=true;\n    }\n    Guard(const Guard&)=delete;\n    Guard& operator=(const Guard&)=delete;\n    // O guard é dono do slot enquanto vive. Devolva-o aqui, no único ponto que\n    // atende tanto ao retorno antecipado quanto ao fim normal.\n    ~Guard() {\n    }\n};\nvoid work(bool& slot,bool cancel) {\n    Guard g(slot);\n    if(cancel)return;\n    std::cout<<\"WORK \";\n}\nint main() {\n    int cancel{};\n    if(!(std::cin>>cancel))return 1;\n    bool slot=false;\n    work(slot,cancel!=0);\n    std::cout<<slot<<\"\\n\";\n}\n",
+      "starter": "#include <iostream>\nstruct Guard {\n    bool& used;\n    explicit Guard(bool& s):used(s) {\n        used=true;\n    }\n    Guard(const Guard&)=delete;\n    Guard& operator=(const Guard&)=delete;\n    ~Guard() {\n        // O guard é dono do slot enquanto vive. Devolva-o aqui, no único ponto que\n        // atende tanto ao retorno antecipado quanto ao fim normal.\n\n    }\n};\nvoid work(bool& slot,bool cancel) {\n    Guard g(slot);\n    if(cancel)return;\n    std::cout<<\"WORK \";\n}\nint main() {\n    int cancel{};\n    if(!(std::cin>>cancel))return 1;\n    bool slot=false;\n    work(slot,cancel!=0);\n    std::cout<<slot<<\"\\n\";\n}\n",
       "expectedStdout": "WORK 0\n",
       "testCases": [
         {
