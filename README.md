@@ -3,7 +3,8 @@
 Plataforma local de estudo para uma formação em **Gameplay Engineering com C++ e Unreal Engine** — do arquivo-fonte
 à memória, da memória à engine, com foco em RPGs 3D e no trabalho de um Gameplay Engineer em estúdio AAA.
 
-Roda inteiramente no navegador. Não há backend, conta, telemetria nem dependência de serviço pago ou de API de IA.
+Roda inteiramente no navegador. Não há backend remoto, conta, telemetria nem dependência de serviço pago ou de API de IA.
+O Debugger Workbench é a única parte que usa um serviço, opcional, que você inicia na própria máquina.
 
 ## Rodar
 
@@ -31,6 +32,7 @@ Abra http://localhost:5173. Build de produção: `npm run build` e depois `npm r
 | `npm run verify:cpp` | Compila **de verdade** cada solução de exercício de C++ no Compiler Explorer e confere a saída (precisa de rede) |
 | `npm run verify:runtime` | Compila e executa **na sua máquina**, com cada compilador instalado, os cenários do Cerne Runtime e todas as soluções |
 | `npm run verify:sandbox` | Executa de verdade, em containers Docker locais, a suíte do Cerne Sandbox (isolamento, limites, ciclo de vida, sanitizers). Sem Docker, termina bloqueada (código 3), nunca "aprovada" |
+| `npm run verify:debugger` | Depura de verdade, com GDB em containers Docker locais, as demonstrações, os exercícios e os cenários do Debugger Workbench. Sem Docker ou sem a imagem, termina bloqueada (código 3) |
 | `npm run build` | Typecheck + build de produção |
 
 Para verificar uma aula só: `npm run verify:cpp -- -t "cpp-build-pipeline"`.
@@ -45,6 +47,8 @@ Para verificar uma aula só: `npm run verify:cpp -- -t "cpp-build-pipeline"`.
   com erros comuns, exercícios de compreensão, exercícios de programação, práticas de campo, desafios, avaliação de
   domínio, resumo e referências oficiais.
 - **Laboratórios** — simulações com objetivo pedagógico declarado e a lista do que simplificam.
+- **Debugger** — depurador C++ interativo e real (GDB): breakpoints, passos, variáveis, call stack, memória, registradores,
+  Assembly e histórico de paradas, sobre dez demonstrações e todos os exercícios de C++.
 - **Revisão** — flashcards com repetição espaçada (variante do SM-2) e prática cumulativa ponderada pelos erros.
 - **Mapa de conceitos** — o grafo de pré-requisitos colorido pelas suas respostas.
 - **Glossário** — vocabulário técnico em inglês com frase de uso.
@@ -122,6 +126,50 @@ A avaliação de domínio feita antes de estudar funciona como diagnóstico: pas
 
   **Limpeza.** `sandbox clean` remove containers do Runtime vencidos, terminados ou parados sem o CLI que os criou;
   os que estão rodando no prazo, ou iniciando por um CLI vivo, ficam.
+- **Debugger Workbench (opcional)**: compila com informação de debug e depura com o GDB, em um container com as mesmas
+  proteções do Cerne Sandbox. Preparação, uma vez:
+
+  ```bash
+  node cli/cerne.mjs sandbox build           # imagem-base, se ainda não existir
+  node cli/cerne.mjs debug build             # deriva dela a imagem com o GDB; a do Sandbox não muda
+  node cli/cerne.mjs debug doctor            # prova o isolamento e mostra as versões
+  ```
+
+  Uso, sempre com este comando (no lugar de `npm run dev`), que sobe a plataforma e o serviço local e imprime o link que
+  os conecta; `Ctrl+C` encerra tudo:
+
+  ```bash
+  npm run workbench
+  ```
+
+  Abra o link impresso e escolha uma demonstração em **Debugger**, ou **Depurar** em um exercício de C++. Precisa do Node
+  22.18+. Se a porta 5173 estiver em uso: `npm run workbench -- --port 5174`. Com a plataforma já aberta por
+  `npm run dev`, basta `node cli/cerne.mjs debug serve`.
+
+  | Ação | Atalhos |
+  | --- | --- |
+  | Compilar e depurar / Continuar | `F5` ou `⌃⌥C` |
+  | Pausar | `F6` ou `⌃⌥P` |
+  | Step Over · Into · Out | `F10` · `F11` · `⇧F11` (ou `⌃⌥O` · `⌃⌥I` · `⌃⌥U`) |
+  | Step Instruction | `F8` ou `⌃⌥M` |
+  | Reiniciar · Encerrar | `⇧⌘F5` · `⇧F5` (ou `⌃⌥R` · `⌃⌥X`) |
+  | Breakpoint na linha do cursor | `F9` ou clique na margem |
+
+  No macOS, o sistema pode capturar `F11`; use a combinação com `⌃⌥`.
+
+  O serviço escuta só em `127.0.0.1`, exige uma origem permitida e uma chave aleatória por execução (no fragmento do
+  link, que não é enviado a servidor nenhum), e aceita só as operações de `src/debug/contract.ts`: não há campo para
+  comando de shell, comando do GDB, expressão ou caminho. Nada é executado até você clicar. Uma sessão termina ao
+  encerrá-la, ao sair da página, após 20 s sem navegador, 15 min sem uso ou 1 h no total, e quando o serviço para, mesmo
+  que ele seja morto à força. Depurar não altera progresso, rascunhos alheios nem domínio.
+
+  **Limitações.** O alvo é Linux, na arquitetura do Docker (AArch64 no Apple Silicon; x86-64 está no código, mas não foi
+  testado). Só a thread da parada é mostrada. Step Into não entra em `std::` — um callback seu chamado de dentro dela
+  precisa de breakpoint. O GDB não sabe se uma variável declarada sem inicializador já foi escrita. Duas chamadas
+  seguidas do mesmo ponto são, para a comparação, o mesmo frame. Com otimização, variáveis somem e linhas se misturam. O
+  histórico são fotografias: não há execução reversa. stdout e stderr são pseudoterminais (com buffer por linha) e a
+  entrada é definida antes de iniciar. Sanitizers não se combinam com o debugger: use o Sandbox. Não rode
+  `verify:sandbox` com uma sessão aberta: a suíte exige que não haja container da Cerne em execução.
 - **Unreal Engine**: não é executada nem simulada. Práticas que dependem dela são feitas na sua instalação e
   registradas por evidência.
 

@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { delimiter, isAbsolute, join } from 'node:path';
 import { InfrastructureError, UnsupportedError } from '../../src/runtime/contract.ts';
@@ -139,6 +139,11 @@ export class Docker {
       child.stdin.on('error', () => {});
       child.stdin.end(stdin);
     });
+  }
+
+  /** Abre um `docker <args>` interativo, sem shell. Quem chama lê e encerra o processo. */
+  open(args: string[]): ChildProcess {
+    return spawn(this.path, args, { env: clientEnv(), stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, shell: false, detached: !WINDOWS });
   }
 
   /** Remoção síncrona, para o encerramento do próprio CLI (o loop de eventos já não roda). */

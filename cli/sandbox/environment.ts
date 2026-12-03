@@ -18,13 +18,13 @@ export function requireNativeImage(image: Pick<ImageInfo, 'reference' | 'arch'>,
  * local com seccomp e a imagem do contexto atual. Falha com `UnsupportedError`;
  * nunca cai para a execução nativa.
  */
-export async function prepareEnvironment(signal?: AbortSignal): Promise<SandboxEnv> {
+export async function prepareEnvironment(signal?: AbortSignal, locate: (docker: Docker, signal?: AbortSignal) => Promise<ImageInfo> = locateImage): Promise<SandboxEnv> {
   const path = findDocker();
   if (!path) throw new UnsupportedError(NO_DOCKER);
   const docker = new Docker(path);
   const engine = await inspectEngine(docker, signal);
   if (!engine.seccomp) throw new UnsupportedError('O daemon do Docker não tem seccomp habilitado; o perfil de chamadas de sistema do Cerne Sandbox não pode ser aplicado.');
-  const image = await locateImage(docker, signal);
+  const image = await locate(docker, signal);
   requireNativeImage(image, engine);
   return { docker, engine, image, seccompSha256: seccompProfile().sha256 };
 }
@@ -42,7 +42,7 @@ export interface Owned {
   pid: number;
 }
 
-const OWNED_NAME = /^cerne-sbx-[0-9a-f]{8}-(?:build|case)(?:-\d+)?-[0-9a-f]{4}$/;
+const OWNED_NAME = /^cerne-sbx-[0-9a-f]{8}-(?:build|case|debug)(?:-\d+)?-[0-9a-f]{4}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**
@@ -72,7 +72,7 @@ export function parseOwned(lines: string[]): Owned[] {
 }
 
 /** O processo do CLI que criou o container ainda existe? `EPERM` quer dizer que existe e é de outro usuário. */
-function processAlive(pid: number): boolean {
+export function processAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;

@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BookOpenText,
   Briefcase,
+  Bug,
   FlaskConical,
   Hammer,
   LayoutDashboard,
@@ -30,6 +31,7 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: '/revisao', label: 'Revisão', icon: Repeat },
   { to: '/mapa', label: 'Mapa de conceitos', icon: Waypoints },
   { to: '/laboratorios', label: 'Laboratórios', icon: FlaskConical },
+  { to: '/debugger', label: 'Debugger', icon: Bug },
   { to: '/glossario', label: 'Glossário', icon: BookOpenText },
   { to: '/projeto', label: 'Projeto', icon: Hammer },
   { to: '/carreira', label: 'Carreira', icon: Briefcase },

@@ -34,7 +34,7 @@ const theme = EditorView.theme(
   { dark: true },
 );
 
-const base: Extension[] = [basicSetup, cpp(), indentUnit.of('    '), EditorState.tabSize.of(4), syntaxHighlighting(cerneHighlighter), theme];
+export const editorBase: Extension[] = [basicSetup, cpp(), indentUnit.of('    '), EditorState.tabSize.of(4), syntaxHighlighting(cerneHighlighter), theme];
 
 function flagLines(lines: number[]): Extension {
   return EditorView.decorations.of((view): DecorationSet => {
@@ -70,7 +70,7 @@ export function CodeEditor({ value, onChange, flagged = [], label, minHeight = '
       state: EditorState.create({
         doc: value,
         extensions: [
-          ...base,
+          ...editorBase,
           keymap.of([indentWithTab]),
           flags.current.of(flagLines([])),
           EditorView.contentAttributes.of({ 'aria-label': label }),
@@ -112,7 +112,7 @@ export function DiffView({ mine, reference }: { mine: string; reference: string 
 
   useEffect(() => {
     if (!host.current) return;
-    const readOnly = [...base, EditorState.readOnly.of(true), EditorView.editable.of(false)];
+    const readOnly = [...editorBase, EditorState.readOnly.of(true), EditorView.editable.of(false)];
     const merge = new MergeView({
       parent: host.current,
       a: { doc: mine, extensions: readOnly },

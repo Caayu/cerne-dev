@@ -31,6 +31,7 @@ export const pages: { title: string; to: string; detail: string }[] = [
   { title: 'Revisão', to: '/revisao', detail: 'Flashcards com repetição espaçada e prática cumulativa' },
   { title: 'Mapa de conceitos', to: '/mapa', detail: 'Conceitos, pré-requisitos e sua força em cada um' },
   { title: 'Laboratórios', to: '/laboratorios', detail: 'Simulações interativas das aulas' },
+  { title: 'Debugger Workbench', to: '/debugger', detail: 'Programas C++ reais com GDB: variáveis, pilha, memória, registradores e Assembly' },
   { title: 'Glossário', to: '/glossario', detail: 'Vocabulário técnico em inglês, com uso em contexto' },
   { title: 'Projeto', to: '/projeto', detail: 'Vertical slice de RPG 3D — marcos e portfólio' },
   { title: 'Carreira', to: '/carreira', detail: 'Competências de vagas AAA, entrevistas e code review' },

@@ -113,14 +113,16 @@ src/
     curriculum.ts   as 14 áreas e todas as aulas (produzidas e planejadas), trilha recomendada
     concepts.ts     conceitos e seus pré-requisitos (grafo acíclico)
     baseline.ts     versões e URLs oficiais verificadas
+    debugDemos/     programas demonstrativos do debugger (dados; os breakpoints são achados por trecho único)
     lessons/<id>/   lesson.ts (+ figures.tsx) de cada aula produzida; index.ts é o registro
     glossary.ts     derivado das aulas     projects.ts, career.ts
+  debug/          contrato do Debugger Workbench: estados, operações, validação, comparação de paradas — puro, usado pelo serviço e pela interface
   runtime/        contrato de execução (contract.ts), manifesto, diagnósticos, veredito e relatório — puro, usado também pelo CLI
   labs/<id>/      meta.ts (objetivo, simplificação, experimentos) · sim.ts (modelo puro) · sim.test.ts · index.tsx
     registry.ts     registro com carregamento sob demanda      shared/  LabHost, StepControls, parts
   learning/       lógica pura e testada: grading, srs (SM-2), mastery (evidências), recommend
   storage/        db.ts (IndexedDB) · store.ts (zustand, gravação com debounce) · backup.ts (exportar/importar)
-  features/       lesson/ (página e blocos) · assessment/ (questões, avaliação de domínio) · editor/ (CodeMirror,
+  features/       debugger/ (Workbench: conexão, estado efêmero da sessão, editor e painéis) · lesson/ (página e blocos) · assessment/ (questões, avaliação de domínio) · editor/ (CodeMirror,
                   ExerciseView, compilerExplorer.ts e seu executor, LocalRuntime, ExecutionResult)
   pages/          painel, trilha, revisão, mapa, glossário, laboratórios, projeto, carreira, caderno, configurações
   app/            Shell (navegação), CommandPalette + searchIndex (busca global), progress (hooks e marcas de domínio)
@@ -133,8 +135,16 @@ não altera progresso. O executor local **não é isolado**: exige `--trust-host
 enumerada do contrato e nunca degrada um pedido (sanitizer sem suporte é recusa). Imports dentro de `src/runtime` e `cli`
 levam `.ts`.
 
+`cli/debugger/` é o serviço local do Debugger Workbench (`npm run workbench`; loopback, origem e chave verificadas): uma
+sessão por container, com o perfil do Sandbox sem permissão a mais, GDB por GDB/MI e inspeção pela API Python
+(`docker/debugger/`). O navegador só envia as operações enumeradas em `src/debug/contract.ts`; só o serviço monta comandos
+do GDB. Os painéis mostram apenas o que o GDB leu: sem valor confiável, mostra-se o estado (ainda não declarada, otimizada,
+ilegível…), nunca um número. O estado do debugger é efêmero (`debugStore`), não entra no IndexedDB e não altera progresso.
+Mudar um arquivo de `docker/debugger/` exige `node cli/cerne.mjs debug build`. Uma demonstração nova precisa de saída
+esperada e das afirmações do roteiro conferidas em `cli/debugger.verify.test.ts`.
+
 Regras de dependência: `content` não importa `features`/`pages`/`storage`; `learning` é puro (sem React, sem
-IndexedDB); componentes leem o estado só pelo `useStore`.
+IndexedDB); componentes leem o estado persistido só pelo `useStore`.
 
 Marcação em linha (`Inline`): `` `código` ``, `**forte**`, `*ênfase*`, `[rótulo](https://…)`, `[[termo-id]]`,
 `[[termo-id|rótulo]]`. Strings de código usam a template tag `code` de `content/helpers.ts`.
@@ -161,6 +171,8 @@ npm run typecheck     # tsc --noEmit, sem erros
 npm test              # vitest: integridade do conteúdo, labs, motor de aprendizagem, persistência
 npm run verify:cpp    # compila DE VERDADE todas as soluções de C++ (rede; Compiler Explorer)
 npm run verify:runtime # executa o Cerne Runtime com os compiladores desta máquina (ao mexer em cli/ ou src/runtime)
+npm run verify:sandbox  # isolamento real em Docker (ao mexer em cli/sandbox ou docker/sandbox)
+npm run verify:debugger # GDB e Docker reais (ao mexer em src/debug, cli/debugger, docker/debugger ou nas demonstrações)
 npm run build         # typecheck + build de produção
 ```
 

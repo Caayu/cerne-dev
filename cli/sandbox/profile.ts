@@ -24,16 +24,20 @@ export const LABEL = {
 } as const;
 export const OWNER_VALUE = 'sandbox';
 export const NAME_PREFIX = 'cerne-sbx-';
+/** Perfil dos containers de debugging: as mesmas proteções do Sandbox, com limites próprios e nenhuma permissão a mais. */
+export const DEBUG_PROFILE_NAME = 'cerne-debugger/1';
 export const IMAGE_REPOSITORY = 'cerne-sandbox';
 
 const MiB = 1024 * 1024;
 
-export type Role = 'build' | 'case';
+/** `debug`: uma sessão do Debugger Workbench (compilador, GDB e programa no mesmo container). */
+export type Role = 'build' | 'case' | 'debug';
 
 /** Limites por papel. O build precisa de mais memória (cc1plus) e processos (driver, cc1plus, as, ld). */
 export const LIMITS = {
   build: { cpus: 2, memoryBytes: 1536 * MiB, pids: 512, work: 192 * MiB, tmp: 64 * MiB },
   case: { cpus: 1, memoryBytes: 512 * MiB, pids: 128, work: 64 * MiB, tmp: 16 * MiB },
+  debug: { cpus: 2, memoryBytes: 1536 * MiB, pids: 256, work: 192 * MiB, tmp: 64 * MiB },
 } as const;
 
 /** Tmpfs de entrada e saída: cabe stdin e os dois streams do programa com folga para a leitura do supervisor (2 ms). */

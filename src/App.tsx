@@ -12,6 +12,9 @@ const KnowledgeMap = lazy(() => import('@/pages/KnowledgeMapPage'));
 const Glossary = lazy(() => import('@/pages/GlossaryPage'));
 const Labs = lazy(() => import('@/pages/LabsPage'));
 const Lab = lazy(() => import('@/pages/LabPage'));
+const Debugger = lazy(() => import('@/pages/DebuggerPage'));
+const DebuggerDemo = lazy(() => import('@/pages/DebuggerDemoPage'));
+const DebuggerExercise = lazy(() => import('@/pages/DebuggerExercisePage'));
 const Projects = lazy(() => import('@/pages/ProjectsPage'));
 const Career = lazy(() => import('@/pages/CareerPage'));
 const Notebook = lazy(() => import('@/pages/NotebookPage'));
@@ -70,6 +73,9 @@ export function App() {
             ['/glossario', <Glossary />],
             ['/laboratorios', <Labs />],
             ['/laboratorios/:labId', <Lab />],
+            ['/debugger', <Debugger />],
+            ['/debugger/:demoId', <DebuggerDemo />],
+            ['/debugger/exercicio/:lessonId/:exerciseId', <DebuggerExercise />],
             ['/projeto', <Projects />],
             ['/carreira', <Career />],
             ['/caderno', <Notebook />],

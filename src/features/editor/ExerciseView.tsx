@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Check, Columns2, ExternalLink, Eye, Lightbulb, Play, TerminalSquare, TriangleAlert, Undo2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Bug, Check, Columns2, ExternalLink, Eye, Lightbulb, Play, TerminalSquare, TriangleAlert, Undo2 } from 'lucide-react';
 import type { CodeExercise, ExerciseKind } from '@/content/schema';
 import { baseline } from '@/content/baseline';
 import { globalId } from '@/content/helpers';
@@ -148,6 +149,15 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
           <Button variant="ghost" size="sm" onClick={() => setLocalOpen((o) => !o)} aria-expanded={localOpen} aria-controls={localId} title="Exporta o exercício para o Cerne Runtime e importa o relatório da execução na sua máquina">
             <TerminalSquare size={13} aria-hidden /> Executar localmente
           </Button>
+        ) : null}
+        {compilable ? (
+          <Link
+            to={`/debugger/exercicio/${lessonId}/${exercise.id}`}
+            className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-[0.8rem] whitespace-nowrap text-muted transition-colors hover:bg-hover hover:text-fg"
+            title="Abre este código no Debugger Workbench. Nada é compilado até você pedir, e depurar não registra progresso"
+          >
+            <Bug size={13} aria-hidden /> Depurar
+          </Link>
         ) : null}
         <Button variant="ghost" size="sm" onClick={() => setHints((h) => Math.min(exercise.hints.length, h + 1))} disabled={hints >= exercise.hints.length}>
           <Lightbulb size={13} aria-hidden /> {hints === 0 ? 'Dica' : hints < exercise.hints.length ? `Próxima dica (${hints}/${exercise.hints.length})` : `Dicas (${hints}/${exercise.hints.length})`}

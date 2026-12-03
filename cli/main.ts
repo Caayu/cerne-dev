@@ -7,6 +7,7 @@ import { InvalidDocument } from '../src/runtime/validate.ts';
 import { createLocalExecutor } from './localExecutor.ts';
 import { openOutput, OutputError } from './output.ts';
 import { loadProject } from './project.ts';
+import { debugBuild, debugDoctor, debugServe } from './debugger/command.ts';
 import { diagnose, listOwned, prepareEnvironment, removeOwned, selectOrphans } from './sandbox/environment.ts';
 import { Docker, findDocker, inspectEngine } from './sandbox/docker.ts';
 import { buildImage, locateImage } from './sandbox/image.ts';
@@ -26,6 +27,10 @@ const USAGE = `Cerne Runtime — compila e executa C++ de verdade, na sua máqui
   node cli/cerne.mjs sandbox build             constrói a imagem (baixa a base e os pacotes: só por este comando)
   node cli/cerne.mjs sandbox list              lista os containers criados pelo Runtime
   node cli/cerne.mjs sandbox clean [--all]     remove os containers órfãos do Runtime (e só eles)
+
+  node cli/cerne.mjs debug serve [--port <n>] [--origin <url>]     serviço local do Debugger Workbench (loopback)
+  node cli/cerne.mjs debug build               constrói a imagem de debugging sobre a do Sandbox (baixa o GDB)
+  node cli/cerne.mjs debug doctor              verifica a imagem e o perfil de debugging em um container real
 
 Opções de run:
   --sandbox               compila e executa em um container Docker local, sem rede e sem privilégios
@@ -133,7 +138,7 @@ async function sandboxExecutor(family: string | undefined, output: Awaited<Retur
   return createSandboxExecutor({ env, family: (family ?? 'gcc') as SandboxFamily, onArtifact: output.writeArtifact, onNotice: (message) => io.err(printable(`AVISO: ${message}`)) });
 }
 
-async function run(manifestPath: string, options: Record<string, string | boolean | undefined>, io: Io, signal: AbortSignal): Promise<number> {
+async function run(manifestPath: string, options: Record<string, unknown>, io: Io, signal: AbortSignal): Promise<number> {
   const { subject, request } = await loadProject(manifestPath);
   request.build = { ...request.build, sanitizers: sanitizersFrom(options.sanitize as string | undefined, request.build.sanitizers), assembly: request.build.assembly || options.assembly === true };
 
@@ -184,7 +189,7 @@ async function doctor(io: Io): Promise<number> {
   return toolchains.length || docker ? EXIT.ok : EXIT.unsupported;
 }
 
-async function sandboxCommand(action: string | undefined, options: Record<string, string | boolean | undefined>, io: Io, signal: AbortSignal): Promise<number> {
+async function sandboxCommand(action: string | undefined, options: Record<string, unknown>, io: Io, signal: AbortSignal): Promise<number> {
   if (action === 'doctor') return (await diagnose((line) => io.out(printable(line)), signal)) ? EXIT.ok : EXIT.unsupported;
   const path = findDocker();
   if (!path) throw new UnsupportedError('O comando `docker` não está no PATH. Instale o Docker Desktop ou o Docker Engine; a Cerne não instala nada por conta própria.');
@@ -217,6 +222,23 @@ async function sandboxCommand(action: string | undefined, options: Record<string
   throw new UsageError('Comando de sandbox não reconhecido (doctor, build, list, clean).');
 }
 
+async function debugCommand(action: string, options: Record<string, unknown>, io: Io, signal: AbortSignal): Promise<number> {
+  const path = findDocker();
+  if (!path) throw new UnsupportedError('O comando `docker` não está no PATH. Instale o Docker Desktop ou o Docker Engine; a Cerne não instala nada por conta própria.');
+  const docker = new Docker(path);
+  if (action === 'build') await debugBuild(docker, options['proxy-from-env'] === true, io, signal);
+  else if (action === 'doctor') await debugDoctor(io, signal);
+  else if (action === 'serve') {
+    const port = options.port === undefined ? undefined : Number(options.port);
+    if (port !== undefined && !(Number.isInteger(port) && port >= 1024 && port <= 65_535)) throw new UsageError('--port deve ser um inteiro de 1024 a 65535.');
+    const origins = (options.origin as string[] | undefined) ?? [];
+    const bad = origins.find((o) => !/^http:\/\/(?:localhost|127\.0\.0\.1):\d{2,5}$/.test(o));
+    if (bad !== undefined) throw new UsageError(`--origin precisa ser um endereço local, como http://localhost:5173 (recebido: ${bad}).`);
+    await debugServe(docker, { port, origins }, io, signal);
+  } else throw new UsageError('Comando de debug não reconhecido (serve, build, doctor).');
+  return EXIT.ok;
+}
+
 export async function main(argv: string[], io: Io, signal: AbortSignal): Promise<number> {
   try {
     const { values, positionals } = parseArgs({
@@ -233,6 +255,8 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
         sanitize: { type: 'string' },
         assembly: { type: 'boolean' },
         out: { type: 'string' },
+        port: { type: 'string' },
+        origin: { type: 'string', multiple: true },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -243,6 +267,7 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
     }
     if (command === 'doctor' && target === undefined) return await doctor(io);
     if (command === 'sandbox' && target !== undefined && !rest.length) return await sandboxCommand(target, values, io, signal);
+    if (command === 'debug' && target !== undefined && !rest.length) return await debugCommand(target, values, io, signal);
     if ((command === 'validate' || command === 'run') && target !== undefined && !rest.length) {
       if (command === 'run') return await run(target, values, io, signal);
       const { subject, request } = await loadProject(target);

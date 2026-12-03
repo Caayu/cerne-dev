@@ -1,3 +1,4 @@
+import type { ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { InfrastructureError, IsolationError, type ObservedIsolation } from '../../src/runtime/contract.ts';
 import { dockerFailed, dockerMessage, type Docker, type DockerResult, type EngineInfo } from './docker.ts';
@@ -168,6 +169,11 @@ export class Container {
     if (r.timedOut || r.cancelled || r.overflow) await this.remove();
     const failure = !r.timedOut && !r.cancelled && !r.overflow && dockerFailed(r) ? dockerMessage(r) : undefined;
     return { ...r, ...(failure ? { failure } : {}) };
+  }
+
+  /** Processo interativo (argv, nunca shell) dentro do container; encerra com ele. */
+  open(argv: string[], cwd: string): ChildProcess {
+    return this.env.docker.open(['exec', '-i', '--workdir', cwd, this.name, ...argv]);
   }
 
   /** Falha de infraestrutura quando o resultado indica que o Docker (e não o programa) falhou. */

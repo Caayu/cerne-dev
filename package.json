@@ -14,6 +14,8 @@
     "verify:cpp": "node scripts/verify-cpp.mjs",
     "verify:runtime": "node scripts/verify-runtime.mjs",
     "verify:sandbox": "node scripts/verify-sandbox.mjs",
+    "verify:debugger": "node scripts/verify-debugger.mjs",
+    "workbench": "node scripts/workbench.mjs",
     "runtime": "node cli/cerne.mjs"
   },
   "dependencies": {
