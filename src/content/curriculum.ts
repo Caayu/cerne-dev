@@ -71,7 +71,16 @@ export const areas: Area[] = [
     requires: [],
     specializations: ['gameplay', 'systems', 'engine'],
     lessons: [
-      l('cpp-build-pipeline', 1, 'FCUD', 'Do código-fonte ao executável', 'Explicar pré-processamento, compilação e linking e diagnosticar erros de cada etapa.', [], 'Simulador de compilação e linking'),
+      l('cerne-intro-first-program', 1, 'FCU', 'Seu primeiro programa C++: leia antes de compilar', 'Ler main, inicializar e atualizar inteiros e prever a saída.', [], 'Primeiro rastreamento de uma variável'),
+      l('cerne-intro-types', 1, 'FCU', 'Tipos, valores e operações: o que cada símbolo quer dizer', 'Escolher tipos básicos e prever expressões sem adivinhar.', ['cerne-intro-first-program'], 'Bancada de rastreamento — Tipos, valores e operações: o que cada símbolo quer dizer'),
+      l('cerne-intro-conditions', 1, 'FCU', 'Condições e comparações: decidir sem ambiguidades', 'Ler if, else, comparação e operações lógicas.', ['cerne-intro-types'], 'Bancada de rastreamento — Condições e comparações: decidir sem ambiguidades'),
+      l('cerne-intro-loops', 1, 'FCU', 'Laços, contadores e limites', 'Rastrear for e while, evitando erros de fronteira.', ['cerne-intro-conditions'], 'Bancada de rastreamento — Laços, contadores e limites'),
+      l('cerne-intro-functions', 1, 'FCU', 'Funções, parâmetros e resultados', 'Definir, chamar e ler funções pequenas em C++.', ['cerne-intro-loops'], 'Bancada de rastreamento — Funções, parâmetros e resultados'),
+      l('cerne-intro-scope', 1, 'FCU', 'Escopo, nomes e biblioteca padrão', 'Reconhecer onde um nome existe, como qualificá-lo e como evitar conflitos.', ['cerne-intro-functions'], 'Bancada de rastreamento — Escopo, nomes e biblioteca padrão'),
+      l('cerne-intro-objects', 1, 'FCU', 'Structs, classes e objetos: leitura inicial', 'Ler membros, acesso, instâncias e métodos antes do aprofundamento em classes.', ['cerne-intro-scope'], 'Bancada de rastreamento — Structs, classes e objetos: leitura inicial'),
+      l('cerne-intro-addresses', 1, 'FCU', 'Endereços, ponteiros e referências: leitura inicial', 'Entender &, *, -> e nullptr em exemplos seguros, sem alocação dinâmica.', ['cerne-intro-objects'], 'Bancada de rastreamento — Endereços, ponteiros e referências: leitura inicial'),
+      l('cerne-intro-files', 1, 'FCU', 'Arquivos .cpp e .h: prepare-se para o build', 'Organizar uma função entre declaração, definição e uso sem entrar em detalhes do linker.', ['cerne-intro-addresses'], 'Bancada de rastreamento — Arquivos .cpp e .h: prepare-se para o build'),
+      l('cpp-build-pipeline', 1, 'FCUD', 'Do código-fonte ao executável', 'Explicar pré-processamento, compilação e linking e diagnosticar erros de cada etapa.', ['cerne-intro-files'], 'Simulador de compilação e linking'),
       l('cpp-types-memory', 1, 'FC$U', 'Tipos, valores e representação na memória', 'Prever bytes, limites e layout de qualquer tipo fundamental ou struct.', ['cpp-build-pipeline'], 'Inspetor de bits · Layout de structs'),
       l('cpp-stack-heap-lifetime', 1, 'FC$DU', 'Stack, heap e lifetime', 'Determinar onde vive e quando morre cada objeto de um programa.', ['cpp-types-memory'], 'Máquina de memória passo a passo'),
       l('cpp-pointers-references', 1, 'FCUD', 'Ponteiros e referências', 'Usar endereços, indireção e const com segurança e escolher a forma de passar parâmetros.', ['cpp-stack-heap-lifetime'], 'Bancada de ponteiros e referências'),
@@ -539,6 +548,15 @@ export const stubById = new Map(allStubs.map((s) => [s.id, s]));
  * desde o início.
  */
 export const recommendedPath: string[] = [
+  'cerne-intro-first-program',
+  'cerne-intro-types',
+  'cerne-intro-conditions',
+  'cerne-intro-loops',
+  'cerne-intro-functions',
+  'cerne-intro-scope',
+  'cerne-intro-objects',
+  'cerne-intro-addresses',
+  'cerne-intro-files',
   'cpp-build-pipeline',
   'ue-project-anatomy',
   'cpp-types-memory',
@@ -547,6 +565,17 @@ export const recommendedPath: string[] = [
   'cpp-classes-objects',
   'ue-actors-components',
   'ue-blueprint-cpp-bridge',
+  'cpp-functions-overloading',
+  'cpp-const-correctness',
+  'cpp-raii-ownership',
+  'cpp-copy-move',
+  'cpp-smart-pointers',
+  'perf-frame-anatomy',
+  'cpp-polymorphism-deep',
+  'cpp-stl-containers',
+  'cpp-undefined-behavior',
+  'cpp-debugging-native',
+  'perf-methodology',
 ];
 
 export const tierLabel: Record<Tier, string> = {

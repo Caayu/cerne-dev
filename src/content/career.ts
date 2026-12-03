@@ -336,9 +336,10 @@ export const observations: Observation[] = [
 /* Banco de entrevista                                                 */
 /* ------------------------------------------------------------------ */
 
-export type InterviewCategory = 'build' | 'memory' | 'lifetime' | 'oop' | 'ue-project' | 'ue-framework';
+export type InterviewCategory = 'build' | 'memory' | 'lifetime' | 'oop' | 'ue-project' | 'ue-framework' | 'performance';
 
 export const interviewCategoryLabel: Record<InterviewCategory, string> = {
+  performance: 'Performance e profiling',
   build: 'Compilação e linking',
   memory: 'Tipos e memória',
   lifetime: 'Lifetime, ponteiros e referências',
@@ -363,6 +364,426 @@ export interface InterviewQuestion {
 }
 
 export const interviewQuestions: InterviewQuestion[] = [
+  {
+    "id": "cerne-interview-cerne-intro-first-program",
+    "category": "build",
+    "question": "What happens when a simple C++ program starts?",
+    "concepts": [
+      "intro-program-structure",
+      "intro-integer-variable",
+      "intro-output-flow"
+    ],
+    "lessonId": "cerne-intro-first-program",
+    "outline": [
+      "Identificar main como ponto de entrada.",
+      "Acompanhar instruções em sequência.",
+      "Distinguir saída de retorno."
+    ],
+    "modelAnswer": "Em um programa C++ convencional, a execução do código do usuário começa em main após a inicialização necessária do ambiente. As instruções de um bloco simples são executadas em sequência. Escrever com std::cout produz saída; retornar zero de main indica sucesso ao ambiente. Não confunda o texto exibido com o código de saída.",
+    "sayIt": "The main function is the entry point of a hosted C++ program.",
+    "followUps": [
+      "What does returning zero from main indicate?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cerne-intro-types",
+    "category": "memory",
+    "question": "Why does integer division behave differently from floating-point division?",
+    "concepts": [
+      "cerne-intro-types-c1",
+      "cerne-intro-types-c2",
+      "cerne-intro-types-c3"
+    ],
+    "lessonId": "cerne-intro-types",
+    "outline": [
+      "Identificar os tipos dos operandos.",
+      "Explicar truncamento em direção a zero.",
+      "Converter antes da operação."
+    ],
+    "modelAnswer": "Quando ambos os operandos são inteiros, a divisão inteira descarta a parte fracionária em direção a zero. Converter o resultado depois não recupera a fração perdida. Se a intenção for calcular uma proporção, use um operando de ponto flutuante antes da divisão e verifique que o divisor não é zero.",
+    "sayIt": "Convert an operand before dividing if you need a fractional result.",
+    "followUps": [
+      "What is the difference between 5 / 2 and 5.0 / 2?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cerne-intro-conditions",
+    "category": "build",
+    "question": "How would you express that an ability can only be used while alive and with enough stamina?",
+    "concepts": [
+      "cerne-intro-conditions-c1",
+      "cerne-intro-conditions-c2",
+      "cerne-intro-conditions-c3"
+    ],
+    "lessonId": "cerne-intro-conditions",
+    "outline": [
+      "Formular duas condições booleanas.",
+      "Combiná-las com &&.",
+      "Testar casos de fronteira."
+    ],
+    "modelAnswer": "Primeiro defino o que significa estar vivo e ter stamina suficiente: vida maior que zero e stamina maior ou igual ao custo. Combino os dois testes com &&, que exige ambos verdadeiros e avalia o segundo apenas quando necessário. Testo vida zero, stamina igual ao custo e stamina abaixo do custo.",
+    "sayIt": "Both conditions must be true before the ability can be used.",
+    "followUps": [
+      "Why should stamina equal to the cost be a valid boundary case?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cerne-intro-loops",
+    "category": "build",
+    "question": "How do you avoid an off-by-one error in a loop?",
+    "concepts": [
+      "cerne-intro-loops-c1",
+      "cerne-intro-loops-c2",
+      "cerne-intro-loops-c3"
+    ],
+    "lessonId": "cerne-intro-loops",
+    "outline": [
+      "Definir início e fim.",
+      "Usar limite exclusivo quando apropriado.",
+      "Testar zero e um elemento."
+    ],
+    "modelAnswer": "Antes de escrever o laço, estabeleço a faixa de índices válidos e a condição de término. Para N elementos indexados a partir de zero, normalmente percorro de zero até N exclusivo. Testo N igual a zero e um, além do último índice válido. Usar menor ou igual a N nesse caso produziria uma iteração extra.",
+    "sayIt": "For zero-based indexing, the last valid index is N minus one.",
+    "followUps": [
+      "What happens when the loop condition is i <= N?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cerne-intro-functions",
+    "category": "build",
+    "question": "What is the difference between a parameter and an argument?",
+    "concepts": [
+      "cerne-intro-functions-c1",
+      "cerne-intro-functions-c2",
+      "cerne-intro-functions-c3"
+    ],
+    "lessonId": "cerne-intro-functions",
+    "outline": [
+      "Parâmetro na declaração.",
+      "Argumento na chamada.",
+      "Resultado retornado."
+    ],
+    "modelAnswer": "O parâmetro é o nome e tipo usado pela função para receber dados; o argumento é a expressão fornecida em uma chamada específica. Uma função pode calcular um resultado e devolvê-lo com return. No exemplo de parâmetros simples por valor, mudar o parâmetro local não muda a variável inteira do chamador.",
+    "sayIt": "A parameter is declared by the function; an argument is supplied by the caller.",
+    "followUps": [
+      "Does changing an int parameter by value change the caller’s variable?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cerne-intro-scope",
+    "category": "build",
+    "question": "How do scope and namespaces help prevent name collisions?",
+    "concepts": [
+      "cerne-intro-scope-c1",
+      "cerne-intro-scope-c2",
+      "cerne-intro-scope-c3"
+    ],
+    "lessonId": "cerne-intro-scope",
+    "outline": [
+      "Escopo delimita visibilidade.",
+      "Namespace organiza nomes.",
+      "Qualificar nomes com ::."
+    ],
+    "modelAnswer": "Um nome local pode ser usado no escopo em que foi declarado, sujeito às regras de busca de nomes. Namespaces permitem organizar nomes relacionados e distinguir identificadores iguais em grupos diferentes. A expressão std::cout seleciona cout no namespace std. Escopo de nome não é sinônimo de duração de armazenamento.",
+    "sayIt": "Namespaces organize names, while scope controls where a name is visible.",
+    "followUps": [
+      "What does std:: mean in std::cout?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cerne-intro-objects",
+    "category": "oop",
+    "question": "What is the difference between a class and an object?",
+    "concepts": [
+      "cerne-intro-objects-c1",
+      "cerne-intro-objects-c2",
+      "cerne-intro-objects-c3"
+    ],
+    "lessonId": "cerne-intro-objects",
+    "outline": [
+      "Classe define tipo.",
+      "Objeto é uma instância.",
+      "Membros representam estado e comportamento."
+    ],
+    "modelAnswer": "Uma classe define um tipo, incluindo membros de dados e funções-membro. Um objeto desse tipo é uma instância concreta, com seu próprio estado para membros não estáticos. Por exemplo, dois personagens podem compartilhar o tipo Player e possuir valores de vida independentes. Uma função-membro pode operar sobre o estado da instância.",
+    "sayIt": "A class defines a type, and an object is an instance of that type.",
+    "followUps": [
+      "Can two instances have different health values?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cerne-intro-addresses",
+    "category": "lifetime",
+    "question": "How do pointers and references differ in a basic C++ example?",
+    "concepts": [
+      "cerne-intro-addresses-c1",
+      "cerne-intro-addresses-c2",
+      "cerne-intro-addresses-c3"
+    ],
+    "lessonId": "cerne-intro-addresses",
+    "outline": [
+      "Ponteiro armazena endereço.",
+      "Referência funciona como alias.",
+      "Não acessar alvo inválido."
+    ],
+    "modelAnswer": "Um ponteiro pode representar o endereço de um objeto e pode ser nulo ou reatribuído. Uma referência inicializada funciona como outro nome para o objeto referenciado e não pode ser redirecionada por atribuição. Ambos exigem que o alvo esteja válido durante o acesso; nenhum deles prolonga automaticamente a vida do objeto.",
+    "sayIt": "A pointer can be reassigned, but a reference cannot be reseated.",
+    "followUps": [
+      "Why is dereferencing a null pointer invalid?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cerne-intro-files",
+    "category": "build",
+    "question": "Why separate a function declaration from its definition?",
+    "concepts": [
+      "cerne-intro-files-c1",
+      "cerne-intro-files-c2",
+      "cerne-intro-files-c3"
+    ],
+    "lessonId": "cerne-intro-files",
+    "outline": [
+      "Declaração informa assinatura.",
+      "Definição contém implementação.",
+      "Header permite uso em outros arquivos."
+    ],
+    "modelAnswer": "A declaração apresenta o nome e os tipos necessários para verificar chamadas. A definição fornece o corpo da função. Em um projeto simples, colocamos a declaração de uma função livre no header e a definição em um arquivo .cpp, que também inclui esse header. O build deve incluir a implementação para que o linker possa resolver a chamada.",
+    "sayIt": "The header declares the function and the source file provides its definition.",
+    "followUps": [
+      "What happens if the implementation is missing from the build?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cpp-functions-overloading",
+    "category": "build",
+    "question": "Does the inline keyword guarantee that a call is expanded?",
+    "concepts": [
+      "cpp-functions-overloading-c1",
+      "cpp-functions-overloading-c2",
+      "cpp-functions-overloading-c3"
+    ],
+    "lessonId": "cpp-functions-overloading",
+    "outline": [
+      "Separar semântica de otimização.",
+      "Múltiplas definições sob ODR.",
+      "constexpr não força avaliação em todos os usos."
+    ],
+    "modelAnswer": "Não. inline tem regras semânticas relacionadas à possibilidade de múltiplas definições sob condições da ODR; a expansão de chamadas é uma decisão do compilador. constexpr permite avaliação em contextos constantes quando os requisitos são satisfeitos, mas não obriga todas as chamadas a ocorrerem em tempo de compilação.",
+    "sayIt": "The inline specifier does not guarantee call-site inlining.",
+    "followUps": [
+      "Can a constexpr function also execute at runtime?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cpp-const-correctness",
+    "category": "oop",
+    "question": "Why should an accessor that does not modify an object be const?",
+    "concepts": [
+      "cpp-const-correctness-c1",
+      "cpp-const-correctness-c2",
+      "cpp-const-correctness-c3"
+    ],
+    "lessonId": "cpp-const-correctness",
+    "outline": [
+      "Explicitar contrato.",
+      "Permitir chamadas em objetos const.",
+      "Não prometer imutabilidade absoluta."
+    ],
+    "modelAnswer": "Declarar um método como const permite chamá-lo por meio de um objeto const e impede modificações diretas de membros comuns por meio de this. Isso expressa a intenção de observar em vez de alterar. Não significa ausência de efeitos externos: membros mutable, objetos apontados e outras dependências podem mudar.",
+    "sayIt": "A const member function expresses a non-mutating interface to the object.",
+    "followUps": [
+      "Does const guarantee thread safety?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cpp-raii-ownership",
+    "category": "lifetime",
+    "question": "How does RAII help manage a resource when a function returns early?",
+    "concepts": [
+      "cpp-raii-ownership-c1",
+      "cpp-raii-ownership-c2",
+      "cpp-raii-ownership-c3"
+    ],
+    "lessonId": "cpp-raii-ownership",
+    "outline": [
+      "Posse vinculada ao lifetime.",
+      "Destrutor libera recurso.",
+      "Saída antecipada de escopo."
+    ],
+    "modelAnswer": "RAII associa a posse de um recurso à vida de um objeto. A construção estabelece o recurso ou um estado válido; a destruição libera o que é possuído. Em uma saída normal de escopo, inclusive por return antecipado, os objetos automáticos construídos são destruídos, reduzindo a necessidade de repetir limpeza em todos os caminhos.",
+    "sayIt": "RAII ties resource ownership to the lifetime of an object.",
+    "followUps": [
+      "What happens to a local RAII owner on an early return?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cpp-copy-move",
+    "category": "lifetime",
+    "question": "What is the difference between copying and moving an object?",
+    "concepts": [
+      "cpp-copy-move-c1",
+      "cpp-copy-move-c2",
+      "cpp-copy-move-c3"
+    ],
+    "lessonId": "cpp-copy-move",
+    "outline": [
+      "Cópia preserva origem segundo contrato.",
+      "Move pode transferir recursos.",
+      "Origem movida permanece válida conforme contrato."
+    ],
+    "modelAnswer": "Uma cópia cria ou atribui outro valor segundo a semântica do tipo. Um movimento permite que a implementação reaproveite recursos da origem, mas não garante ausência de cópia ou custo zero. Para tipos padrão, um objeto movido geralmente fica válido em estado não especificado, salvo contrato mais forte; não suponha que esteja vazio.",
+    "sayIt": "Moving can transfer resources, but the moved-from object must still be handled correctly.",
+    "followUps": [
+      "Does std::move itself transfer memory?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cpp-smart-pointers",
+    "category": "lifetime",
+    "question": "When would you use unique_ptr, shared_ptr, or weak_ptr?",
+    "concepts": [
+      "cpp-smart-pointers-c1",
+      "cpp-smart-pointers-c2",
+      "cpp-smart-pointers-c3"
+    ],
+    "lessonId": "cpp-smart-pointers",
+    "outline": [
+      "Posse exclusiva por unique_ptr.",
+      "Posse compartilhada por shared_ptr.",
+      "Observação sem posse por weak_ptr."
+    ],
+    "modelAnswer": "Uso unique_ptr quando há um único dono e a posse pode ser transferida. shared_ptr é apropriado quando a vida depende de vários donos; sua contagem de referências tem custo e ciclos de posse podem impedir destruição. weak_ptr observa um objeto gerenciado por shared_ptr sem prolongar a vida e permite tentar obter posse temporária com lock.",
+    "sayIt": "Choose the smart pointer that matches the ownership model.",
+    "followUps": [
+      "How can a weak pointer help avoid a shared ownership cycle?"
+    ]
+  },
+  {
+    "id": "cerne-interview-perf-frame-anatomy",
+    "category": "performance",
+    "question": "Why can a game miss its frame-rate target even if the Game Thread is fast?",
+    "concepts": [
+      "perf-frame-anatomy-c1",
+      "perf-frame-anatomy-c2",
+      "perf-frame-anatomy-c3"
+    ],
+    "lessonId": "perf-frame-anatomy",
+    "outline": [
+      "Orçamento 1000/FPS.",
+      "Identificar gargalo da GPU ou render thread.",
+      "Distinguir sobreposição e latência."
+    ],
+    "modelAnswer": "A 60 FPS o intervalo alvo é aproximadamente 16,67 ms. Se a GPU precisa de 22 ms por frame e é o gargalo sustentado, acelerar uma Game Thread de 5 ms não resolve o limite. CPU e GPU podem trabalhar em frames diferentes; a soma de todos os estágios não representa automaticamente o intervalo entre apresentações. Uso profiling para identificar dependências e esperas.",
+    "sayIt": "The slowest sustained stage can limit throughput even when gameplay code is fast.",
+    "followUps": [
+      "How would you distinguish a CPU bottleneck from a GPU bottleneck?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cpp-polymorphism-deep",
+    "category": "oop",
+    "question": "What is object slicing in C++?",
+    "concepts": [
+      "cpp-polymorphism-deep-c1",
+      "cpp-polymorphism-deep-c2",
+      "cpp-polymorphism-deep-c3"
+    ],
+    "lessonId": "cpp-polymorphism-deep",
+    "outline": [
+      "Cópia de derivado para base por valor.",
+      "Parte derivada não é preservada.",
+      "Usar referência ou ponteiro quando adequado."
+    ],
+    "modelAnswer": "Object slicing ocorre quando um objeto derivado é copiado para um objeto base por valor: apenas a parte correspondente à base é representada no novo objeto. Chamadas virtuais nesse novo objeto não recuperam o tipo derivado original. Uma referência ou ponteiro à base pode preservar a identidade dinâmica do objeto original, se sua vida estiver garantida.",
+    "sayIt": "Passing a derived object as a base value can slice away its derived state.",
+    "followUps": [
+      "How can a base reference preserve dynamic dispatch?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cpp-stl-containers",
+    "category": "memory",
+    "question": "Why might a vector be preferable to a linked structure for sequential iteration?",
+    "concepts": [
+      "cpp-stl-containers-c1",
+      "cpp-stl-containers-c2",
+      "cpp-stl-containers-c3"
+    ],
+    "lessonId": "cpp-stl-containers",
+    "outline": [
+      "Armazenamento contíguo.",
+      "Localidade de cache.",
+      "Considerar realocação e invalidação."
+    ],
+    "modelAnswer": "Um vector de elementos comuns armazena seus objetos de maneira contígua, favorecendo leituras sequenciais e localidade de cache. Isso pode ser mais eficiente que seguir ponteiros espalhados, mesmo quando ambos os percursos têm complexidade linear. Porém crescimento pode realocar elementos e invalidar referências; a escolha depende da operação dominante e deve ser medida.",
+    "sayIt": "Contiguous storage often improves cache locality during sequential traversal.",
+    "followUps": [
+      "When can vector growth invalidate references?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cpp-undefined-behavior",
+    "category": "lifetime",
+    "question": "Why is undefined behavior not the same as an ordinary runtime error?",
+    "concepts": [
+      "cpp-undefined-behavior-c1",
+      "cpp-undefined-behavior-c2",
+      "cpp-undefined-behavior-c3"
+    ],
+    "lessonId": "cpp-undefined-behavior",
+    "outline": [
+      "Não há comportamento imposto pelo padrão.",
+      "Pode parecer funcionar.",
+      "Investigar com testes e sanitizers."
+    ],
+    "modelAnswer": "Com comportamento indefinido, o padrão C++ não impõe requisitos sobre o comportamento daquela execução. Um acesso fora dos limites pode parecer funcionar, travar ou gerar resultados inesperados, inclusive após otimizações. Não trato ausência de falha visível como prova de segurança; procuro a violação de contrato e utilizo ferramentas como sanitizers, sabendo que cobertura não é completa.",
+    "sayIt": "Undefined behavior is not guaranteed to produce a runtime error.",
+    "followUps": [
+      "Why can the same undefined behavior look different in Debug and Release?"
+    ]
+  },
+  {
+    "id": "cerne-interview-cpp-debugging-native",
+    "category": "build",
+    "question": "How do you investigate a reproducible native C++ bug with a debugger?",
+    "concepts": [
+      "cpp-debugging-native-c1",
+      "cpp-debugging-native-c2",
+      "cpp-debugging-native-c3"
+    ],
+    "lessonId": "cpp-debugging-native",
+    "outline": [
+      "Reproduzir com entrada conhecida.",
+      "Usar breakpoint e call stack.",
+      "Inspecionar estado e validar hipótese."
+    ],
+    "modelAnswer": "Primeiro reproduzo o defeito com passos e dados conhecidos e formulo uma hipótese verificável. Posiciono breakpoints perto da primeira divergência observável, inspeciono variáveis e a pilha de chamadas e avanço por instruções ou funções conforme necessário. Depois da correção, repito o cenário e adiciono um teste que previna a regressão, em vez de apenas confirmar que o erro desapareceu uma vez.",
+    "sayIt": "Use the debugger to test a hypothesis, not to step through code blindly.",
+    "followUps": [
+      "What is the difference between step into and step over?"
+    ]
+  },
+  {
+    "id": "cerne-interview-perf-methodology",
+    "category": "performance",
+    "question": "How would you prove that an optimization improved frame time?",
+    "concepts": [
+      "perf-methodology-c1",
+      "perf-methodology-c2",
+      "perf-methodology-c3"
+    ],
+    "lessonId": "perf-methodology",
+    "outline": [
+      "Fixar cenário e configuração.",
+      "Medir repetidamente antes e depois.",
+      "Comparar distribuição e qualidade."
+    ],
+    "modelAnswer": "Defino uma hipótese e uma métrica de frame time, registro hardware e build e mantenho câmera, conteúdo e configurações comparáveis. Após aquecimento, coleto várias amostras antes e depois da mudança. Comparo mediana e percentis altos, além de verificar se a qualidade e a funcionalidade foram preservadas. Reporto a variabilidade e não atribuo causalidade a uma única captura.",
+    "sayIt": "Measure comparable workloads and report the frame-time distribution.",
+    "followUps": [
+      "Why is average FPS alone not enough to evaluate stuttering?"
+    ]
+  },
   {
     id: 'build-walkthrough',
     category: 'build',

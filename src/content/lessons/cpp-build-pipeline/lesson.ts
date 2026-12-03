@@ -21,7 +21,7 @@ export const lesson: Lesson = {
   ],
   prerequisites: [
     { text: 'Experiência sólida com alguma linguagem de programação (a formação usa TypeScript como ponte).' },
-    { text: 'Nenhum conhecimento prévio de C++ ou de Unreal Engine.' },
+    { lessonId: 'cerne-intro-files', text: 'Concluir a introdução de C++: tipos, funções, classes em nível de leitura, endereços e arquivos. Nenhuma experiência prévia na Unreal é exigida.' },
   ],
   concepts: ['translation-unit', 'preprocessor', 'declaration-definition', 'object-files', 'linking'],
 
@@ -31,6 +31,12 @@ export const lesson: Lesson = {
       title: 'O erro que não aponta para nenhuma linha',
       kind: 'problem',
       blocks: [
+        {
+          type: 'callout',
+          tone: 'note',
+          title: 'Antes de ler o diagnóstico',
+          text: 'Você já estudou .cpp, .h, funções, parâmetros, classes, ::, void, float e endereços na introdução. Neste erro, AEnemy é um tipo ilustrativo, ApplyDamage é uma função-membro, LNK identifica diagnóstico de linking do MSVC e .obj é um artefato intermediário. __cdecl é uma convenção de chamada e o nome iniciado por ? é um símbolo decorado: por enquanto, reconheça que não são sintaxe que você precisa escrever. virtual e protected serão aprofundados em aulas de classes. O objetivo agora é entender a etapa em que o erro surge, não decorar o diagnóstico inteiro.',
+        },
         {
           type: 'p',
           text: 'Você está em um projeto Unreal. Acrescenta uma função `ApplyDamage` à classe `AEnemy`: escreve a assinatura no header, chama a função em outro arquivo e manda compilar. O editor de código não sublinha nada. O build falha com isto:',
@@ -159,7 +165,7 @@ export const lesson: Lesson = {
           type: 'callout',
           tone: 'insight',
           title: 'One Definition Rule (ODR)',
-          text: 'Toda função e toda variável usadas no programa precisam ter **exatamente uma** definição no conjunto de todos os object files. Zero definições: o linker não acha o símbolo. Duas: ele não sabe qual escolher. Os dois erros de linking mais comuns são as duas formas de violar essa regra.',
+          text: 'Funções e variáveis não-inline usadas de modo que exija definição e com ligação externa, no caso comum aqui estudado, precisam de uma definição no programa. Inline, templates e tipos têm regras específicas; algumas violações de ODR não exigem diagnóstico. Zero definições: o linker não acha o símbolo. Duas: ele não sabe qual escolher. Os dois erros de linking mais comuns são as duas formas de violar essa regra.',
         },
         {
           type: 'p',
@@ -258,7 +264,7 @@ export const lesson: Lesson = {
           type: 'callout',
           tone: 'insight',
           title: 'Consequência prática',
-          text: 'Para o linker, `takeDamage(float)` e `takeDamage(int)` são símbolos tão diferentes quanto `foo` e `bar`. Se a declaração no header diz `float` e a definição no `.cpp` diz `int`, você tem uma função declarada-e-não-definida e outra definida-e-não-declarada. Tudo compila. O linker reclama.',
+          text: 'Para o linker, `takeDamage(float)` e `takeDamage(int)` são símbolos tão diferentes quanto `foo` e `bar`. Para funções livres, uma declaração com `float` e uma definição com `int` podem criar overloads distintos: o linker pode não encontrar o símbolo usado. Para uma função-membro definida fora da classe com assinatura que não corresponde a nenhuma declaração, o compilador normalmente rejeita a definição antes do linking.',
         },
         {
           type: 'h',
@@ -290,8 +296,8 @@ export const lesson: Lesson = {
             };
           `,
           notes: [
-            { line: 7, text: 'Em C++ moderno, `inline` significa “múltiplas definições permitidas”. A decisão de expandir a função no ponto de chamada é do otimizador, com ou sem a palavra-chave.' },
-            { line: 14, text: 'Funções-membro definidas no corpo da classe e templates já são implicitamente `inline` — por isso podem ficar em headers sem violar a ODR.' },
+            { line: 7, text: 'Em C++ moderno, `inline` permite múltiplas definições da entidade sob condições da ODR. A decisão de expandir a função no ponto de chamada é do otimizador, com ou sem a palavra-chave.' },
+            { line: 14, text: 'Funções-membro definidas dentro da classe normalmente são implicitamente `inline` (há exceções relacionadas a módulos C++20). Templates têm regras próprias de múltiplas definições e visibilidade para instanciação; não são implicitamente `inline` apenas por serem templates.' },
           ],
         },
         {
@@ -1254,7 +1260,7 @@ export const lesson: Lesson = {
   summary: [
     '“Compilar” são três programas: o **pré-processador** (texto), o **compilador** (uma translation unit → um object file) e o **linker** (todos os object files → executável).',
     'O compilador só enxerga uma **translation unit** por vez. Tudo o que ele sabe sobre outros arquivos vem de **declarações** coladas por `#include`.',
-    '**Declaração** anuncia; **definição** cria. A One Definition Rule exige exatamente uma definição de cada função e variável no programa.',
+    '**Declaração** anuncia; **definição** fornece a definição da entidade. A ODR exige definição única no caso comum de funções e variáveis não-inline com ligação externa usadas de modo que exija definição; há exceções e condições.',
     'Um object file tem símbolos **definidos** e **indefinidos**; o linker casa uns com os outros por **nome decorado**, que inclui os tipos dos parâmetros.',
     'Erro com linha e prefixo `C` é do compilador; erro com `.obj`, símbolo e prefixo `LNK` é do linker. `unresolved external` = zero definições; `already defined` = mais de uma.',
     'Include guard evita repetição **dentro** de uma TU. `inline` permite repetição **entre** TUs.',

@@ -1,4 +1,24 @@
 import type { Lesson } from '../schema';
+import { lesson as cernePackLesson0 } from './cerne-intro-types/lesson';
+import { lesson as cernePackLesson1 } from './cerne-intro-conditions/lesson';
+import { lesson as cernePackLesson2 } from './cerne-intro-loops/lesson';
+import { lesson as cernePackLesson3 } from './cerne-intro-functions/lesson';
+import { lesson as cernePackLesson4 } from './cerne-intro-scope/lesson';
+import { lesson as cernePackLesson5 } from './cerne-intro-objects/lesson';
+import { lesson as cernePackLesson6 } from './cerne-intro-addresses/lesson';
+import { lesson as cernePackLesson7 } from './cerne-intro-files/lesson';
+import { lesson as cernePackLesson8 } from './cpp-functions-overloading/lesson';
+import { lesson as cernePackLesson9 } from './cpp-const-correctness/lesson';
+import { lesson as cernePackLesson10 } from './cpp-raii-ownership/lesson';
+import { lesson as cernePackLesson11 } from './cpp-copy-move/lesson';
+import { lesson as cernePackLesson12 } from './cpp-smart-pointers/lesson';
+import { lesson as cernePackLesson13 } from './perf-frame-anatomy/lesson';
+import { lesson as cernePackLesson14 } from './cpp-polymorphism-deep/lesson';
+import { lesson as cernePackLesson15 } from './cpp-stl-containers/lesson';
+import { lesson as cernePackLesson16 } from './cpp-undefined-behavior/lesson';
+import { lesson as cernePackLesson17 } from './cpp-debugging-native/lesson';
+import { lesson as cernePackLesson18 } from './perf-methodology/lesson';
+import { lesson as cerneIntroFirstProgram } from './cerne-intro-first-program/lesson';
 import { recommendedPath } from '../curriculum';
 import { lesson as cppBuildPipeline } from './cpp-build-pipeline/lesson';
 import { lesson as cppTypesMemory } from './cpp-types-memory/lesson';
@@ -17,6 +37,26 @@ import { lesson as ueBlueprintCppBridge } from './ue-blueprint-cpp-bridge/lesson
  * exportando `lesson`, importe-a acima e acrescente-a à lista.
  */
 const registered: Lesson[] = [
+  cernePackLesson0,
+  cernePackLesson1,
+  cernePackLesson2,
+  cernePackLesson3,
+  cernePackLesson4,
+  cernePackLesson5,
+  cernePackLesson6,
+  cernePackLesson7,
+  cernePackLesson8,
+  cernePackLesson9,
+  cernePackLesson10,
+  cernePackLesson11,
+  cernePackLesson12,
+  cernePackLesson13,
+  cernePackLesson14,
+  cernePackLesson15,
+  cernePackLesson16,
+  cernePackLesson17,
+  cernePackLesson18,
+  cerneIntroFirstProgram,
   cppBuildPipeline,
   cppTypesMemory,
   cppStackHeapLifetime,

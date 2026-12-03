@@ -189,3 +189,13 @@ laboratórios respondendo, persistência após recarregar.
 4. `meta.ts`: `objective`, `simplification` (o que foi omitido em relação ao real — obrigatório) e ≥ 3 experimentos
    no formato prever → fazer → observar.
 5. Registre em `labs/registry.ts` e referencie na aula com `{ type: 'lab', labId }`.
+
+
+## Contrato de progressão pedagógica — introdução obrigatória
+
+- Experiência em TypeScript não implica domínio de sintaxe, semântica ou toolchain de C++.
+- O aluno inicia pela introdução Cerne 00; não exija conceitos C++/Unreal antes de ensiná-los.
+- Defina termos novos no contexto da primeira ocorrência e explique sintaxe necessária antes do código. Glossário é reforço, não substituição.
+- Antecipações explícitas são opcionais e não podem ser exigidas na avaliação antes do pré-requisito.
+- Aumente a dificuldade pela profundidade do raciocínio, não pelo número de termos novos simultâneos.
+- Toda aula nova precisa respeitar os contratos do schema e os testes existentes; não reduza critérios para aprovar conteúdo.
