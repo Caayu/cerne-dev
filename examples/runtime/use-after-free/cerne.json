@@ -1,0 +1,9 @@
+{
+  "format": "cerne-runtime-manifest",
+  "version": 1,
+  "id": "cpp-stack-heap-lifetime/t-asan",
+  "title": "Fazer o AddressSanitizer apontar um use-after-free",
+  "files": [{ "path": "uaf.cpp" }],
+  "build": { "optimization": "O0", "sanitizers": ["address"] },
+  "cases": [{ "label": "Sem defeito de memória", "stdin": "", "expectedStdout": "" }]
+}

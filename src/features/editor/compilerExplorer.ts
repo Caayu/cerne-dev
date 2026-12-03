@@ -9,6 +9,8 @@
  *   autoavaliação contra os requisitos. Nunca simulamos um resultado.
  */
 
+export { sameOutput } from '@/runtime/verdict';
+
 const API = 'https://godbolt.org/api';
 export const COMPILER_FLAGS = '-std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never';
 
@@ -78,7 +80,7 @@ export function pickCompiler(): Promise<CompilerInfo> {
   return compilerPromise;
 }
 
-export async function compileAndRun(source: string, stdin = '', signal?: AbortSignal): Promise<RunResult> {
+export async function compileAndRun(source: string, stdin = '', signal?: AbortSignal, flags = COMPILER_FLAGS): Promise<RunResult> {
   const compiler = await pickCompiler();
   const res = await fetch(`${API}/compiler/${compiler.id}/compile`, {
     method: 'POST',
@@ -89,7 +91,7 @@ export async function compileAndRun(source: string, stdin = '', signal?: AbortSi
       lang: 'c++',
       allowStoreCodeDebug: false,
       options: {
-        userArguments: COMPILER_FLAGS,
+        userArguments: flags,
         compilerOptions: { executorRequest: true },
         filters: { execute: true },
         executeParameters: { args: [], stdin },
@@ -110,7 +112,7 @@ export async function compileAndRun(source: string, stdin = '', signal?: AbortSi
   const out = joinLines(data.stdout);
   return {
     compiler,
-    flags: COMPILER_FLAGS,
+    flags,
     built,
     buildOutput: [joinLines(data.buildResult?.stdout), joinLines(data.buildResult?.stderr)].filter(Boolean).join('\n'),
     executed,
@@ -119,18 +121,6 @@ export async function compileAndRun(source: string, stdin = '', signal?: AbortSi
     exitCode: executed ? data.code : null,
     timedOut: Boolean(data.timedOut),
   };
-}
-
-/** Compara saídas ignorando espaços no fim das linhas e linhas vazias finais. */
-export function sameOutput(actual: string, expected: string): boolean {
-  const norm = (s: string) =>
-    s
-      .replace(/\r\n/g, '\n')
-      .split('\n')
-      .map((l) => l.trimEnd())
-      .join('\n')
-      .trimEnd();
-  return norm(actual) === norm(expected);
 }
 
 /** Link para abrir o código no Compiler Explorer (para ver o Assembly gerado, por exemplo). */

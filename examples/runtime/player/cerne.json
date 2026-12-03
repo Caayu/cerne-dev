@@ -1,0 +1,8 @@
+{
+  "format": "cerne-runtime-manifest",
+  "version": 1,
+  "id": "cpp-build-pipeline/t-toolchain",
+  "title": "O pipeline à mão: player.h, player.cpp e main.cpp",
+  "files": [{ "path": "main.cpp" }, { "path": "player.cpp" }, { "path": "player.h" }],
+  "cases": [{ "label": "Dano de 30", "stdin": "", "expectedStdout": "HP: 70\n" }]
+}

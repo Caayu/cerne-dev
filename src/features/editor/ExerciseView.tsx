@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { Check, Columns2, ExternalLink, Eye, Lightbulb, Play, TriangleAlert, Undo2, X } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Check, Columns2, ExternalLink, Eye, Lightbulb, Play, TerminalSquare, TriangleAlert, Undo2 } from 'lucide-react';
 import type { CodeExercise, ExerciseKind } from '@/content/schema';
 import { baseline } from '@/content/baseline';
 import { globalId } from '@/content/helpers';
@@ -8,8 +8,14 @@ import { CodeBlock, CopyButton } from '@/ui/code/CodeBlock';
 import { Badge, Button } from '@/ui/primitives';
 import { RichText } from '@/ui/RichText';
 import { CodeEditor, DiffView } from './CodeEditor';
-import { explorerUrl, type RunResult } from './compilerExplorer';
-import { runExerciseCases, allCasesPassed, type ExerciseCaseRun } from './exerciseCases';
+import type { ExecutionReport } from '@/runtime/contract';
+import { explorerUrl } from './compilerExplorer';
+import { createCompilerExplorerExecutor } from './compilerExplorerExecutor';
+import { ExecutionResult } from './ExecutionResult';
+import { exerciseRequest, exerciseSubject, matchReport, type ReportMatch } from './exerciseRequest';
+import { LocalReportResult, LocalRuntimePanel, type LocalReport } from './LocalRuntime';
+
+const compilerExplorer = createCompilerExplorerExecutor();
 
 const KIND: Record<ExerciseKind, string> = {
   implement: 'Implementar',
@@ -23,12 +29,12 @@ const KIND: Record<ExerciseKind, string> = {
 type RunState =
   | { status: 'idle' }
   | { status: 'running' }
-  | { status: 'done'; result: RunResult; source: string; cases: ExerciseCaseRun[]; selected: ExerciseCaseRun }
+  | { status: 'done'; report: ExecutionReport; source: string }
   | { status: 'failed'; message: string };
 
-/** Linhas citadas pelo compilador em mensagens `<source>:LINHA:COLUNA: error|warning`. */
-function diagnosticLines(output: string): number[] {
-  return [...output.matchAll(/<source>:(\d+):\d+: (?:fatal )?(?:error|warning)/g)].map((m) => Number(m[1]));
+/** Linhas do arquivo do editor citadas em erros e warnings. */
+function diagnosticLines(report: ExecutionReport): number[] {
+  return report.build.diagnostics.flatMap((d) => (d.severity !== 'note' && d.file === report.sources[0].path && d.line ? [d.line] : []));
 }
 
 export function ExerciseView({ lessonId, exercise, number }: { lessonId: string; exercise: CodeExercise; number: number }) {
@@ -45,6 +51,10 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
   const [diff, setDiff] = useState(false);
   const [selfOpen, setSelfOpen] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const [localOpen, setLocalOpen] = useState(false);
+  const [local, setLocal] = useState<LocalReport | null>(null);
+  const [match, setMatch] = useState<ReportMatch | null>(null);
+  const localId = useId();
 
   const compilable = exercise.target === 'cpp';
   const changed = code !== exercise.starter;
@@ -52,7 +62,20 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
   const verified = record?.status === 'verified';
   const selfDone = record?.status === 'self' && criteria.filter(Boolean).length >= exercise.requirements.length;
 
-  const flagged = useMemo(() => (run.status === 'done' && run.source === code ? diagnosticLines(run.result.buildOutput) : []), [run, code]);
+  // O relatório local só vale para o código que ele executou: confere a cada edição.
+  useEffect(() => {
+    let current = true;
+    setMatch(null);
+    if (local) void matchReport(lessonId, exercise, code, local.report).then((m) => current && setMatch(m));
+    return () => {
+      current = false;
+    };
+  }, [local, code, lessonId, exercise]);
+
+  const flagged = useMemo(() => {
+    if (run.status === 'done' && run.source === code) return diagnosticLines(run.report);
+    return local && match?.sameSource ? diagnosticLines(local.report) : [];
+  }, [run, code, local, match]);
 
   const compile = async () => {
     abort.current?.abort();
@@ -60,13 +83,10 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
     abort.current = controller;
     setRun({ status: 'running' });
     try {
-      const cases = await runExerciseCases(exercise, code, controller.signal);
+      const report = await compilerExplorer.run(exerciseSubject(lessonId, exercise), exerciseRequest(exercise, code), controller.signal);
       if (controller.signal.aborted) return;
-      const selected = cases.find((c) => !c.passed) ?? cases[0];
-      if (!selected) throw new Error('Nenhum caso foi executado');
-      setRun({ status: 'done', result: selected.result, source: code, cases, selected });
-      const ok = allCasesPassed(exercise, cases);
-      recordExercise(lessonId, exercise.id, { status: ok ? 'verified' : 'attempted' });
+      setRun({ status: 'done', report, source: code });
+      recordExercise(lessonId, exercise.id, { status: report.status === 'passed' ? 'verified' : 'attempted' });
     } catch (err) {
       if (controller.signal.aborted) return;
       setRun({ status: 'failed', message: err instanceof Error ? err.message : String(err) });
@@ -74,8 +94,10 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
     }
   };
 
-  const outputMatches = run.status === 'done' && allCasesPassed(exercise, run.cases);
-  const selectedExpected = run.status === 'done' ? run.selected.test.expectedStdout : exercise.expectedStdout;
+  const cancel = () => {
+    abort.current?.abort();
+    setRun({ status: 'idle' });
+  };
 
   return (
     <article className="overflow-hidden rounded-lg border border-line bg-panel" aria-labelledby={`${id}-title`}>
@@ -123,6 +145,11 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
             <Play size={13} aria-hidden /> {run.status === 'running' ? 'Compilando…' : 'Compilar e executar'}
           </Button>
         ) : null}
+        {compilable ? (
+          <Button variant="ghost" size="sm" onClick={() => setLocalOpen((o) => !o)} aria-expanded={localOpen} aria-controls={localId} title="Exporta o exercício para o Cerne Runtime e importa o relatório da execução na sua máquina">
+            <TerminalSquare size={13} aria-hidden /> Executar localmente
+          </Button>
+        ) : null}
         <Button variant="ghost" size="sm" onClick={() => setHints((h) => Math.min(exercise.hints.length, h + 1))} disabled={hints >= exercise.hints.length}>
           <Lightbulb size={13} aria-hidden /> {hints === 0 ? 'Dica' : hints < exercise.hints.length ? `Próxima dica (${hints}/${exercise.hints.length})` : `Dicas (${hints}/${exercise.hints.length})`}
         </Button>
@@ -153,6 +180,8 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
           ) : null}
         </span>
       </div>
+
+      {compilable && localOpen ? <LocalRuntimePanel id={localId} lessonId={lessonId} exercise={exercise} code={code} onReport={setLocal} /> : null}
 
       {solution === 'confirm' ? (
         <div className="flex flex-wrap items-center gap-3 border-b border-line bg-warn-soft px-5 py-3 text-[0.88rem] text-fg" role="alertdialog" aria-label="Confirmar exibição da solução">
@@ -193,78 +222,37 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
 
       {run.status === 'running' ? (
         <p className="border-t border-line px-5 py-3 text-[0.86rem] text-muted" role="status">
-          Enviando ao Compiler Explorer e aguardando compilação e execução…
+          Enviando ao Compiler Explorer e aguardando compilação e execução…{' '}
+          <button type="button" className="underline underline-offset-2 hover:text-fg" onClick={cancel}>
+            Cancelar
+          </button>
         </p>
       ) : null}
 
       {run.status === 'done' ? (
         <section className="border-t border-line" aria-label="Resultado da compilação">
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-raised/50 px-5 py-2 text-2xs text-faint">
-            <span className="label text-info">Compilação real</span>
-            <span className="font-mono">{run.result.compiler.name}</span>
-            <span className="font-mono">{run.result.flags}</span>
-            <span>via Compiler Explorer</span>
-            {run.source !== code ? <span className="text-warn">o código foi editado depois desta execução</span> : null}
-          </p>
-          <div className="space-y-3 px-5 py-4">
-            {!run.result.built ? (
-              <p className="flex items-center gap-1.5 text-[0.92rem] font-medium text-danger">
-                <X size={15} aria-hidden /> O build falhou — veja se quem reclama é o compilador ou o linker. Leia a primeira mensagem: as seguintes costumam ser consequência dela.
-              </p>
-            ) : run.result.timedOut ? (
-              <p className="text-[0.92rem] font-medium text-danger">Compilou, mas a execução excedeu o limite de tempo do sandbox.</p>
-            ) : outputMatches ? (
-              <p className="flex items-center gap-1.5 text-[0.92rem] font-medium text-ok">
-                <Check size={15} aria-hidden /> Compilou sem warnings e todos os casos executados terminaram com saída e código de retorno esperados.
-              </p>
-            ) : exercise.expectedStdout !== undefined ? (
-              <p className="flex items-center gap-1.5 text-[0.92rem] font-medium text-warn">
-                <TriangleAlert size={15} aria-hidden /> A verificação não passou em todos os critérios: confira a saída, warnings, código de retorno e os casos abaixo.
-              </p>
-            ) : (
-              <p className="text-[0.92rem] font-medium text-fg">Compilou e executou.</p>
-            )}
-
-            {exercise.testCases?.length ? <div className="space-y-2" aria-label="Casos de teste"><p className="text-sm font-medium">{run.cases.filter(c => c.passed).length}/{exercise.testCases.length} casos aprovados</p>{run.cases.map(c => <div key={c.test.label} className="rounded border border-line p-2 text-sm"><p className={c.passed ? 'text-ok' : 'text-warn'}>{c.test.label} — {c.passed ? 'Aprovado' : 'Não aprovado'}</p><pre className="whitespace-pre-wrap break-words font-mono text-xs">{`Entrada: ${c.test.stdin.trim() || '(vazia)'}\nEsperado: ${c.test.expectedStdout.trim()}\nObtido: ${c.result.stdout.trim() || '(vazia)'}`}</pre></div>)}{run.cases.length < exercise.testCases.length ? <p className="text-sm text-muted">Casos restantes não executados porque o build falhou.</p> : null}</div> : null}
-            {run.result.buildOutput ? (
-              <div>
-                <p className="label mb-1">{run.result.built ? 'Warnings do compilador' : 'Saída do compilador / linker'}</p>
-                <pre className="max-h-72 overflow-auto rounded-sm border border-line bg-canvas px-3 py-2 font-mono text-[0.78rem] leading-relaxed whitespace-pre-wrap text-fg/85">{run.result.buildOutput}</pre>
-              </div>
-            ) : null}
-
-            {run.result.executed ? (
-              <div className="grid gap-3 md:grid-cols-2">
-                <div>
-                  <p className="label mb-1">
-                    Saída do seu programa (stdout){run.result.exitCode !== null && run.result.exitCode !== 0 ? <span className="ml-2 text-danger normal-case">código de saída {run.result.exitCode}</span> : null}
-                  </p>
-                  <pre className="max-h-56 min-h-9 overflow-auto rounded-sm border border-line bg-canvas px-3 py-2 font-mono text-[0.8rem] whitespace-pre-wrap text-fg/90">{run.result.stdout || '(vazia)'}</pre>
-                </div>
-                {exercise.expectedStdout !== undefined && !outputMatches ? (
-                  <div>
-                    <p className="label mb-1">Saída esperada</p>
-                    <pre className="max-h-56 min-h-9 overflow-auto rounded-sm border border-line bg-canvas px-3 py-2 font-mono text-[0.8rem] whitespace-pre-wrap text-muted">{selectedExpected}</pre>
-                  </div>
-                ) : null}
-                {run.result.stderr ? (
-                  <div className="md:col-span-2">
-                    <p className="label mb-1">stderr</p>
-                    <pre className="max-h-40 overflow-auto rounded-sm border border-line bg-canvas px-3 py-2 font-mono text-[0.78rem] whitespace-pre-wrap text-danger/90">{run.result.stderr}</pre>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-            <p className="text-2xs text-faint">{baseline.standaloneCompiler.note}</p>
-          </div>
+          <ExecutionResult
+            report={run.report}
+            listCases={Boolean(exercise.testCases?.length)}
+            provenance={
+              <>
+                <span className="label text-info">Compilação real</span>
+                <span>via Compiler Explorer</span>
+                {run.source !== code ? <span className="text-warn">o código foi editado depois desta execução</span> : null}
+              </>
+            }
+            footer={<p className="text-2xs text-faint">{baseline.standaloneCompiler.note}</p>}
+          />
         </section>
       ) : null}
+
+      {local ? <LocalReportResult exercise={exercise} local={local} match={match} onClose={() => setLocal(null)} /> : null}
 
       {run.status === 'failed' ? (
         <div className="border-t border-line bg-warn-soft px-5 py-3 text-[0.88rem] text-fg" role="alert">
           <p className="font-medium text-warn">Verificação não concluída.</p>
           <p className="mt-0.5 text-muted">
-            Não foi possível falar com o Compiler Explorer ({run.message}). Sem rede ou com o serviço fora do ar, o exercício só pode ser autoavaliado — ou compilado na sua máquina.
+            Não foi possível falar com o Compiler Explorer ({run.message}). Sem rede ou com o serviço fora do ar, o exercício só pode ser autoavaliado — ou executado na sua máquina, em “Executar localmente”.
           </p>
         </div>
       ) : null}

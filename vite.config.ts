@@ -13,6 +13,6 @@ export default defineConfig({
   server: { port: 5173, strictPort: false },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'cli/**/*.test.ts'],
   },
 });

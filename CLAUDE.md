@@ -115,16 +115,23 @@ src/
     baseline.ts     versões e URLs oficiais verificadas
     lessons/<id>/   lesson.ts (+ figures.tsx) de cada aula produzida; index.ts é o registro
     glossary.ts     derivado das aulas     projects.ts, career.ts
+  runtime/        contrato de execução (contract.ts), manifesto, diagnósticos, veredito e relatório — puro, usado também pelo CLI
   labs/<id>/      meta.ts (objetivo, simplificação, experimentos) · sim.ts (modelo puro) · sim.test.ts · index.tsx
     registry.ts     registro com carregamento sob demanda      shared/  LabHost, StepControls, parts
   learning/       lógica pura e testada: grading, srs (SM-2), mastery (evidências), recommend
   storage/        db.ts (IndexedDB) · store.ts (zustand, gravação com debounce) · backup.ts (exportar/importar)
   features/       lesson/ (página e blocos) · assessment/ (questões, avaliação de domínio) · editor/ (CodeMirror,
-                  ExerciseView, compilerExplorer.ts)
+                  ExerciseView, compilerExplorer.ts e seu executor, LocalRuntime, ExecutionResult)
   pages/          painel, trilha, revisão, mapa, glossário, laboratórios, projeto, carreira, caderno, configurações
   app/            Shell (navegação), CommandPalette + searchIndex (busca global), progress (hooks e marcas de domínio)
   ui/             primitives, RichText (marcação em linha), CodeBlock + highlight, diagram, BlueprintGraph
 ```
+
+`cli/` é o Cerne Runtime local (Node, TypeScript por type stripping, sem dependências); `examples/runtime/` traz projetos
+de exemplo. O navegador nunca executa nada na máquina: exporta manifesto e importa relatório, e um relatório importado
+não altera progresso. O executor local **não é isolado**: exige `--trust-host-code`, não usa shell, só aceita a configuração
+enumerada do contrato e nunca degrada um pedido (sanitizer sem suporte é recusa). Imports dentro de `src/runtime` e `cli`
+levam `.ts`.
 
 Regras de dependência: `content` não importa `features`/`pages`/`storage`; `learning` é puro (sem React, sem
 IndexedDB); componentes leem o estado só pelo `useStore`.
@@ -153,6 +160,7 @@ Acessibilidade: tudo operável por teclado, foco visível, `aria-*` em controles
 npm run typecheck     # tsc --noEmit, sem erros
 npm test              # vitest: integridade do conteúdo, labs, motor de aprendizagem, persistência
 npm run verify:cpp    # compila DE VERDADE todas as soluções de C++ (rede; Compiler Explorer)
+npm run verify:runtime # executa o Cerne Runtime com os compiladores desta máquina (ao mexer em cli/ ou src/runtime)
 npm run build         # typecheck + build de produção
 ```
 

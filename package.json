@@ -1,7 +1,7 @@
 {
   "name": "cerne",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Cerne — formação de Gameplay Engineering com C++ e Unreal Engine",
   "type": "module",
   "scripts": {
@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "verify:cpp": "node scripts/verify-cpp.mjs"
+    "verify:cpp": "node scripts/verify-cpp.mjs",
+    "verify:runtime": "node scripts/verify-runtime.mjs",
+    "runtime": "node cli/cerne.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",

@@ -29,6 +29,7 @@ Abra http://localhost:5173. Build de produção: `npm run build` e depois `npm r
 | `npm run typecheck` | TypeScript em modo estrito |
 | `npm test` | Integridade do conteúdo, modelos dos laboratórios, motor de aprendizagem e persistência |
 | `npm run verify:cpp` | Compila **de verdade** cada solução de exercício de C++ no Compiler Explorer e confere a saída (precisa de rede) |
+| `npm run verify:runtime` | Compila e executa **na sua máquina**, com cada compilador instalado, os cenários do Cerne Runtime e todas as soluções |
 | `npm run build` | Typecheck + build de produção |
 
 Para verificar uma aula só: `npm run verify:cpp -- -t "cpp-build-pipeline"`.
@@ -72,6 +73,17 @@ A avaliação de domínio feita antes de estudar funciona como diagnóstico: pas
   [Compiler Explorer](https://godbolt.org), compilado com GCC x86-64 (`-std=c++20 -O1 -Wall -Wextra`) e executado no
   sandbox do serviço. Sem rede, nada é compilado e o exercício passa a ser autoavaliado — a plataforma nunca exibe
   um resultado de compilação que não veio de um compilador.
+- **Cerne Runtime (execução local, opcional)**: CLI que compila e executa um manifesto com o MSVC, Clang ou GCC já
+  instalado (Node 22.18+). Exporte o exercício em "Executar localmente", rode o comando e importe o relatório JSON — ou
+  use os projetos de `examples/runtime`:
+
+  ```powershell
+  node cli/cerne.mjs run examples/runtime/player/cerne.json --trust-host-code
+  ```
+
+  **Não há isolamento**: o programa roda com as suas permissões, e por isso nada é compilado sem `--trust-host-code`.
+  Tempo limite, limite de saída, validação de caminhos e ambiente reduzido evitam acidentes, não código malicioso. Para
+  código que não é seu, use o Compiler Explorer. `node cli/cerne.mjs doctor` mostra o que está instalado.
 - **Unreal Engine**: não é executada nem simulada. Práticas que dependem dela são feitas na sua instalação e
   registradas por evidência.
 

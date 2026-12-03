@@ -200,6 +200,10 @@ export default function SettingsPage() {
             Somente ao clicar em “Compilar e executar”: o código do editor é enviado ao Compiler Explorer (godbolt.org), que o compila com GCC x86-64 (<span className="font-mono text-[0.82rem]">{COMPILER_FLAGS}</span>) e o executa no sandbox do próprio serviço, com limite de tempo e sem acesso à sua
             máquina. Sem rede, nada é compilado e o exercício cai para autoavaliação — nunca se exibe um resultado que não veio de um compilador.
           </Row>
+          <Row label="Execução local">
+            Opcional, pelo Cerne Runtime: você exporta o exercício, roda o CLI no terminal e importa o relatório. O navegador não se comunica com a sua máquina. O programa roda com o compilador instalado, sem isolamento e com as suas permissões; o relatório
+            importado é um arquivo seu, mostrado com origem e compilador, e não altera o progresso.
+          </Row>
           <Row label="Unreal Engine">Não é executada nem simulada aqui. Exercícios e práticas que dependem da engine são feitos na sua instalação e registrados por evidência.</Row>
         </dl>
       </section>
