@@ -1,0 +1,945 @@
+{
+  "browser": "Chrome/158.0.8127.107",
+  "date": "2026-12-04T00:22:40.644Z",
+  "node": "v24.22.0",
+  "blocked": null,
+  "passed": 160,
+  "failed": 0,
+  "measures": {
+    "interaction": {
+      "cache": {
+        "n": 40,
+        "p50": 17.19999998807907,
+        "p95": 18,
+        "max": 19.5
+      },
+      "localidade": {
+        "n": 25,
+        "p50": 17.200000002980232,
+        "p95": 17.900000005960464,
+        "max": 18.200000002980232
+      },
+      "interleaving": {
+        "n": 30,
+        "p50": 17.099999994039536,
+        "p95": 19,
+        "max": 24.099999994039536
+      },
+      "jobs": {
+        "n": 40,
+        "p50": 17.700000002980232,
+        "p95": 23.69999998807907,
+        "max": 28.399999991059303
+      },
+      "rasterizacao": {
+        "n": 40,
+        "p50": 17.5,
+        "p95": 35.79999999701977,
+        "max": 41.30000001192093
+      },
+      "texturas": {
+        "n": 40,
+        "p50": 17.19999998807907,
+        "p95": 18.19999998807907,
+        "max": 18.399999991059303
+      },
+      "iluminacao": {
+        "n": 40,
+        "p50": 17.200000002980232,
+        "p95": 23.700000002980232,
+        "max": 23.900000005960464
+      },
+      "profundidade": {
+        "n": 35,
+        "p50": 17.100000008940697,
+        "p95": 17.400000005960464,
+        "max": 20.299999997019768
+      }
+    },
+    "heapMiB": [
+      75.5,
+      75.4,
+      75.5,
+      75.5,
+      75.5,
+      75.5
+    ]
+  },
+  "checks": [
+    {
+      "name": "o índice lista os experimentos e os quatro tipos de resultado",
+      "ok": true,
+      "ms": 643
+    },
+    {
+      "name": "a busca global encontra um experimento e o abre pelo teclado",
+      "ok": true,
+      "ms": 309
+    },
+    {
+      "name": "um endereço inexistente não abre um experimento",
+      "ok": true,
+      "ms": 118
+    },
+    {
+      "name": "pilha: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 779
+    },
+    {
+      "name": "pilha: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "11 controles",
+      "ms": 6752
+    },
+    {
+      "name": "pilha: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 97
+    },
+    {
+      "name": "pilha: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 892
+    },
+    {
+      "name": "pilha: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 781
+    },
+    {
+      "name": "ponteiros: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 759
+    },
+    {
+      "name": "ponteiros: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "21 controles",
+      "ms": 8836
+    },
+    {
+      "name": "ponteiros: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 84
+    },
+    {
+      "name": "ponteiros: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 792
+    },
+    {
+      "name": "ponteiros: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 708
+    },
+    {
+      "name": "heap: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 813
+    },
+    {
+      "name": "heap: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "23 controles",
+      "ms": 13519
+    },
+    {
+      "name": "heap: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 84
+    },
+    {
+      "name": "heap: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 990
+    },
+    {
+      "name": "heap: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 912
+    },
+    {
+      "name": "ownership: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 761
+    },
+    {
+      "name": "ownership: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "27 controles",
+      "ms": 11885
+    },
+    {
+      "name": "ownership: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 102
+    },
+    {
+      "name": "ownership: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 792
+    },
+    {
+      "name": "ownership: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 742
+    },
+    {
+      "name": "layout: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 769
+    },
+    {
+      "name": "layout: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "19 controles",
+      "ms": 7943
+    },
+    {
+      "name": "layout: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 84
+    },
+    {
+      "name": "layout: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 701
+    },
+    {
+      "name": "layout: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 600
+    },
+    {
+      "name": "aos-soa: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 780
+    },
+    {
+      "name": "aos-soa: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "14 controles",
+      "ms": 6683
+    },
+    {
+      "name": "aos-soa: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 105
+    },
+    {
+      "name": "aos-soa: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 708
+    },
+    {
+      "name": "aos-soa: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 711
+    },
+    {
+      "name": "cache: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 754
+    },
+    {
+      "name": "cache: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "20 controles",
+      "ms": 21304
+    },
+    {
+      "name": "cache: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 85
+    },
+    {
+      "name": "cache: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 1119
+    },
+    {
+      "name": "cache: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 617
+    },
+    {
+      "name": "localidade: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 775
+    },
+    {
+      "name": "localidade: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "10 controles",
+      "ms": 1037
+    },
+    {
+      "name": "localidade: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 85
+    },
+    {
+      "name": "localidade: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 758
+    },
+    {
+      "name": "localidade: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 622
+    },
+    {
+      "name": "instrucoes: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 764
+    },
+    {
+      "name": "instrucoes: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "8 controles",
+      "ms": 3705
+    },
+    {
+      "name": "instrucoes: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 84
+    },
+    {
+      "name": "instrucoes: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 726
+    },
+    {
+      "name": "instrucoes: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 624
+    },
+    {
+      "name": "pipeline: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 763
+    },
+    {
+      "name": "pipeline: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "11 controles",
+      "ms": 7467
+    },
+    {
+      "name": "pipeline: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 103
+    },
+    {
+      "name": "pipeline: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 740
+    },
+    {
+      "name": "pipeline: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 676
+    },
+    {
+      "name": "simd: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 768
+    },
+    {
+      "name": "simd: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "15 controles",
+      "ms": 22211
+    },
+    {
+      "name": "simd: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 102
+    },
+    {
+      "name": "simd: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 760
+    },
+    {
+      "name": "simd: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 658
+    },
+    {
+      "name": "escalonamento: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 762
+    },
+    {
+      "name": "escalonamento: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "10 controles",
+      "ms": 4269
+    },
+    {
+      "name": "escalonamento: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 103
+    },
+    {
+      "name": "escalonamento: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 738
+    },
+    {
+      "name": "escalonamento: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 644
+    },
+    {
+      "name": "interleaving: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 760
+    },
+    {
+      "name": "interleaving: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "12 controles",
+      "ms": 6021
+    },
+    {
+      "name": "interleaving: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 101
+    },
+    {
+      "name": "interleaving: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 1105
+    },
+    {
+      "name": "interleaving: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 1048
+    },
+    {
+      "name": "deadlock: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 761
+    },
+    {
+      "name": "deadlock: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "14 controles",
+      "ms": 5217
+    },
+    {
+      "name": "deadlock: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 85
+    },
+    {
+      "name": "deadlock: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 775
+    },
+    {
+      "name": "deadlock: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 709
+    },
+    {
+      "name": "memory-order: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 793
+    },
+    {
+      "name": "memory-order: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "5 controles",
+      "ms": 2072
+    },
+    {
+      "name": "memory-order: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 85
+    },
+    {
+      "name": "memory-order: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese confirmada",
+      "ms": 567
+    },
+    {
+      "name": "memory-order: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 601
+    },
+    {
+      "name": "jobs: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 775
+    },
+    {
+      "name": "jobs: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "176 controles",
+      "ms": 55252
+    },
+    {
+      "name": "jobs: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 85
+    },
+    {
+      "name": "jobs: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 727
+    },
+    {
+      "name": "jobs: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 642
+    },
+    {
+      "name": "transformacoes: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 796
+    },
+    {
+      "name": "transformacoes: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "27 controles",
+      "ms": 17416
+    },
+    {
+      "name": "transformacoes: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 96
+    },
+    {
+      "name": "transformacoes: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 692
+    },
+    {
+      "name": "transformacoes: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 668
+    },
+    {
+      "name": "rasterizacao: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 815
+    },
+    {
+      "name": "rasterizacao: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "25 controles",
+      "ms": 16479
+    },
+    {
+      "name": "rasterizacao: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 108
+    },
+    {
+      "name": "rasterizacao: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 783
+    },
+    {
+      "name": "rasterizacao: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 735
+    },
+    {
+      "name": "profundidade: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 750
+    },
+    {
+      "name": "profundidade: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "21 controles",
+      "ms": 19572
+    },
+    {
+      "name": "profundidade: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 101
+    },
+    {
+      "name": "profundidade: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese confirmada",
+      "ms": 724
+    },
+    {
+      "name": "profundidade: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 576
+    },
+    {
+      "name": "texturas: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 770
+    },
+    {
+      "name": "texturas: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "10 controles",
+      "ms": 5477
+    },
+    {
+      "name": "texturas: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 121
+    },
+    {
+      "name": "texturas: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 808
+    },
+    {
+      "name": "texturas: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 1081
+    },
+    {
+      "name": "iluminacao: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 772
+    },
+    {
+      "name": "iluminacao: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "15 controles",
+      "ms": 13182
+    },
+    {
+      "name": "iluminacao: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 86
+    },
+    {
+      "name": "iluminacao: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 740
+    },
+    {
+      "name": "iluminacao: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 616
+    },
+    {
+      "name": "frame-budget: abre, rotula a origem dos números e mostra modelo e limites",
+      "ok": true,
+      "ms": 731
+    },
+    {
+      "name": "frame-budget: todo controle tem nome e efeito",
+      "ok": true,
+      "detail": "24 controles",
+      "ms": 18940
+    },
+    {
+      "name": "frame-budget: teclado opera um controle, e reiniciar volta ao estado inicial",
+      "ok": true,
+      "ms": 118
+    },
+    {
+      "name": "frame-budget: investigação completa pela interface",
+      "ok": true,
+      "detail": "hipótese refutada",
+      "ms": 727
+    },
+    {
+      "name": "frame-budget: comparação A/B e estado preservado ao navegar",
+      "ok": true,
+      "ms": 640
+    },
+    {
+      "name": "rasterizacao: arrastar um vértice com o mouse muda a cobertura",
+      "ok": true,
+      "ms": 624
+    },
+    {
+      "name": "iluminacao: clicar no objeto muda o ponto inspecionado",
+      "ok": true,
+      "ms": 516
+    },
+    {
+      "name": "instrucoes: um erro de digitação é apontado na linha, e corrigi-lo volta a executar",
+      "ok": true,
+      "ms": 491
+    },
+    {
+      "name": "pilha: reproduzir avança sozinho, pausar congela, e as setas vão e voltam",
+      "ok": true,
+      "ms": 3644
+    },
+    {
+      "name": "pilha: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "2 valores iguais, 1 paradas, /debugger/lab/pilha?p=12",
+      "ms": 1968
+    },
+    {
+      "name": "aliasing: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "4 valores iguais, 1 paradas, /debugger/lab/aliasing",
+      "ms": 1679
+    },
+    {
+      "name": "alocador: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "0 valores iguais, 1 paradas, /debugger/lab/alocador",
+      "ms": 1654
+    },
+    {
+      "name": "ciclo-de-posse: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "4 valores iguais, 1 paradas, /debugger/lab/ciclo-de-posse",
+      "ms": 1637
+    },
+    {
+      "name": "layout: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "6 valores iguais, 1 paradas, /debugger/lab/layout?p=char%3Aa%2Cint32%3Ab%2Cchar%3Ac",
+      "ms": 1655
+    },
+    {
+      "name": "aos-soa: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "5 valores iguais, 1 paradas, /debugger/lab/aos-soa",
+      "ms": 1647
+    },
+    {
+      "name": "matriz: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "4 valores iguais, 1 paradas, /debugger/lab/matriz?p=64x64",
+      "ms": 1677
+    },
+    {
+      "name": "acumulador: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "3 valores iguais, 1 paradas, /debugger/lab/acumulador",
+      "ms": 1571
+    },
+    {
+      "name": "simd: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "4 valores iguais, 1 paradas, /debugger/lab/simd?p=16",
+      "ms": 1698
+    },
+    {
+      "name": "contador-atomico: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "3 valores iguais, 1 paradas, /debugger/lab/contador-atomico",
+      "ms": 1667
+    },
+    {
+      "name": "compra: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "2 valores iguais, 1 paradas, /debugger/lab/compra",
+      "ms": 1394
+    },
+    {
+      "name": "mensagem: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "2 valores iguais, 1 paradas, /debugger/lab/mensagem",
+      "ms": 1668
+    },
+    {
+      "name": "dois-locks: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "3 valores iguais, 1 paradas, /debugger/lab/dois-locks",
+      "ms": 1699
+    },
+    {
+      "name": "jobs: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "3 valores iguais, 1 paradas, /debugger/lab/jobs",
+      "ms": 1783
+    },
+    {
+      "name": "mvp: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "10 valores iguais, 2 paradas, /debugger/lab/mvp",
+      "ms": 2159
+    },
+    {
+      "name": "cobertura: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "2 valores iguais, 1 paradas, /debugger/lab/cobertura",
+      "ms": 1658
+    },
+    {
+      "name": "profundidade: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "5 valores iguais, 1 paradas, /debugger/lab/profundidade",
+      "ms": 1589
+    },
+    {
+      "name": "mips: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "3 valores iguais, 1 paradas, /debugger/lab/mips",
+      "ms": 1543
+    },
+    {
+      "name": "brilho: laboratório → debugger → resultado observado",
+      "ok": true,
+      "detail": "4 valores iguais, 1 paradas, /debugger/lab/brilho?p=0%2C0%2C1%2C0%2C0%2C1%2C16",
+      "ms": 1610
+    },
+    {
+      "name": "mvp: o estado mudado no laboratório vai para o código, e volta comparado",
+      "ok": true,
+      "detail": "10 valores iguais",
+      "ms": 1497
+    },
+    {
+      "name": "código editado: a saída é observada, mas não é comparada com o modelo",
+      "ok": true,
+      "ms": 1816
+    },
+    {
+      "name": "manifesto exportado → Cerne Sandbox → relatório importado",
+      "ok": true,
+      "detail": "6 valores iguais",
+      "ms": 1757
+    },
+    {
+      "name": "um relatório de outro programa é recusado com explicação",
+      "ok": true,
+      "ms": 128
+    },
+    {
+      "name": "uma demonstração existente do Debugger abre a partir do experimento e volta para ele",
+      "ok": true,
+      "ms": 205
+    },
+    {
+      "name": "nenhuma tentativa, aula, cartão ou domínio foi gravado",
+      "ok": true,
+      "ms": 1207
+    },
+    {
+      "name": "rascunhos de exercícios intactos; só o texto das explicações foi guardado",
+      "ok": true,
+      "detail": "22 explicações",
+      "ms": 2
+    },
+    {
+      "name": "recarregar mantém a explicação escrita e descarta o estado efêmero",
+      "ok": true,
+      "ms": 539
+    },
+    {
+      "name": "1440 px: nenhuma página rola na horizontal nem corta um controle",
+      "ok": true,
+      "ms": 8763
+    },
+    {
+      "name": "1280 px: nenhuma página rola na horizontal nem corta um controle",
+      "ok": true,
+      "ms": 3626
+    },
+    {
+      "name": "1024 px: nenhuma página rola na horizontal nem corta um controle",
+      "ok": true,
+      "ms": 3643
+    },
+    {
+      "name": "390 px: nenhuma página rola na horizontal nem corta um controle",
+      "ok": true,
+      "ms": 3623
+    },
+    {
+      "name": "cache: mudar “Colunas” até a tela ser redesenhada",
+      "ok": true,
+      "detail": "p50 17.2 ms · p95 18.0 ms · máx 19.5 ms (n = 40)",
+      "ms": 1463
+    },
+    {
+      "name": "localidade: mudar “Ways” até a tela ser redesenhada",
+      "ok": true,
+      "detail": "p50 17.2 ms · p95 17.9 ms · máx 18.2 ms (n = 25)",
+      "ms": 967
+    },
+    {
+      "name": "interleaving: mudar “Seed” até a tela ser redesenhada",
+      "ok": true,
+      "detail": "p50 17.1 ms · p95 19.0 ms · máx 24.1 ms (n = 30)",
+      "ms": 1166
+    },
+    {
+      "name": "jobs: mudar “Workers” até a tela ser redesenhada",
+      "ok": true,
+      "detail": "p50 17.7 ms · p95 23.7 ms · máx 28.4 ms (n = 40)",
+      "ms": 1466
+    },
+    {
+      "name": "rasterizacao: mudar “w de B” até a tela ser redesenhada",
+      "ok": true,
+      "detail": "p50 17.5 ms · p95 35.8 ms · máx 41.3 ms (n = 40)",
+      "ms": 1500
+    },
+    {
+      "name": "texturas: mudar “Altura da câmera” até a tela ser redesenhada",
+      "ok": true,
+      "detail": "p50 17.2 ms · p95 18.2 ms · máx 18.4 ms (n = 40)",
+      "ms": 1550
+    },
+    {
+      "name": "iluminacao: mudar “Azimute da luz” até a tela ser redesenhada",
+      "ok": true,
+      "detail": "p50 17.2 ms · p95 23.7 ms · máx 23.9 ms (n = 40)",
+      "ms": 1466
+    },
+    {
+      "name": "profundidade: mudar “Near” até a tela ser redesenhada",
+      "ok": true,
+      "detail": "p50 17.1 ms · p95 17.4 ms · máx 20.3 ms (n = 35)",
+      "ms": 1300
+    },
+    {
+      "name": "memória estável ao percorrer todos os experimentos repetidas vezes",
+      "ok": true,
+      "detail": "75.5 → 75.4 → 75.5 → 75.5 → 75.5 → 75.5 MiB",
+      "ms": 19106
+    },
+    {
+      "name": "cliques repetidos e reprodução automática não deixam o experimento inconsistente",
+      "ok": true,
+      "ms": 462
+    },
+    {
+      "name": "nenhum erro de JavaScript",
+      "ok": true,
+      "ms": 0
+    },
+    {
+      "name": "nenhuma requisição saiu desta máquina",
+      "ok": true,
+      "ms": 1
+    }
+  ]
+}
