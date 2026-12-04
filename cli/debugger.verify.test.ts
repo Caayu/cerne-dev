@@ -1,5 +1,8 @@
 import { spawn, type ChildProcess } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { debugDemos, suggestedLine } from '../src/content/debugDemos';
 import { lessons } from '../src/content/lessons';
@@ -802,7 +805,10 @@ describe.skipIf(!ready)('processo do serviço (cerne debug serve)', () => {
   };
   const exited = (p: ChildProcess) => new Promise((resolve) => (p.exitCode !== null || p.signalCode !== null ? resolve(p.exitCode) : p.once('exit', resolve)));
 
-  it.each(['SIGINT', 'SIGTERM'] as const)('%s encerra o serviço e suas sessões', async (signal) => {
+  // No Windows, `kill('SIGINT')` e `kill('SIGTERM')` são TerminateProcess: o serviço morre sem rodar o encerramento, e o
+  // container só some quando percebe sozinho (o caso do SIGKILL, abaixo). Testá-los assim seria uma corrida, não o sinal.
+  // O SIGINT do Windows é o Ctrl+C, testado de verdade no caso seguinte; SIGTERM não chega a um processo no Windows.
+  it.skipIf(process.platform === 'win32').each(['SIGINT', 'SIGTERM'] as const)('%s encerra o serviço e suas sessões', async (signal) => {
     const target = await start();
     const c = await open(target, CORE, ['int x = 41;']);
     await c.step('start');
@@ -811,6 +817,74 @@ describe.skipIf(!ready)('processo do serviço (cerne debug serve)', () => {
     await exited(child!);
     expect(await owned(target.pid)).toEqual([]);
     clients.length = 0;
+  });
+
+  it.runIf(process.platform === 'win32')('Ctrl+C real (Windows) encerra o serviço e suas sessões', async () => {
+    // O mesmo caminho do terminal, como no teste de SIGINT do Sandbox: um PowerShell cria o serviço em um console próprio e
+    // oculto (cmd, que também grava a saída num arquivo, de onde sai a chave), anexa-se a ele e gera um CTRL_C_EVENT real,
+    // que o Node entrega como SIGINT. O atributo "ignorar Ctrl+C" é herdado e é limpo antes de criar o serviço.
+    const dir = await mkdtemp(join(tmpdir(), 'cerne-debug-ctrlc-'));
+    const port = await freePort();
+    const files = { out: join(dir, 'out.txt'), pid: join(dir, 'pid'), ready: join(dir, 'ready'), result: join(dir, 'result'), script: join(dir, 'ctrl-c.ps1') };
+    await writeFile(
+      files.script,
+      [
+        'param([string]$Node, [string]$Cli, [string]$Port, [string]$Origin, [string]$Out, [string]$PidFile, [string]$Ready, [string]$Result)',
+        "$ErrorActionPreference = 'Stop'",
+        "Add-Type -Namespace Cerne -Name Console -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern bool GenerateConsoleCtrlEvent(uint e, uint g); [DllImport(\"kernel32.dll\")] public static extern bool SetConsoleCtrlHandler(System.IntPtr h, bool add); [DllImport(\"kernel32.dll\")] public static extern bool FreeConsole(); [DllImport(\"kernel32.dll\")] public static extern bool AttachConsole(uint id);'",
+        '[Cerne.Console]::SetConsoleCtrlHandler([IntPtr]::Zero, $false) | Out-Null',
+        // cmd /c com a linha inteira entre aspas: ele tira só a primeira e a última.
+        "$line = '\"\"' + $Node + '\" \"' + $Cli + '\" debug serve --port ' + $Port + ' --origin ' + $Origin + ' > \"' + $Out + '\" 2>&1\"'",
+        "$p = Start-Process -FilePath 'cmd.exe' -ArgumentList @('/d', '/c', $line) -WindowStyle Hidden -PassThru",
+        '$null = $p.Handle',
+        // O pid do serviço (filho do cmd) identifica os containers dele.
+        '$svc = $null',
+        "while (-not $svc -and -not $p.HasExited) { Start-Sleep -Milliseconds 100; $svc = Get-CimInstance Win32_Process -Filter \"ParentProcessId=$($p.Id) AND Name='node.exe'\" }",
+        "if (-not $svc) { Set-Content -Path $Result -Value 'sem-servico'; exit 1 }",
+        'Set-Content -Path $PidFile -Value $svc.ProcessId',
+        'while (-not (Test-Path $Ready) -and -not $p.HasExited) { Start-Sleep -Milliseconds 100 }',
+        // Deixa o próprio console, entra no do serviço e passa a ignorar o Ctrl+C que vai gerar ali.
+        '[Cerne.Console]::FreeConsole() | Out-Null',
+        "if (-not [Cerne.Console]::AttachConsole([uint32]$p.Id)) { Set-Content -Path $Result -Value 'sem-console'; exit 1 }",
+        '[Cerne.Console]::SetConsoleCtrlHandler([IntPtr]::Zero, $true) | Out-Null',
+        "if (-not [Cerne.Console]::GenerateConsoleCtrlEvent(0, 0)) { Set-Content -Path $Result -Value 'sem-evento'; exit 1 }",
+        '$p.WaitForExit()',
+        'Set-Content -Path $Result -Value $p.ExitCode',
+      ].join('\r\n'),
+    );
+    const cli = join(process.cwd(), 'cli', 'cerne.mjs');
+    const shell = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', files.script, process.execPath, cli, String(port), ORIGIN, files.out, files.pid, files.ready, files.result], { windowsHide: true, stdio: 'ignore' });
+    const closed = new Promise<void>((resolve) => shell.on('close', () => resolve()));
+    let pid = 0;
+    let ended = false;
+    try {
+      let token = '';
+      for (let i = 0; i < 300 && !token; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        const m = /#cerne-debug=\d+\.([A-Za-z0-9_-]{32})/.exec(await readFile(files.out, 'utf8').catch(() => ''));
+        if (m) token = m[1];
+      }
+      expect(token).not.toBe('');
+      pid = Number((await readFile(files.pid, 'utf8')).trim());
+      const c = await open({ port, token }, CORE, ['int x = 41;']);
+      await c.step('start');
+      expect(await owned(pid)).toHaveLength(1);
+      await writeFile(files.ready, '');
+      await closed;
+      ended = true;
+      expect((await readFile(files.result, 'utf8')).trim()).toMatch(/^\d+$/);
+      // O encerramento rodou: as sessões saíram antes de o processo terminar, sem esperar o container perceber.
+      expect(await owned(pid)).toEqual([]);
+    } finally {
+      clients.length = 0;
+      if (pid) await removeOwned(env!.docker, (await listOwned(env!.docker)).filter((c) => c.pid === pid));
+      // Se o Ctrl+C não chegou, o serviço oculto continua vivo: encerra-o (e só ele) para não afetar os testes seguintes.
+      if (!ended) {
+        shell.kill('SIGKILL');
+        if (pid) spawn('taskkill', ['/PID', String(pid), '/F'], { stdio: 'ignore' });
+      }
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('SIGKILL no serviço: o container percebe e termina sozinho', async () => {
