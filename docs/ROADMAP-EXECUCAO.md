@@ -6,10 +6,10 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Etapa 8C: revisão de aulas existentes por pacotes editoriais; sem tag `v1.0` |
-| Branch atual | `feat/cerne-content-revisions`, a partir da `main` |
-| main | `audit/cerne-1.0` integrada por fast-forward (`5a8d541` e a atualização dos relatórios) |
-| Atualizado em | 2026-12-04 13:05 (horário local do Windows) |
+| Fase atual | Etapa 8C concluída; próximo é o conteúdo (30 aulas); sem tag `v1.0` |
+| Branch atual | `main` |
+| main | `audit/cerne-1.0` e `feat/cerne-content-revisions` integradas por fast-forward |
+| Atualizado em | 2026-12-04 (horário local do Windows) |
 
 ## Fases
 
@@ -91,10 +91,19 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - `npm run verify:performance` sobre `fb6393f`, máquina ociosa: 84 de 84 PASS, nenhum pulado, 54,6 min. Cerne Native com
   MSVC 19.52 (toolset 14.52.37025) e clang 22.1.3; Sandbox com GCC e Clang.
 
+## Etapa 8C — concluída no Windows (2026-12-04)
+
+- `cerne-content-revision` 1: revisão declarativa de aulas em TypeScript, com `export`, conflito por hash, preservação,
+  dry-run, compilação real, transação com restauração e `revert`. Especificação em `docs/editorial/REVISOES.md`; relatório e
+  evidências em `docs/fase-8c/`.
+- Demonstração isolada com `cpp-copy-move`; nenhuma aula do repositório foi revisada.
+- Realce de sintaxe nas bancadas de rastreamento (`f769eb3`).
+
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
-2. Reescrita editorial das 30 aulas por pacotes de revisão (Etapa 8C), na ordem dos achados de `docs/fase-7/RELATORIO.md`.
+2. Revisão editorial das 30 aulas por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem
+   dos achados de `docs/fase-7/RELATORIO.md`, com revisão de mérito contra as fontes.
 3. `npm run verify:cpp` inteiro, em lotes.
 4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
 
@@ -112,6 +121,8 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Fase 5: `npm test`, build, `verify:runtime` e `verify:browser` no Mac; `content import --dry-run --sandbox` do pacote de
   demonstração (Sandbox linux/arm64).
 - Fase 7: `npm test` e build no Mac.
+- Etapa 8C: `npm test` e build no Mac; `content import --dry-run --sandbox examples/content/cpp-copy-move.cerne-revision.json`
+  (Sandbox linux/arm64).
 - Auditoria: `verify:debugger` no Mac exercita de novo os casos de SIGINT/SIGTERM com `kill()` (pulados no Windows desde `54f71d5`).
 - Fase 6: `npm test` no Mac (os testes de `cli/unreal` são puros e devem passar; os comandos reais recusam fora do Windows).
 

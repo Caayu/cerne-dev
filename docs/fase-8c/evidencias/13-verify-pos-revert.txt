@@ -1,0 +1,3 @@
+$ node cli/cerne.mjs content verify
+0 pacote(s) e 0 revisão(ões) instalados; lock, arquivos, módulo gerado e conteúdo coerentes.
+[saída 0]

@@ -120,6 +120,8 @@ src/
     packages/       Fase 5: pacotes editoriais — format.ts, validate.ts e plan.ts (puros, usados pelo CLI), materialize.tsx,
                     report.ts (inventário e cobertura); installed/<id>.json, lock.json, installed.ts (GERADO) e history.json
                     são escritos só por `content import`
+    revisions/      Etapa 8C: revisão de aulas em TypeScript por JSON declarativo — format, apply, view (hashes), validate,
+                    plan e brief (puros); revised.ts (GERADO), lock.json, installed/ e history.json só por `content import|revert`
   debug/          contrato do Debugger Workbench: estados, operações, validação, comparação de paradas — puro, usado pelo serviço e pela interface
   runtime/        contrato de execução (contract.ts), manifesto, diagnósticos, veredito e relatório — puro, usado também pelo CLI
   labs/<id>/      meta.ts (objetivo, simplificação, experimentos) · sim.ts (modelo puro) · sim.test.ts · index.tsx
@@ -175,7 +177,7 @@ por `experiments.test.ts` e por `cli/performance.verify.test.ts`; nenhum teste e
 Regras de dependência: `content` não importa `features`/`pages`/`storage`; `learning` é puro (sem React, sem
 IndexedDB); componentes leem o estado persistido só pelo `useStore`.
 
-`cli/content/` é o Content Manager (`node cli/cerne.mjs content validate|inspect|import|verify|inventory|coverage|audit`). `audit`
+`cli/content/` é o Content Manager (`node cli/cerne.mjs content validate|inspect|import|verify|inventory|coverage|audit|export|revert|schema`). `audit`
 aplica a rubrica estrutural de 100 pontos (`src/content/audit/rubric.ts`): mede o contrato que o portão não cobra e nunca pontua
 mérito técnico; não é portão e não substitui `content.test.ts`. Um pacote
 (`cerne-content-package` 1, JSON, exemplo em `examples/content/`) só produz aulas **planejadas** cujos pré-requisitos já estão
@@ -185,6 +187,14 @@ e casos de laboratório; escreve com backup em `.cerne/content-backups/`, roda `
 se falharem. Nada sai por omissão (`removals` com motivo). Não edite `installed.ts`, `lock.json` nem `installed/` à mão:
 `content verify` confere. Aulas, conceitos, laboratórios e perguntas de entrevista instalados entram nos registros normais
 (`lessons`, `concepts`, `labs`, `interviewQuestions`, fim da `recommendedPath`) e passam pelos mesmos testes.
+
+Uma aula escrita em TypeScript é revisada por `cerne-content-revision` 1 (especificação em `docs/editorial/REVISOES.md`;
+esquemas gerados por `content schema`), uma camada aplicada em `lessons/index.ts` — o `lesson.ts` não é reescrito. A revisão
+só acrescenta ou substitui por id, declara em `expects` o hash do que substitui, mantém figuras por referência (`keep`) e
+nunca muda o que o progresso usa (ids, formato de questão, casos de exercício, evidências de prática, laboratórios). O import
+compila de verdade o que mudou e usa a mesma transação dos pacotes. Mudou o formato? Mude os combinadores em
+`packages/shape.ts`, rode `content schema`, atualize `REVISOES.md` e o exemplo. Editar um `lesson.ts` num trecho revisado é
+conflito: reconcilie com `content export --without <id>`.
 
 `cli/unreal/` é a Unreal Bridge (`node cli/cerne.mjs unreal detect|doctor|probe|build|test|trace`; só Windows x64). Só lê o que
 está instalado: nada é instalado, baixado nem reparado. Os projetos de `unreal/` (`CerneBridge`, com módulo e testes
@@ -229,7 +239,7 @@ npm run verify:sandbox  # isolamento real em Docker (ao mexer em cli/sandbox ou 
 npm run verify:debugger # GDB e Docker reais (ao mexer em src/debug, cli/debugger, docker/debugger ou nas demonstrações)
 npm run verify:performance # benchmarks reais, nativo e Docker (ao mexer em src/performance ou cli/bench); máquina ociosa
 npm run verify:browser  # Chrome, Docker e GDB reais (ao mexer em src/workbenches, na Performance ou na página do Debugger)
-node cli/cerne.mjs content verify   # pacotes instalados coerentes (ao mexer em src/content/packages ou cli/content)
+node cli/cerne.mjs content verify   # pacotes e revisões coerentes (ao mexer em content/packages, content/revisions, lesson.ts revisado ou cli/content)
 npm run build         # typecheck + build de produção
 ```
 

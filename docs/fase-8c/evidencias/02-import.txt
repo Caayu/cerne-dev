@@ -1,0 +1,41 @@
+$ node cli/cerne.mjs content import examples/content/cpp-copy-move.cerne-revision.json --sandbox
+INSTALAR  revisão cpp-copy-move-revisao 1.0.0
+  ~ cpp-copy-move duration
+  ~ cpp-copy-move layers
+  ~ cpp-copy-move mistakes
+  ~ cpp-copy-move summary
+  ~ cpp-copy-move references
+  ~ cpp-copy-move sections/intuition
+  ~ cpp-copy-move sections/model
+  ~ cpp-copy-move sections/operations
+  ~ cpp-copy-move sections/cpp
+  ~ cpp-copy-move sections/unreal
+  + cpp-copy-move sections/debug
+  ~ cpp-copy-move comprehension/q1
+  ~ cpp-copy-move comprehension/q3
+  + cpp-copy-move comprehension/q-loop-copy
+  ~ cpp-copy-move mastery/m-predict-1
+  + cpp-copy-move mastery/m-lines-const
+  + cpp-copy-move exercises/ex-loot-no-copy
+  ~ cpp-copy-move unrealTasks/field-unreal
+  + cpp-copy-move unrealTasks/field-tarray-movetemp
+  + cpp-copy-move flashcards/f-const-move
+  + cpp-copy-move flashcards/f-tarray-move
+  + cpp-copy-move glossary/move-temp
+  atenção: cpp-copy-move: seções novas (debug): quem tinha a aula como "estudada" precisa percorrê-las para voltar a esse estado
+  atenção: cpp-copy-move: questões de compreensão novas (q-loop-copy): "compreendida" volta a depender de respondê-las
+  atenção: cpp-copy-move: prática nova (ex-loot-no-copy, field-tarray-movetemp): "praticada" volta a depender dela
+  atenção: cpp-copy-move: questões reescritas (q1, q3): respostas já registradas continuam contando
+  rubrica estrutural de cpp-copy-move: 75 → 96 de 100 (não mede correção técnica)
+Cerne Sandbox: cerne-sandbox:1-ecac1d8c45b8 (sha256:eaa081716144…) em linux/x86_64, Docker 29.10.1.
+compilando cpp-copy-move/ex-loot-no-copy-solucao…
+compilando cpp-copy-move/ex-loot-no-copy-inicial…
+compilando cpp-copy-move/exemplo-1…
+  [ok] cpp-copy-move/ex-loot-no-copy-solucao — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] cpp-copy-move/ex-loot-no-copy-inicial — não deve passar: Dois itens: wrong-output (obtido "2 30 1/n"); Lista vazia: wrong-output (obtido "0 0 1/n"); Soma zero: wrong-output (obtido "3 0 1/n") (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] cpp-copy-move/exemplo-1 — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+backup      .cerne/content-backups/2026-12-04T16-46-05-570Z-revisao
+verificando: vitest run src/content …
+verificando: tsc --noEmit …
+Instalada: revisão cpp-copy-move-revisao@1.0.0. Verificação: vitest run src/content e tsc --noEmit aprovados.
+[saída 0]

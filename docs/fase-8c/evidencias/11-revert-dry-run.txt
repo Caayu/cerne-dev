@@ -1,0 +1,5 @@
+$ node cli/cerne.mjs content revert cpp-copy-move-revisao --dry-run
+RETIRAR  revisão cpp-copy-move-revisao 1.0.0
+  atenção: cpp-copy-move: deixam de aparecer debug, q-loop-copy, m-lines-const, ex-loot-no-copy, field-tarray-movetemp, f-const-move, f-tarray-move. O progresso e os rascunhos continuam no navegador e no backup; reinstalar a revisão os traz de volta.
+Dry-run: nada foi escrito.
+[saída 0]

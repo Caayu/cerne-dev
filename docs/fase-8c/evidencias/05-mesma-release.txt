@@ -1,0 +1,4 @@
+$ node cli/cerne.mjs content import mesma-release.cerne-revision.json --sandbox
+RECUSADO  revisão cpp-copy-move-revisao 1.0.0 → 1.0.0
+  cpp-copy-move-revisao@1.0.0 já está instalada com OUTRO conteúdo. Uma release publicada não muda: aumente a versão.
+[saída 2]

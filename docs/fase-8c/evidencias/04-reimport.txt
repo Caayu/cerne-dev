@@ -1,0 +1,4 @@
+$ node cli/cerne.mjs content import examples/content/cpp-copy-move.cerne-revision.json --sandbox
+NADA A FAZER  revisão cpp-copy-move-revisao 1.0.0 → 1.0.0
+  cpp-copy-move-revisao@1.0.0 já está instalada com este mesmo conteúdo.
+[saída 0]

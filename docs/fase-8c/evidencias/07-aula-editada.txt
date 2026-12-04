@@ -1,0 +1,4 @@
+$ node cli/cerne.mjs content verify
+ERRO   cpp-copy-move-revisao: $.lessons[0].expects.comprehension/q1: CONFLITO: "comprehension/q1" mudou desde a exportação (esperado ff083f504b569a58, atual 3c8d856cb40286cf). Exporte de novo e reconcilie.
+0 pacote(s) e 1 revisão(ões) instalados; 1 problema(s).
+[saída 1]

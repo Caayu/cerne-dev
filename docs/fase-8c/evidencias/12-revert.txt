@@ -1,0 +1,8 @@
+$ node cli/cerne.mjs content revert cpp-copy-move-revisao
+RETIRAR  revisão cpp-copy-move-revisao 1.0.0
+  atenção: cpp-copy-move: deixam de aparecer debug, q-loop-copy, m-lines-const, ex-loot-no-copy, field-tarray-movetemp, f-const-move, f-tarray-move. O progresso e os rascunhos continuam no navegador e no backup; reinstalar a revisão os traz de volta.
+backup      .cerne/content-backups/2026-12-04T16-48-14-711Z-revisao
+verificando: vitest run src/content …
+verificando: tsc --noEmit …
+Retirada: revisão cpp-copy-move-revisao. Verificação: vitest run src/content e tsc --noEmit aprovados.
+[saída 0]

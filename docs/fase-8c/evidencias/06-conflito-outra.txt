@@ -1,0 +1,28 @@
+$ node cli/cerne.mjs content import outra-revisao.cerne-revision.json --dry-run --sandbox
+ERRO   $.lessons[0].sections(debug).after: "after" é só de seção nova; para mover, use sectionOrder
+ERRO   $.lessons[0].expects.duration: CONFLITO: "duration" mudou desde a exportação (esperado f369cb89fc627e66, atual ad48ff99415b2f00). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects.layers: CONFLITO: "layers" mudou desde a exportação (esperado 6f287a982ee0cb38, atual fecf97a593c90941). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects.mistakes: CONFLITO: "mistakes" mudou desde a exportação (esperado 8f9da91cd5fb49ff, atual ac7d792c7ba0172a). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects.summary: CONFLITO: "summary" mudou desde a exportação (esperado e1498c24f0710040, atual 4fdde44917620ceb). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects.references: CONFLITO: "references" mudou desde a exportação (esperado 748155089fb64695, atual 0f8ffdedae42ae8f). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects.sections/intuition: CONFLITO: "sections/intuition" mudou desde a exportação (esperado d31ae3ac43f9b31f, atual 32c706d2cad976d1). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects.sections/model: CONFLITO: "sections/model" mudou desde a exportação (esperado e0b1d86cc4cff92f, atual 668d39c024b36011). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects.sections/operations: CONFLITO: "sections/operations" mudou desde a exportação (esperado a305fb28936dec64, atual 059444bbbe6f5611). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects.sections/cpp: CONFLITO: "sections/cpp" mudou desde a exportação (esperado 277cda11a6088956, atual 81bc0eb1331565cb). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects.sections/unreal: CONFLITO: "sections/unreal" mudou desde a exportação (esperado 1f3ce40eb93ed327, atual 26af14a7f206df86). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects: falta o hash de "sections/debug", que já existe: declare o que está substituindo (content export)
+ERRO   $.lessons[0].expects.comprehension/q1: CONFLITO: "comprehension/q1" mudou desde a exportação (esperado ff083f504b569a58, atual 19c15c600253dfce). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects.comprehension/q3: CONFLITO: "comprehension/q3" mudou desde a exportação (esperado 7333591c8ab6f34f, atual 9ce8ba925f1de9d1). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects: falta o hash de "comprehension/q-loop-copy", que já existe: declare o que está substituindo (content export)
+ERRO   $.lessons[0].expects.mastery/m-predict-1: CONFLITO: "mastery/m-predict-1" mudou desde a exportação (esperado e66aededf36ed76d, atual dc5b4bf89ec2d047). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects: falta o hash de "mastery/m-lines-const", que já existe: declare o que está substituindo (content export)
+ERRO   $.lessons[0].expects: falta o hash de "exercises/ex-loot-no-copy", que já existe: declare o que está substituindo (content export)
+ERRO   $.lessons[0].expects.unrealTasks/field-unreal: CONFLITO: "unrealTasks/field-unreal" mudou desde a exportação (esperado bfbaf2695e82b51e, atual 9dd6d6a070ff26f6). Exporte de novo e reconcilie.
+ERRO   $.lessons[0].expects: falta o hash de "unrealTasks/field-tarray-movetemp", que já existe: declare o que está substituindo (content export)
+ERRO   $.lessons[0].expects: falta o hash de "flashcards/f-const-move", que já existe: declare o que está substituindo (content export)
+ERRO   $.lessons[0].expects: falta o hash de "flashcards/f-tarray-move", que já existe: declare o que está substituindo (content export)
+ERRO   $.lessons[0].expects: falta o hash de "glossary/move-temp", que já existe: declare o que está substituindo (content export)
+23 erro(s), 0 aviso(s) editorial(is).
+RECUSADO  revisão cpp-copy-move-concorrente 1.0.0
+  A revisão não pode ser aplicada.
+[saída 2]

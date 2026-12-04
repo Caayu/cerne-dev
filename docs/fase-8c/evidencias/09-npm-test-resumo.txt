@@ -1,0 +1,7 @@
+$ npm test   (worktree, com a revisão instalada)
+Test Files  85 passed | 6 skipped (91)
+Tests  2005 passed | 580 skipped (2585)
+[saída 0]
+
+$ npm run build   (idem)
+[saída 0]
