@@ -11,7 +11,7 @@ import { exploration as orders } from './concurrency/interleaving/model';
 import { preset as isaPreset } from './cpu/isa/model';
 import { MEMBERS } from './memory/aos-soa/model';
 import { PRESETS as LAYOUTS } from './memory/layout/model';
-import { breakpointLine, getProgram, labPrograms, programPath, programSubject } from './programs';
+import { breakpointLine, dataModelOf, expectationsFor, getProgram, labPrograms, programPath, programSubject } from './programs';
 import type { Answer, Experiment, Investigation } from './types';
 
 /**
@@ -259,5 +259,27 @@ describe.each(labPrograms.map((p) => [p.id, p] as const))('programa %s', (_id, p
     expect(programPath(program.id, program.defaultParam, program.defaultParam)).toBe(`/debugger/lab/${program.id}`);
     const url = new URL(programPath(program.id, 'a,b c', program.defaultParam, 'cache'), 'http://x');
     expect([url.searchParams.get('p'), url.searchParams.get('de')]).toEqual(['a,b c', 'cache']);
+  });
+});
+
+describe('previsão por plataforma', () => {
+  it('o modelo de dados vem do alvo: LLP64 só no Windows', () => {
+    expect(['win32 x64', 'Windows x64', 'msvc 19.52'].map(dataModelOf)).toEqual(['llp64', 'llp64', 'llp64']);
+    expect(['linux x86_64', 'darwin arm64', 'x86-64 Linux', 'aarch64-unknown-linux-gnu'].map(dataModelOf)).toEqual(['lp64', 'lp64', 'lp64', 'lp64']);
+  });
+  it('layout com `long`: 8 bytes em LP64, 4 no Windows x64', () => {
+    const program = getProgram('layout')!;
+    const source = program.build('int32:a,long:b,int32:c')!;
+    const offsets = (target: string) => expectationsFor(source, target).filter((e) => e.key.startsWith('offset') || e.key === 'sizeof').map((e) => `${e.key}=${e.value}`);
+    expect(offsets('darwin arm64')).toEqual(['sizeof=24', 'offset a=0', 'offset b=8', 'offset c=16']);
+    expect(offsets('win32 x64')).toEqual(['sizeof=12', 'offset a=0', 'offset b=4', 'offset c=8']);
+    // Sem alvo conhecido, vale a previsão padrão (LP64).
+    expect(source.expected).toEqual(expectationsFor(source, 'linux x86_64'));
+  });
+  it('programas sem dependência de ABI usam a mesma previsão em qualquer alvo', () => {
+    for (const p of labPrograms.filter((x) => x.id !== 'layout')) {
+      const source = p.build(p.defaultParam)!;
+      expect(expectationsFor(source, 'win32 x64')).toEqual(source.expected);
+    }
   });
 });

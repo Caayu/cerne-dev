@@ -6,6 +6,7 @@ import { renderingPrograms } from './rendering';
 import type { LabProgram, ProgramSource } from './types';
 
 export type { LabProgram, ProgramSource } from './types';
+export { dataModelOf, expectationsFor } from './types';
 
 export const labPrograms: LabProgram[] = [...memoryPrograms, ...cpuPrograms, ...concurrencyPrograms, ...renderingPrograms];
 export const getProgram = (id: string | undefined): LabProgram | undefined => labPrograms.find((p) => p.id === id);

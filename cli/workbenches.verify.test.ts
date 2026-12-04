@@ -5,7 +5,7 @@ import { encode as encodeTransform } from '../src/workbenches/rendering/transfor
 import { base as transformBase } from '../src/workbenches/rendering/transforms/experiment';
 import { encode as encodeLayout, MAX_FIELDS, TYPES, type Field } from '../src/workbenches/memory/layout/model';
 import { compare } from '../src/workbenches/observed';
-import { breakpointLine, getProgram, labPrograms, programSubject, type LabProgram, type ProgramSource } from '../src/workbenches/programs';
+import { breakpointLine, expectationsFor, getProgram, labPrograms, programSubject, type LabProgram, type ProgramSource } from '../src/workbenches/programs';
 import { rng } from '../src/workbenches/shared/rng';
 import { Client, ORIGIN, variable } from './debugger/testClient.ts';
 import { locateDebugImage } from './debugger/image.ts';
@@ -52,7 +52,8 @@ const build = (p: LabProgram, param: string): ProgramSource => {
   if (!source) throw new Error(`parâmetro recusado: ${p.id} ${param}`);
   return source;
 };
-const differences = (source: ProgramSource, stdout: string) => compare(source.expected, stdout).filter((c) => c.verdict !== 'equal');
+// A previsão é a do alvo em que o programa rodou: o GDB roda em Linux; o Cerne Native, no sistema desta máquina.
+const differences = (source: ProgramSource, stdout: string, target: string) => compare(expectationsFor(source, target), stdout).filter((c) => c.verdict !== 'equal');
 
 const withDebugger = process.env.VERIFY_DEBUGGER === '1';
 let env: SandboxEnv | null = null;
@@ -102,7 +103,7 @@ describe.skipIf(!env).each(['gcc', 'clang'] as const)('Debugger Workbench · %s'
     }
     expect(c.state).toBe('finished');
     // O fim do programa (GDB) e a última saída (ponte) chegam por caminhos separados.
-    const different = () => differences(source, c.stdout.replace(/\r\n/g, '\n'));
+    const different = () => differences(source, c.stdout.replace(/\r\n/g, '\n'), 'linux');
     for (let wait = 0; wait < 50 && different().length; wait++) await new Promise((done) => setTimeout(done, 50));
     expect(different()).toEqual([]);
     expect(c.stderr).toBe('');
@@ -130,6 +131,6 @@ describe.skipIf(!withRuntime).each(toolchains)('Cerne Native · $family · $name
     expect(report.build).toMatchObject({ status: 'ok' });
     expect(report.build.output).not.toContain('warning:');
     expect(report.cases[0]).toMatchObject({ exitCode: 0, stderr: '' });
-    expect(differences(source, report.cases[0].stdout)).toEqual([]);
+    expect(differences(source, report.cases[0].stdout, report.platform ?? '')).toEqual([]);
   });
 });

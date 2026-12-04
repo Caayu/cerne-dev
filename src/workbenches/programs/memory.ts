@@ -4,7 +4,7 @@ import { run } from '../memory/call-stack/model';
 import { arrayStats, declaration, decode, encode, layout, PRESETS } from '../memory/layout/model';
 import { replay as replayOwnership, type Op as OwnershipOp } from '../memory/ownership/model';
 import { replay as replayPointers } from '../memory/pointers/model';
-import { fixed, intParam, single, type LabProgram } from './types';
+import { dataModelOf, fixed, intParam, single, type LabProgram } from './types';
 
 const cycle: OwnershipOp[] = [{ t: 's-make', to: 's1' }, { t: 's-make', to: 's2' }, { t: 'link', from: 's1', to: 's2', strong: true }];
 
@@ -233,7 +233,16 @@ export const memoryPrograms: LabProgram[] = [
     build: (param) => {
       const fields = decode(param);
       if (!fields) return null;
-      const l = layout(fields, 'lp64');
+      // A previsão depende do modelo de dados do alvo: `long` tem 8 bytes em LP64 (Linux, macOS) e 4 em LLP64 (Windows x64).
+      const expectedFor = (target: string) => {
+        const l = layout(fields, dataModelOf(target));
+        return [
+          { key: 'sizeof', label: 'sizeof', value: l.size },
+          { key: 'alignof', label: 'alignof', value: l.align },
+          ...fields.map((f, i) => ({ key: `offset ${f.name}`, label: `offset de ${f.name}`, value: l.offsets[i] })),
+          { key: 'bytes do array', label: 'array de 2', value: arrayStats(l, 2, 64).bytes },
+        ];
+      };
       const lines = [
         '#include <cstddef>',
         '#include <cstdint>',
@@ -261,12 +270,8 @@ export const memoryPrograms: LabProgram[] = [
           { file: 'main.cpp', at: 'sizeof(samples[0])', why: 'O array já existe: abra a memória de `samples` e ache o começo do segundo elemento.' },
           { file: 'main.cpp', at: 'sizeof(samples) <<', why: 'Depois dos offsets impressos: confira-os contra os endereços dos membros.' },
         ],
-        expected: [
-          { key: 'sizeof', label: 'sizeof', value: l.size },
-          { key: 'alignof', label: 'alignof', value: l.align },
-          ...fields.map((f, i) => ({ key: `offset ${f.name}`, label: `offset de ${f.name}`, value: l.offsets[i] })),
-          { key: 'bytes do array', label: 'array de 2', value: arrayStats(l, 2, 64).bytes },
-        ],
+        expected: expectedFor('lp64'),
+        expectedFor,
       };
     },
     observe: ['Os offsets impressos vêm do compilador, por `offsetof`; o modelo não participa deles.', 'Expanda `samples` e subtraia os endereços de `samples[1]` e `samples[0]`.', 'Grave um valor reconhecível em um membro e procure-o nos bytes: o padding em volta não muda.'],

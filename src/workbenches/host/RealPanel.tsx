@@ -15,14 +15,15 @@ import { RichText } from '@/ui/RichText';
 import { experimentPath } from '../catalog';
 import { formatValue } from '../investigation';
 import { compare, MODALITY, unpredicted, type ObservedRun } from '../observed';
-import { getProgram, programPath, programSubject, type LabProgram, type ProgramSource } from '../programs';
+import { expectationsFor, getProgram, programPath, programSubject, type LabProgram, type ProgramSource } from '../programs';
 import { useWorkbench } from '../store';
 import type { Experiment } from '../types';
 import { ProvenanceTag } from './ProvenanceTag';
 
 function Run({ run, source, compared }: { run: ObservedRun; source: ProgramSource; compared: boolean }) {
-  const rows = compare(source.expected, run.stdout);
-  const extra = unpredicted(source.expected, run.stdout);
+  const expected = expectationsFor(source, run.target);
+  const rows = compare(expected, run.stdout);
+  const extra = unpredicted(expected, run.stdout);
   const valid = compared && !run.edited && run.exitCode === 0;
   return (
     <article className="rounded-sm border border-line bg-canvas" data-run={run.modality}>
