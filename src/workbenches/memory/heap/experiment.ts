@@ -7,6 +7,8 @@ export interface State {
   coalesce: boolean;
   /** Operações manuais, ou a carga gerada por `seed` quando `auto`. */
   ops: HeapOp[];
+  /** Bytes do próximo pedido manual. */
+  request: number;
   auto: boolean;
   seed: number;
   count: number;
@@ -46,7 +48,7 @@ export const experiment: Experiment<State> = {
     { name: 'Seed e tamanho da carga', effect: 'Reproduzem a mesma sequência de alocações e liberações.' },
   ],
   actions: ['Alocar um tamanho e liberar um bloco específico.', 'Reproduzir uma carga passo a passo.', 'Repetir a mesma carga com outra política e comparar (A/B).', 'Liberar duas vezes o mesmo bloco.'],
-  initial: { size: 512, policy: 'first', coalesce: true, ops: [], auto: false, seed: 7, count: 40, step: 0 },
+  initial: { size: 512, policy: 'first', coalesce: true, ops: [], request: 24, auto: false, seed: 7, count: 40, step: 0 },
   observe: (s) => {
     const h = heapOf(s);
     const st = stats(h);

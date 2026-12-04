@@ -3,6 +3,8 @@ import { aliases, replay, status, toCode, type Op } from './model';
 
 export interface State {
   ops: Op[];
+  /** Valor que as instruções oferecidas escrevem. */
+  value: number;
 }
 const STATUS = { null: 'nulo', valid: 'válido', dangling: 'dangling' } as const;
 const has = (ops: Op[], ...pattern: ((o: Op) => boolean)[]): boolean => {
@@ -29,7 +31,7 @@ export const experiment: Experiment<State> = {
   model: 'Um programa montado instrução por instrução, com as regras de C++ para cópia, indireção, referência e lifetime codificadas. Cada objeto tem uma posição conceitual e uma **geração**: um objeto novo no mesmo lugar é outro objeto.',
   parameters: [{ name: 'Sequência de instruções', effect: 'O programa inteiro é seu: escolha as instruções e a ordem.' }],
   actions: ['Acrescentar instruções, desfazer a última e recomeçar.', 'Abrir e fechar um bloco, para criar e terminar um objeto.', 'Provocar de propósito um acesso inválido e ver onde o modelo para.'],
-  initial: { ops: [] },
+  initial: { ops: [], value: 55 },
   observe: (s) => {
     const w = replay(s.ops);
     return {

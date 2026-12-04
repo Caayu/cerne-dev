@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Undo2 } from 'lucide-react';
 import { LabNarration, LabPanel, labColor } from '@/labs/shared/parts';
 import { Button } from '@/ui/primitives';
@@ -11,14 +10,14 @@ import { blockOpen, PROLOGUE, replay, status, toCode, type Name, type Op } from 
 const NAMES: Name[] = ['hp', 'shield', 'copy', 'temp'];
 
 export default function View({ state, set }: ViewProps<State>) {
-  const [v, setV] = useState(55);
+  const v = state.value;
   const w = replay(state.ops);
   const open = blockOpen(state.ops);
   const add = (op: Op) => set({ ops: [...state.ops, op] });
   const groups: { title: string; ops: Op[] }[] = [
     { title: 'Copiar valor', ops: [{ t: 'copy-hp' }, { t: 'set', name: 'hp', v }, { t: 'set', name: 'shield', v }, { t: 'read', p: 'p' }, { t: 'read', p: 'q' }] },
     { title: 'Apontar', ops: [{ t: 'point', p: 'p', to: 'hp' }, { t: 'point', p: 'p', to: 'shield' }, { t: 'point', p: 'p', to: 'temp' }, { t: 'point', p: 'q', to: 'hp' }, { t: 'alias' }, { t: 'null', p: 'p' }, { t: 'null', p: 'q' }] },
-    { title: 'Escrever por indireção ou referência', ops: [{ t: 'write', p: 'p', v }, { t: 'write', p: 'q', v }, { t: 'ref-write', v }, { t: 'ref-write', v: 1 }, { t: 'ref-assign' }] },
+    { title: 'Escrever por indireção ou referência', ops: [{ t: 'write', p: 'p', v }, { t: 'write', p: 'q', v }, { t: 'ref-write', v }, ...(v === 1 ? [] : [{ t: 'ref-write', v: 1 } as const]), { t: 'ref-assign' }] },
     { title: 'Escopo', ops: [open ? { t: 'close' } : { t: 'open' }] },
   ];
   const last = w.log.at(-1);
@@ -27,7 +26,7 @@ export default function View({ state, set }: ViewProps<State>) {
   return (
     <div className="space-y-3">
       <Controls label="Instruções disponíveis">
-        <Slider label="Valor usado nas instruções" value={v} min={1} max={99} onChange={setV} />
+        <Slider label="Valor usado nas instruções" value={v} min={1} max={99} onChange={(value) => set({ value })} />
         <div className="w-full space-y-2">
           {groups.map((g) => (
             <div key={g.title} className="flex flex-wrap items-center gap-1.5">

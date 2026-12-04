@@ -33,6 +33,7 @@ Abra http://localhost:5173. Build de produção: `npm run build` e depois `npm r
 | `npm run verify:runtime` | Compila e executa **na sua máquina**, com cada compilador instalado, os cenários do Cerne Runtime e todas as soluções |
 | `npm run verify:sandbox` | Executa de verdade, em containers Docker locais, a suíte do Cerne Sandbox (isolamento, limites, ciclo de vida, sanitizers). Sem Docker, termina bloqueada (código 3), nunca "aprovada" |
 | `npm run verify:debugger` | Depura de verdade, com GDB em containers Docker locais, as demonstrações, os exercícios e os cenários do Debugger Workbench. Sem Docker ou sem a imagem, termina bloqueada (código 3) |
+| `npm run verify:browser` | Abre os Workbenches em um Chrome real: todo controle com efeito, uma investigação completa por experimento, ida e volta pelo Debugger com GDB, larguras, desempenho e memória. Sem Chrome ou sem Docker, termina bloqueada (código 3). `-- --shots <pasta>` guarda capturas; `-- --remote` inclui o Compiler Explorer (rede) |
 | `npm run build` | Typecheck + build de produção |
 
 Para verificar uma aula só: `npm run verify:cpp -- -t "cpp-build-pipeline"`.
@@ -47,6 +48,10 @@ Para verificar uma aula só: `npm run verify:cpp -- -t "cpp-build-pipeline"`.
   com erros comuns, exercícios de compreensão, exercícios de programação, práticas de campo, desafios, avaliação de
   domínio, resumo e referências oficiais.
 - **Laboratórios** — simulações com objetivo pedagógico declarado e a lista do que simplificam.
+- **Workbenches** — 22 experimentos de memória, CPU, concorrência e rendering: prever, experimentar, observar, explicar e
+  verificar, sobre modelos declarados e testados. Cada número diz se é simulação didática, cálculo do modelo, resultado
+  observado em execução real ou hipótese. Dezenove programas C++ levam o estado do experimento ao Debugger, ao Cerne
+  Runtime ou ao Compiler Explorer e trazem a saída de volta, comparada com o modelo. Não contam como estudo nem domínio.
 - **Debugger** — depurador C++ interativo e real (GDB): breakpoints, passos, variáveis, call stack, memória, registradores,
   Assembly e histórico de paradas, sobre dez demonstrações e todos os exercícios de C++.
 - **Revisão** — flashcards com repetição espaçada (variante do SM-2) e prática cumulativa ponderada pelos erros.

@@ -50,7 +50,7 @@ export default function View({ state, set }: ViewProps<State>) {
       </Controls>
       <div className="grid gap-3 xl:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
         <LabPanel title="Programa">
-          <SourceEditor label="Programa" value={state.source} errors={errors} rows={10} onChange={(source) => set({ source, step: 0 })} />
+          <SourceEditor label="Código do programa" value={state.source} errors={errors} rows={10} onChange={(source) => set({ source, step: 0 })} />
           {run.fault ? <p className="mt-1.5 text-[0.8rem] text-danger">{run.fault.replaceAll('`', '')}</p> : null}
         </LabPanel>
         <LabPanel title="Estágios por ciclo" aside={plan.rows.length > SHOWN ? <span className="font-mono text-2xs text-muted">instruções {from + 1} a {from + rows.length} de {plan.rows.length}</span> : null}>

@@ -79,7 +79,7 @@ export default function View({ state, set }: ViewProps<State>) {
               <span className="w-5 font-mono text-2xs text-faint">{i + 1}</span>
               <span className="h-3 w-3 rounded-[2px]" style={{ background: `rgb(${RGB[b].join(' ')})` }} aria-hidden />
               <span className="w-24 text-[0.84rem] text-fg">{state.bodies[b].name}</span>
-              <Slider label="Distância" value={state.bodies[b].distance} min={1} max={60} step={0.1} onChange={(distance) => set({ bodies: state.bodies.map((x, k) => (k === b ? { ...x, distance } : x)) })} />
+              <Slider label={`Distância: ${state.bodies[b].name}`} value={state.bodies[b].distance} min={1} max={60} step={0.1} onChange={(distance) => set({ bodies: state.bodies.map((x, k) => (k === b ? { ...x, distance } : x)) })} />
               <span className="flex">
                 <button type="button" aria-label={`Desenhar ${state.bodies[b].name} antes`} disabled={i === 0} onClick={() => swap(i, -1)} className="rounded-xs p-1 text-muted hover:bg-hover hover:text-fg disabled:text-faint/40">
                   <ArrowUp size={13} />

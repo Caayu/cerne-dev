@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { LabNarration, LabPanel, Legend, labColor } from '@/labs/shared/parts';
 import { StepControls } from '@/labs/shared/StepControls';
 import { Button, Segmented, Toggle } from '@/ui/primitives';
@@ -15,7 +14,7 @@ const POLICIES: { value: Policy; label: string }[] = [
 ];
 
 export default function View({ state, set }: ViewProps<State>) {
-  const [size, setSize] = useState(24);
+  const size = state.request;
   const heap = heapOf(state);
   const total = opsOf(state).length;
   const stepper = useStateStepper(total + 1, state.step, (step) => set({ step }), 300);
@@ -46,7 +45,7 @@ export default function View({ state, set }: ViewProps<State>) {
           </>
         ) : (
           <>
-            <Slider label="Bytes a pedir" value={size} min={1} max={240} onChange={setSize} />
+            <Slider label="Bytes a pedir" value={size} min={1} max={240} onChange={(request) => set({ request })} />
             <div className="flex flex-wrap gap-1.5">
               <Button size="sm" variant="primary" disabled={heap.fault !== null} onClick={() => set({ ops: [...state.ops, { t: 'alloc', size }] })}>
                 Alocar {size} B <span className="opacity-70">(ocupa {need(size)})</span>

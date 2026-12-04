@@ -120,6 +120,8 @@ src/
   runtime/        contrato de execução (contract.ts), manifesto, diagnósticos, veredito e relatório — puro, usado também pelo CLI
   labs/<id>/      meta.ts (objetivo, simplificação, experimentos) · sim.ts (modelo puro) · sim.test.ts · index.tsx
     registry.ts     registro com carregamento sob demanda      shared/  LabHost, StepControls, parts
+  workbenches/    Fase 2: contrato de experimento (types.ts), catálogo, moldura (host/), um model.ts puro por experimento e os
+                  programas C++ que levam o estado à execução real (programs/)
   learning/       lógica pura e testada: grading, srs (SM-2), mastery (evidências), recommend
   storage/        db.ts (IndexedDB) · store.ts (zustand, gravação com debounce) · backup.ts (exportar/importar)
   features/       debugger/ (Workbench: conexão, estado efêmero da sessão, editor e painéis) · lesson/ (página e blocos) · assessment/ (questões, avaliação de domínio) · editor/ (CodeMirror,
@@ -142,6 +144,13 @@ do GDB. Os painéis mostram apenas o que o GDB leu: sem valor confiável, mostra
 ilegível…), nunca um número. O estado do debugger é efêmero (`debugStore`), não entra no IndexedDB e não altera progresso.
 Mudar um arquivo de `docker/debugger/` exige `node cli/cerne.mjs debug build`. Uma demonstração nova precisa de saída
 esperada e das afirmações do roteiro conferidas em `cli/debugger.verify.test.ts`.
+
+`src/workbenches` separa modelo (`model.ts`, puro e testado), contrato (`experiment.ts`: estado, `observe`, investigações) e
+apresentação (`View.tsx`, que lê o estado e pede outro; todo parâmetro vive no estado, para reiniciar, navegar e comparar
+A/B). Todo valor na tela leva uma das quatro origens de `provenance.ts`. O estado é efêmero; só o texto das explicações é
+gravado, em rascunhos `workbench/…`, e nada altera progresso. Um experimento novo entra no catálogo, em
+`contract.test.ts` (o estado que resolve cada investigação) e em `scripts/browser/experiments.mjs`; um programa novo é
+verificado por `cli/workbenches.verify.test.ts`.
 
 Regras de dependência: `content` não importa `features`/`pages`/`storage`; `learning` é puro (sem React, sem
 IndexedDB); componentes leem o estado persistido só pelo `useStore`.
@@ -173,6 +182,7 @@ npm run verify:cpp    # compila DE VERDADE todas as soluções de C++ (rede; Com
 npm run verify:runtime # executa o Cerne Runtime com os compiladores desta máquina (ao mexer em cli/ ou src/runtime)
 npm run verify:sandbox  # isolamento real em Docker (ao mexer em cli/sandbox ou docker/sandbox)
 npm run verify:debugger # GDB e Docker reais (ao mexer em src/debug, cli/debugger, docker/debugger ou nas demonstrações)
+npm run verify:browser  # Chrome, Docker e GDB reais (ao mexer em src/workbenches ou na página do Debugger que os recebe)
 npm run build         # typecheck + build de produção
 ```
 

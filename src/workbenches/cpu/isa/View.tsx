@@ -27,7 +27,7 @@ export default function View({ state, set }: ViewProps<State>) {
       </Controls>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <LabPanel title="Programa da máquina didática">
-          <SourceEditor label="Programa" value={state.source} errors={errors} current={run.trace[stepper.index]?.instr.line} onChange={(source) => set({ source, step: 0 })} />
+          <SourceEditor label="Código do programa" value={state.source} errors={errors} current={run.trace[stepper.index]?.instr.line} onChange={(source) => set({ source, step: 0 })} />
           <details className="mt-2 text-[0.8rem] text-muted">
             <summary className="cursor-pointer text-faint hover:text-fg">Instruções aceitas</summary>
             <ul className="mt-1.5 grid gap-x-4 gap-y-0.5 sm:grid-cols-2">

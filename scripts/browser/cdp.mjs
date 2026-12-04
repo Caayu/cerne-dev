@@ -94,7 +94,8 @@ async function newPage(port, origin) {
         const el = all.find((e) => e.getClientRects().length > 0);
         if (!el) return null;
         el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
-        const r = el.getBoundingClientRect();
+        // Um link quebrado em duas linhas tem duas caixas; o centro do conjunto pode cair fora dele.
+        const r = el.getClientRects()[0];
         return { x: r.x + r.width / 2, y: r.y + r.height / 2, disabled: el.disabled === true };
       },
       [selector, text ?? null],
