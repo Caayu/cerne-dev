@@ -64,14 +64,15 @@ function run(gate) {
   });
 }
 
-/** Resultados medidos na outra plataforma precisam ser lidos e conferidos aqui, sem remedição. */
+/** Resultados medidos na OUTRA plataforma precisam ser lidos e conferidos aqui. Ler os desta não prova portabilidade: N/A. */
 function portability() {
   const files = existsSync(RESULTS) ? readdirSync(RESULTS).filter((f) => f.endsWith('.cerne-benchmark.json')) : [];
   const seen = files.map((f) => {
     const r = spawnSync(process.execPath, ['cli/cerne.mjs', 'bench', 'show', join(RESULTS, f)], { encoding: 'utf8' });
-    return { file: f, ok: r.status === 0, environment: clean(/^ambiente\s+(.*)$/m.exec(r.stdout)?.[1] ?? r.stderr.trim().slice(0, 200)) };
+    const os = JSON.parse(readFileSync(join(RESULTS, f), 'utf8')).environment?.os?.platform;
+    return { file: f, ok: r.status === 0, foreign: os !== process.platform, environment: clean(/^ambiente\s+(.*)$/m.exec(r.stdout)?.[1] ?? r.stderr.trim().slice(0, 200)) };
   });
-  return { gate: 'portabilidade', status: !seen.length ? 'N/A' : seen.every((s) => s.ok) ? 'PASS' : 'FAIL', seconds: 0, summary: seen.map((s) => `${s.ok ? 'lido' : 'RECUSADO'} ${s.file} — ${s.environment}`), failures: [] };
+  return { gate: 'portabilidade', status: seen.some((s) => !s.ok) ? 'FAIL' : seen.some((s) => s.foreign) ? 'PASS' : 'N/A', seconds: 0, summary: seen.map((s) => `${s.ok ? 'lido' : 'RECUSADO'}${s.foreign ? ' (outra plataforma)' : ''} ${s.file} — ${s.environment}`), failures: [] };
 }
 
 const dirty = ask('git', ['status', '--porcelain', '--', '.', ':(exclude)docs']);

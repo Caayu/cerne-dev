@@ -100,7 +100,8 @@ O que cada portão cobre da lista exigida:
    Exportar no Windows e importar no Mac. Conferir um rascunho com acentos e o domínio de uma aula nos dois.
 9. **Resultado.** Exportar um `.cerne-benchmark.json` no Windows e importá-lo no Mac: aparece como *importado*, com Ryzen,
    Windows e MSVC; "Outra execução" mostra os dois ambientes lado a lado, sem razão calculada.
-10. **Limpeza.** Depois de `Ctrl+C` no serviço: `docker ps` sem containers da Cerne; nenhuma pasta `cerne-*` em `%TEMP%`.
+10. **Limpeza.** Depois de `Ctrl+C` no serviço: `docker ps` sem containers da Cerne; nenhuma pasta nova `cerne-*` em `%TEMP%`
+    (`cerne-debugger-*` é de um teste de unidade da Fase 1C que não apaga a própria cópia; não vem do serviço).
 
 ## 5. Registrar
 
