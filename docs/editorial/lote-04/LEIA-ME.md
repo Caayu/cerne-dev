@@ -1,0 +1,7 @@
+# Lote editorial 04
+
+Cinco revisões do formato cerne-content-revision 1, release 1.0.0, uma por aula. Não há migração ou alteração de lesson.ts. Extraia `cerne_lote_04.zip` de Downloads em uma pasta temporária. Leia FONTES-E-REVISAO.md e VALIDACAO-LOCAL.txt. Atualize main e crie feat/cerne-editorial-lote-04.
+
+Execute content validate e content import --dry-run --sandbox de todos os arquivos antes de instalar. Se houver conflito, exporte novo dossiê e reconcilie, nunca substitua hash apenas para forçar. Revise a coerência das questões antigas (incluindo feedback, flashcards, laboratórios e práticas), faça import individual, content verify, content audit, verify:cpp filtrado, typecheck, npm test, build. Valide as atividades e retorno à seção em Chrome, perfil temporário e Debugger real. Verifique histórico, rascunhos e progresso preservados. Execute a prática de inline em dois .cpp com MSVC e Clang, registrando o diagnóstico de ligação esperado na versão sem inline. Não execute programas com UB nem considere a ausência de diagnóstico aprovação ODR. Fragmentos Unreal são ilustrativos. Não repita benchmarks completos; apenas abra a atividade e, se pertinente, execute o experimento direcionado em máquina ociosa.
+
+Registre resultados em docs/editorial/lote-04/RELATORIO.md, atualize o roadmap, commit/push/merge/push main e confira hash remoto. Não crie tag nem inicie lote 05. Preserve ZIP original em Downloads.

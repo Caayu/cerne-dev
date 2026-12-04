@@ -124,5 +124,50 @@
     "sha256": "1f3abe03a779120189252fae0aca6ce61719e7a424f7ef6ac8244284b5f6615c",
     "verification": "vitest run src/content e tsc --noEmit aprovados; 3 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
     "backup": ".cerne/content-backups/2026-12-04T20-08-43-427Z-revisao"
+  },
+  {
+    "at": "2026-12-04T21:13:39.456Z",
+    "revisionId": "cpp-functions-overloading-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "838c3564e1211f2f1d0da8fa8f7153393ae90724729104892d875ee3f1fc7e03",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 10 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T21-13-39-456Z-revisao"
+  },
+  {
+    "at": "2026-12-04T21:14:12.066Z",
+    "revisionId": "cpp-const-correctness-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "165149371477abb9711fce2498c93158a9a1fea62fa75bb898589b86ca3596fa",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 10 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T21-14-12-066Z-revisao"
+  },
+  {
+    "at": "2026-12-04T21:14:48.380Z",
+    "revisionId": "cpp-copy-move-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "f19d41202be8eb2fde76480b35541267abcc0d504058966f6e268b3c6eb87194",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 13 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T21-14-48-380Z-revisao"
+  },
+  {
+    "at": "2026-12-04T21:15:28.421Z",
+    "revisionId": "cpp-smart-pointers-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "f5720ba48d83568a0fe64b14b3ec47129a30b2edd09e94c5b2a4a3e5771d032c",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 10 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T21-15-28-421Z-revisao"
+  },
+  {
+    "at": "2026-12-04T21:16:15.096Z",
+    "revisionId": "cpp-raii-ownership-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "77831a1b93e6713726a50c85b1a048d366fae98d1e22fda7869154b6fd6a2f2e",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 11 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T21-16-15-096Z-revisao"
   }
 ]

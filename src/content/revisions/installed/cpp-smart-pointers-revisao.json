@@ -1,0 +1,901 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-smart-pointers-revisao",
+  "release": "1.0.0",
+  "title": "Smart pointers: posse exclusiva, compartilhada e observação",
+  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores.",
+  "authors": [
+    "ChatGPT"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-smart-pointers",
+      "reason": "Revisão de mérito, contratos e integração prática: corrigir associações de conceitos, explicar limites e investigar exemplos reproduzíveis.",
+      "expects": {
+        "summary": "6376b3fb6995b3bd",
+        "duration": "f369cb89fc627e66",
+        "references": "0fb60fb741b75ed2",
+        "sections/intuition": "6e80062eb2440ccb",
+        "sections/model": "738b75465fa57fb2",
+        "sections/deep": "635c8c1d57e4e865",
+        "sections/cpp": "a262ae4f8476916e",
+        "sections/unreal": "b535ed6a346c4e97",
+        "comprehension/q1": "11e97d4371bd27a5",
+        "comprehension/q2": "0fa6a6bd021226c2",
+        "comprehension/q3": "8a2ee6c383465702",
+        "comprehension/q4": "b396673c561054a1",
+        "comprehension/q5": "96f255139a72329a",
+        "comprehension/q6": "3bfdf7baaf3ba89c",
+        "mastery/m-choice": "12b5f45b527da43f",
+        "mastery/m-predict-1": "5c93396da303b1a1",
+        "mastery/m-predict-2": "57c6d318b3e5dc49",
+        "mastery/m-predict-3": "846c89cd10dc82f3",
+        "mastery/m-order": "a227ebe835f0177e",
+        "mastery/m-multi": "bd056fd6a2852441",
+        "mastery/m-open": "5e18d2aa96ec414c",
+        "exercises/ex-1": "10886819daed30ac",
+        "exercises/ex-2": "de7b3989197a49e0",
+        "flashcards/f-1": "f050010afd6247d1",
+        "flashcards/f-3": "e991786479202753",
+        "flashcards/f-4": "480b4e969465b7e8",
+        "flashcards/f-7": "a3a2536c01aadb88",
+        "flashcards/f-8": "c476141741434279",
+        "unrealTasks/field-toolchain": "676d2a93303e62db",
+        "unrealTasks/field-unreal": "849791092888c0b1"
+      },
+      "summary": [
+        "Usar unique_ptr para recurso de um único owner.",
+        "Entender shared_ptr e destruição quando último proprietário forte desaparece.",
+        "Usar weak_ptr e lock para obter acesso temporário seguro quando disponível.",
+        "unique_ptr moved-from tem garantia de vazio para esse movimento.",
+        "A última posse forte controla destruição.",
+        "weak_ptr não impede destruição.",
+        "Uma posse temporária retornada por lock precisa continuar viva durante a leitura.",
+        "Bloco de controle e lifetime do objeto gerenciado não são a mesma coisa; a posse não sincroniza mutações."
+      ],
+      "duration": 110,
+      "references": [
+        {
+          "title": "unique_ptr",
+          "url": "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+          "source": "cppreference"
+        },
+        {
+          "title": "weak_ptr",
+          "url": "https://en.cppreference.com/w/cpp/memory/weak_ptr",
+          "source": "cppreference"
+        },
+        {
+          "title": "weak_ptr::lock",
+          "url": "https://en.cppreference.com/w/cpp/memory/weak_ptr/lock",
+          "source": "cppreference"
+        },
+        {
+          "title": "Unreal Smart Pointer Library",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/smart-pointers-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Object Pointers",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/object-pointers-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "std::shared_ptr",
+          "url": "https://en.cppreference.com/cpp/memory/shared_ptr",
+          "source": "cppreference"
+        },
+        {
+          "title": "std::atomic<std::shared_ptr>",
+          "url": "https://en.cppreference.com/cpp/memory/shared_ptr/atomic2",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++ Core Guidelines (R.20, R.21, R.24)",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "Weak Pointers — Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/weak-pointers-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "std::unique_ptr<T> é um owner exclusivo quando contém um recurso; também pode estar vazio. std::make_unique<T>(valor) cria o objeto gerenciado e o owner. Não é copiável; mover pode transferir posse. O destrutor ou reset aciona o deleter apropriado se houver recurso. auto deduz o tipo do inicializador, <int> seleciona o tipo gerenciado, e a==nullptr testa se a está vazio. A saída padrão de bool sem boolalpha é 1 ou 0."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Unique ownership",
+                  "Relação em que exatamente um owner responde pelo recurso."
+                ],
+                [
+                  "Shared ownership",
+                  "Relação em que proprietários fortes podem manter o mesmo objeto vivo."
+                ],
+                [
+                  "Smart pointer",
+                  "Tipo que encapsula comportamento de ownership ou observação de ponteiro."
+                ],
+                [
+                  "Control block",
+                  "Estrutura de controle associada ao ownership compartilhado, com informações como contagens."
+                ],
+                [
+                  "Strong reference",
+                  "Posse compartilhada que contribui para manter o objeto gerenciado vivo."
+                ],
+                [
+                  "Weak reference",
+                  "Observação que não contribui para manter o objeto vivo."
+                ],
+                [
+                  "Lock",
+                  "Operação de weak_ptr que tenta obter posse forte temporária."
+                ],
+                [
+                  "Ownership cycle",
+                  "Ciclo de proprietários fortes que pode impedir destruição automática."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "Objetos JavaScript normalmente permanecem vivos enquanto são alcançáveis pelo coletor; C++ não usa isso como regra geral de lifetime. shared_ptr conta propriedade forte e não resolve ciclos automaticamente. weak_ptr lembra o WeakRef de JavaScript, mas a analogia quebra no momento da expiração: o weak_ptr expira assim que a última posse forte termina, enquanto o alvo de um WeakRef só some quando o coletor decidir."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-1",
+                "concepts": [
+                  "cpp-smart-pointers-c1"
+                ],
+                "skill": "explain",
+                "prompt": "Uma mochila é um membro de valor de Hero. Não há outro owner independente. Qual é a primeira opção?",
+                "explanation": "O membro por valor já liga o lifetime ao Hero. Alocação dinâmica e propriedade compartilhada precisam de uma razão concreta.",
+                "options": [
+                  {
+                    "text": "Manter o membro por valor, se atende ao design",
+                    "correct": true
+                  },
+                  {
+                    "text": "Criar shared_ptr em todas as chamadas"
+                  },
+                  {
+                    "text": "Criar dois unique_ptr com o mesmo endereço"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "No caso usual de make_shared, cópias de shared_ptr mantêm o mesmo grupo de posse. A última posse forte aciona a ação de liberação; o controle de posse pode sobreviver enquanto há observadores fracos. weak_ptr observa esse grupo sem posse forte. lock tenta criar um shared_ptr associado; verifique seu resultado e mantenha-o enquanto usa o alvo."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Smart pointers.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Owner exclusivo",
+              "code": "#include <iostream>\n#include <memory>\n#include <utility>\n\nint main() {\n    auto a=std::make_unique<int>(7);\n    auto b=std::move(a);\n    std::cout<<*b<<\" \"<<(a==nullptr)<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "unique_ptr moved-from tem garantia de vazio para esse movimento."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "7 1"
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Comece pela relação de domínio: se a Party possui o inventário e não precisa dividir sua duração de vida, prefira um membro por valor. Se precisar de alocação dinâmica exclusiva, unique_ptr expressa a responsabilidade. Um ponteiro cru ou referência podem representar acesso emprestado se houver garantia de validade. Use shared_ptr somente se diferentes proprietários precisarem manter o objeto vivo independentemente."
+            },
+            {
+              "type": "p",
+              "text": "Em shared_ptr, o ponteiro armazenado e o recurso gerenciado não são necessariamente o mesmo (há construtor de aliasing, tópico posterior). No caso simples de make_shared, cada cópia contribui para o mesmo grupo de posse; último owner forte executa a ação de liberação. O bloco de controle pode sobreviver enquanto houver weak_ptr. Com make_shared, a alocação que contém armazenamento do objeto e controle pode continuar reservada até os observadores desaparecerem; isso não significa que o objeto continua vivo."
+            },
+            {
+              "type": "p",
+              "text": "`lock()` retorna um shared_ptr vazio se não conseguir adquirir posse forte. Use uma variável local para guardar esse retorno e verificar antes de dereferenciar. Testar `expired()` e, depois, assumir que o alvo continua vivo não basta em ambiente concorrente. O objeto pode ser destruído entre operações. A promoção bem-sucedida mantém a posse durante o uso do resultado, não garante sincronização de seu conteúdo."
+            },
+            {
+              "type": "p",
+              "text": "Contagens do controle compartilhado normalmente envolvem operações sincronizadas. Instâncias distintas de shared_ptr que compartilham controle podem ser usadas concorrentemente conforme o contrato; já ler e modificar a mesma instância de shared_ptr em threads diferentes, sem sincronização, é uma corrida de dados, com comportamento indefinido. Nem isso nem std::atomic<shared_ptr<T>> protegem as escritas no objeto apontado. A parte de atomics será aprofundada depois."
+            },
+            {
+              "type": "p",
+              "text": "Não faça um novo shared_ptr a partir de `a.get()` se a já possui o recurso: esse novo owner forma um grupo independente, que também tentará destruir o mesmo objeto: comportamento indefinido. `get()` não transfere posse. Copie o shared_ptr quando o objetivo for compartilhar ownership; use referência ou ponteiro emprestado quando o lifetime estiver garantido."
+            },
+            {
+              "type": "p",
+              "text": "**Ciclo de posse.** Se A guarda um shared_ptr para B e B guarda um shared_ptr para A, cada um mantém a contagem forte do outro em pelo menos 1. Quando o último owner externo desaparece, nenhuma das duas contagens chega a zero: os destrutores não executam, e a linguagem não coleta o ciclo. Decida quem possui quem; a relação de volta vira weak_ptr, promovido com lock no momento do uso, ou um acesso emprestado quando o lifetime estiver garantido."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-2",
+                "concepts": [
+                  "cpp-smart-pointers-c2"
+                ],
+                "skill": "explain",
+                "prompt": "Dois shared_ptr possuem o mesmo recurso por meio do mesmo grupo. Um executa reset. Quando o recurso será liberado no caso simples?",
+                "explanation": "A primeira operação remove somente uma posse forte; a segunda mantém o recurso vivo.",
+                "options": [
+                  {
+                    "text": "Imediatamente, ainda que o outro possua"
+                  },
+                  {
+                    "text": "Quando o último owner forte liberar sua posse",
+                    "correct": true
+                  },
+                  {
+                    "text": "Quando o primeiro weak_ptr sair"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-3",
+                "concepts": [
+                  "cpp-smart-pointers-c3"
+                ],
+                "skill": "explain",
+                "prompt": "Uma UI usa weak_ptr para dados de missão. Qual sequência mantém acesso válido durante a leitura?",
+                "explanation": "A posse forte obtida por lock, se não vazia, mantém o recurso vivo até liberar esse owner. Não há garantia sobre sincronização de dados.",
+                "options": [
+                  {
+                    "text": "Consultar expired e guardar ponteiro cru para sempre"
+                  },
+                  {
+                    "text": "Desreferenciar weak_ptr diretamente"
+                  },
+                  {
+                    "text": "Guardar o resultado de lock, verificar e usar enquanto ele possui",
+                    "correct": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“Owning pointer” possui responsabilidade pelo recurso. “Non-owning observer” não mantém o recurso vivo. “Expired weak pointer” indica que a posse forte associada terminou; a leitura requer uma promoção bem-sucedida."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Dois owners fortes",
+              "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto a=std::make_shared<int>(9);\n    auto b=a;\n    a.reset();\n    std::cout<<*b<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "A última posse forte controla destruição."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "9"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Observador expira",
+              "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto a=std::make_shared<int>(9);\n    std::weak_ptr<int> w=a;\n    a.reset();\n    if (w.lock()) { std::cout<<\"Live\\n\"; } else { std::cout<<\"Expired\\n\"; }\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "weak_ptr não impede destruição."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "Expired"
+            },
+            {
+              "type": "p",
+              "text": "Investigação: formule uma previsão antes de compilar. Compare a saída com o contrato apresentado, não com uma regra presumida sobre todos os compiladores."
+            },
+            {
+              "type": "code",
+              "title": "Promoção mantém uma posse temporária",
+              "code": "#include <iostream>\n#include <memory>\nint main() {\n    auto owner = std::make_shared<int>(25);\n    std::weak_ptr<int> observer = owner;\n    auto held = observer.lock();\n    owner.reset();\n    if (held) std::cout << *held << '\\n';\n    held.reset();\n    std::cout << observer.expired() << '\\n';\n}",
+              "context": "cpp-standard",
+              "lang": "cpp",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "lock cria uma segunda posse forte; por isso o int sobrevive ao owner.reset() da linha seguinte."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "title": "Saída esperada",
+              "code": "25\n1",
+              "context": "output",
+              "lang": "text"
+            },
+            {
+              "type": "p",
+              "text": "held é uma posse forte, não um novo objeto int. Antes de owner.reset(), preveja por que a primeira linha ainda pode ser impressa; após held.reset(), não tente acessar o alvo pelo observador."
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "raii-smart-pointers",
+              "text": "Na demonstração original, pare antes de consume(std::move(grass)) e preveja qual variável possuirá a textura dentro de consume. Confira grass vazio no console após a chamada. Para water, preveja use_count() dentro do bloco de other e após sua saída; a demonstração imprime 2 e 1. No destrutor de Texture, observe a pilha e o nome do objeto. O layout interno apresentado depende da biblioteca e do GDB; não é garantia da linguagem. A promoção weak_ptr é investigada no exemplo C++ separado desta aula."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "FQuestData é um tipo C++ comum, não UObject. MakeShared cria o grupo de posse; TWeakPtr observa sem prolongar o lifetime; Pin é a promoção para um TSharedPtr. O resultado Held é verificado antes da leitura. Não use este mecanismo como substituto de UPROPERTY/TObjectPtr e TWeakObjectPtr para o sistema de objetos da Unreal. Os requisitos de sincronização do estado continuam separados da posse."
+            },
+            {
+              "type": "code",
+              "title": "Fragmento Unreal 5.8 — ilustrativo, não compilado nesta revisão",
+              "code": "#include \"CoreMinimal.h\"\n#include \"Templates/SharedPointer.h\"\n\nstruct FQuestData { int32 Progress = 0; };\n\nvoid StudyQuest() {\n    TSharedPtr<FQuestData> Owner = MakeShared<FQuestData>();\n    TWeakPtr<FQuestData> Observer = Owner;\n    TSharedPtr<FQuestData> Held = Observer.Pin();\n    if (Held.IsValid()) {\n        const int32 Progress = Held->Progress;\n        (void)Progress;\n    }\n}",
+              "context": "unreal",
+              "lang": "cpp",
+              "notes": [
+                {
+                  "line": 9,
+                  "text": "Pin devolve uma posse forte, vazia se o objeto já expirou; manter Held vivo mantém o dado vivo durante a leitura."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q1",
+          "concepts": [
+            "cpp-smart-pointers-c1"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Qual tipo representa ownership exclusivo?",
+          "explanation": "unique_ptr representa posse exclusiva quando contém recurso.",
+          "options": [
+            {
+              "text": "unique_ptr",
+              "correct": true,
+              "why": "unique_ptr representa posse exclusiva quando contém recurso."
+            },
+            {
+              "text": "weak_ptr",
+              "why": "weak_ptr observa sem possuir fortemente."
+            },
+            {
+              "text": "int* sempre",
+              "why": "Um ponteiro cru sozinho não expressa propriedade."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "concepts": [
+            "cpp-smart-pointers-c1"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "unique_ptr pode ser copiado normalmente?",
+          "explanation": "A cópia é desabilitada, porque dois owners exclusivos destruiriam o mesmo objeto; a posse só se transfere por movimento.",
+          "options": [
+            {
+              "text": "Sim",
+              "why": "A operação de cópia está desabilitada."
+            },
+            {
+              "text": "Só se não nulo",
+              "why": "A regra de não copiar independe de ser vazio."
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "A cópia é desabilitada, porque dois owners exclusivos destruiriam o mesmo objeto; a posse só se transfere por movimento."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "concepts": [
+            "cpp-smart-pointers-c3"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Qual tipo observa posse compartilhada sem manter objeto vivo?",
+          "explanation": "weak_ptr observa um grupo de posse compartilhada.",
+          "options": [
+            {
+              "text": "unique_ptr",
+              "why": "unique_ptr é um owner."
+            },
+            {
+              "text": "weak_ptr",
+              "correct": true,
+              "why": "weak_ptr observa um grupo de posse compartilhada."
+            },
+            {
+              "text": "shared_ptr",
+              "why": "shared_ptr participa da posse forte."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cpp-smart-pointers-c3"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Qual operação tenta obter shared_ptr a partir de weak_ptr?",
+          "explanation": "lock tenta obter shared_ptr associado à posse observada.",
+          "options": [
+            {
+              "text": "lock()",
+              "correct": true,
+              "why": "lock tenta obter shared_ptr associado à posse observada."
+            },
+            {
+              "text": "delete",
+              "why": "delete não é a operação do observador e pode causar dupla liberação."
+            },
+            {
+              "text": "std::move obrigatoriamente",
+              "why": "std::move não promove uma referência fraca a posse forte."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cpp-smart-pointers-c2"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Quando objeto gerenciado por shared_ptr é destruído no caso comum?",
+          "explanation": "No caso comum, o último owner forte aciona a ação de destruição/liberação.",
+          "options": [
+            {
+              "text": "Quando primeiro observador sai",
+              "why": "A saída de observadores não determina destruição do objeto."
+            },
+            {
+              "text": "Quando qualquer cópia é criada",
+              "why": "Copiar adiciona posse forte, não força destruição."
+            },
+            {
+              "text": "Quando última posse forte termina",
+              "correct": true,
+              "why": "No caso comum, o último owner forte aciona a ação de destruição/liberação."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cpp-smart-pointers-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "shared_ptr torna toda mutação do objeto thread-safe?",
+          "explanation": "Proteção do controle de posse não protege o estado acessado.",
+          "options": [
+            {
+              "text": "Somente se int",
+              "why": "O tipo int não fornece sincronização por shared_ptr."
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "Proteção do controle de posse não protege o estado acessado."
+            },
+            {
+              "text": "Sim",
+              "why": "A thread safety do objeto exige regras próprias."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cpp-smart-pointers-c3"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual relação evita que uma referência de volta mantenha dois owners em ciclo?",
+          "explanation": "Uma relação fraca apropriada deixa de sustentar o ciclo de posse forte.",
+          "options": [
+            {
+              "text": "Dois shared_ptr fortes por padrão",
+              "why": "O ciclo de posse forte pode impedir a destruição."
+            },
+            {
+              "text": "Dois unique_ptr para o mesmo objeto",
+              "why": "Dois unique_ptr independentes do mesmo recurso violam propriedade exclusiva."
+            },
+            {
+              "text": "Observação weak_ptr quando apropriado",
+              "correct": true,
+              "why": "Uma relação fraca apropriada deixa de sustentar o ciclo de posse forte."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cpp-smart-pointers-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "a e b são dois shared_ptr fortes ao mesmo int. Após a.reset(), quantos owners fortes permanecem?",
+          "explanation": "a.reset remove uma posse; b ainda possui o grupo, então permanece 1 owner forte no exemplo.",
+          "accept": [
+            "1"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cpp-smart-pointers-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Se único shared_ptr é resetado e só weak_ptr resta, quantos owners fortes?",
+          "explanation": "O último shared_ptr foi resetado. O weak_ptr não contribui para a contagem forte: zero.",
+          "accept": [
+            "0"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cpp-smart-pointers-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "unique_ptr de 4 movido para b; qual *b?",
+          "explanation": "O destino b recebeu a posse do int 4; ler *b é válido neste caso.",
+          "accept": [
+            "4"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "cpp-smart-pointers-c3"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de Smart pointers no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Criar owner forte de recurso → Criar observador weak_ptr quando necessário → Tentar lock no ponto de uso → Verificar resultado antes de acessar.",
+          "items": [
+            "Criar owner forte de recurso",
+            "Criar observador weak_ptr quando necessário",
+            "Tentar lock no ponto de uso",
+            "Verificar resultado antes de acessar"
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cpp-smart-pointers-c1",
+            "cpp-smart-pointers-c2",
+            "cpp-smart-pointers-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Smart pointers.",
+          "explanation": "O observador fraco não contribui para manter o objeto vivo. Move pode transferir a posse exclusiva.",
+          "options": [
+            {
+              "text": "weak_ptr não mantém objeto gerenciado vivo.",
+              "correct": true,
+              "why": "O observador fraco não contribui para manter o objeto vivo."
+            },
+            {
+              "text": "shared_ptr elimina automaticamente todos os ciclos.",
+              "why": "Contagem de referência não coleta ciclos fortes automaticamente."
+            },
+            {
+              "text": "unique_ptr pode transferir posse por move.",
+              "correct": true,
+              "why": "Move pode transferir a posse exclusiva."
+            },
+            {
+              "text": "shared_ptr substitui o gerenciamento de UObjects.",
+              "why": "UObject exige o sistema de gerenciamento próprio da engine."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cpp-smart-pointers-c1",
+            "cpp-smart-pointers-c2",
+            "cpp-smart-pointers-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Modele relação entre Party e Member: Party possui members, Member consulta Party. Escolha propriedade e explique lifetime.",
+          "explanation": "Defenda a escolha de contrato com os critérios abaixo e compare o comportamento observável com o modelo de resposta; não basta repetir o nome do mecanismo.",
+          "rubric": [
+            "Identificar quem possui membros.",
+            "Evitar ciclo forte na relação de volta.",
+            "Garantir validade antes de acessar o observador."
+          ],
+          "modelAnswer": "Uma opção é Party possuir members exclusivamente e estes terem acesso não proprietário com lifetime garantido. Se a Party usa shared ownership justificado, a referência de volta pode ser weak_ptr; use lock no acesso e lide com expiração."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Transferir posse",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-smart-pointers-c1"
+          ],
+          "prompt": "Mova owner de a para b e imprima valor 7 e a vazio.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '7 1\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n#include <memory>\n#include <utility>\n\nint main() {\n    auto a=std::make_unique<int>(7);\n    // b não deve criar um objeto novo: ele precisa assumir o que a possui. Como se\n    // expressa a transferência de um dono único?\n    auto b=std::make_unique<int>(4);\n    std::cout<<*b<<\" \"<<(a==nullptr)<<\"\\n\";\n    return 0;\n}",
+          "expectedStdout": "7 1\n",
+          "hints": [
+            "b deve assumir posse do recurso de a, não criar outro int.",
+            "Use a operação que oferece a origem nomeada a um construtor de movimento."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <memory>\n#include <utility>\n\nint main() {\n    // Cria um int de armazenamento dinâmico com um único proprietário.\n    auto a=std::make_unique<int>(7);\n    // unique_ptr não pode ser copiado. O movimento entrega o ponteiro a b e deixa a\n    // nulo; não há nova alocação.\n    auto b=std::move(a);\n    // *b lê o objeto transferido; a==nullptr mostra 1 porque a ficou vazio.\n    std::cout<<*b<<\" \"<<(a==nullptr)<<\"\\n\";\n    // b libera o int ao sair de escopo, sem delete manual.\n    return 0;\n}",
+            "explanation": "O construtor de movimento de unique_ptr transfere a posse e deixa a origem vazia. b passa a ser o único responsável pelo objeto."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Observador sem posse",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-smart-pointers-c2",
+            "cpp-smart-pointers-c3"
+          ],
+          "prompt": "Faça w observar sem manter a vivo. Após reset, imprima Expired.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente 'Expired\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto a=std::make_shared<int>(9);\n    // auto aqui produz mais um proprietário. Declare w como alguém que observa sem\n    // manter o objeto vivo.\n    auto w=a;\n    a.reset();\n    // Um observador não é acessado diretamente. Peça acesso temporário e teste se\n    // ele foi concedido.\n    if (w) {std::cout<<\"Live\\n\";} else {std::cout<<\"Expired\\n\";}\n    return 0;\n}",
+          "expectedStdout": "Expired\n",
+          "hints": [
+            "Determine se w é uma posse forte ou apenas observação.",
+            "A leitura de um observador exige tentar obter posse temporária e testar o resultado."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    // Dono compartilhado, com contador de referências fortes.\n    auto a=std::make_shared<int>(9);\n    // weak_ptr não incrementa a contagem forte; apenas observa.\n    std::weak_ptr<int> w=a;\n    // Era o último dono: o int é destruído. O bloco de controle, onde ficam as\n    // contagens, continua enquanto houver observadores.\n    a.reset();\n    // lock devolve um shared_ptr vazio se o objeto já morreu. Quando funciona, ele\n    // mantém o objeto vivo durante o uso.\n    if (w.lock()) {std::cout<<\"Live\\n\";} else {std::cout<<\"Expired\\n\";}\n    // w libera o bloco de controle ao ser destruído.\n    return 0;\n}",
+            "explanation": "O observador fraco não mantém o objeto gerenciado vivo. Quando a última posse forte acaba, lock não consegue obter novo proprietário válido."
+          }
+        },
+        {
+          "id": "ex-held-quest",
+          "title": "Consulta que conserva lifetime temporariamente",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-smart-pointers-c2",
+            "cpp-smart-pointers-c3"
+          ],
+          "prompt": "Leia o progresso da missão (0 a 100). Crie um owner compartilhado e um observador. Obtenha uma posse temporária antes de resetar o owner original; imprima o progresso por meio dessa posse, libere-a e imprima 1 se o observador expirou.",
+          "requirements": [
+            "Mantenha observer como weak_ptr.",
+            "Use o resultado de lock e verifique antes de acessar. Não use get ou um segundo bloco de controle."
+          ],
+          "starter": "#include <iostream>\n#include <memory>\nint main() {\n    int progress{};\n    if (!(std::cin >> progress)) return 1;\n    auto owner = std::make_shared<int>(progress);\n    std::weak_ptr<int> observer = owner;\n    // Obtenha a posse forte temporária a partir do observador.\n    std::shared_ptr<int> held;\n    owner.reset();\n    if (held) std::cout << *held << ' ';\n    held.reset();\n    std::cout << observer.expired() << '\\n';\n}",
+          "hints": [
+            "Promova o observador enquanto owner ainda está vivo.",
+            "Mantenha a variável resultante até terminar a leitura."
+          ],
+          "expectedStdout": "0 1\n",
+          "solution": {
+            "code": "#include <iostream>\n#include <memory>\nint main() {\n    int progress{};\n    // O valor precisa ser lido antes de construir os dados da missão.\n    if (!(std::cin >> progress)) return 1;\n    auto owner = std::make_shared<int>(progress);\n    // A observação não adiciona posse forte.\n    std::weak_ptr<int> observer = owner;\n    // A promoção bem-sucedida cria uma segunda posse do mesmo grupo.\n    auto held = observer.lock();\n    // O objeto sobrevive ao reset porque held ainda é owner.\n    owner.reset();\n    // Nunca desreferencie resultado vazio.\n    if (held) std::cout << *held << ' ';\n    // A última posse acaba; observer não prolonga a vida do int.\n    held.reset();\n    std::cout << observer.expired() << '\\n';\n}",
+            "explanation": "A promoção por lock retorna posse forte associada ao grupo, não um ponteiro cru com lifetime incerto. Reset do primeiro owner não destrói o int enquanto held existe. O último reset permite a liberação do recurso; o observador restante pode verificar expiração sem dereferenciar memória inválida."
+          },
+          "testCases": [
+            {
+              "label": "Zero",
+              "stdin": "0\n",
+              "expectedStdout": "0 1\n"
+            },
+            {
+              "label": "Parcial",
+              "stdin": "42\n",
+              "expectedStdout": "42 1\n"
+            },
+            {
+              "label": "Completo",
+              "stdin": "100\n",
+              "expectedStdout": "100 1\n"
+            }
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-1",
+          "front": "O que significa Unique ownership neste contexto?",
+          "back": "Posse exclusiva quando há um recurso; um unique_ptr também pode estar vazio.",
+          "concepts": [
+            "cpp-smart-pointers-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "O que significa Smart pointer neste contexto?",
+          "back": "Tipo que encapsula comportamento de ownership ou observação de ponteiro.",
+          "concepts": [
+            "cpp-smart-pointers-c1",
+            "cpp-smart-pointers-c2",
+            "cpp-smart-pointers-c3"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "O que significa Control block neste contexto?",
+          "back": "Controle do grupo de posse compartilhada; pode sobreviver ao objeto enquanto houver observadores fracos.",
+          "concepts": [
+            "cpp-smart-pointers-c2"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "O que significa Lock neste contexto?",
+          "back": "Operação de weak_ptr que tenta obter posse forte temporária.",
+          "concepts": [
+            "cpp-smart-pointers-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "O que significa Ownership cycle neste contexto?",
+          "back": "Ciclo de proprietários fortes que pode impedir destruição automática.",
+          "concepts": [
+            "cpp-smart-pointers-c3"
+          ]
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-toolchain",
+          "title": "Reproduzir exemplos no toolchain",
+          "env": "toolchain",
+          "goal": "Confrontar a previsão do rastreamento com execução real de C++20.",
+          "steps": [
+            "Salve o primeiro exemplo completo em main.cpp.",
+            "Em GCC/Clang, use `g++ -std=c++20 -Wall -Wextra main.cpp -o demo` (ou clang++) no Linux/macOS e execute `./demo`. No PowerShell do Windows, use `clang++ -std=c++20 -Wall -Wextra main.cpp -o demo.exe` e `./demo.exe`; no Developer PowerShell do VS, `cl /std:c++20 /EHsc /W4 main.cpp /Fe:demo.exe` e `./demo.exe`. Registre a versão e o comando que realmente funcionaram.",
+            "Repita com o segundo exemplo. Compare saídas com suas previsões e registre qualquer diferença, inclusive diagnóstico real."
+          ],
+          "evidence": [
+            "Registrei compilador, versão, comando e código usados.",
+            "As duas saídas foram comparadas com os resultados esperados."
+          ]
+        },
+        {
+          "id": "field-unreal",
+          "title": "Transferir o conceito para a Unreal",
+          "env": "unreal",
+          "goal": "Escolher ownership exclusivo, compartilhado ou observação sem prolongar vida.",
+          "steps": [
+            "Consulte a Smart Pointer Library da Unreal e Object Pointers.",
+            "Identifique diferença entre tipos C++ comuns e UObject.",
+            "Faça um experimento descartável com smart pointers apropriados para tipo não UObject e registre a validade após liberação.",
+            "Trabalhe em módulo ou projeto descartável. Os fragmentos desta aula não foram compilados nesta revisão; compile na versão instalada e registre o diagnóstico ou resultado real, sem presumir aprovação."
+          ],
+          "evidence": [
+            "Registrei o projeto/asset e a versão da engine utilizados.",
+            "Registrei o resultado observável dos passos e a relação com o conceito estudado."
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-smart-pointers",
+      "title": "Owner exclusivo",
+      "code": "#include <iostream>\n#include <memory>\n#include <utility>\n\nint main() {\n    auto a=std::make_unique<int>(7);\n    auto b=std::move(a);\n    std::cout<<*b<<\" \"<<(a==nullptr)<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "7 1\n"
+    },
+    {
+      "lessonId": "cpp-smart-pointers",
+      "title": "Dois owners fortes",
+      "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto a=std::make_shared<int>(9);\n    auto b=a;\n    a.reset();\n    std::cout<<*b<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "9\n"
+    },
+    {
+      "lessonId": "cpp-smart-pointers",
+      "title": "Observador expira",
+      "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto a=std::make_shared<int>(9);\n    std::weak_ptr<int> w=a;\n    a.reset();\n    if (w.lock()) { std::cout<<\"Live\\n\"; } else { std::cout<<\"Expired\\n\"; }\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "Expired\n"
+    },
+    {
+      "lessonId": "cpp-smart-pointers",
+      "title": "Promoção mantém uma posse temporária",
+      "code": "#include <iostream>\n#include <memory>\nint main() {\n    auto owner = std::make_shared<int>(25);\n    std::weak_ptr<int> observer = owner;\n    auto held = observer.lock();\n    owner.reset();\n    if (held) std::cout << *held << '\\n';\n    held.reset();\n    std::cout << observer.expired() << '\\n';\n}",
+      "stdin": "",
+      "stdout": "25\n1\n"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+navegador: Chrome/158.0.8127.108
+semeado no conteúdo antigo: 70 tentativas, 40 cartões, rascunhos cpp-functions-overloading/ex-1 cpp-const-correctness/ex-1 cpp-raii-ownership/ex-1 cpp-copy-move/ex-1 cpp-smart-pointers/ex-1
+ok    preservado: attempts
+ok    preservado: drafts
+ok    preservado: notes
+ok    preservado: cards
+ok    preservado: milestones
+ok    preservado: interview
+ok    preservado: favorites
+ok    cpp-functions-overloading: sectionsSeen
+ok    cpp-functions-overloading: answers
+ok    cpp-functions-overloading: exercises
+ok    cpp-functions-overloading: tasks
+ok    cpp-functions-overloading: masteryAttempts
+ok    cpp-const-correctness: sectionsSeen
+ok    cpp-const-correctness: answers
+ok    cpp-const-correctness: exercises
+ok    cpp-const-correctness: tasks
+ok    cpp-const-correctness: masteryAttempts
+ok    cpp-raii-ownership: sectionsSeen
+ok    cpp-raii-ownership: answers
+ok    cpp-raii-ownership: exercises
+ok    cpp-raii-ownership: tasks
+ok    cpp-raii-ownership: masteryAttempts
+ok    cpp-copy-move: sectionsSeen
+ok    cpp-copy-move: answers
+ok    cpp-copy-move: exercises
+ok    cpp-copy-move: tasks
+ok    cpp-copy-move: masteryAttempts
+ok    cpp-smart-pointers: sectionsSeen
+ok    cpp-smart-pointers: answers
+ok    cpp-smart-pointers: exercises
+ok    cpp-smart-pointers: tasks
+ok    cpp-smart-pointers: masteryAttempts
+      cpp-functions-overloading level: mastered  =>  mastered
+      cpp-functions-overloading studied: true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      cpp-functions-overloading understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-functions-overloading practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/3 práticas de campo
+      cpp-functions-overloading mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-const-correctness level: mastered  =>  mastered
+      cpp-const-correctness studied: true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      cpp-const-correctness understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-const-correctness practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      cpp-const-correctness mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-raii-ownership level: mastered  =>  mastered
+      cpp-raii-ownership studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-raii-ownership understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-raii-ownership practiced: true · 3/3 exercícios de programação · 2/2 práticas de campo  =>  false · 3/4 exercícios de programação · 2/2 práticas de campo
+      cpp-raii-ownership mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-copy-move level: mastered  =>  mastered
+      cpp-copy-move studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-copy-move understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-copy-move practiced: true · 3/3 exercícios de programação · 2/2 práticas de campo  =>  false · 3/4 exercícios de programação · 2/2 práticas de campo
+      cpp-copy-move mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-smart-pointers level: mastered  =>  mastered
+      cpp-smart-pointers studied: true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      cpp-smart-pointers understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-smart-pointers practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      cpp-smart-pointers mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+
+cpp-functions-overloading
+ok    cpp-functions-overloading: página, figuras e marcação — 12 seções, 13 elementos de figura, 3 editores, marcação crua 0
+ok    cpp-functions-overloading: verificações rápidas — 3/3
+ok    cpp-functions-overloading: laboratório responde — Correspondência exata: 3 passos; Argumento double: 3 passos; Constante verificada: 3 passos
+ok    cpp-functions-overloading: editores — ex-1=rascunho ex-2=starter ex-inline-constant-budget=starter
+ok    cpp-functions-overloading: desktop sem rolagem horizontal da página — sobra 0px
+      blocos de código com rolagem própria no desktop: 0
+ok    cpp-functions-overloading: mobile sem rolagem horizontal da página — sobra 0px
+
+cpp-const-correctness
+ok    cpp-const-correctness: página, figuras e marcação — 12 seções, 13 elementos de figura, 3 editores, marcação crua 0
+ok    cpp-const-correctness: verificações rápidas — 3/3
+ok    cpp-const-correctness: laboratório responde — Consulta const: 3 passos; Alias const: 3 passos; Consulta por referência: 3 passos
+ok    cpp-const-correctness: editores — ex-1=rascunho ex-2=starter ex-readonly-inventory=starter
+ok    cpp-const-correctness: desktop sem rolagem horizontal da página — sobra 0px
+      blocos de código com rolagem própria no desktop: 0
+ok    cpp-const-correctness: mobile sem rolagem horizontal da página — sobra 0px
+
+cpp-raii-ownership
+ok    cpp-raii-ownership: página, figuras e marcação — 13 seções, 15 elementos de figura, 4 editores, marcação crua 0
+ok    cpp-raii-ownership: verificações rápidas — 3/3
+ok    cpp-raii-ownership: laboratório responde — Vida de um guard: 3 passos; Ordem de liberação: 3 passos; Retorno antecipado: 3 passos
+ok    cpp-raii-ownership: editores — ex-1=rascunho ex-2=starter ex-guard-slot=starter ex-nested-slots=starter
+ok    cpp-raii-ownership: desktop sem rolagem horizontal da página — sobra 0px
+      blocos de código com rolagem própria no desktop: 0
+ok    cpp-raii-ownership: mobile sem rolagem horizontal da página — sobra 0px
+
+cpp-copy-move
+ok    cpp-copy-move: página, figuras e marcação — 13 seções, 15 elementos de figura, 4 editores, marcação crua 0
+ok    cpp-copy-move: verificações rápidas — 3/3
+ok    cpp-copy-move: laboratório responde — Cópia de vector: 3 passos; Transferir conteúdo: 3 passos; Reutilizar origem: 3 passos
+ok    cpp-copy-move: editores — ex-1=rascunho ex-2=starter ex-copy-inventory=starter ex-copy-move-selection=starter
+ok    cpp-copy-move: desktop sem rolagem horizontal da página — sobra 0px
+      blocos de código com rolagem própria no desktop: 0
+ok    cpp-copy-move: mobile sem rolagem horizontal da página — sobra 0px
+
+cpp-smart-pointers
+ok    cpp-smart-pointers: página, figuras e marcação — 12 seções, 13 elementos de figura, 3 editores, marcação crua 0
+ok    cpp-smart-pointers: verificações rápidas — 3/3
+ok    cpp-smart-pointers: laboratório responde — Owner exclusivo: 3 passos; Dois owners fortes: 3 passos; Observador expira: 3 passos
+ok    cpp-smart-pointers: editores — ex-1=rascunho ex-2=starter ex-held-quest=starter
+ok    cpp-smart-pointers: desktop sem rolagem horizontal da página — sobra 0px
+      blocos de código com rolagem própria no desktop: 0
+ok    cpp-smart-pointers: mobile sem rolagem horizontal da página — sobra 0px
+ok    respostas novas foram gravadas
+ok    cpp-functions-overloading: respostas persistem após recarregar
+ok    cpp-const-correctness: respostas persistem após recarregar
+ok    cpp-raii-ownership: respostas persistem após recarregar
+ok    cpp-copy-move: respostas persistem após recarregar
+ok    cpp-smart-pointers: respostas persistem após recarregar
+ok    rascunhos e notas intactos após o percurso
+ok    tentativas históricas não recalculadas — 70 antigas de 85
+
+compilação pela interface (Compiler Explorer)
+ok    cpp-functions-overloading/ex-inline-constant-budget starter — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never A verificação não pass
+ok    cpp-functions-overloading/ex-inline-constant-budget solução — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never Compilou sem warnings 
+ok    cpp-const-correctness/ex-readonly-inventory starter — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never A verificação não pass
+ok    cpp-const-correctness/ex-readonly-inventory solução — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never Compilou sem warnings 
+ok    cpp-raii-ownership/ex-nested-slots starter — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never A verificação não pass
+ok    cpp-raii-ownership/ex-nested-slots solução — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never Compilou sem warnings 
+ok    cpp-copy-move/ex-copy-move-selection starter — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never A verificação não pass
+ok    cpp-copy-move/ex-copy-move-selection solução — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never Compilou sem warnings 
+ok    cpp-smart-pointers/ex-held-quest starter — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never A verificação não pass
+ok    cpp-smart-pointers/ex-held-quest solução — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never Compilou sem warnings 
+
+atividades
+ok    cpp-functions-overloading: /performance/compilador/inlining e volta a #cpp — topo da seção a 150px
+ok    cpp-const-correctness: /debugger/ponteiros-referencias e volta a #cpp — topo da seção a 150px
+ok    cpp-raii-ownership: /debugger/construcao-destruicao e volta a #cpp — topo da seção a 150px
+ok    cpp-copy-move: /debugger/raii-smart-pointers e volta a #cpp — topo da seção a 150px
+ok    cpp-smart-pointers: /debugger/raii-smart-pointers e volta a #cpp — topo da seção a 150px
+ok    erros de página — []
+
+falhas: 0 · erros de página: 0

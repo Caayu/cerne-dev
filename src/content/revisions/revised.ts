@@ -14,6 +14,11 @@ import r10 from './installed/cpp-types-memory-revisao.json';
 import r11 from './installed/cpp-stack-heap-lifetime-revisao.json';
 import r12 from './installed/cpp-pointers-references-revisao.json';
 import r13 from './installed/cpp-classes-objects-revisao.json';
+import r14 from './installed/cpp-functions-overloading-revisao.json';
+import r15 from './installed/cpp-const-correctness-revisao.json';
+import r16 from './installed/cpp-copy-move-revisao.json';
+import r17 from './installed/cpp-smart-pointers-revisao.json';
+import r18 from './installed/cpp-raii-ownership-revisao.json';
 
 /** Revisões editoriais instaladas, na ordem de aplicação. */
-export const installedRevisions: ContentRevision[] = [r0 as unknown as ContentRevision, r1 as unknown as ContentRevision, r2 as unknown as ContentRevision, r3 as unknown as ContentRevision, r4 as unknown as ContentRevision, r5 as unknown as ContentRevision, r6 as unknown as ContentRevision, r7 as unknown as ContentRevision, r8 as unknown as ContentRevision, r9 as unknown as ContentRevision, r10 as unknown as ContentRevision, r11 as unknown as ContentRevision, r12 as unknown as ContentRevision, r13 as unknown as ContentRevision];
+export const installedRevisions: ContentRevision[] = [r0 as unknown as ContentRevision, r1 as unknown as ContentRevision, r2 as unknown as ContentRevision, r3 as unknown as ContentRevision, r4 as unknown as ContentRevision, r5 as unknown as ContentRevision, r6 as unknown as ContentRevision, r7 as unknown as ContentRevision, r8 as unknown as ContentRevision, r9 as unknown as ContentRevision, r10 as unknown as ContentRevision, r11 as unknown as ContentRevision, r12 as unknown as ContentRevision, r13 as unknown as ContentRevision, r14 as unknown as ContentRevision, r15 as unknown as ContentRevision, r16 as unknown as ContentRevision, r17 as unknown as ContentRevision, r18 as unknown as ContentRevision];

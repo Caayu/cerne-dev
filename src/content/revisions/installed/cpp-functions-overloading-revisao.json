@@ -1,0 +1,908 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-functions-overloading-revisao",
+  "release": "1.0.0",
+  "title": "Sobrecarga, inline e avaliação constante",
+  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores.",
+  "authors": [
+    "ChatGPT"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-functions-overloading",
+      "reason": "Revisão de mérito, contratos e integração prática: corrigir associações de conceitos, explicar limites e investigar exemplos reproduzíveis.",
+      "expects": {
+        "summary": "fedeee53904c6a67",
+        "duration": "f369cb89fc627e66",
+        "references": "74842a0cbe5d03e7",
+        "sections/intuition": "cd18b4b7bf5cd22b",
+        "sections/model": "3d1c191a95b357fd",
+        "sections/deep": "20ce5fcf6adc8111",
+        "sections/cpp": "d5fd7b078ef486ac",
+        "sections/unreal": "0928757fdbc1e64b",
+        "comprehension/q1": "96db3e222f14973c",
+        "comprehension/q2": "43a39603534a8293",
+        "comprehension/q3": "65aab7187328ef3c",
+        "comprehension/q4": "be9cd8b862ea8716",
+        "comprehension/q5": "49b43914e94b7ff1",
+        "comprehension/q6": "0099f513dd020e70",
+        "mastery/m-choice": "10234078f4356e1f",
+        "mastery/m-predict-1": "126a96599ee7a3c0",
+        "mastery/m-predict-2": "8343641f5968f62d",
+        "mastery/m-predict-3": "d9678e4c31854f8a",
+        "mastery/m-order": "9c82c3cc2688bfe7",
+        "mastery/m-multi": "374c6623198b3705",
+        "mastery/m-open": "1545d0a81bacd486",
+        "exercises/ex-1": "e2a8f31f48555bd6",
+        "exercises/ex-2": "1f6d2b49d6d645be",
+        "flashcards/f-2": "c38cf463b5cc344e",
+        "flashcards/f-3": "19be98f195c8f2de",
+        "flashcards/f-5": "22bde369acfc6518",
+        "flashcards/f-6": "0ab3791d52b5e3c6",
+        "flashcards/f-7": "12b58fffc89350ad",
+        "flashcards/f-8": "d2afa0339aa4140d",
+        "unrealTasks/field-toolchain": "676d2a93303e62db",
+        "unrealTasks/field-unreal": "7276811971a2d55b"
+      },
+      "summary": [
+        "Distinguir candidatos, viabilidade e conversões usuais.",
+        "Distinguir permissão de múltiplas definições de expansão da chamada.",
+        "Distinguir constexpr de execução obrigatória em tempo de compilação.",
+        "O compilador seleciona pela chamada.",
+        "Mudar o tipo altera a seleção.",
+        "A função é usada em expressão constante.",
+        "Overload resolution decide pelos argumentos e regras de viabilidade; o retorno sozinho não diferencia overloads comuns.",
+        "inline não garante inlining; constexpr não obriga toda chamada a ocorrer em tradução."
+      ],
+      "duration": 100,
+      "references": [
+        {
+          "title": "Static assert",
+          "url": "https://en.cppreference.com/w/cpp/language/static_assert",
+          "source": "cppreference"
+        },
+        {
+          "title": "UFunctions",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/ufunctions-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Overload resolution",
+          "url": "https://en.cppreference.com/cpp/language/overload_resolution",
+          "source": "cppreference"
+        },
+        {
+          "title": "inline specifier",
+          "url": "https://en.cppreference.com/cpp/language/inline",
+          "source": "cppreference"
+        },
+        {
+          "title": "constexpr specifier",
+          "url": "https://en.cppreference.com/cpp/language/constexpr",
+          "source": "cppreference"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Em C++, overload é uma função de um conjunto de mesmo nome com declarações distinguíveis pelos parâmetros e qualificadores relevantes. Ao chamar, o compilador encontra candidatas, verifica viabilidade e compara conversões. Nos exemplos de um argumento aritmético, uma correspondência exata vence uma conversão de int para double. O retorno sozinho não diferencia duas funções comuns com os mesmos parâmetros."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Overload",
+                  "Uma função de um conjunto de mesmo nome distinguido pelos parâmetros relevantes."
+                ],
+                [
+                  "Candidate function",
+                  "Função considerada durante a resolução de uma chamada."
+                ],
+                [
+                  "Viable function",
+                  "Candidata que pode aceitar os argumentos segundo as regras aplicáveis."
+                ],
+                [
+                  "Exact match",
+                  "Correspondência de tipo classificada melhor que conversões mais fracas nestes exemplos."
+                ],
+                [
+                  "Inline specifier",
+                  "Especificador com consequências semânticas sobre definições, não promessa de expansão."
+                ],
+                [
+                  "Inlining",
+                  "Otimização que pode substituir uma chamada pelo corpo ou representação equivalente."
+                ],
+                [
+                  "Constant expression",
+                  "Expressão que satisfaz requisitos da linguagem para avaliação constante."
+                ],
+                [
+                  "Constexpr function",
+                  "Função que pode participar de avaliação constante quando atende aos requisitos."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "Em TypeScript, assinaturas de overload descrevem chamadas de uma implementação JavaScript. Em C++, duas funções podem ter corpos diferentes e a resolução ocorre em tradução. Não espere que uma função C++ descubra o tipo dinamicamente para escolher entre estes corpos."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-1",
+                "concepts": [
+                  "cpp-functions-overloading-c1"
+                ],
+                "skill": "explain",
+                "prompt": "As duas candidatas aceitam int. Uma é `int hit(int)` e outra `int hit(double)`. Por que `hit(3)` escolhe a primeira?",
+                "explanation": "O argumento tem tipo int. A primeira candidata não precisa de conversão numérica; o tipo de retorno não decide esta chamada.",
+                "options": [
+                  {
+                    "text": "Correspondência exata para int",
+                    "correct": true
+                  },
+                  {
+                    "text": "O retorno int decide"
+                  },
+                  {
+                    "text": "A função mais curta sempre ganha"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "inline é um especificador semântico ligado às definições da entidade (consulte ODR); inlining é transformação do compilador. constexpr torna uma função elegível para avaliação constante quando as condições são satisfeitas, mas não exige avaliação constante de todas as chamadas. A seção de aprofundamento separa os contratos e o código gerado."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Funções: overloads, inline e constexpr.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Correspondência exata",
+              "code": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(4) << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "O compilador seleciona pela chamada."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "8"
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Para escolher uma função, primeiro obtenha as candidatas; depois filtre as viáveis, que podem receber os argumentos. Compare as sequências de conversão. No exemplo de um argumento aritmético: correspondência exata, promoção (por exemplo, short para int quando int representa todos os valores) e outras conversões padrão têm ranks distintos. O rank não é a regra inteira: em casos mais complexos existem critérios adicionais. Se não houver melhor candidata única, a chamada é inválida. Não escolha pelo tipo do destino da atribuição."
+            },
+            {
+              "type": "p",
+              "text": "Um caso para diagnosticar sem executar: `void attack(int, double);` e `void attack(double, int);`. Para `attack(1, 1)`, cada candidata é melhor em um argumento e pior no outro. Nenhuma domina a outra: o compilador deve diagnosticar a ambiguidade. Esclareça a unidade/tipo de cada parâmetro ou use nomes distintos; não acrescente casts apenas para calar o erro."
+            },
+            {
+              "type": "p",
+              "text": "Em C++20, uma função inline com ligação externa, definida em headers, pode ter uma definição em cada unidade de tradução conforme as condições da ODR: mesma sequência de tokens e resolução de nomes compatível, entre outras. Não é uma autorização para corpos diferentes. Uma função declarada constexpr desde a primeira declaração é implicitamente inline. Não conclua que o linker sempre funde cópias físicas: a obrigação é semântica."
+            },
+            {
+              "type": "p",
+              "text": "Uma variável constexpr precisa de inicialização constante. Uma chamada a função constexpr em expressão comum pode executar em runtime. O compilador também pode calcular uma função que não é constexpr antecipadamente pela regra as-if, se preservar o comportamento observável. As duas noções são diferentes: exigência da linguagem e escolha de otimização."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-2",
+                "concepts": [
+                  "cpp-functions-overloading-c2"
+                ],
+                "skill": "explain",
+                "prompt": "Um header define a mesma função inline em dois .cpp conforme ODR. O assembly ainda contém uma chamada. Qual conclusão?",
+                "explanation": "A semântica de definições inline não exige expansão da chamada pelo otimizador.",
+                "options": [
+                  {
+                    "text": "É um erro de linking"
+                  },
+                  {
+                    "text": "O uso pode ser válido; inlining não é obrigatório",
+                    "correct": true
+                  },
+                  {
+                    "text": "inline só serve para constantes"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-3",
+                "concepts": [
+                  "cpp-functions-overloading-c3"
+                ],
+                "skill": "explain",
+                "prompt": "Uma função `constexpr int twice(int x)` recebe um inteiro lido com std::cin numa chamada comum. A palavra constexpr por si só exige erro?",
+                "explanation": "O contexto de chamada comum não exige uma expressão constante. Um inicializador constexpr com aquele mesmo valor seria outra situação.",
+                "options": [
+                  {
+                    "text": "Sim, qualquer argumento deve ser literal"
+                  },
+                  {
+                    "text": "Sim, std::cin torna a função inválida"
+                  },
+                  {
+                    "text": "Não; a chamada comum pode usar valor de runtime",
+                    "correct": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“This call is ambiguous” significa que não existe uma única melhor candidata. “The compiler did not inline the call” fala de código gerado, não de uma violação do especificador inline."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Argumento double",
+              "code": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(4.0) << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "Mudar o tipo altera a seleção."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "6"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Constante verificada",
+              "code": "#include <iostream>\n\nconstexpr int twice(int x) { return x*2; }\n\nint main() {\n    constexpr int maxHp = twice(50);\n    static_assert(maxHp == 100);\n    std::cout << maxHp << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "A função é usada em expressão constante."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "100"
+            },
+            {
+              "type": "p",
+              "text": "Investigação: formule uma previsão antes de compilar. Compare a saída com o contrato apresentado, não com uma regra presumida sobre todos os compiladores."
+            },
+            {
+              "type": "code",
+              "title": "Chamada de runtime e avaliação constante",
+              "code": "#include <iostream>\nconstexpr int budget(int actors) { return actors * 3; }\nstatic_assert(budget(4) == 12);\nint main() {\n    int actors{};\n    if (!(std::cin >> actors) || actors < 0 || actors > 1000) return 1;\n    std::cout << budget(actors) << '\\n';\n}",
+              "context": "cpp-standard",
+              "lang": "cpp",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "A faixa aceita limita a multiplicação; o valor só existe em execução, então esta chamada não é uma expressão constante."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Forneça a entrada `7` pela entrada padrão; a função de custo recebe esse valor em execução."
+            },
+            {
+              "type": "code",
+              "title": "Saída esperada",
+              "code": "21",
+              "context": "output",
+              "lang": "text"
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "compilador/inlining",
+              "text": "Compare as variantes Função comum e Integração proibida; nenhuma usa a palavra-chave `inline`. Leia o código, preveja em qual delas o assembly do kernel terá a chamada, execute com a máquina ociosa e procure call/bl ou a ausência de chamada. Registre compilador e flags. O que você vir vale para aquele build, não é regra da palavra inline, e o tempo isolado não é conclusão."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Neste fragmento de um .cpp de módulo Unreal, int32 é o tipo inteiro de 32 bits da engine. `HitValue(4)` escolhe a versão inteira (int32 corresponde a int no alvo Windows x64 considerado); `HitValue(4.0)` escolhe double. Use apenas valores pequenos para evitar overflow. Não exponha estes dois nomes como UFUNCTIONs sem verificar as restrições de reflexão da versão; a alternativa de design é usar nomes explícitos como HitInteger e HitScaled. O fragmento não precisa de Blueprint nem de UObject."
+            },
+            {
+              "type": "code",
+              "title": "Fragmento Unreal 5.8 — ilustrativo, não compilado nesta revisão",
+              "code": "#include \"CoreMinimal.h\"\n\n// Funções C++ comuns, sem reflexão.\nint32 HitValue(int32 Base) { return Base * 2; }\ndouble HitValue(double Base) { return Base * 1.5; }\nconstexpr int32 BaseHP = 100;\nstatic_assert(BaseHP > 0);\n",
+              "context": "unreal",
+              "lang": "cpp",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "Mesmo nome, parâmetro diferente: a escolha segue o tipo do argumento. Sem UFUNCTION, valem as regras do C++ padrão."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q1",
+          "concepts": [
+            "cpp-functions-overloading-c1"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Qual overload é escolhido para literal 4 com candidatos int e double?",
+          "explanation": "O literal 4 tem tipo int; esta candidata exige correspondência exata.",
+          "options": [
+            {
+              "text": "int",
+              "correct": true,
+              "why": "O literal 4 tem tipo int; esta candidata exige correspondência exata."
+            },
+            {
+              "text": "double",
+              "why": "A conversão de int para double perde para a correspondência exata."
+            },
+            {
+              "text": "Sempre ambíguo",
+              "why": "Existe uma candidata inequivocamente melhor."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "concepts": [
+            "cpp-functions-overloading-c1"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Podemos diferenciar duas funções comuns apenas pelo retorno?",
+          "explanation": "O tipo de retorno sozinho não distingue funções comuns com os mesmos parâmetros.",
+          "options": [
+            {
+              "text": "Sim sempre",
+              "why": "Duas declarações que diferem apenas no retorno não formam esse overload."
+            },
+            {
+              "text": "Só em Debug",
+              "why": "A configuração de otimização não muda essa regra."
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "O tipo de retorno sozinho não distingue funções comuns com os mesmos parâmetros."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "concepts": [
+            "cpp-functions-overloading-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "inline garante expansão da chamada?",
+          "explanation": "inline trata de propriedades da entidade e de suas definições; a expansão é otimização.",
+          "options": [
+            {
+              "text": "Só em Windows",
+              "why": "A regra não depende do sistema operacional."
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "inline trata de propriedades da entidade e de suas definições; a expansão é otimização."
+            },
+            {
+              "text": "Sim",
+              "why": "A chamada pode permanecer no código gerado."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cpp-functions-overloading-c3"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "constexpr permite chamada em runtime?",
+          "explanation": "Uma função constexpr também aceita argumentos de runtime em chamadas comuns válidas.",
+          "options": [
+            {
+              "text": "Sim, com dados adequados",
+              "correct": true,
+              "why": "Uma função constexpr também aceita argumentos de runtime em chamadas comuns válidas."
+            },
+            {
+              "text": "Não, nunca",
+              "why": "A palavra-chave não exige que toda chamada seja avaliada em tradução."
+            },
+            {
+              "text": "Somente se void",
+              "why": "O retorno void não é condição para uma chamada em runtime."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cpp-functions-overloading-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Qual construção exige uma condição constante e verifica em tradução?",
+          "explanation": "static_assert exige uma condição que possa ser verificada em tradução.",
+          "options": [
+            {
+              "text": "std::cout",
+              "why": "O fluxo de saída é operação de runtime neste exemplo."
+            },
+            {
+              "text": "while",
+              "why": "A condição de um while comum não precisa ser constante."
+            },
+            {
+              "text": "static_assert",
+              "correct": true,
+              "why": "static_assert exige uma condição que possa ser verificada em tradução."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cpp-functions-overloading-c1"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Por que evitar overload ambíguo na API de gameplay?",
+          "explanation": "Nome e tipo explícitos evitam que uma conversão selecione outra regra de dano.",
+          "options": [
+            {
+              "text": "Para eliminar headers",
+              "why": "Headers continuam necessários quando contêm declarações usadas."
+            },
+            {
+              "text": "Para tornar intenção e conversões claras",
+              "correct": true,
+              "why": "Nome e tipo explícitos evitam que uma conversão selecione outra regra de dano."
+            },
+            {
+              "text": "Para impedir qualquer uso de funções",
+              "why": "Funções são precisamente a ferramenta que estamos projetando."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cpp-functions-overloading-c2"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Uma função marcada inline não foi expandida no assembly. Isso viola a linguagem?",
+          "explanation": "É legítimo manter a chamada mesmo quando a função é inline.",
+          "options": [
+            {
+              "text": "Sim",
+              "why": "Não há obrigação de expansão."
+            },
+            {
+              "text": "Somente no MSVC",
+              "why": "A semântica não muda com a escolha do compilador."
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "É legítimo manter a chamada mesmo quando a função é inline."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cpp-functions-overloading-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Com damage(int)=2*x e damage(double)=1.5*x, qual damage(10)?",
+          "explanation": "10 é int; seleciona damage(int), que duplica o argumento: 20.",
+          "accept": [
+            "20"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cpp-functions-overloading-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Com as mesmas fórmulas, qual damage(10.0)?",
+          "explanation": "10.0 é double; a outra fórmula multiplica por 1,5: 15.",
+          "accept": [
+            "15"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cpp-functions-overloading-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "constexpr int twice(int x){return x*2;} quanto vale twice(9)?",
+          "explanation": "A expressão twice(9) calcula 9 × 2 = 18. Só o contexto de uso determina se a avaliação constante é exigida.",
+          "accept": [
+            "18"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "cpp-functions-overloading-c1"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de Funções: overloads, inline e constexpr no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Encontrar candidatas com o nome chamado → Descartar candidatas não viáveis → Comparar as conversões → Selecionar a melhor quando existe uma única.",
+          "items": [
+            "Encontrar candidatas com o nome chamado",
+            "Descartar candidatas não viáveis",
+            "Comparar as conversões",
+            "Selecionar a melhor quando existe uma única"
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cpp-functions-overloading-c1",
+            "cpp-functions-overloading-c2",
+            "cpp-functions-overloading-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Funções: overloads, inline e constexpr.",
+          "explanation": "O contexto precisa satisfazer as regras de expressão constante. A transformação pode acontecer sem o especificador.",
+          "options": [
+            {
+              "text": "Uma constexpr pode ser usada em expressão constante quando válida.",
+              "correct": true,
+              "why": "O contexto precisa satisfazer as regras de expressão constante."
+            },
+            {
+              "text": "O retorno sozinho resolve overload comum.",
+              "why": "O retorno sozinho não distingue essas funções."
+            },
+            {
+              "text": "O compilador pode fazer inlining sem a palavra-chave inline.",
+              "correct": true,
+              "why": "A transformação pode acontecer sem o especificador."
+            },
+            {
+              "text": "Todo constexpr executa exclusivamente durante build.",
+              "why": "Argumentos de runtime são permitidos fora de contexto constante."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cpp-functions-overloading-c1"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Projete duas funções de dano com tipos diferentes e explique como impedir conversões que mudam a regra.",
+          "explanation": "Defenda a escolha de contrato com os critérios abaixo e compare o comportamento observável com o modelo de resposta; não basta repetir o nome do mecanismo.",
+          "rubric": [
+            "Descrever tipos de entrada e semântica.",
+            "Testar chamadas com literais de tipos distintos.",
+            "Considerar nomes diferentes se semânticas divergem."
+          ],
+          "modelAnswer": "Se dano inteiro e multiplicador são conceitos distintos, nomes damagePoints e scaledDamage podem ser melhores que overloads. Se usar overloads, teste chamadas int e double e documente as conversões aceitas."
+        },
+        {
+          "id": "m-l04-inline-odr",
+          "kind": "open",
+          "skill": "design",
+          "concepts": [
+            "cpp-functions-overloading-c2"
+          ],
+          "prompt": "O mesmo header com `inline int cap(int x)` entra em dois .cpp. Um deles é compilado com macro que muda os tokens da definição. Explique a obrigação e como investigar a chamada no assembly.",
+          "rubric": [
+            "Distinguir ODR de inlining.",
+            "Reconhecer que definições diferentes podem violar ODR.",
+            "Usar configuração e artefatos reais para investigar."
+          ],
+          "modelAnswer": "inline admite múltiplas definições quando as condições da ODR são satisfeitas. Alterar os tokens por macro pode violar a ODR sem diagnóstico obrigatório. Verifique o pré-processamento de cada unidade; a presença ou ausência de call no assembly é uma questão de otimização independente.",
+          "explanation": "A questão exige aplicar a regra de definições a dois arquivos e separar semântica de geração de código."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Selecionar fórmula discreta",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-functions-overloading-c1"
+          ],
+          "prompt": "Chame o overload int para argumento 8 e imprima 16.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '16\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    // Há duas funções com o mesmo nome. O tipo do argumento escrito aqui decide\n    // qual é escolhida: ajuste-o para selecionar a versão pedida.\n    std::cout << damage(8.0) << \"\\n\";\n    return 0;\n}",
+          "expectedStdout": "16\n",
+          "hints": [
+            "Identifique os tipos dos dois parâmetros candidatos.",
+            "Qual literal tem correspondência exata com o parâmetro int?"
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Dois overloads: mesmo nome, parâmetros de tipos diferentes.\nint damage(int v) { return v*2; }\n// Versão para double, com outra fórmula.\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    // O literal 8 é int, correspondência exata com damage(int). Já 8.0 é double e\n    // selecionaria o outro. A escolha é feita na compilação, sem teste em execução.\n    std::cout << damage(8) << \"\\n\";\n    return 0;\n}",
+            "explanation": "A chamada com literal inteiro corresponde exatamente ao parâmetro int. Com literal double, o outro overload é escolhido, gerando fórmula diferente."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Constante do jogo",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-functions-overloading-c3"
+          ],
+          "prompt": "Corrija a função constexpr para duplicar 40; static_assert deve passar.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '80\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\n// Confira se a conta corresponde ao nome da função.\nconstexpr int twice(int x) { return x+2; }\n\nint main() {\n    constexpr int hp = twice(40);\n    // Acrescente antes desta saída uma verificação que o compilador faça do valor\n    // esperado.\n\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+          "expectedStdout": "80\n",
+          "hints": [
+            "Compare a regra do enunciado com a expressão devolvida por twice.",
+            "Teste a fórmula para dois argumentos mentalmente antes de escrever a condição estática."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// constexpr permite avaliação constante quando o contexto e os argumentos satisfazem as regras; a\n// mesma função continua utilizável em execução.\nconstexpr int twice(int x) { return x*2; }\n\nint main() {\n    // Como hp é constexpr, o valor precisa ser calculado pelo compilador.\n    constexpr int hp = twice(40);\n    // Falha o build se a fórmula regredir; não existe custo em execução.\n    static_assert(hp == 80);\n    // O programa só exibe um valor já conhecido.\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+            "explanation": "O inicializador constexpr exige expressão constante válida. O static_assert transforma a regra esperada em verificação durante tradução, antes de executar o programa."
+          }
+        },
+        {
+          "id": "ex-inline-constant-budget",
+          "title": "Orçamento fixo e variável",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-functions-overloading-c3"
+          ],
+          "prompt": "Leia a quantidade de NPCs (0 a 1000). Implemente `constexpr int cost(int count)` que devolve quatro unidades por NPC. Verifique em tradução que 5 NPCs custam 20; use a mesma função com o valor lido e imprima o resultado.",
+          "requirements": [
+            "Mantenha a função constexpr e a verificação static_assert.",
+            "Não fixe a resposta nem duplique a fórmula em main."
+          ],
+          "starter": "#include <iostream>\n\n// Defina a função de custo usada tanto na verificação constante quanto na execução.\nconstexpr int cost(int count) { return count; }\n\nint main() {\n    int count{};\n    if (!(std::cin >> count)) return 1;\n    // Confira durante a tradução o custo de cinco NPCs.\n\n    // Exiba o custo do valor lido usando a mesma função.\n    std::cout << cost(count) << '\\n';\n}",
+          "hints": [
+            "Use a quantidade como operando, não como resposta fixa.",
+            "A condição do static_assert deve comparar uma chamada com argumento constante ao custo esperado."
+          ],
+          "expectedStdout": "20\n",
+          "solution": {
+            "code": "#include <iostream>\n\n// Uma regra de custo compartilhada, elegível para avaliação constante.\nconstexpr int cost(int count) { return count * 4; }\n\nint main() {\n    int count{};\n    // Obtemos uma entrada que não é conhecida durante a tradução.\n    if (!(std::cin >> count)) return 1;\n    // Garante a regra para uma entrada constante; não é teste em runtime.\n    static_assert(cost(5) == 20);\n    // A mesma função opera com o valor lido; o domínio evita overflow.\n    std::cout << cost(count) << '\\n';\n}",
+            "explanation": "A fórmula tem uma única definição, que pode ser usada em uma expressão constante e em uma chamada com dados de runtime. A asserção verifica o caso conhecido durante a tradução. O exercício não exige inlining nem mede custo de CPU."
+          },
+          "testCases": [
+            {
+              "label": "Cinco",
+              "stdin": "5\n",
+              "expectedStdout": "20\n"
+            },
+            {
+              "label": "Nenhum",
+              "stdin": "0\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "label": "Grupo",
+              "stdin": "27\n",
+              "expectedStdout": "108\n"
+            }
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-2",
+          "front": "O que significa Candidate function neste contexto?",
+          "back": "Função considerada durante a resolução de uma chamada.",
+          "concepts": [
+            "cpp-functions-overloading-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "O que significa Viable function neste contexto?",
+          "back": "Candidata que pode aceitar os argumentos segundo as regras aplicáveis.",
+          "concepts": [
+            "cpp-functions-overloading-c1"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "O que significa Inline specifier neste contexto?",
+          "back": "Especificador com regras semânticas de definições sob ODR; não garante expansão da chamada.",
+          "concepts": [
+            "cpp-functions-overloading-c2"
+          ]
+        },
+        {
+          "id": "f-6",
+          "front": "O que significa Inlining neste contexto?",
+          "back": "Otimização que pode substituir uma chamada pelo corpo ou representação equivalente.",
+          "concepts": [
+            "cpp-functions-overloading-c2"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "O que significa Constant expression neste contexto?",
+          "back": "Expressão que satisfaz requisitos da linguagem para avaliação constante.",
+          "concepts": [
+            "cpp-functions-overloading-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "O que significa Constexpr function neste contexto?",
+          "back": "Função que pode participar de avaliação constante quando atende aos requisitos.",
+          "concepts": [
+            "cpp-functions-overloading-c3"
+          ]
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-toolchain",
+          "title": "Reproduzir exemplos no toolchain",
+          "env": "toolchain",
+          "goal": "Confrontar a previsão do rastreamento com execução real de C++20.",
+          "steps": [
+            "Salve o primeiro exemplo completo em main.cpp.",
+            "Em GCC/Clang, use `g++ -std=c++20 -Wall -Wextra main.cpp -o demo` (ou clang++) no Linux/macOS e execute `./demo`. No PowerShell do Windows, use `clang++ -std=c++20 -Wall -Wextra main.cpp -o demo.exe` e `./demo.exe`; no Developer PowerShell do VS, `cl /std:c++20 /EHsc /W4 main.cpp /Fe:demo.exe` e `./demo.exe`. Registre a versão e o comando que realmente funcionaram.",
+            "Repita com o segundo exemplo. Compare saídas com suas previsões e registre qualquer diferença, inclusive diagnóstico real."
+          ],
+          "evidence": [
+            "Registrei compilador, versão, comando e código usados.",
+            "As duas saídas foram comparadas com os resultados esperados."
+          ]
+        },
+        {
+          "id": "field-unreal",
+          "title": "Transferir o conceito para a Unreal",
+          "env": "unreal",
+          "goal": "Escolher overloads por tipos, distinguir inline de otimização e avaliar constexpr.",
+          "steps": [
+            "No código C++ de projeto Unreal, identifique uma função comum que recebe parâmetros.",
+            "Procure se há overloads ou nomes alternativos; confira as regras de reflexão antes de modificar.",
+            "Registre o tipo de cada argumento em duas chamadas e explique a seleção em C++ padrão.",
+            "Trabalhe em módulo ou projeto descartável. Os fragmentos desta aula não foram compilados nesta revisão; compile na versão instalada e registre o diagnóstico ou resultado real, sem presumir aprovação."
+          ],
+          "evidence": [
+            "Registrei o projeto/asset e a versão da engine utilizados.",
+            "Registrei o resultado observável dos passos e a relação com o conceito estudado."
+          ]
+        },
+        {
+          "id": "field-inline-two-tu",
+          "title": "Inline e duas unidades de tradução",
+          "env": "toolchain",
+          "goal": "Verificar a regra de definições inline sem confundir com otimização.",
+          "steps": [
+            "Crie uma pasta descartável com calc.h contendo `#pragma once` e `inline int twice(int n) { return n * 2; }`. No arquivo calc.cpp, inclua calc.h e defina `int fromOther() { return twice(3); }`.",
+            "Em main.cpp inclua calc.h e <iostream>, declare `int fromOther();` e defina `int main() { std::cout << twice(4) + fromOther() << \"\\n\"; }`.",
+            "Compile os dois .cpp juntos, sem unity build: no Windows com `cl /std:c++20 /EHsc /W4 main.cpp calc.cpp /Fe:inline_demo.exe` e `./inline_demo.exe`; com clang++ ou g++ use `-std=c++20 -Wall -Wextra main.cpp calc.cpp -o inline_demo.exe` no Windows, ou `-o inline_demo` no POSIX e execute o nome correspondente. Preveja a saída 14.",
+            "Remova apenas inline de calc.h numa cópia. Reconstrua os dois .cpp, removendo o executável anterior para não confundir resultado antigo. Registre eventual diagnóstico de múltiplas definições; a ausência de diagnóstico não torna uma violação de ODR válida. Se um executável for gerado nessa cópia, não o execute. Restaure o header correto."
+          ],
+          "evidence": [
+            "Registrei arquivos, compilador, comando e saída da versão inline.",
+            "Registrei diagnóstico ou ausência dele ao retirar inline, distinguindo obrigação ODR de otimização."
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-functions-overloading",
+      "title": "Correspondência exata",
+      "code": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(4) << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "8\n"
+    },
+    {
+      "lessonId": "cpp-functions-overloading",
+      "title": "Argumento double",
+      "code": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(4.0) << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "6\n"
+    },
+    {
+      "lessonId": "cpp-functions-overloading",
+      "title": "Constante verificada",
+      "code": "#include <iostream>\n\nconstexpr int twice(int x) { return x*2; }\n\nint main() {\n    constexpr int maxHp = twice(50);\n    static_assert(maxHp == 100);\n    std::cout << maxHp << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "100\n"
+    },
+    {
+      "lessonId": "cpp-functions-overloading",
+      "title": "Chamada de runtime e avaliação constante",
+      "code": "#include <iostream>\nconstexpr int budget(int actors) { return actors * 3; }\nstatic_assert(budget(4) == 12);\nint main() {\n    int actors{};\n    if (!(std::cin >> actors) || actors < 0 || actors > 1000) return 1;\n    std::cout << budget(actors) << '\\n';\n}",
+      "stdin": "7\n",
+      "stdout": "21\n"
+    }
+  ]
+}

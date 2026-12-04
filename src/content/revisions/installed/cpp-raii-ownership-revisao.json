@@ -1,0 +1,938 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-raii-ownership-revisao",
+  "release": "1.0.0",
+  "title": "RAII, ownership e falha de aquisição",
+  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores.",
+  "authors": [
+    "ChatGPT"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-raii-ownership",
+      "reason": "Revisão de mérito, contratos e integração prática: corrigir associações de conceitos, explicar limites e investigar exemplos reproduzíveis.",
+      "expects": {
+        "summary": "24501bcdb299eb7c",
+        "duration": "f369cb89fc627e66",
+        "references": "36de29dd519f8a34",
+        "sections/intuition": "9ae84d9beda910c9",
+        "sections/model": "2c8137dac74c53cf",
+        "sections/deep": "1c0047edcc30f876",
+        "sections/cpp": "ef601c6b1bec3e33",
+        "sections/unreal": "3da230c00a281961",
+        "comprehension/q1": "3ccd4c582e6167f8",
+        "comprehension/q2": "08ef75b25a4bc93a",
+        "comprehension/q3": "8aaf410983e45687",
+        "comprehension/q4": "a13b02d08647d07b",
+        "comprehension/q5": "66d22ff84e1d3598",
+        "comprehension/q6": "d2cbfe537d171cfc",
+        "mastery/m-choice": "e6e9d71141596942",
+        "mastery/m-predict-1": "53fdaddd6d5f9eaa",
+        "mastery/m-predict-2": "8cf3fc23178cdb00",
+        "mastery/m-predict-3": "d3426ee2b60ffab2",
+        "mastery/m-order": "1b7e22d09d94e15b",
+        "mastery/m-lines": "d303d0f5a57540a0",
+        "mastery/m-multi": "91129822e4abd927",
+        "mastery/m-open": "fe1dd1a6afe86261",
+        "exercises/ex-1": "c5ec28911b4a63f8",
+        "exercises/ex-2": "607e72823ad6f194",
+        "flashcards/f-2": "c7f41e0e4d75e395",
+        "flashcards/f-3": "4a5544e17b5cd544",
+        "flashcards/f-4": "a12b95655407425a",
+        "flashcards/f-5": "fefd5c5d596e578f",
+        "flashcards/f-7": "c8cb4b77ea5d9649",
+        "flashcards/f-8": "0bd30b2ce08aa3ac",
+        "unrealTasks/field-toolchain": "676d2a93303e62db",
+        "unrealTasks/field-unreal": "47263c77125d7274"
+      },
+      "summary": [
+        "Distinguir quem possui um recurso de quem apenas o acessa.",
+        "Associar aquisição e liberação ao ciclo de vida do objeto.",
+        "Prever liberação em saída de escopo e retornos antecipados.",
+        "A saída do escopo aciona o destrutor.",
+        "A ordem inversa permite dependências de escopo.",
+        "return normal não pula destruição de objetos automáticos.",
+        "A liberação exige aquisição bem-sucedida; exceções tratadas podem acionar destruição dos locais construídos.",
+        "Imprimir Release não prova liberação de um recurso real."
+      ],
+      "duration": 110,
+      "references": [
+        {
+          "title": "Destructor",
+          "url": "https://en.cppreference.com/w/cpp/language/destructor",
+          "source": "cppreference"
+        },
+        {
+          "title": "Storage duration",
+          "url": "https://en.cppreference.com/w/cpp/language/storage_duration",
+          "source": "cppreference"
+        },
+        {
+          "title": "Rule of three/five/zero",
+          "url": "https://en.cppreference.com/w/cpp/language/rule_of_three",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "Unreal Object Handling",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-object-handling-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "RAII",
+          "url": "https://en.cppreference.com/cpp/language/raii",
+          "source": "cppreference"
+        },
+        {
+          "title": "Throwing exceptions and unwinding",
+          "url": "https://en.cppreference.com/cpp/language/throw",
+          "source": "cppreference"
+        },
+        {
+          "title": "TArray — API Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TArray?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Smart Pointers — Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/smart-pointers-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "RAII associa a responsabilidade de liberar um recurso ao lifetime de um owner. Para usar um recurso, a aquisição precisa ter sucesso; o tipo pode representar falha explicitamente ou a construção pode falhar. O destrutor de um owner válido executa a liberação quando ocorre a destruição normal. Ownership é responsabilidade, não apenas acesso por endereço."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Resource",
+                  "Algo que exige responsabilidade pela aquisição e liberação, como memória ou arquivo."
+                ],
+                [
+                  "Ownership",
+                  "Responsabilidade pela duração e liberação de um recurso."
+                ],
+                [
+                  "RAII",
+                  "Técnica que vincula recurso à vida de um objeto responsável."
+                ],
+                [
+                  "Destructor",
+                  "Função especial chamada ao destruir um objeto conforme suas regras de lifetime."
+                ],
+                [
+                  "Scope exit",
+                  "Saída de um bloco, que destrói os objetos automáticos aplicáveis."
+                ],
+                [
+                  "Reverse destruction order",
+                  "Objetos automáticos do escopo são destruídos em ordem inversa de construção concluída."
+                ],
+                [
+                  "Rule of zero",
+                  "Preferência por compor tipos gerenciadores sem escrever operações especiais manualmente."
+                ],
+                [
+                  "Observer",
+                  "Acesso sem responsabilidade pela liberação do recurso observado."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "No TypeScript, try/finally permite organizar a limpeza tanto na saída normal quanto quando uma exceção atravessa o bloco, mas coletar um objeto JavaScript não é um protocolo geral de liberação imediata. Em C++, RAII associa a liberação à destruição de um owner; não depende de lembrar de fechar o recurso em cada return. Em ambos os casos, terminar o processo abruptamente pode impedir a limpeza."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-1",
+                "concepts": [
+                  "cpp-raii-ownership-c1"
+                ],
+                "skill": "explain",
+                "prompt": "Um sistema de UI consulta um buffer que pertence a um inventário. Quem deve liberar o buffer?",
+                "explanation": "Acesso não é propriedade. A UI só usa o buffer enquanto a relação de validade estiver garantida.",
+                "options": [
+                  {
+                    "text": "A UI sempre"
+                  },
+                  {
+                    "text": "O owner do buffer segundo o contrato",
+                    "correct": true
+                  },
+                  {
+                    "text": "Todo observador ao sair do escopo"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Locais automáticos construídos no mesmo escopo são destruídos em ordem inversa de construção concluída, na saída normal, inclusive por return. Um destrutor é a função especial ~Nome(). Em `Guard(int n): id(n) { ... }`, a lista de inicialização inicia id antes do corpo; `Guard a{1}` chama o construtor. Os prints do exemplo observam eventos de construção/destruição, não demonstram por si sós a liberação de um recurso real."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em RAII e ownership.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Vida de um guard",
+              "code": "#include <iostream>\n\nstruct Scope {\n    Scope() { std::cout << \"Acquire\\n\"; }\n    ~Scope() { std::cout << \"Release\\n\"; }\n};\n\nint main() {\n    { Scope guard; std::cout << \"Work\\n\"; }\n    std::cout << \"After\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 10,
+                  "text": "A saída do escopo aciona o destrutor."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "Acquire\nWork\nRelease\nAfter"
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "RAII não significa simplesmente colocar um print no destrutor. O owner deve possuir um recurso adquirido com sucesso, ou representar explicitamente que não adquiriu nada. Se uma aquisição falha, o código não pode liberar algo que nunca obteve. Um tipo de arquivo pode ser construído sem abrir o arquivo; confira a condição de sucesso antes de usar. A aquisição e a liberação podem envolver memória, arquivo, mutex ou um slot do jogo."
+            },
+            {
+              "type": "p",
+              "text": "Em C++ com exceções habilitadas, quando uma exceção percorre escopos até um tratador, objetos automáticos já construídos são destruídos em ordem inversa. Se a construção de um objeto falhar, seu destrutor de objeto completo não é chamado; bases e membros já construídos são destruídos conforme as regras. Por isso recursos adquiridos durante construção devem estar em owners que também se limpam em caso de falha. Não assuma suporte a exceções na configuração de um projeto Unreal."
+            },
+            {
+              "type": "p",
+              "text": "Destrutores de owners não devem lançar exceção. Por padrão o destrutor é `noexcept`: uma exceção que escape dele chama std::terminate. Falhas de fechamento que precisam ser comunicadas devem ter política explícita, não ser engolidas sem critério. Retorno normal não é encerramento abrupto; `std::abort`, encerramento forçado do processo e outros caminhos não dão a mesma garantia."
+            },
+            {
+              "type": "p",
+              "text": "O exemplo SlotGuard é um modelo: só pode ser criado com slot livre, a referência deve sobreviver ao guard e não existe concorrência. Para um pool real, não marque como adquirido antes de confirmar sucesso. A regra de zero prefere delegar a aquisição e liberação a membros gerenciadores; escrever `= delete` proíbe as operações que criariam dois owners indevidos."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-2",
+                "concepts": [
+                  "cpp-raii-ownership-c2"
+                ],
+                "skill": "explain",
+                "prompt": "A aquisição do recurso falhou. O guard deve executar a mesma liberação de um recurso adquirido?",
+                "explanation": "A liberação exige que a aquisição correspondente tenha ocorrido. O contrato do tipo precisa representar essa distinção.",
+                "options": [
+                  {
+                    "text": "Não; deve representar falha ou não construir um owner válido",
+                    "correct": true
+                  },
+                  {
+                    "text": "Sim, sempre chamar a liberação de qualquer endereço"
+                  },
+                  {
+                    "text": "Sim, desde que o método se chame Release"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-3",
+                "concepts": [
+                  "cpp-raii-ownership-c3"
+                ],
+                "skill": "explain",
+                "prompt": "Dois guards locais foram construídos A e B. Um return normal sai do bloco. Qual ordem?",
+                "explanation": "A saída normal destrói os objetos automáticos construídos em ordem inversa à conclusão da construção.",
+                "options": [
+                  {
+                    "text": "A, B"
+                  },
+                  {
+                    "text": "Nenhum destrutor"
+                  },
+                  {
+                    "text": "B, A",
+                    "correct": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“Acquire a resource” é adquirir um recurso. “Release on scope exit” é liberar na saída do escopo. “Borrowed reference” é acesso não proprietário; o alvo precisa continuar válido."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Ordem de liberação",
+              "code": "#include <iostream>\n\nstruct Guard {\n    int id;\n    Guard(int n) : id(n) { std::cout << id << \"\\n\"; }\n    ~Guard() { std::cout << -id << \"\\n\"; }\n};\n\nint main() {\n    { Guard a{1}; Guard b{2}; }\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 3,
+                  "text": "A ordem inversa permite dependências de escopo."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "1\n2\n-2\n-1"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Retorno antecipado",
+              "code": "#include <iostream>\n\nstruct Scope {\n    Scope() { std::cout << \"Acquire\\n\"; }\n    ~Scope() { std::cout << \"Release\\n\"; }\n};\nvoid work(){Scope guard; return;}\n\nint main() {\n    work();\n    std::cout << \"After\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 11,
+                  "text": "return normal não pula destruição de objetos automáticos."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "Acquire\nRelease\nAfter"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Guard que libera um slot",
+              "code": "#include <iostream>\nstruct SlotGuard {\n    bool& used;\n    explicit SlotGuard(bool& slot):used(slot) {\n        used=true;\n    }\n    SlotGuard(const SlotGuard&)=delete;\n    SlotGuard& operator=(const SlotGuard&)=delete;\n    ~SlotGuard() {\n        used=false;\n    }\n};\nvoid work(bool& slot,bool cancel) {\n    SlotGuard guard(slot);\n    if(cancel)return;\n    std::cout<<\"work\\n\";\n}\nint main() {\n    bool slot=false;\n    work(slot,true);\n    std::cout<<slot<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "Uma cópia criaria um segundo guard que liberaria o mesmo slot; apagar a operação transforma o erro em falha de compilação."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Saída 0: o slot fica livre mesmo após retorno antecipado. Contrato: slot estava livre, a referência permanece válida e não há concorrência."
+            },
+            {
+              "type": "p",
+              "text": "Investigação: formule uma previsão antes de compilar. Compare a saída com o contrato apresentado, não com uma regra presumida sobre todos os compiladores."
+            },
+            {
+              "type": "code",
+              "title": "Retorno antecipado com owner de armazenamento",
+              "code": "#include <iostream>\n#include <vector>\nstruct Scratch {\n    std::vector<int> values{10, 20, 30};\n    ~Scratch() { std::cout << \"cleanup\\n\"; }\n};\nvoid work(bool cancel) {\n    Scratch scratch;\n    if (cancel) return;\n    std::cout << scratch.values[0] << '\\n';\n}\nint main() {\n    work(true);\n    work(false);\n}",
+              "context": "cpp-standard",
+              "lang": "cpp",
+              "notes": [
+                {
+                  "line": 9,
+                  "text": "O retorno antecipado ainda destrói scratch: o corpo do destrutor imprime cleanup e só depois o vector é destruído."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "title": "Saída esperada",
+              "code": "cleanup\n10\ncleanup",
+              "context": "output",
+              "lang": "text"
+            },
+            {
+              "type": "callout",
+              "tone": "simplification",
+              "text": "A mensagem cleanup sai do corpo do destrutor antes da destruição dos membros. O vector administra seu armazenamento ao ser destruído; o print não mede nem comprova devolução física de páginas ao sistema operacional. O destrutor explícito aqui é apenas instrumentação de estudo."
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "construcao-destruicao",
+              "text": "Antes de entrar no construtor de Hero, anote a ordem prevista das mensagens. Use Step Into e Continue até o breakpoint no corpo de Hero; veja os membros já inicializados. Continue até o destrutor e compare o console: Hero, Weapon, Entity na destruição. A demonstração registra eventos, não mede custo nem prova liberação de um recurso externo."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Scratch é um objeto C++ automático e Values é um membro TArray que gerencia seus elementos e armazenamento. Mesmo no retorno antecipado, o destrutor de Scratch destrói seus membros construídos. Nesta amostra o array está vazio; ela demonstra a estrutura do contrato, não um benchmark de alocação. Não trate UObject como objeto C++ comum para delete manual. Para tipos comuns não UObject, a biblioteca de smart pointers da engine fornece owners."
+            },
+            {
+              "type": "code",
+              "title": "Fragmento Unreal 5.8 — ilustrativo, não compilado nesta revisão",
+              "code": "#include \"CoreMinimal.h\"\n\nstruct FDamageScratch {\n    TArray<int32> Values;\n};\n\nint32 Evaluate(bool bCancelled) {\n    FDamageScratch Scratch;\n    if (bCancelled) return 0;\n    return Scratch.Values.Num();\n}",
+              "context": "unreal",
+              "lang": "cpp",
+              "notes": [
+                {
+                  "line": 9,
+                  "text": "O retorno antecipado destrói Scratch e, com ele, o TArray: não há chamada de limpeza a lembrar."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q1",
+          "concepts": [
+            "cpp-raii-ownership-c1"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Qual objeto deve liberar recurso?",
+          "explanation": "O owner responde pela liberação segundo o contrato.",
+          "options": [
+            {
+              "text": "Seu owner",
+              "correct": true,
+              "why": "O owner responde pela liberação segundo o contrato."
+            },
+            {
+              "text": "Todo observador",
+              "why": "Observação não implica posse."
+            },
+            {
+              "text": "Qualquer função que lê",
+              "why": "Uma função leitora não se torna owner."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "concepts": [
+            "cpp-raii-ownership-c2"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Quando o destrutor de objeto automático executa na saída normal do bloco?",
+          "explanation": "O C++ aciona a destruição do objeto automático construído ao sair normalmente.",
+          "options": [
+            {
+              "text": "Só ao fechar o computador",
+              "why": "A saída normal do bloco já pode destruir o objeto."
+            },
+            {
+              "text": "Somente se chamado manualmente",
+              "why": "Não é necessário chamar explicitamente o destrutor do local."
+            },
+            {
+              "text": "Ao terminar sua vida",
+              "correct": true,
+              "why": "O C++ aciona a destruição do objeto automático construído ao sair normalmente."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "concepts": [
+            "cpp-raii-ownership-c3"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Dois guards a e b construídos nessa ordem são destruídos como?",
+          "explanation": "O último construído neste escopo é destruído primeiro.",
+          "options": [
+            {
+              "text": "Aleatoriamente",
+              "why": "A ordem não é aleatória."
+            },
+            {
+              "text": "b e a",
+              "correct": true,
+              "why": "O último construído neste escopo é destruído primeiro."
+            },
+            {
+              "text": "a e b",
+              "why": "Essa foi a ordem de construção, não a de destruição."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cpp-raii-ownership-c3"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Um return normal evita a destruição de objeto automático vivo?",
+          "explanation": "O retorno normal destrói os locais automáticos construídos.",
+          "options": [
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "O retorno normal destrói os locais automáticos construídos."
+            },
+            {
+              "text": "Sim",
+              "why": "Um return não evita a destruição normal."
+            },
+            {
+              "text": "Só com int",
+              "why": "A regra não se restringe a int."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cpp-raii-ownership-c2"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Qual é a regra de zero?",
+          "explanation": "Delegar aos membros RAII permite usar as operações especiais corretas geradas.",
+          "options": [
+            {
+              "text": "Nunca criar objetos",
+              "why": "A regra não proíbe criação de objetos."
+            },
+            {
+              "text": "Destruir manualmente todos os recursos",
+              "why": "A regra evita justamente a gestão manual desnecessária."
+            },
+            {
+              "text": "Compor tipos gerenciadores e evitar operações especiais manuais quando possível",
+              "correct": true,
+              "why": "Delegar aos membros RAII permite usar as operações especiais corretas geradas."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cpp-raii-ownership-c3"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "RAII é garantia de liberação após qualquer encerramento abrupto?",
+          "explanation": "Há caminhos de encerramento que não percorrem os destrutores.",
+          "options": [
+            {
+              "text": "Só no MSVC",
+              "why": "O comportamento de encerramento abrupto não depende só do MSVC."
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "Há caminhos de encerramento que não percorrem os destrutores."
+            },
+            {
+              "text": "Sim",
+              "why": "RAII não garante execução após matar o processo."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cpp-raii-ownership-c2"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual estratégia reduz vazamento ao adicionar retornos antecipados?",
+          "explanation": "O guard associa limpeza à saída normal do escopo.",
+          "options": [
+            {
+              "text": "Duplicar release manual em todo ramo",
+              "why": "Cada ramo adicional pode esquecer a limpeza."
+            },
+            {
+              "text": "Manter recurso sem owner",
+              "why": "Sem owner, a responsabilidade fica indefinida."
+            },
+            {
+              "text": "Guard RAII local",
+              "correct": true,
+              "why": "O guard associa limpeza à saída normal do escopo."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cpp-raii-ownership-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Guards 1 e 2 construídos em ordem. Qual id é destruído primeiro?",
+          "explanation": "O guard 2 foi o último construído no bloco; é o primeiro destruído.",
+          "accept": [
+            "2"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cpp-raii-ownership-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Um guard imprime 1 ao construir e 0 ao destruir. Após sair do bloco, qual último valor?",
+          "explanation": "O destrutor do guard executa ao sair normalmente do bloco e imprime 0.",
+          "accept": [
+            "0"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cpp-raii-ownership-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Quantos destrutores de guards locais construídos normalmente executam ao sair de bloco com três guards?",
+          "explanation": "Cada um dos três guards construídos é destruído uma vez na saída normal do escopo.",
+          "accept": [
+            "3"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "cpp-raii-ownership-c1",
+            "cpp-raii-ownership-c2",
+            "cpp-raii-ownership-c3"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de RAII e ownership no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Adquirir recurso e construir o owner → Usar recurso enquanto owner existe → Sair do escopo normalmente → Destrutor libera o recurso.",
+          "items": [
+            "Adquirir recurso e construir o owner",
+            "Usar recurso enquanto owner existe",
+            "Sair do escopo normalmente",
+            "Destrutor libera o recurso"
+          ]
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cpp-raii-ownership-c2"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "O modelo deveria imprimir Release ao fim do escopo, mas a mensagem não aparece. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. O destrutor não executa a ação de liberação modelada.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "struct Scope {\n  Scope(){std::cout<<\"Acquire\";}\n  ~Scope(){}\n};"
+          },
+          "correctLines": [
+            3
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cpp-raii-ownership-c1",
+            "cpp-raii-ownership-c2",
+            "cpp-raii-ownership-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre RAII e ownership.",
+          "explanation": "Os locais já construídos são destruídos no retorno normal. O observador pode acessar sem possuir o recurso.",
+          "options": [
+            {
+              "text": "Um return normal executa destruição de locais aplicáveis.",
+              "correct": true,
+              "why": "Os locais já construídos são destruídos no retorno normal."
+            },
+            {
+              "text": "RAII exige delete manual em todo retorno.",
+              "why": "A liberação fica encapsulada; não se chama delete em todo retorno."
+            },
+            {
+              "text": "Um observador não é necessariamente owner.",
+              "correct": true,
+              "why": "O observador pode acessar sem possuir o recurso."
+            },
+            {
+              "text": "É seguro aplicar delete diretamente a qualquer UObject.",
+              "why": "UObject possui regras próprias de gerenciamento; delete direto não é política válida."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cpp-raii-ownership-c1"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Projete o gerenciamento de um arquivo temporário aberto por uma função que pode retornar cedo. Explique a posse.",
+          "explanation": "Defenda a escolha de contrato com os critérios abaixo e compare o comportamento observável com o modelo de resposta; não basta repetir o nome do mecanismo.",
+          "rubric": [
+            "Um único owner responsável pelo fechamento.",
+            "Destruição fecha recurso em saídas normais.",
+            "Observadores não fecham recurso; testar retorno cedo e sucesso."
+          ],
+          "modelAnswer": "Use um tipo gerenciador apropriado, por exemplo um stream de arquivo da biblioteca padrão; mantenha o objeto no escopo da operação, teste sucesso e erro e não distribua a responsabilidade de fechamento entre observadores."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Guard de escopo",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-raii-ownership-c2"
+          ],
+          "prompt": "Registre Release no destrutor, após Work.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente 'Acquire\\nWork\\nRelease\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nstruct Scope { Scope(){std::cout<<\"Acquire\\n\";} ~Scope(){\n    // A aquisição já acontece na construção. Escreva a ação oposta no ponto que o\n    // C++ executa automaticamente quando o objeto deixa de existir.\n\n} };\n\nint main() {\n    { Scope g; std::cout<<\"Work\\n\"; }\n    return 0;\n}",
+          "expectedStdout": "Acquire\nWork\nRelease\n",
+          "hints": [
+            "Use a sintaxe ~Scope().",
+            "Imprima Release no destrutor."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Instrumentação de eventos: os prints simulam aquisição e liberação.\n// A destruição normal está ligada ao lifetime, não a um release manual.\nstruct Scope { Scope(){std::cout<<\"Acquire\\n\";} ~Scope(){std::cout<<\"Release\\n\";} };\n\nint main() {\n    // Work acontece enquanto g vive; ao fechar o bloco, o destrutor roda e imprime\n    // Release.\n    { Scope g; std::cout<<\"Work\\n\"; }\n    return 0;\n}",
+            "explanation": "O destrutor é acionado ao terminar o bloco normal. Assim a ação de liberação fica associada ao ciclo de vida, sem precisar ser lembrada em cada saída."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Ordem inversa",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-raii-ownership-c3"
+          ],
+          "prompt": "Construa primeiro guard 1 e depois 2 para obter sequência 1,2,-2,-1.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '1\\n2\\n-2\\n-1\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nstruct Guard { int id; Guard(int n):id(n){std::cout<<id<<\"\\n\";} ~Guard(){std::cout<<-id<<\"\\n\";} };\n\nint main() {\n    // Observe a sequência desejada. A ordem das declarações controla a construção e,\n    // por consequência, a destruição.\n    { Guard b{2}; Guard a{1}; }\n    return 0;\n}",
+          "expectedStdout": "1\n2\n-2\n-1\n",
+          "hints": [
+            "Escreva a sequência de construção e destruição para as duas declarações atuais.",
+            "Compare a sequência com a saída exigida e preserve os corpos do construtor e do destrutor."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Imprime o id ao nascer e o id negativo ao morrer, tornando o lifetime visível.\nstruct Guard { int id; Guard(int n):id(n){std::cout<<id<<\"\\n\";} ~Guard(){std::cout<<-id<<\"\\n\";} };\n\nint main() {\n    // Objetos automáticos são construídos na ordem de declaração e destruídos na\n    // ordem inversa: 1, 2, -2, -1. Isso permite que o segundo dependa do primeiro.\n    { Guard a{1}; Guard b{2}; }\n    // Os dois guards já foram destruídos ao sair do bloco.\n    return 0;\n}",
+            "explanation": "No bloco, os objetos automáticos são destruídos na ordem inversa da conclusão de construção. Isso explica por que o guard 2 é liberado antes do guard 1."
+          }
+        },
+        {
+          "id": "ex-nested-slots",
+          "title": "Guard com falha de aquisição",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-raii-ownership-c1",
+            "cpp-raii-ownership-c2",
+            "cpp-raii-ownership-c3"
+          ],
+          "prompt": "Modele dois pedidos de um slot booleano, sem threads. O primeiro guard possui o slot somente se ele estava livre; o segundo deve falhar enquanto o primeiro vive. Leia um estado inicial (0 livre ou 1 ocupado externamente). Imprima se cada guard conseguiu adquirir e o estado final após o bloco.",
+          "requirements": [
+            "Somente quem adquiriu muda o slot para livre no destrutor.",
+            "Proíba copiar e atribuir guards. Preserve a posse externa no caso 1."
+          ],
+          "starter": "#include <iostream>\nstruct Guard {\n    bool& used;\n    bool owns;\n    // Decida se este pedido pode possuir o slot e marque a ocupação se adquirir.\n    explicit Guard(bool& slot) : used(slot), owns(false) {}\n    Guard(const Guard&) = delete;\n    Guard& operator=(const Guard&) = delete;\n    ~Guard() {\n        // Libere somente quando este guard tiver adquirido.\n\n    }\n};\nint main() {\n    int initial{};\n    if (!(std::cin >> initial)) return 1;\n    bool used = initial != 0;\n    {\n        Guard first(used);\n        Guard second(used);\n        std::cout << first.owns << ' ' << second.owns << ' ';\n    }\n    std::cout << used << '\\n';\n}",
+          "hints": [
+            "Capture a disponibilidade antes de marcar o slot.",
+            "O destrutor decide usando a posse registrada no próprio guard, não apenas o estado atual do slot."
+          ],
+          "expectedStdout": "1 0 0\n",
+          "solution": {
+            "code": "#include <iostream>\nstruct Guard {\n    bool& used;\n    bool owns;\n    // A decisão depende do estado do slot, não de outro membro em construção.\n    explicit Guard(bool& slot) : used(slot), owns(!slot) {\n        // Só um pedido aceito altera a ocupação.\n        if (owns) used = true;\n    }\n    // Duas cópias teriam responsabilidade pela mesma aquisição.\n    Guard(const Guard&) = delete;\n    Guard& operator=(const Guard&) = delete;\n    ~Guard() {\n        // Um pedido recusado não possui nada para liberar.\n        if (owns) used = false;\n    }\n};\nint main() {\n    int initial{};\n    // 0 representa slot livre; 1 representa posse externa.\n    if (!(std::cin >> initial)) return 1;\n    bool used = initial != 0;\n    {\n        // O segundo pedido observa o estado deixado pelo primeiro.\n        Guard first(used);\n        Guard second(used);\n        std::cout << first.owns << ' ' << second.owns << ' ';\n    }\n    // Depois da destruição dos dois, a ocupação externa deve ser preservada.\n    std::cout << used << '\\n';\n}",
+            "explanation": "O guard distingue pedido recusado de aquisição bem-sucedida. Em saída normal, o segundo destrutor não libera um slot que não adquiriu; o primeiro libera somente sua própria posse. O modelo não oferece exclusão mútua para threads e não pode sobreviver ao bool referenciado."
+          },
+          "testCases": [
+            {
+              "label": "Livre",
+              "stdin": "0\n",
+              "expectedStdout": "1 0 0\n"
+            },
+            {
+              "label": "Ocupado",
+              "stdin": "1\n",
+              "expectedStdout": "0 0 1\n"
+            }
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-2",
+          "front": "O que significa Ownership neste contexto?",
+          "back": "Responsabilidade pela duração e liberação de um recurso.",
+          "concepts": [
+            "cpp-raii-ownership-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "O que significa RAII neste contexto?",
+          "back": "Técnica que vincula recurso à vida de um objeto responsável.",
+          "concepts": [
+            "cpp-raii-ownership-c2"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "O que significa Destructor neste contexto?",
+          "back": "Função especial executada na destruição segundo as regras de lifetime; pode realizar a liberação do recurso que o objeto possui.",
+          "concepts": [
+            "cpp-raii-ownership-c2"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "O que significa Scope exit neste contexto?",
+          "back": "Saída de um bloco, que destrói os objetos automáticos aplicáveis.",
+          "concepts": [
+            "cpp-raii-ownership-c3"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "O que significa Rule of zero neste contexto?",
+          "back": "Preferência por compor tipos gerenciadores sem escrever operações especiais manualmente.",
+          "concepts": [
+            "cpp-raii-ownership-c2"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "O que significa Observer neste contexto?",
+          "back": "Acesso sem responsabilidade pela liberação do recurso observado.",
+          "concepts": [
+            "cpp-raii-ownership-c1"
+          ]
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-toolchain",
+          "title": "Reproduzir exemplos no toolchain",
+          "env": "toolchain",
+          "goal": "Confrontar a previsão do rastreamento com execução real de C++20.",
+          "steps": [
+            "Salve o primeiro exemplo completo em main.cpp.",
+            "Em GCC/Clang, use `g++ -std=c++20 -Wall -Wextra main.cpp -o demo` (ou clang++) no Linux/macOS e execute `./demo`. No PowerShell do Windows, use `clang++ -std=c++20 -Wall -Wextra main.cpp -o demo.exe` e `./demo.exe`; no Developer PowerShell do VS, `cl /std:c++20 /EHsc /W4 main.cpp /Fe:demo.exe` e `./demo.exe`. Registre a versão e o comando que realmente funcionaram.",
+            "Repita com o segundo exemplo. Compare saídas com suas previsões e registre qualquer diferença, inclusive diagnóstico real."
+          ],
+          "evidence": [
+            "Registrei compilador, versão, comando e código usados.",
+            "As duas saídas foram comparadas com os resultados esperados."
+          ]
+        },
+        {
+          "id": "field-unreal",
+          "title": "Transferir o conceito para a Unreal",
+          "env": "unreal",
+          "goal": "Associar a duração de um recurso à vida de um objeto que o possui.",
+          "steps": [
+            "Leia duas variáveis locais de um trecho de C++ comum em projeto Unreal.",
+            "Identifique um tipo que gerencia seus recursos e um acesso que apenas observa.",
+            "Em projeto descartável, execute um pequeno guard de log e registre a ordem de construção e destruição, sem alterar UObject.",
+            "Trabalhe em módulo ou projeto descartável. Os fragmentos desta aula não foram compilados nesta revisão; compile na versão instalada e registre o diagnóstico ou resultado real, sem presumir aprovação."
+          ],
+          "evidence": [
+            "Registrei o projeto/asset e a versão da engine utilizados.",
+            "Registrei o resultado observável dos passos e a relação com o conceito estudado."
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-raii-ownership",
+      "title": "Vida de um guard",
+      "code": "#include <iostream>\n\nstruct Scope {\n    Scope() { std::cout << \"Acquire\\n\"; }\n    ~Scope() { std::cout << \"Release\\n\"; }\n};\n\nint main() {\n    { Scope guard; std::cout << \"Work\\n\"; }\n    std::cout << \"After\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "Acquire\nWork\nRelease\nAfter\n"
+    },
+    {
+      "lessonId": "cpp-raii-ownership",
+      "title": "Ordem de liberação",
+      "code": "#include <iostream>\n\nstruct Guard {\n    int id;\n    Guard(int n) : id(n) { std::cout << id << \"\\n\"; }\n    ~Guard() { std::cout << -id << \"\\n\"; }\n};\n\nint main() {\n    { Guard a{1}; Guard b{2}; }\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "1\n2\n-2\n-1\n"
+    },
+    {
+      "lessonId": "cpp-raii-ownership",
+      "title": "Retorno antecipado",
+      "code": "#include <iostream>\n\nstruct Scope {\n    Scope() { std::cout << \"Acquire\\n\"; }\n    ~Scope() { std::cout << \"Release\\n\"; }\n};\nvoid work(){Scope guard; return;}\n\nint main() {\n    work();\n    std::cout << \"After\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "Acquire\nRelease\nAfter\n"
+    },
+    {
+      "lessonId": "cpp-raii-ownership",
+      "title": "Guard que libera um slot",
+      "code": "#include <iostream>\nstruct SlotGuard {\n    bool& used;\n    explicit SlotGuard(bool& slot):used(slot) {\n        used=true;\n    }\n    SlotGuard(const SlotGuard&)=delete;\n    SlotGuard& operator=(const SlotGuard&)=delete;\n    ~SlotGuard() {\n        used=false;\n    }\n};\nvoid work(bool& slot,bool cancel) {\n    SlotGuard guard(slot);\n    if(cancel)return;\n    std::cout<<\"work\\n\";\n}\nint main() {\n    bool slot=false;\n    work(slot,true);\n    std::cout<<slot<<\"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "0\n"
+    },
+    {
+      "lessonId": "cpp-raii-ownership",
+      "title": "Retorno antecipado com owner de armazenamento",
+      "code": "#include <iostream>\n#include <vector>\nstruct Scratch {\n    std::vector<int> values{10, 20, 30};\n    ~Scratch() { std::cout << \"cleanup\\n\"; }\n};\nvoid work(bool cancel) {\n    Scratch scratch;\n    if (cancel) return;\n    std::cout << scratch.values[0] << '\\n';\n}\nint main() {\n    work(true);\n    work(false);\n}",
+      "stdin": "",
+      "stdout": "cleanup\n10\ncleanup\n"
+    }
+  ]
+}

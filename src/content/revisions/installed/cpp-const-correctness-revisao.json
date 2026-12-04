@@ -1,0 +1,922 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-const-correctness-revisao",
+  "release": "1.0.0",
+  "title": "Const correctness: acesso, contrato e aliases",
+  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores.",
+  "authors": [
+    "ChatGPT"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-const-correctness",
+      "reason": "Revisão de mérito, contratos e integração prática: corrigir associações de conceitos, explicar limites e investigar exemplos reproduzíveis.",
+      "expects": {
+        "summary": "6bb697a231a900ca",
+        "duration": "f369cb89fc627e66",
+        "references": "2c1a4775a7e5c716",
+        "sections/intuition": "ee6f6758ba2d3554",
+        "sections/model": "af511fc150cb8147",
+        "sections/deep": "85d48be9a4e6964b",
+        "sections/cpp": "ebd1c49da2d88847",
+        "sections/unreal": "c0f3f9fd05f420f5",
+        "comprehension/q1": "9697f3995971ab93",
+        "comprehension/q2": "3d487a14fcfcd83b",
+        "comprehension/q3": "411dbaf2362742b9",
+        "comprehension/q4": "fbaca5bf85959e26",
+        "comprehension/q5": "34c9d0be55b9af24",
+        "comprehension/q6": "dc7f63090bfbf717",
+        "mastery/m-choice": "9e9664f2198320a2",
+        "mastery/m-predict-1": "e4169f8a44a2c1c2",
+        "mastery/m-predict-2": "c931e1630152019a",
+        "mastery/m-predict-3": "417d6471035372eb",
+        "mastery/m-order": "e8ff34df792a4f55",
+        "mastery/m-lines": "cee264c558b6abfe",
+        "mastery/m-multi": "f96f3ca854d942e7",
+        "mastery/m-open": "353328b7680e5965",
+        "exercises/ex-1": "d895cda2e4ff47a4",
+        "exercises/ex-2": "0b0e082588c117ac",
+        "flashcards/f-1": "7bbdd0db7acd85ca",
+        "flashcards/f-2": "f45a7b54a8523d26",
+        "flashcards/f-3": "30b0a3dc62f66522",
+        "flashcards/f-4": "4dacea44dc46fb3d",
+        "flashcards/f-5": "dcd92f42c7876cc1",
+        "flashcards/f-6": "788962dd8be5ab5f",
+        "flashcards/f-7": "a8d280433732e878",
+        "flashcards/f-8": "bf9bccf3dbdda9d4",
+        "unrealTasks/field-toolchain": "676d2a93303e62db",
+        "unrealTasks/field-unreal": "7af2a25a1212fc2b"
+      },
+      "summary": [
+        "Distinguir objeto const de acesso const por referência.",
+        "Ler qualificador const de função-membro e suas limitações.",
+        "Escolher parâmetros e resultados que comuniquem intenção.",
+        "O qualificador depois de () permite consulta em objeto const.",
+        "Const no alias não congela o original.",
+        "A função comunica intenção de leitura.",
+        "Um caminho const não implica objeto imutável nem segurança concorrente.",
+        "Const de ponteiro e const do objeto apontado são restrições distintas."
+      ],
+      "duration": 95,
+      "references": [
+        {
+          "title": "Reference declaration",
+          "url": "https://en.cppreference.com/w/cpp/language/reference",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "UFunctions",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/ufunctions-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "cv qualification",
+          "url": "https://en.cppreference.com/cpp/language/cv",
+          "source": "cppreference"
+        },
+        {
+          "title": "Non-static member functions",
+          "url": "https://en.cppreference.com/cpp/language/member_functions",
+          "source": "cppreference"
+        },
+        {
+          "title": "const_cast",
+          "url": "https://en.cppreference.com/cpp/language/const_cast",
+          "source": "cppreference"
+        },
+        {
+          "title": "TArray — API Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TArray?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`const int hp=100;` declara um objeto constante. Já `int hp=100; const int& read=hp;` declara um int mutável e um caminho de acesso const ao mesmo objeto. O int pode mudar via hp. A referência não congela o objeto, e a leitura não é uma cópia. const não é sinônimo de thread safety."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Const object",
+                  "Objeto cujo tipo é const e não deve ser modificado pelas operações usuais."
+                ],
+                [
+                  "Const reference",
+                  "Acesso por referência que não permite mutar o alvo por esse caminho."
+                ],
+                [
+                  "Const member function",
+                  "Método com qualificador const aplicado ao acesso ao objeto."
+                ],
+                [
+                  "Mutation",
+                  "Alteração do estado de um objeto."
+                ],
+                [
+                  "Read-only access",
+                  "Forma de acesso que restringe mudanças por esse caminho."
+                ],
+                [
+                  "Mutable member",
+                  "Membro declarado mutable, que pode ser modificado em contexto const conforme regras da linguagem."
+                ],
+                [
+                  "Const correctness",
+                  "Prática de expressar e respeitar contratos de leitura e mutação com const."
+                ],
+                [
+                  "Const cast",
+                  "Conversão que pode remover qualificação const, sem tornar toda mutação válida."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "`readonly` em TypeScript restringe escritas verificadas pelo sistema de tipos; `Object.freeze` é outra operação, em runtime, também não profundamente transitiva por padrão. Em C++ const faz parte do tipo e modificar um objeto realmente const por cast pode causar comportamento indefinido. Não confunda os modelos."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-1",
+                "concepts": [
+                  "cpp-const-correctness-c1"
+                ],
+                "skill": "explain",
+                "prompt": "`int hp=100; const int& read=hp; hp=70;` Qual valor read observa?",
+                "explanation": "A referência não contém uma cópia independente. O objeto original mutável foi atualizado por outro caminho.",
+                "options": [
+                  {
+                    "text": "100, porque const congela a cópia"
+                  },
+                  {
+                    "text": "70, porque é um alias",
+                    "correct": true
+                  },
+                  {
+                    "text": "Indefinido em toda leitura const"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Em `int read() const`, o const depois dos parênteses qualifica o acesso ao próprio objeto via this. Uma função-membro não const não pode ser chamada normalmente por um acesso const. O método const pode modificar membros mutable e objetos externos quando o contrato permitir; a restrição não significa pureza geral."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Const correctness.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Consulta const",
+              "code": "#include <iostream>\n\nstruct Stats { int hp{100}; int read() const { return hp; } };\n\nint main() {\n    const Stats hero;\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "O qualificador depois de () permite consulta em objeto const."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "100"
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Leia declarações de ponteiro separando as duas restrições: `const int* p` permite mudar p para outro endereço, mas não escrever no int via p. `int* const p` fixa o ponteiro, mas permite escrever no int mutável apontado. `const int* const p` restringe ambas as operações. A posição de const em uma referência ao objeto, `const int&`, qualifica o alvo acessado, não um objeto referência independente."
+            },
+            {
+              "type": "p",
+              "text": "O const de um método qualifica o objeto acessado via `this`. Um membro `mutable` pode ser modificado mesmo num objeto const. Um membro ponteiro pode apontar para outro objeto mutável; const não qualifica automaticamente o destino. Essa distinção permite caches e instrumentação, mas um cache mutável não fica seguro para threads por causa da assinatura. A política de sincronização vem de outro contrato."
+            },
+            {
+              "type": "p",
+              "text": "`const_cast` é a conversão explícita que permite alterar qualificações const/volatile em situações permitidas. Escrever em um objeto originalmente const (fora das partes mutable permitidas) é comportamento indefinido. Não execute esse contraexemplo para tentar observar uma falha. Mesmo quando o objeto original é mutável, remover const de uma interface sem necessidade viola a intenção comunicada."
+            },
+            {
+              "type": "p",
+              "text": "Por valor, um parâmetro pequeno como int é simples e local. Para um objeto maior existente, `const T&` comunica que a função não o altera através daquele parâmetro e evita a cópia na ligação. Pode haver temporários e conversões na chamada; não use a referência como promessa de ausência de qualquer alocação. Se a função precisa conservar uma referência depois de retornar, documente a validade do alvo; const não estende seu lifetime arbitrariamente."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-2",
+                "concepts": [
+                  "cpp-const-correctness-c2"
+                ],
+                "skill": "explain",
+                "prompt": "Uma consulta `int Count() const` contém um ponteiro para outro int mutável. O const proíbe automaticamente a escrita no alvo desse ponteiro?",
+                "explanation": "O método restringe acesso ao próprio objeto via this, mas não transforma todo objeto apontado em const.",
+                "options": [
+                  {
+                    "text": "Não, a restrição não é transitiva",
+                    "correct": true
+                  },
+                  {
+                    "text": "Sim, todos os objetos alcançáveis ficam const"
+                  },
+                  {
+                    "text": "Apenas quando otimizado"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-3",
+                "concepts": [
+                  "cpp-const-correctness-c3"
+                ],
+                "skill": "explain",
+                "prompt": "A função só consulta um inventário existente e não guarda o argumento. Qual parâmetro comunica isso sem copiar o inventário?",
+                "explanation": "A referência const restringe escrita direta pelo parâmetro. A função ainda precisa respeitar a validade do alvo durante a chamada.",
+                "options": [
+                  {
+                    "text": "Inventory&"
+                  },
+                  {
+                    "text": "Inventory* sem const"
+                  },
+                  {
+                    "text": "const Inventory&",
+                    "correct": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“Const-correct API”: consultas e mutações têm contratos explícitos. “Read-only view is not an immutable snapshot”: uma vista const pode refletir mudanças feitas por outro alias."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Alias const",
+              "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    const int& view = hp;\n    hp = 80;\n    std::cout << view << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "Const no alias não congela o original."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "80"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Consulta por referência",
+              "code": "#include <iostream>\n\nstruct Stats { int hp{100}; };\nint inspect(const Stats& s) { return s.hp; }\n\nint main() {\n    Stats hero;\n    std::cout << inspect(hero) << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "A função comunica intenção de leitura."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "100"
+            },
+            {
+              "type": "p",
+              "text": "Investigação: formule uma previsão antes de compilar. Compare a saída com o contrato apresentado, não com uma regra presumida sobre todos os compiladores."
+            },
+            {
+              "type": "code",
+              "title": "Const não atravessa o ponteiro",
+              "code": "#include <iostream>\nstruct View {\n    int* hp;\n    int read() const { return *hp; }\n};\nint main() {\n    int hp = 100;\n    const View view{&hp};\n    hp = 65;\n    std::cout << view.read() << '\\n';\n}",
+              "context": "cpp-standard",
+              "lang": "cpp",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "read é const e mesmo assim observa a escrita de main: o const protege o membro hp (o endereço), não o int apontado."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "title": "Saída esperada",
+              "code": "65",
+              "context": "output",
+              "lang": "text"
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "ponteiros-referencias",
+              "text": "Use a demonstração original para distinguir o endereço do alvo do endereço do ponteiro. Pare após `*purse = 120;` e compare gold com o alias. Depois, numa cópia descartável do programa, acrescente `const int& view = gold;` logo após a declaração de gold. Compile, avance pela escrita via purse e confirme que view acompanha gold. Não escreva via view; tente essa alteração somente numa compilação separada e leia o diagnóstico."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "FInventoryView é um tipo C++ comum, não refletido. TArray<int32> guarda uma sequência de inteiros; Num() consulta a quantidade. A função InspectCount usa uma referência const, por isso Count precisa admitir o acesso const. O exemplo não torna o inventário imutável nem thread-safe. A relação entre UFUNCTION const e BlueprintPure depende das regras de reflexão; não deduza ausência de efeitos colaterais a partir de const."
+            },
+            {
+              "type": "code",
+              "title": "Fragmento Unreal 5.8 — ilustrativo, não compilado nesta revisão",
+              "code": "#include \"CoreMinimal.h\"\n\nstruct FInventoryView {\n    TArray<int32> ItemIds;\n    int32 Count() const { return ItemIds.Num(); }\n};\n\nint32 InspectCount(const FInventoryView& Inventory) {\n    return Inventory.Count();\n}",
+              "context": "unreal",
+              "lang": "cpp",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "A referência const evita copiar o TArray e só permite chamar membros const, por isso Count precisa do qualificador."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q1",
+          "concepts": [
+            "cpp-const-correctness-c1"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Qual declaração impede atribuir diretamente novo valor a hp?",
+          "explanation": "A qualificação const impede atribuição direta.",
+          "options": [
+            {
+              "text": "const int hp=100;",
+              "correct": true,
+              "why": "A qualificação const impede atribuição direta."
+            },
+            {
+              "text": "int hp=100;",
+              "why": "Este int é mutável."
+            },
+            {
+              "text": "int& hp=other;",
+              "why": "A referência não const permite escrever no alvo mutável."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "concepts": [
+            "cpp-const-correctness-c1"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Pode hp mutável mudar por outro nome quando há const int& view=hp?",
+          "explanation": "Sim, desde que o objeto original seja mutável.",
+          "options": [
+            {
+              "text": "Não nunca",
+              "why": "O alias restringe apenas o caminho de acesso; o original ainda pode mudar."
+            },
+            {
+              "text": "Só em Release",
+              "why": "Não depende do modo de build."
+            },
+            {
+              "text": "Sim",
+              "correct": true,
+              "why": "Sim, desde que o objeto original seja mutável."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "concepts": [
+            "cpp-const-correctness-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Onde fica o const de método de leitura?",
+          "explanation": "O const após () qualifica o acesso via this.",
+          "options": [
+            {
+              "text": "Depois de return",
+              "why": "O qualificador pertence à declaração da função, não ao return."
+            },
+            {
+              "text": "Depois dos parênteses",
+              "correct": true,
+              "why": "O const após () qualifica o acesso via this."
+            },
+            {
+              "text": "Antes do nome apenas",
+              "why": "const antes do tipo de retorno tem outro significado."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cpp-const-correctness-c3"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Qual parâmetro comunica leitura de Stats existente?",
+          "explanation": "Esta referência comunica leitura sem copiar Stats na ligação ao objeto.",
+          "options": [
+            {
+              "text": "const Stats& s",
+              "correct": true,
+              "why": "Esta referência comunica leitura sem copiar Stats na ligação ao objeto."
+            },
+            {
+              "text": "Stats& s",
+              "why": "Permite mutar Stats pelo parâmetro."
+            },
+            {
+              "text": "Stats* s sem const",
+              "why": "O ponteiro permite mutar o objeto apontado; não comunica só leitura."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cpp-const-correctness-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "const implica thread safety?",
+          "explanation": "const não cria sincronização nem protege os outros caminhos de acesso.",
+          "options": [
+            {
+              "text": "Sim",
+              "why": "Dois threads ainda podem acessar o mesmo estado mutável."
+            },
+            {
+              "text": "Só para objetos grandes",
+              "why": "O tamanho não estabelece sincronização."
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "const não cria sincronização nem protege os outros caminhos de acesso."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cpp-const-correctness-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Qual a melhor ação diante de um getter não const que não altera estado?",
+          "explanation": "Se a operação for realmente uma consulta, const permite chamá-la também em objetos const.",
+          "options": [
+            {
+              "text": "Usar const_cast",
+              "why": "Remover const esconde um problema de contrato."
+            },
+            {
+              "text": "Qualificar const se o contrato permite",
+              "correct": true,
+              "why": "Se a operação for realmente uma consulta, const permite chamá-la também em objetos const."
+            },
+            {
+              "text": "Remover const do chamador automaticamente",
+              "why": "Mudar o chamador perde a restrição que se quer preservar."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cpp-const-correctness-c3"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual contrato permite modificar vida deliberadamente?",
+          "explanation": "Uma referência não const permite alterar o estado do objeto fornecido.",
+          "options": [
+            {
+              "text": "int inspect(const Stats& s)",
+              "why": "A assinatura restringe mutação via s."
+            },
+            {
+              "text": "const Stats& como único acesso",
+              "why": "Esse acesso não autoriza mudar a vida."
+            },
+            {
+              "text": "void hit(Stats& s)",
+              "correct": true,
+              "why": "Uma referência não const permite alterar o estado do objeto fornecido."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cpp-const-correctness-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "hp=10, const int& v=hp, hp=3. Qual v?",
+          "explanation": "v se refere ao mesmo hp; a atribuição altera o objeto, e a leitura por v vê 3.",
+          "accept": [
+            "3"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cpp-const-correctness-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Stats tem hp=45 e getter retorna hp. Qual retorno?",
+          "explanation": "O getter retorna o valor 45 por valor, sem alterar o objeto.",
+          "accept": [
+            "45"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cpp-const-correctness-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Se uma função recebe int por valor e altera de 8 para 2, qual original?",
+          "explanation": "O parâmetro int é um objeto distinto inicializado a partir do argumento; alterá-lo não muda o original 8.",
+          "accept": [
+            "8"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "cpp-const-correctness-c3"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de Const correctness no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Separar operações de consulta das mutações → Escolher tipos e qualificadores de acesso → Compilar chamadas com objetos const → Testar resultados e alterações de estado.",
+          "items": [
+            "Separar operações de consulta das mutações",
+            "Escolher tipos e qualificadores de acesso",
+            "Compilar chamadas com objetos const",
+            "Testar resultados e alterações de estado"
+          ]
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cpp-const-correctness-c2"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "A consulta deve poder ser chamada em um objeto const Stats sem alterar o estado. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. O getter precisa ser const para a consulta em objeto const.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "struct Stats { int hp{100}; int read() { return hp; } };\nconst Stats hero;\n// intenção: hero.read()"
+          },
+          "correctLines": [
+            1
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cpp-const-correctness-c1",
+            "cpp-const-correctness-c2",
+            "cpp-const-correctness-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Const correctness.",
+          "explanation": "O alvo pode mudar por outro alias mutável. Acesso concorrente precisa de regras de sincronização.",
+          "options": [
+            {
+              "text": "Um const int& pode referir-se a int mutável.",
+              "correct": true,
+              "why": "O alvo pode mudar por outro alias mutável."
+            },
+            {
+              "text": "Todo objeto alcançado a partir de método const é automaticamente const.",
+              "why": "Const não é transitivo através de ponteiros e referências."
+            },
+            {
+              "text": "const não prova segurança concorrente.",
+              "correct": true,
+              "why": "Acesso concorrente precisa de regras de sincronização."
+            },
+            {
+              "text": "const_cast torna segura qualquer escrita.",
+              "why": "Modificar objeto originalmente const por cast é UB, salvo partes mutáveis permitidas."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cpp-const-correctness-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Projete interface de inventário com consulta de quantidade e adição de itens. Explique quais operações são const.",
+          "explanation": "Defenda a escolha de contrato com os critérios abaixo e compare o comportamento observável com o modelo de resposta; não basta repetir o nome do mecanismo.",
+          "rubric": [
+            "Consulta sem mutação usa método const.",
+            "Adição permanece não const.",
+            "Não retornar acesso mutável sem necessidade."
+          ],
+          "modelAnswer": "Use int count() const e void add(int amount) com validação. A consulta funciona sobre inventário const; a adição exige objeto mutável. Teste que a consulta não muda o estado."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Getter correto",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-const-correctness-c1",
+            "cpp-const-correctness-c2"
+          ],
+          "prompt": "Faça read utilizável com Stats const; imprima 100.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '100\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\n// read apenas consulta. O que a declaração dela precisa prometer para poder ser\n// chamada em um objeto que não pode mudar?\nstruct Stats { int hp{100}; int read() { return hp; } };\n\nint main() {\n    // O enunciado fala de um Stats que não pode ser modificado. Declare-o assim.\n    Stats hero;\n    // Confira se a saída altera o valor lido sem necessidade.\n    std::cout << hero.read()-1 << \"\\n\";\n    return 0;\n}",
+          "expectedStdout": "100\n",
+          "hints": [
+            "A chamada usa um objeto que deve ser constante.",
+            "Leia a posição do qualificador de método e confira se a saída mostra o valor sem alteração."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// O const depois dos parênteses qualifica o acesso ao objeto via this; sem ele,\n// a chamada em um Stats const não compila.\nstruct Stats { int hp{100}; int read() const { return hp; } };\n\nint main() {\n    // Objeto constante: seus membros comuns não podem ser alterados.\n    const Stats hero;\n    // read devolve uma cópia do int; mostrar o valor sem contas preserva o estado.\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
+            "explanation": "O método de consulta qualificado const aceita objetos const e comunica que não modificará seus membros comuns por esse acesso."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Consulta sem cópia",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-const-correctness-c3"
+          ],
+          "prompt": "Faça inspect receber Stats por referência const e devolver a vida sem ajustes; imprima 75.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '75\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nstruct Stats { int hp; };\n// Revise o parâmetro: a função só consulta e não precisa de uma cópia própria.\n// Verifique também se o valor devolvido é exatamente a vida.\nint inspect(Stats s) { return s.hp+1; }\n\nint main() {\n    Stats hero{75};\n    std::cout << inspect(hero) << \"\\n\";\n    return 0;\n}",
+          "expectedStdout": "75\n",
+          "hints": [
+            "Leia o contrato de parâmetro e compare com a assinatura atual.",
+            "A saída deve ser exatamente o valor de hp, sem transformação."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Agregado simples com um único campo.\nstruct Stats { int hp; };\n// const& evita a cópia e impede escrita por este caminho; devolve a vida sem\n// ajustes. Para um tipo tão pequeno não há ganho medido aqui, mas o contrato fica\n// explícito.\nint inspect(const Stats& s) { return s.hp; }\n\nint main() {\n    // Inicializa hp com 75.\n    Stats hero{75};\n    // A referência é válida porque hero vive durante toda a chamada.\n    std::cout << inspect(hero) << \"\\n\";\n    return 0;\n}",
+            "explanation": "O contrato de consulta aceita referência const e não cria uma cópia de Stats na passagem do parâmetro. O resultado devolvido é um inteiro."
+          }
+        },
+        {
+          "id": "ex-readonly-inventory",
+          "title": "Consulta a um inventário const",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-const-correctness-c1",
+            "cpp-const-correctness-c2",
+            "cpp-const-correctness-c3"
+          ],
+          "prompt": "Leia dois números inteiros não negativos (quantidades até 1000), construa um Inventory const e exponha a soma por um método de consulta const. Imprima a soma pela função inspect, que deve receber o inventário por referência const.",
+          "requirements": [
+            "O objeto em main continua const.",
+            "inspect recebe referência const, e total é uma consulta const; não altere os campos."
+          ],
+          "starter": "#include <iostream>\nstruct Inventory {\n    int potions;\n    int arrows;\n    // Calcule a quantidade total numa consulta que aceite um objeto const.\n    int total() const { return 0; }\n};\n// Esta consulta recebe uma cópia do inventário. Ajuste o parâmetro para apenas ler o objeto que já existe.\nint inspect(Inventory inventory) { return inventory.total(); }\nint main() {\n    int p{}, a{};\n    if (!(std::cin >> p >> a)) return 1;\n    const Inventory bag{p, a};\n    std::cout << inspect(bag) << '\\n';\n}",
+          "hints": [
+            "Os dois campos já existem; some seus valores no método.",
+            "O const do método pertence à declaração após os parênteses."
+          ],
+          "expectedStdout": "0\n",
+          "solution": {
+            "code": "#include <iostream>\nstruct Inventory {\n    int potions;\n    int arrows;\n    // Soma sem modificar o estado; a assinatura autoriza o uso de bag const.\n    int total() const { return potions + arrows; }\n};\n// A referência vincula-se ao objeto existente, sem criar cópia de Inventory.\nint inspect(const Inventory& inventory) { return inventory.total(); }\nint main() {\n    int p{}, a{};\n    // Lê os dois valores antes de construir o objeto constante.\n    if (!(std::cin >> p >> a)) return 1;\n    const Inventory bag{p, a};\n    // Consulta o estado sem retirar a restrição de leitura.\n    std::cout << inspect(bag) << '\\n';\n}",
+            "explanation": "O objeto é inicializado uma vez e consultado pelo caminho const. A função-membro total calcula um resultado por valor. O parâmetro de inspect se vincula ao objeto existente. Não há promessa de sincronização ou ganho medido de performance."
+          },
+          "testCases": [
+            {
+              "label": "Vazio",
+              "stdin": "0 0\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "label": "Com itens",
+              "stdin": "5 12\n",
+              "expectedStdout": "17\n"
+            },
+            {
+              "label": "Só flechas",
+              "stdin": "0 99\n",
+              "expectedStdout": "99\n"
+            }
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-1",
+          "front": "O que significa Const object neste contexto?",
+          "back": "Objeto qualificado const, que não permite mutação de suas partes não mutable.",
+          "concepts": [
+            "cpp-const-correctness-c1"
+          ]
+        },
+        {
+          "id": "f-2",
+          "front": "O que significa Const reference neste contexto?",
+          "back": "Acesso por referência que não permite mutar o alvo por esse caminho.",
+          "concepts": [
+            "cpp-const-correctness-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "O que significa Const member function neste contexto?",
+          "back": "Função-membro cujo acesso ao próprio objeto via this é const, sem implicar pureza profunda.",
+          "concepts": [
+            "cpp-const-correctness-c2"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "O que significa Mutation neste contexto?",
+          "back": "Alteração do estado de um objeto.",
+          "concepts": [
+            "cpp-const-correctness-c3"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "O que significa Read-only access neste contexto?",
+          "back": "Forma de acesso que restringe mudanças por esse caminho.",
+          "concepts": [
+            "cpp-const-correctness-c1"
+          ]
+        },
+        {
+          "id": "f-6",
+          "front": "O que significa Mutable member neste contexto?",
+          "back": "Membro declarado mutable, que pode ser modificado em contexto const conforme regras da linguagem.",
+          "concepts": [
+            "cpp-const-correctness-c2"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "O que significa Const correctness neste contexto?",
+          "back": "Prática de expressar e respeitar contratos de leitura e mutação com const.",
+          "concepts": [
+            "cpp-const-correctness-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "O que significa Const cast neste contexto?",
+          "back": "Conversão que pode remover qualificação const, sem tornar toda mutação válida.",
+          "concepts": [
+            "cpp-const-correctness-c1"
+          ]
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-toolchain",
+          "title": "Reproduzir exemplos no toolchain",
+          "env": "toolchain",
+          "goal": "Confrontar a previsão do rastreamento com execução real de C++20.",
+          "steps": [
+            "Salve o primeiro exemplo completo em main.cpp.",
+            "Em GCC/Clang, use `g++ -std=c++20 -Wall -Wextra main.cpp -o demo` (ou clang++) no Linux/macOS e execute `./demo`. No PowerShell do Windows, use `clang++ -std=c++20 -Wall -Wextra main.cpp -o demo.exe` e `./demo.exe`; no Developer PowerShell do VS, `cl /std:c++20 /EHsc /W4 main.cpp /Fe:demo.exe` e `./demo.exe`. Registre a versão e o comando que realmente funcionaram.",
+            "Repita com o segundo exemplo. Compare saídas com suas previsões e registre qualquer diferença, inclusive diagnóstico real."
+          ],
+          "evidence": [
+            "Registrei compilador, versão, comando e código usados.",
+            "As duas saídas foram comparadas com os resultados esperados."
+          ]
+        },
+        {
+          "id": "field-unreal",
+          "title": "Transferir o conceito para a Unreal",
+          "env": "unreal",
+          "goal": "Definir interfaces que expressem leitura e mutação e usem const de modo verificável.",
+          "steps": [
+            "Leia uma classe C++ do projeto Unreal e classifique dois métodos como consulta ou alteração.",
+            "Localize se o método de consulta tem const e identifique o tipo do retorno.",
+            "Em projeto descartável, experimente uma chamada em objeto C++ const se aplicável; registre a mensagem real caso rejeitada.",
+            "Trabalhe em módulo ou projeto descartável. Os fragmentos desta aula não foram compilados nesta revisão; compile na versão instalada e registre o diagnóstico ou resultado real, sem presumir aprovação."
+          ],
+          "evidence": [
+            "Registrei o projeto/asset e a versão da engine utilizados.",
+            "Registrei o resultado observável dos passos e a relação com o conceito estudado."
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-const-correctness",
+      "title": "Consulta const",
+      "code": "#include <iostream>\n\nstruct Stats { int hp{100}; int read() const { return hp; } };\n\nint main() {\n    const Stats hero;\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "100\n"
+    },
+    {
+      "lessonId": "cpp-const-correctness",
+      "title": "Alias const",
+      "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    const int& view = hp;\n    hp = 80;\n    std::cout << view << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "80\n"
+    },
+    {
+      "lessonId": "cpp-const-correctness",
+      "title": "Consulta por referência",
+      "code": "#include <iostream>\n\nstruct Stats { int hp{100}; };\nint inspect(const Stats& s) { return s.hp; }\n\nint main() {\n    Stats hero;\n    std::cout << inspect(hero) << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "100\n"
+    },
+    {
+      "lessonId": "cpp-const-correctness",
+      "title": "Const não é uma cópia profunda",
+      "code": "#include <iostream>\nstruct View {\n    int* hp;\n    int read() const { return *hp; }\n};\nint main() {\n    int hp = 100;\n    const View view{&hp};\n    hp = 65;\n    std::cout << view.read() << '\\n';\n}",
+      "stdin": "",
+      "stdout": "65\n"
+    }
+  ]
+}

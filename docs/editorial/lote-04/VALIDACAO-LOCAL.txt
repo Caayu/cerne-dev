@@ -1,0 +1,66 @@
+Primeira execução: funções, const e RAII concluíram com OK nos dois compiladores. O limite de duração interrompeu a execução após essas três aulas, antes da gravação do log detalhado; seus JSONs só foram gravados após todas as verificações de cada aula. Contagem por JSON: [('cpp-const-correctness', 18, 6), ('cpp-functions-overloading', 18, 6), ('cpp-raii-ownership', 18, 6)] (execuções de soluções/exemplos e conferências de starter). Não reconstruí artificialmente logs individuais. Segunda execução: copy/move e smart pointers; log real abaixo. Ajustes finais apenas no texto das atividades e posição de uma questão, sem modificar código compilado.
+
+Validação auxiliar, não importador oficial da Cerne.
+g++ (Debian 14.2.0-19) 14.2.0
+clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)
+
+PASS g++ cpp-copy-move exemplo Cópia de vector | '10 99'
+PASS g++ cpp-copy-move exemplo Transferir conteúdo | '7 8'
+PASS g++ cpp-copy-move exemplo Reutilizar origem | '9 7'
+PASS g++ cpp-copy-move exemplo Regra de zero em inventário | '2 9'
+PASS g++ cpp-copy-move exemplo Seleção de construtor: const e movimento | 'copy\nmove\ncopy'
+PASS g++ cpp-copy-move ex-1 padrão | '10 99'
+PASS g++ cpp-copy-move ex-2 padrão | '9 7'
+PASS g++ cpp-copy-move ex-copy-inventory Alteração | '1 9'
+PASS g++ cpp-copy-move ex-copy-inventory Negativo | '-4 0'
+PASS g++ cpp-copy-move ex-copy-inventory Mesmo | '3 3'
+PASS g++ cpp-copy-move ex-copy-move-selection padrão | 'COPY\nMOVE\nCOPY'
+PASS clang++ cpp-copy-move exemplo Cópia de vector | '10 99'
+PASS clang++ cpp-copy-move exemplo Transferir conteúdo | '7 8'
+PASS clang++ cpp-copy-move exemplo Reutilizar origem | '9 7'
+PASS clang++ cpp-copy-move exemplo Regra de zero em inventário | '2 9'
+PASS clang++ cpp-copy-move exemplo Seleção de construtor: const e movimento | 'copy\nmove\ncopy'
+PASS clang++ cpp-copy-move ex-1 padrão | '10 99'
+PASS clang++ cpp-copy-move ex-2 padrão | '9 7'
+PASS clang++ cpp-copy-move ex-copy-inventory Alteração | '1 9'
+PASS clang++ cpp-copy-move ex-copy-inventory Negativo | '-4 0'
+PASS clang++ cpp-copy-move ex-copy-inventory Mesmo | '3 3'
+PASS clang++ cpp-copy-move ex-copy-move-selection padrão | 'COPY\nMOVE\nCOPY'
+PASS g++ cpp-smart-pointers exemplo Owner exclusivo | '7 1'
+PASS g++ cpp-smart-pointers exemplo Dois owners fortes | '9'
+PASS g++ cpp-smart-pointers exemplo Observador expira | 'Expired'
+PASS g++ cpp-smart-pointers exemplo Promoção mantém uma posse temporária | '25\n1'
+PASS g++ cpp-smart-pointers ex-1 padrão | '7 1'
+PASS g++ cpp-smart-pointers ex-2 padrão | 'Expired'
+PASS g++ cpp-smart-pointers ex-held-quest Zero | '0 1'
+PASS g++ cpp-smart-pointers ex-held-quest Parcial | '42 1'
+PASS g++ cpp-smart-pointers ex-held-quest Completo | '100 1'
+PASS clang++ cpp-smart-pointers exemplo Owner exclusivo | '7 1'
+PASS clang++ cpp-smart-pointers exemplo Dois owners fortes | '9'
+PASS clang++ cpp-smart-pointers exemplo Observador expira | 'Expired'
+PASS clang++ cpp-smart-pointers exemplo Promoção mantém uma posse temporária | '25\n1'
+PASS clang++ cpp-smart-pointers ex-1 padrão | '7 1'
+PASS clang++ cpp-smart-pointers ex-2 padrão | 'Expired'
+PASS clang++ cpp-smart-pointers ex-held-quest Zero | '0 1'
+PASS clang++ cpp-smart-pointers ex-held-quest Parcial | '42 1'
+PASS clang++ cpp-smart-pointers ex-held-quest Completo | '100 1'
+PASS g++ inline duas TUs: 14
+PASS g++ sem inline duas TUs: ligação rejeitada (1)
+PASS clang++ inline duas TUs: 14
+PASS clang++ sem inline duas TUs: ligação rejeitada (1)
+PASS g++ cpp-copy-move ex-1: starter não passa todos os casos
+PASS g++ cpp-copy-move ex-2: starter não passa todos os casos
+PASS g++ cpp-copy-move ex-copy-inventory: starter não passa todos os casos
+PASS g++ cpp-copy-move ex-copy-move-selection: starter não passa todos os casos
+PASS clang++ cpp-copy-move ex-1: starter não passa todos os casos
+PASS clang++ cpp-copy-move ex-2: starter não passa todos os casos
+PASS clang++ cpp-copy-move ex-copy-inventory: starter não passa todos os casos
+PASS clang++ cpp-copy-move ex-copy-move-selection: starter não passa todos os casos
+PASS g++ cpp-smart-pointers ex-1: starter não passa todos os casos
+PASS g++ cpp-smart-pointers ex-2: starter não passa todos os casos
+PASS g++ cpp-smart-pointers ex-held-quest: starter não passa todos os casos
+PASS clang++ cpp-smart-pointers ex-1: starter não passa todos os casos
+PASS clang++ cpp-smart-pointers ex-2: starter não passa todos os casos
+PASS clang++ cpp-smart-pointers ex-held-quest: starter não passa todos os casos
+
+[('cpp-copy-move', 5, 4, [5, 6, 2], 3), ('cpp-smart-pointers', 4, 3, [3, 3, 6], 3)]

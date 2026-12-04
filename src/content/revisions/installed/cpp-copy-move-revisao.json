@@ -1,0 +1,995 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-copy-move-revisao",
+  "release": "1.0.0",
+  "title": "Cópia, movimento, elisão e regra de zero",
+  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores.",
+  "authors": [
+    "ChatGPT"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-copy-move",
+      "reason": "Revisão de mérito, contratos e integração prática: corrigir associações de conceitos, explicar limites e investigar exemplos reproduzíveis.",
+      "expects": {
+        "summary": "e1498c24f0710040",
+        "duration": "f369cb89fc627e66",
+        "references": "748155089fb64695",
+        "sections/intuition": "d31ae3ac43f9b31f",
+        "sections/model": "e0b1d86cc4cff92f",
+        "sections/deep": "95dff76585d6f7be",
+        "sections/operations": "a305fb28936dec64",
+        "sections/cpp": "277cda11a6088956",
+        "sections/unreal": "1f3ce40eb93ed327",
+        "comprehension/q1": "ff083f504b569a58",
+        "comprehension/q2": "fc4061c389562f0c",
+        "comprehension/q3": "7333591c8ab6f34f",
+        "comprehension/q4": "bb4fd5a94df08ec0",
+        "comprehension/q5": "597b8a97b94d3ca3",
+        "comprehension/q6": "2dcf4eaaa84ab667",
+        "mastery/m-choice": "e8b9196e96edc739",
+        "mastery/m-predict-1": "e66aededf36ed76d",
+        "mastery/m-predict-2": "ae1bb7b06eea7121",
+        "mastery/m-predict-3": "f73fba56f582fe87",
+        "mastery/m-order": "0927f0cbaaf5c2a1",
+        "mastery/m-lines": "070c9594ea2972da",
+        "mastery/m-multi": "b5ecd7b219c719a9",
+        "mastery/m-open": "db24dfbc657dc66f",
+        "exercises/ex-1": "e293355068260267",
+        "exercises/ex-2": "93a4b7952cc16c42",
+        "exercises/ex-copy-inventory": "6afead35ad87dc8f",
+        "flashcards/f-3": "4fc4eaa4b597aa27",
+        "flashcards/f-4": "0a8c2c8d43b6f9c1",
+        "flashcards/f-6": "9b067b90932e5cff",
+        "flashcards/f-7": "97d06125b15a7b15",
+        "flashcards/f-8": "63468737ff3c4c5e",
+        "unrealTasks/field-toolchain": "676d2a93303e62db",
+        "unrealTasks/field-unreal": "bfbaf2695e82b51e"
+      },
+      "summary": [
+        "Prever independência de cópia de objetos com membros de valor.",
+        "Entender std::move como conversão que permite selecionar operações de movimento.",
+        "Escolher composição que mantenha ownership e operações especiais corretas.",
+        "A independência é garantida pelo tipo vector de inteiros.",
+        "Observe destino; não dependa do estado não especificado da origem.",
+        "A origem válida pode receber novo valor.",
+        "std::move preserva const e pode selecionar cópia.",
+        "Custo de construção/atribuição de movimento depende do contrato e dos membros; NRVO não é obrigatório."
+      ],
+      "duration": 110,
+      "references": [
+        {
+          "title": "Copy constructor",
+          "url": "https://en.cppreference.com/w/cpp/language/copy_constructor",
+          "source": "cppreference"
+        },
+        {
+          "title": "Copy elision",
+          "url": "https://en.cppreference.com/w/cpp/language/copy_elision",
+          "source": "cppreference"
+        },
+        {
+          "title": "Rule of zero",
+          "url": "https://en.cppreference.com/w/cpp/language/rule_of_three",
+          "source": "cppreference"
+        },
+        {
+          "title": "TArray",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/array-containers-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "std::move",
+          "url": "https://en.cppreference.com/cpp/utility/move",
+          "source": "cppreference"
+        },
+        {
+          "title": "Move constructors",
+          "url": "https://en.cppreference.com/cpp/language/move_constructor",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++ Core Guidelines (C.20, C.21)",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "TArray — API Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TArray?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "MoveTemp — API Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/MoveTemp?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um construtor de cópia cria novo objeto a partir de outro; a semântica depende do tipo. Com std::vector de valores, copiar cria uma sequência independente. Alterar um elemento da cópia não altera o original. Um construtor de movimento pode adquirir recursos do objeto de origem em vez de copiá-los, se o tipo foi projetado para isso. Nos exemplos, #include <vector> disponibiliza std::vector<int>, uma sequência de inteiros com tamanho variável. <int> informa o tipo de elemento; as chaves {10,20} inicializam dois elementos e [0] acessa o primeiro. Não precisamos implementar nem conhecer toda a biblioteca de containers nesta aula."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Copy construction",
+                  "Criação de um objeto a partir de outro por operação de cópia."
+                ],
+                [
+                  "Move construction",
+                  "Criação a partir de origem elegível para transferência ou movimento de recursos."
+                ],
+                [
+                  "Move assignment",
+                  "Atribuição que seleciona uma operação de movimento quando disponível."
+                ],
+                [
+                  "Xvalue",
+                  "Categoria de expressão que permite tratar objeto como origem de recursos reutilizáveis."
+                ],
+                [
+                  "Moved-from state",
+                  "Estado de um objeto após operação de movimento, sujeito ao contrato do tipo."
+                ],
+                [
+                  "Copy elision",
+                  "Construção direta que pode ou deve evitar objetos intermediários em contextos previstos."
+                ],
+                [
+                  "Special member function",
+                  "Operação especial como construtor, destrutor ou atribuição de cópia/movimento."
+                ],
+                [
+                  "Value semantics",
+                  "Semântica em que valores copiados são independentes quando o tipo assim define."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "Em TypeScript, `const b = a` para arrays cria outro nome para o mesmo objeto. Em C++, `std::vector<int> b = a` cria um objeto independente com seus próprios elementos; `std::vector<int>& b = a` cria o alias. Uma cópia de vector de ponteiros copia os ponteiros, não os objetos apontados."
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "std::move de um objeto nomeado comum produz uma expressão xvalue, que pode tornar um construtor ou atribuição de movimento elegível. Não executa a operação sozinho. Para tipos da biblioteca padrão movidos, em geral a origem permanece válida mas com estado não especificado, salvo contrato particular. Verifique pré-condições antes de usar o conteúdo ou estabeleça um novo valor."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Copy e move semantics.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Cópia de vector",
+              "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> a{10,20};\n    std::vector<int> b=a;\n    b[0]=99;\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "A independência é garantida pelo tipo vector de inteiros."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "10 99"
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-1",
+                "concepts": [
+                  "cpp-copy-move-c1"
+                ],
+                "skill": "explain",
+                "prompt": "`std::vector<int> b = a;` é escrito depois de criar a. Alterar b[0] altera a[0]?",
+                "explanation": "O construtor de cópia de vector copia elementos para o próprio container de destino.",
+                "options": [
+                  {
+                    "text": "Não, os elementos int da cópia são independentes",
+                    "correct": true
+                  },
+                  {
+                    "text": "Sim, a sintaxe = sempre cria alias"
+                  },
+                  {
+                    "text": "Somente se a tiver mais de um elemento"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`std::move(x)` é um cast: o resultado é uma expressão xvalue que designa o mesmo objeto, com a mesma qualificação const. É uma autorização para a resolução de overload escolher uma operação que aceite essa origem. Se o tipo não tem movimento viável, uma cópia pode ser selecionada; se não houver operação válida, o código não compila. `std::move` não retira const: para tipos comuns com construtor de cópia `T(const T&)` e movimento `T(T&&)`, `std::move` de um objeto const pode selecionar a cópia."
+            },
+            {
+              "type": "p",
+              "text": "Construir é diferente de atribuir. `T b = a;` cria b; `b = a;` altera um objeto b que já existe. A atribuição de movimento precisa lidar com o conteúdo anterior do destino. O vector de inteiros copiado tem elementos independentes; um vector de ponteiros copiaria endereços e poderia compartilhar os alvos. Não confunda o custo da operação com a semântica de seus elementos."
+            },
+            {
+              "type": "p",
+              "text": "O construtor de movimento usual de std::vector sem argumento de allocator tem complexidade constante; há operações com allocators diferentes que podem mover elementos individualmente. Um array de tamanho fixo de objetos não triviais normalmente move cada elemento. Não prometa que qualquer move é O(1), nem conclua que não há custo de liberar o conteúdo antigo em atribuição."
+            },
+            {
+              "type": "p",
+              "text": "Elisão: `return T{...};` no caso de prvalue do mesmo tipo desde C++17 constrói diretamente o resultado em contextos previstos. `T value; return value;` pode aplicar NRVO (named return value optimization), que não é obrigatória neste caso. Quando a NRVO não acontece, o compilador já trata o local retornado como origem de movimento. `return std::move(value);` deixa de ser a expressão de nome elegível a NRVO. Não acrescente move por reflexo; confira as regras e os efeitos do build."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-2",
+                "concepts": [
+                  "cpp-copy-move-c2"
+                ],
+                "skill": "explain",
+                "prompt": "`const T a; T b = std::move(a);` quando T possui T(const T&) e T(T&&). Qual resultado comum?",
+                "explanation": "std::move preserva a qualificação const. O construtor que espera T&& não é viável para const T&&, mas uma referência const pode receber essa expressão.",
+                "options": [
+                  {
+                    "text": "A origem perde const e é movida"
+                  },
+                  {
+                    "text": "Pode selecionar a cópia porque o movimento T(T&&) não aceita const T&&",
+                    "correct": true
+                  },
+                  {
+                    "text": "Todo código com std::move de const é inválido"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l04-3",
+                "concepts": [
+                  "cpp-copy-move-c3"
+                ],
+                "skill": "explain",
+                "prompt": "Inventory contém apenas um vector<int> e não precisa de política de posse especial. Qual é a primeira opção?",
+                "explanation": "O vector já tem destruição, cópia e movimento corretos para sua propriedade. A regra de zero evita duplicar essa lógica.",
+                "options": [
+                  {
+                    "text": "Escrever cinco operações especiais manualmente"
+                  },
+                  {
+                    "text": "Compartilhar o buffer por ponteiro cru"
+                  },
+                  {
+                    "text": "Usar operações geradas de acordo com os membros",
+                    "correct": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“Moved-from object” é a origem após a operação de movimento. “Value semantics” comunica o comportamento de valor do tipo; não significa que todo objeto referenciado seja copiado recursivamente."
+            }
+          ]
+        },
+        {
+          "id": "operations",
+          "title": "As cinco operações e uma alternativa mais segura",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Regra de três: se um tipo que cuida de um recurso manual precisou escrever o destrutor, o construtor de cópia ou a atribuição de cópia, revise os três juntos, porque as versões geradas dos outros copiariam apenas o endereço. A regra de cinco acrescenta as duas operações de movimento: revise destrutor, construtor de cópia, atribuição de cópia, construtor de movimento e atribuição de movimento. `T(const T&)` constrói novo T por cópia; `T& operator=(const T&)` altera T existente. `T(T&&)` constrói a partir de origem elegível; `T& operator=(T&&)` altera destino existente. O `&&` em um tipo de parâmetro é referência rvalue; a aula de categorias explica por que a expressão nomeada do parâmetro é lvalue."
+            },
+            {
+              "type": "p",
+              "text": "A regra de zero evita escrever essas funções quando os membros já implementam semântica correta. Um `struct Inventory{std::vector<int> items;};` normalmente usa cópia e movimento gerados de acordo com membros. Um tipo de posse exclusiva pode explicitamente apagar cópia e definir movimento. Não implemente destrutor só para imprimir logs em tipo de produção: um destrutor declarado impede a declaração implícita das operações de movimento, e o que parecia um movimento passa a selecionar a cópia."
+            },
+            {
+              "type": "p",
+              "text": "Um movimento manual precisa preservar o contrato dos objetos resultantes e lidar com atribuição a um destino já ocupado, inclusive autoatribuição quando relevante. Para tipos da biblioteca padrão, a origem movida fica válida mas com estado não especificado salvo garantia específica. Para tipos próprios, documente e implemente a política. Contar chamadas em um tipo de diagnóstico ajuda a compreender seleção, mas elisão e otimização mudam eventos; isso não mede bytes nem tempo."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Transferir conteúdo",
+              "code": "#include <iostream>\n#include <vector>\n#include <utility>\n\nint main() {\n    std::vector<int> a{7,8};\n    std::vector<int> b=std::move(a);\n    std::cout<<b[0]<<\" \"<<b[1]<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "Observe destino; não dependa do estado não especificado da origem."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "7 8"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Reutilizar origem",
+              "code": "#include <iostream>\n#include <vector>\n#include <utility>\n\nint main() {\n    std::vector<int> a{7};\n    std::vector<int> b=std::move(a);\n    a={9};\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 9,
+                  "text": "A origem válida pode receber novo valor."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "9 7"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Regra de zero em inventário",
+              "code": "#include <iostream>\n#include <vector>\n#include <utility>\nstruct Inventory {\n    std::vector<int> items;\n};\nint main() {\n    Inventory a{{2,4}};\n    Inventory b=a;\n    b.items[0]=9;\n    Inventory c=std::move(b);\n    std::cout<<a.items[0]<<\" \"<<c.items[0]<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 11,
+                  "text": "O movimento gerado move membro a membro; com um vector, c recebe o conteúdo sem que Inventory declare operação alguma."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Saída 2 9. O vector gerencia sua memória; cópia de a é independente, movimento de b não exige implementar cinco operações manualmente. Não consulte conteúdo antigo de b sem restabelecer contrato."
+            },
+            {
+              "type": "p",
+              "text": "Investigação: formule uma previsão antes de compilar. Compare a saída com o contrato apresentado, não com uma regra presumida sobre todos os compiladores."
+            },
+            {
+              "type": "code",
+              "title": "Seleção de construtor: const e movimento",
+              "code": "#include <iostream>\n#include <utility>\nstruct Item {\n    Item() = default;\n    Item(const Item&) { std::cout << \"copy\\n\"; }\n    Item(Item&&) noexcept { std::cout << \"move\\n\"; }\n};\nint main() {\n    Item a;\n    const Item frozen;\n    Item b(a);\n    Item c(std::move(a));\n    Item d(std::move(frozen));\n    (void)b; (void)c; (void)d;\n}",
+              "context": "cpp-standard",
+              "lang": "cpp",
+              "notes": [
+                {
+                  "line": 13,
+                  "text": "frozen é const: a expressão não se liga a Item&&, e a cópia por const Item& é a candidata viável."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "title": "Saída esperada",
+              "code": "copy\nmove\ncopy",
+              "context": "output",
+              "lang": "text"
+            },
+            {
+              "type": "callout",
+              "tone": "simplification",
+              "text": "Item só registra qual overload foi selecionado; não possui recurso. O resultado não mede memória nem o custo de uma operação real. noexcept declara que a função não permite propagação de exceção; não é promessa de rapidez."
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "raii-smart-pointers",
+              "text": "Pare antes de consume(std::move(grass)). Use Step Into e avance até `owner = std::move(incoming)` (a declaração de owner dentro de consume). Compare incoming antes e depois dessa inicialização e o endereço guardado em owner. Ao voltar a main, confira grass vazio no console. Não desreferencie origens vazias. A garantia de vazio vale para unique_ptr neste movimento, não para qualquer vector movido."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "TArray é o container dinâmico da Unreal. A cópia dos inteiros permite alterar Copy sem modificar Original. MoveTemp é a ferramenta da engine para oferecer uma origem elegível a movimento, com contrato próprio; use somente quando a origem pode perder seu conteúdo anterior. A expressão (void)Sum descarta deliberadamente o valor neste fragmento de estudo. Não suponha complexidade ou estado de origem a partir de std::vector: consulte o construtor e o allocator de TArray da versão instalada."
+            },
+            {
+              "type": "code",
+              "title": "Fragmento Unreal 5.8 — ilustrativo, não compilado nesta revisão",
+              "code": "#include \"CoreMinimal.h\"\n#include \"Templates/UnrealTemplate.h\"\n\nvoid StudyInventory() {\n    TArray<int32> Original{10, 20};\n    TArray<int32> Copy = Original;\n    Copy[0] = 99;\n    TArray<int32> Destination = MoveTemp(Copy);\n    // Use Original e Destination; não indexe Copy sem checar seu estado.\n    const int32 Sum = Original[0] + Destination[0];\n    (void)Sum;\n}",
+              "context": "unreal",
+              "lang": "cpp",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "MoveTemp apenas oferece Copy como origem de movimento; quem transfere é o construtor de TArray."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q1",
+          "concepts": [
+            "cpp-copy-move-c2"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "O que std::move faz por si só?",
+          "explanation": "A conversão permite escolher uma operação de movimento; não realiza transferência por si só.",
+          "options": [
+            {
+              "text": "Converte a expressão para permitir seleção de movimento",
+              "correct": true,
+              "why": "A conversão permite escolher uma operação de movimento; não realiza transferência por si só."
+            },
+            {
+              "text": "Transfere obrigatoriamente todos os bytes",
+              "why": "A função não copia nem transfere um buffer por si."
+            },
+            {
+              "text": "Destrói origem",
+              "why": "O objeto original continua existindo."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "concepts": [
+            "cpp-copy-move-c1"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Copiar vector<int> cria sequência independente?",
+          "explanation": "A escrita nos elementos da cópia não modifica os elementos do original.",
+          "options": [
+            {
+              "text": "Não sempre compartilha elementos",
+              "why": "Um vector de int copiado tem elementos próprios."
+            },
+            {
+              "text": "Só se vazio",
+              "why": "A independência vale também para vetores não vazios."
+            },
+            {
+              "text": "Sim",
+              "correct": true,
+              "why": "A escrita nos elementos da cópia não modifica os elementos do original."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "concepts": [
+            "cpp-copy-move-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Pode presumir origem vazia após mover todo tipo padrão?",
+          "explanation": "O estado pós-move genérico é válido mas não especificado.",
+          "options": [
+            {
+              "text": "Somente em Debug",
+              "why": "O contrato não depende de Debug."
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "O estado pós-move genérico é válido mas não especificado."
+            },
+            {
+              "text": "Sim",
+              "why": "Alguns tipos dão garantias mais fortes, não todos."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cpp-copy-move-c3"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Qual regra favorece composição de tipos gerenciadores?",
+          "explanation": "Use membros que já gerenciam seus recursos.",
+          "options": [
+            {
+              "text": "Regra de zero",
+              "correct": true,
+              "why": "Use membros que já gerenciam seus recursos."
+            },
+            {
+              "text": "Regra de uma cópia",
+              "why": "Não é uma regra de design de operações especiais."
+            },
+            {
+              "text": "Regra de alocar por frame",
+              "why": "Alocar por frame não caracteriza regra de zero."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cpp-copy-move-c2"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Todo move é necessariamente O(1)?",
+          "explanation": "A complexidade depende do tipo e da operação, inclusive allocator em certos containers.",
+          "options": [
+            {
+              "text": "Sim",
+              "why": "Há tipos cujo movimento é proporcional ao número de elementos."
+            },
+            {
+              "text": "Só para arrays",
+              "why": "Um array de tamanho fixo normalmente move elemento por elemento."
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "A complexidade depende do tipo e da operação, inclusive allocator em certos containers."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cpp-copy-move-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Por que evitar std::move em todo return de local?",
+          "explanation": "Converter um local nomeado elegível a NRVO com std::move pode impedir essa elisão.",
+          "options": [
+            {
+              "text": "Impede compilação C++20",
+              "why": "O código pode compilar, mas perder uma elisão."
+            },
+            {
+              "text": "Pode impedir elisão aplicável",
+              "correct": true,
+              "why": "Converter um local nomeado elegível a NRVO com std::move pode impedir essa elisão."
+            },
+            {
+              "text": "Sempre provoca vazamento",
+              "why": "Não há regra que provoque vazamento em toda chamada."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cpp-copy-move-c1"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual interface comunica uma cópia independente do inventário?",
+          "explanation": "Um retorno por valor com semântica de cópia definida pode representar uma cópia independente.",
+          "options": [
+            {
+              "text": "Retornar referência mutável e chamar de clone",
+              "why": "Uma referência mutável é alias, não cópia independente."
+            },
+            {
+              "text": "Retornar endereço e assumir cópia",
+              "why": "Um endereço não cria um objeto novo."
+            },
+            {
+              "text": "Retornar um valor com semântica de cópia documentada",
+              "correct": true,
+              "why": "Um retorno por valor com semântica de cópia definida pode representar uma cópia independente."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cpp-copy-move-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "a[0]=5 e b=a por cópia de vector; b[0]=7. Qual a[0]?",
+          "explanation": "A cópia de vector<int> tem elementos independentes. A escrita em b não altera a: 5.",
+          "accept": [
+            "5"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cpp-copy-move-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Após mover vector com primeiro elemento 12 para b, qual b[0]?",
+          "explanation": "A construção de b por movimento recebe o conteúdo anterior da origem; seu primeiro elemento é 12.",
+          "accept": [
+            "12"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cpp-copy-move-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Após move, a={3}; qual a[0]?",
+          "explanation": "A atribuição a={3} estabelece novo conteúdo válido; a leitura posterior é 3.",
+          "accept": [
+            "3"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "cpp-copy-move-c1",
+            "cpp-copy-move-c2"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de Copy e move semantics no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Identificar se o chamador quer copiar ou transferir → Selecionar operação conforme o contrato do tipo → Observar o estado conhecido do destino → Reinicializar a origem antes de depender de conteúdo.",
+          "items": [
+            "Identificar se o chamador quer copiar ou transferir",
+            "Selecionar operação conforme o contrato do tipo",
+            "Observar o estado conhecido do destino",
+            "Reinicializar a origem antes de depender de conteúdo"
+          ]
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cpp-copy-move-c2"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "O código lê um elemento sem comprovar que o vector de origem ainda tem aquele elemento. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. A indexação depende de tamanho da origem que não foi garantido.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "std::vector<int> a{5};\nstd::vector<int> b=std::move(a);\nstd::cout<<a[0];"
+          },
+          "correctLines": [
+            3
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cpp-copy-move-c1",
+            "cpp-copy-move-c2"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Copy e move semantics.",
+          "explanation": "std::move apenas converte a expressão. O vector válido pode receber novo valor por atribuição.",
+          "options": [
+            {
+              "text": "std::move não executa transferência sozinho.",
+              "correct": true,
+              "why": "std::move apenas converte a expressão."
+            },
+            {
+              "text": "Qualquer origem movida fica obrigatoriamente vazia.",
+              "why": "O estado da origem depende do contrato do tipo."
+            },
+            {
+              "text": "É possível atribuir novo valor a vector válido após move.",
+              "correct": true,
+              "why": "O vector válido pode receber novo valor por atribuição."
+            },
+            {
+              "text": "Todo tipo implementa movimento de custo constante.",
+              "why": "A complexidade de movimento depende do tipo."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cpp-copy-move-c1",
+            "cpp-copy-move-c2",
+            "cpp-copy-move-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Projete uma rotina que recebe dados de inventário e decide se deve copiá-los ou transferi-los. Justifique testes.",
+          "explanation": "Defenda a escolha de contrato com os critérios abaixo e compare o comportamento observável com o modelo de resposta; não basta repetir o nome do mecanismo.",
+          "rubric": [
+            "Definir se a origem deve manter conteúdo.",
+            "Escolher cópia ou movimento conforme contrato.",
+            "Testar destino e origem apenas segundo garantias."
+          ],
+          "modelAnswer": "Se a origem deve permanecer intacta, copie e teste independência. Se a posse pode ser transferida, mova quando o tipo permitir e teste o destino; reatribua à origem antes de depender de seu conteúdo."
+        },
+        {
+          "id": "m-l04-zero-inventory",
+          "kind": "open",
+          "skill": "design",
+          "concepts": [
+            "cpp-copy-move-c3"
+          ],
+          "prompt": "Inventory tem um vector<int>, mas seu autor escreveu um destrutor só para log e um construtor de cópia manual. Como revisaria o design para usar regra de zero?",
+          "rubric": [
+            "Identificar a posse gerenciada pelo vector.",
+            "Explicar o efeito potencial das operações especiais declaradas.",
+            "Propor teste de cópia e movimento sem pressupor estado vazio."
+          ],
+          "modelAnswer": "Se não houver necessidade de política especial, mantenha a composição por vector e remova as operações especiais manuais, deixando o compilador gerar as apropriadas. Um destrutor ou um construtor de cópia declarado pelo usuário impede a declaração implícita das operações de movimento. Teste independência dos valores copiados e conteúdo do destino movido, sem pressupor que a origem ficou vazia.",
+          "explanation": "A regra de zero é uma decisão de design, não um contador de chamadas."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Inventário independente",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-copy-move-c1"
+          ],
+          "prompt": "Copie vector a para b e altere b[0] para 99; imprima 10 99.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '10 99\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> a{10,20};\n    // Esta declaração dá um segundo nome ao mesmo inventário. Faça b possuir os seus\n    // próprios elementos.\n    std::vector<int>& b=a; b[0]=99;\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
+          "expectedStdout": "10 99\n",
+          "hints": [
+            "Compare a declaração de um novo objeto com a de uma referência.",
+            "Escolha a forma que dá a b seus próprios elementos."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    // O vector é dono de um buffer com os dois elementos.\n    std::vector<int> a{10,20};\n    // Inicialização por cópia: b aloca o próprio buffer e copia os valores. O custo\n    // cresce com a quantidade de elementos. A escrita em b[0] não alcança a.\n    std::vector<int> b=a; b[0]=99;\n    // Mostra que os dois estados são independentes.\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    // Os dois vectors liberam seus buffers automaticamente.\n    return 0;\n}",
+            "explanation": "Copiar vector cria seus próprios elementos. A referência do código inicial acessa a mesma sequência, por isso modifica também a origem."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Reutilizar origem",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-copy-move-c2"
+          ],
+          "prompt": "Transfira a para b e atribua novo valor 9 a a; imprima 9 7.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '9 7\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n#include <vector>\n#include <utility>\n\nint main() {\n    std::vector<int> a{7};\n    std::vector<int> b=std::move(a);\n    // Depois de ter o conteúdo transferido, a continua válido para receber um novo\n    // valor. Confira se é o valor pedido.\n    a={5};\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
+          "expectedStdout": "9 7\n",
+          "hints": [
+            "Confira o conteúdo conhecido de b e a atribuição feita depois do movimento.",
+            "Estabeleça o novo conteúdo de a antes de indexá-lo."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <vector>\n#include <utility>\n\nint main() {\n    // Origem com um elemento.\n    std::vector<int> a{7};\n    // std::move apenas permite escolher o construtor de movimento; é ele que\n    // transfere o buffer para b, sem copiar os elementos.\n    std::vector<int> b=std::move(a);\n    // O estado de a após o movimento é válido, mas não deve ser presumido. Atribuir\n    // um novo conteúdo antes de ler é seguro.\n    a={9};\n    // a tem o valor novo e b conserva o 7 recebido.\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    // Cada vector destrói o que possui.\n    return 0;\n}",
+            "explanation": "Após move, a continua válido para operações permitidas. A atribuição de nova lista estabelece tamanho e conteúdo conhecidos antes de indexar."
+          }
+        },
+        {
+          "id": "ex-copy-inventory",
+          "title": "Copiar sem compartilhar estado",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-copy-move-c1",
+            "cpp-copy-move-c3"
+          ],
+          "prompt": "Leia dois valores de inventário e um novo valor. Copie a estrutura, altere apenas primeiro elemento da cópia, imprima o primeiro original e o primeiro da cópia. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+          "requirements": [
+            "Use semântica de valor com std::vector.",
+            "Não transforme a cópia em referência."
+          ],
+          "starter": "#include <iostream>\n#include <vector>\nstruct Inventory {\n    std::vector<int> items;\n};\nint main() {\n    int a0{},a1{},v{};\n    if(!(std::cin>>a0>>a1>>v))return 1;\n    Inventory a{{a0,a1}};\n    // A alteração feita em b não pode aparecer em a. Escolha a forma de declarar b\n    // que lhe dá um inventário próprio.\n    Inventory& b=a;\n    b.items[0]=v;\n    std::cout<<a.items[0]<<\" \"<<b.items[0]<<\"\\n\";\n}\n",
+          "expectedStdout": "1 9\n",
+          "testCases": [
+            {
+              "label": "Alteração",
+              "stdin": "1 2 9\n",
+              "expectedStdout": "1 9\n"
+            },
+            {
+              "label": "Negativo",
+              "stdin": "-4 2 0\n",
+              "expectedStdout": "-4 0\n"
+            },
+            {
+              "label": "Mesmo",
+              "stdin": "3 1 3\n",
+              "expectedStdout": "3 3\n"
+            }
+          ],
+          "hints": [
+            "Atribuição `Inventory b=a` copia os membros.",
+            "`Inventory& b=a` seria outro nome para o mesmo objeto."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <vector>\nstruct Inventory {\n    // O membro gerencia sozinho a memória; Inventory não precisa de operações\n    // especiais próprias (regra de zero).\n    std::vector<int> items;\n};\nint main() {\n    int a0{},a1{},v{};\n    // Lê os dois itens e o valor novo, encerrando se a entrada falhar.\n    if(!(std::cin>>a0>>a1>>v))return 1;\n    // Chaves externas inicializam o struct; internas, o vector.\n    Inventory a{{a0,a1}};\n    // A cópia gerada copia cada membro, e a do vector duplica os elementos.\n    Inventory b=a;\n    // Altera só o buffer da cópia.\n    b.items[0]=v;\n    // Original primeiro, cópia depois, para comparar.\n    std::cout<<a.items[0]<<\" \"<<b.items[0]<<\"\\n\";\n}\n",
+            "explanation": "A composição permite usar as operações geradas e preservar semântica de valor. O caso de valores iguais isoladamente não detectaria aliasing; os outros casos mostram a diferença."
+          }
+        },
+        {
+          "id": "ex-copy-move-selection",
+          "title": "Preveja qual construtor é escolhido",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-copy-move-c1",
+            "cpp-copy-move-c2"
+          ],
+          "prompt": "Use as três origens: um item mutável nomeado, o mesmo tipo em expressão de movimento e um item const em expressão de movimento. Imprima COPY, MOVE, COPY pelas três construções, sem imprimir diretamente essas palavras em main.",
+          "requirements": [
+            "Use os construtores já fornecidos para registrar o evento.",
+            "Preserve o objeto frozen const; não remova qualificações com cast."
+          ],
+          "starter": "#include <iostream>\n#include <utility>\nstruct Item {\n    Item() = default;\n    Item(const Item&) { std::cout << \"COPY\\n\"; }\n    Item(Item&&) noexcept { std::cout << \"MOVE\\n\"; }\n};\nint main() {\n    Item a;\n    const Item frozen;\n    // Crie uma cópia da origem mutável.\n\n    // Construa a partir da origem mutável oferecida para movimento.\n\n    // Ofereça a origem const para movimento e observe a operação selecionada.\n\n    (void)a; (void)frozen;\n}",
+          "hints": [
+            "A primeira construção usa o nome original sem std::move.",
+            "Use std::move nas duas outras; veja qual assinatura aceita uma origem const."
+          ],
+          "expectedStdout": "COPY\nMOVE\nCOPY\n",
+          "solution": {
+            "code": "#include <iostream>\n#include <utility>\nstruct Item {\n    Item() = default;\n    // Registra a cópia, inclusive de uma origem const.\n    Item(const Item&) { std::cout << \"COPY\\n\"; }\n    // Recebe uma origem mutável elegível a movimento; este tipo só registra eventos.\n    Item(Item&&) noexcept { std::cout << \"MOVE\\n\"; }\n};\nint main() {\n    Item a;\n    const Item frozen;\n    // O nome a é lvalue; seleciona o construtor de cópia.\n    Item b(a);\n    // A conversão permite selecionar Item(Item&&).\n    Item c(std::move(a));\n    // const permanece: Item&& não é viável; a cópia aceita const Item&.\n    Item d(std::move(frozen));\n    // Descarta explicitamente os nomes não usados; o diagnóstico é a saída dos construtores.\n    (void)b; (void)c; (void)d;\n}",
+            "explanation": "Os construtores são instrumentações, não owners de buffers. A seleção depende da categoria e da qualificação da expressão, e std::move não remove const. O resultado demonstra resolução de overload, não custo de memória ou ausência de alocação em um tipo real."
+          }
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-3",
+          "front": "O que significa Move assignment neste contexto?",
+          "back": "Atribuição que seleciona uma operação de movimento quando disponível.",
+          "concepts": [
+            "cpp-copy-move-c2"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "O que significa Xvalue neste contexto?",
+          "back": "Categoria de expressão que designa um objeto cujos recursos podem ser reutilizados; não transfere recursos por si.",
+          "concepts": [
+            "cpp-copy-move-c2"
+          ]
+        },
+        {
+          "id": "f-6",
+          "front": "O que significa Copy elision neste contexto?",
+          "back": "Construção direta que pode ou deve evitar objetos intermediários em contextos previstos.",
+          "concepts": [
+            "cpp-copy-move-c2"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "O que significa Special member function neste contexto?",
+          "back": "Operação especial como construtor, destrutor ou atribuição de cópia/movimento.",
+          "concepts": [
+            "cpp-copy-move-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "O que significa Value semantics neste contexto?",
+          "back": "Semântica em que valores copiados são independentes quando o tipo assim define.",
+          "concepts": [
+            "cpp-copy-move-c1"
+          ]
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-toolchain",
+          "title": "Reproduzir exemplos no toolchain",
+          "env": "toolchain",
+          "goal": "Confrontar a previsão do rastreamento com execução real de C++20.",
+          "steps": [
+            "Salve o primeiro exemplo completo em main.cpp.",
+            "Em GCC/Clang, use `g++ -std=c++20 -Wall -Wextra main.cpp -o demo` (ou clang++) no Linux/macOS e execute `./demo`. No PowerShell do Windows, use `clang++ -std=c++20 -Wall -Wextra main.cpp -o demo.exe` e `./demo.exe`; no Developer PowerShell do VS, `cl /std:c++20 /EHsc /W4 main.cpp /Fe:demo.exe` e `./demo.exe`. Registre a versão e o comando que realmente funcionaram.",
+            "Repita com o segundo exemplo. Compare saídas com suas previsões e registre qualquer diferença, inclusive diagnóstico real."
+          ],
+          "evidence": [
+            "Registrei compilador, versão, comando e código usados.",
+            "As duas saídas foram comparadas com os resultados esperados."
+          ]
+        },
+        {
+          "id": "field-unreal",
+          "title": "Transferir o conceito para a Unreal",
+          "env": "unreal",
+          "goal": "Distinguir cópia independente, movimento e estado válido após move.",
+          "steps": [
+            "Escolha um container de C++ da Unreal e leia seu contrato de cópia e movimento na documentação da versão.",
+            "Em projeto descartável, copie sequência de inteiros e altere o destino.",
+            "Registre os valores antes/depois; não leia uma origem movida sem estabelecer pré-condições.",
+            "Trabalhe em módulo ou projeto descartável. Os fragmentos desta aula não foram compilados nesta revisão; compile na versão instalada e registre o diagnóstico ou resultado real, sem presumir aprovação."
+          ],
+          "evidence": [
+            "Registrei o projeto/asset e a versão da engine utilizados.",
+            "Registrei o resultado observável dos passos e a relação com o conceito estudado."
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-copy-move",
+      "title": "Cópia de vector",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> a{10,20};\n    std::vector<int> b=a;\n    b[0]=99;\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "10 99\n"
+    },
+    {
+      "lessonId": "cpp-copy-move",
+      "title": "Transferir conteúdo",
+      "code": "#include <iostream>\n#include <vector>\n#include <utility>\n\nint main() {\n    std::vector<int> a{7,8};\n    std::vector<int> b=std::move(a);\n    std::cout<<b[0]<<\" \"<<b[1]<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "7 8\n"
+    },
+    {
+      "lessonId": "cpp-copy-move",
+      "title": "Reutilizar origem",
+      "code": "#include <iostream>\n#include <vector>\n#include <utility>\n\nint main() {\n    std::vector<int> a{7};\n    std::vector<int> b=std::move(a);\n    a={9};\n    std::cout<<a[0]<<\" \"<<b[0]<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "9 7\n"
+    },
+    {
+      "lessonId": "cpp-copy-move",
+      "title": "Regra de zero em inventário",
+      "code": "#include <iostream>\n#include <vector>\n#include <utility>\nstruct Inventory {\n    std::vector<int> items;\n};\nint main() {\n    Inventory a{{2,4}};\n    Inventory b=a;\n    b.items[0]=9;\n    Inventory c=std::move(b);\n    std::cout<<a.items[0]<<\" \"<<c.items[0]<<\"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "2 9\n"
+    },
+    {
+      "lessonId": "cpp-copy-move",
+      "title": "Seleção de construtor: const e movimento",
+      "code": "#include <iostream>\n#include <utility>\nstruct Item {\n    Item() = default;\n    Item(const Item&) { std::cout << \"copy\\n\"; }\n    Item(Item&&) noexcept { std::cout << \"move\\n\"; }\n};\nint main() {\n    Item a;\n    const Item frozen;\n    Item b(a);\n    Item c(std::move(a));\n    Item d(std::move(frozen));\n    (void)b; (void)c; (void)d;\n}",
+      "stdin": "",
+      "stdout": "copy\nmove\ncopy\n"
+    }
+  ]
+}
