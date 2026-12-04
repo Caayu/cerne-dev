@@ -1,0 +1,856 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cerne-intro-addresses-revisao",
+  "release": "1.0.0",
+  "title": "Endereços, ponteiros e referências: leitura inicial — revisão editorial",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cerne-intro-addresses",
+      "reason": "Revisão de fundamentos com verificações de compreensão, investigação real, exemplos de gameplay e precisão técnica.",
+      "expects": {
+        "duration": "811786ad1ae74adf",
+        "summary": "95cc8dbf402df394",
+        "references": "d0456b872a6ba6e9",
+        "sections/intuition": "24a9dcf3ef7206f1",
+        "sections/model": "a6abb631a88d7635",
+        "sections/lab": "15a9a0eedb6dc726",
+        "sections/deep": "921df4aded52a487",
+        "sections/cpp": "8cccbe1650313446",
+        "sections/unreal": "4400b1bbf040ead7",
+        "comprehension/q2": "a9d67632bd127c60",
+        "comprehension/q3": "20fcbcdd52b56e7d",
+        "comprehension/q5": "6e96e5b695b3b50e",
+        "comprehension/q6": "0093d2661e5d5d58",
+        "mastery/m-choice": "4cc68fc082bb267a",
+        "mastery/m-predict-1": "196cb68881e150ee",
+        "mastery/m-predict-2": "5c9aee023f9d5bab",
+        "mastery/m-predict-3": "cd0a415109004fdb",
+        "mastery/m-lines": "d23385b1943abd8c",
+        "mastery/m-multi": "0a2abf7da6cb9ffc",
+        "exercises/ex-1": "57f4507f6a3f7406",
+        "exercises/ex-2": "2a384aec336790c2"
+      },
+      "duration": 90,
+      "summary": [
+        "&objeto obtém um ponteiro; a variável ponteiro não é o objeto apontado.",
+        "`*p` designa o alvo válido; `p->membro` equivale a `(*p).membro` para ponteiro bruto apropriado.",
+        "nullptr representa ausência de alvo e não pode ser usado para acessar um objeto.",
+        "Atribuição ao ponteiro pode mudar seu alvo; atribuição através de referência não refaz o vínculo.",
+        "Passagem por valor, referência e ponteiro expressam contratos diferentes.",
+        "Nem um ponteiro não nulo nem uma referência provam que o alvo continua vivo."
+      ],
+      "references": [
+        {
+          "title": "Pointer declaration",
+          "url": "https://en.cppreference.com/w/cpp/language/pointer",
+          "source": "cppreference"
+        },
+        {
+          "title": "Reference declaration",
+          "url": "https://en.cppreference.com/w/cpp/language/reference",
+          "source": "cppreference"
+        },
+        {
+          "title": "Reference initialization",
+          "url": "https://en.cppreference.com/w/cpp/language/reference_initialization",
+          "source": "cppreference"
+        },
+        {
+          "title": "Member access operators",
+          "url": "https://en.cppreference.com/w/cpp/language/operator_member_access",
+          "source": "cppreference"
+        },
+        {
+          "title": "Blueprint Variables",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-variables-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Object lifetime",
+          "url": "https://en.cppreference.com/cpp/language/lifetime",
+          "source": "cppreference"
+        },
+        {
+          "title": "Logging / Output Log na Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/logging-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um objeto int possui identidade e armazenamento durante sua existência. `&hp` produz um ponteiro para hp. `int* p = &hp;` cria uma variável ponteiro que guarda esse valor; p é um objeto diferente de hp. Na declaração `int*`, o asterisco participa do tipo. Na expressão `*p`, ele realiza indireção: designa o objeto apontado. `&` na expressão obtém um ponteiro, mas em `int& ref = hp;` participa da declaração de uma referência. Não confunda esses usos. Não precisamos conhecer o endereço numérico para raciocinar sobre o alvo."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Address",
+                  "Identificação da posição de armazenamento de um objeto, acessível por & no caso simples."
+                ],
+                [
+                  "Pointer",
+                  "Valor que pode representar um endereço de objeto ou ausência de alvo."
+                ],
+                [
+                  "Dereference",
+                  "Operação de acessar o objeto apontado por um ponteiro válido."
+                ],
+                [
+                  "Null pointer",
+                  "Ponteiro que não aponta para um objeto ou função."
+                ],
+                [
+                  "Reference",
+                  "Vínculo de outro nome a um objeto existente no exemplo T&."
+                ],
+                [
+                  "Alias",
+                  "Outro caminho para acessar o mesmo objeto."
+                ],
+                [
+                  "Arrow operator",
+                  "Acesso a membro por ponteiro, escrito -> no caso comum."
+                ],
+                [
+                  "Pointee",
+                  "Objeto ao qual um ponteiro válido se refere."
+                ]
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Expressão",
+                "Papel"
+              ],
+              "rows": [
+                [
+                  "hp",
+                  "Valor ou objeto int, conforme o contexto"
+                ],
+                [
+                  "&hp",
+                  "Ponteiro para hp"
+                ],
+                [
+                  "p",
+                  "Valor do ponteiro armazenado em p"
+                ],
+                [
+                  "*p",
+                  "Objeto apontado, se o acesso for válido"
+                ],
+                [
+                  "&p",
+                  "Ponteiro para o próprio objeto p; assunto futuro"
+                ]
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-pointer-vs-pointee",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-addresses-c1"
+                ],
+                "skill": "explain",
+                "prompt": "Em `int hp{100}; int* p = &hp;`, qual expressão representa o ponteiro para hp?",
+                "options": [
+                  {
+                    "text": "p",
+                    "correct": true,
+                    "why": "O valor armazenado em p é o ponteiro para hp."
+                  },
+                  {
+                    "text": "*p",
+                    "correct": false,
+                    "why": "A indireção designa o int apontado, não o ponteiro."
+                  },
+                  {
+                    "text": "hp",
+                    "correct": false,
+                    "why": "hp é o int original."
+                  }
+                ],
+                "explanation": "Separe o objeto ponteiro do objeto apontado. A linguagem permite acessar hp indiretamente sem conhecer seu endereço numérico."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Se p aponta para um int vivo e acessível, `*p = 80;` modifica esse int, não o valor de p. Se `p == nullptr`, não há alvo para acessar. `int& ref = hp;` vincula uma referência a hp. Uma atribuição `ref = 90;` escreve em hp. Atribuir um novo ponteiro a p pode mudar seu alvo; atribuir um valor através de ref não muda seu vínculo. Em uma struct Stats com membro hp, para um ponteiro válido `Stats* p`, `p->hp` equivale a `(*p).hp`. Os parênteses garantem que a indireção ocorra antes do acesso ao membro."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Endereços, ponteiros e referências: leitura inicial.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Ponteiro e alvo",
+              "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    int* p = &hp;\n    *p = 60;\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "p não é a cópia do valor 100."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "60"
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-redirect-pointer",
+                "kind": "predict",
+                "concepts": [
+                  "cerne-intro-addresses-c2"
+                ],
+                "skill": "trace",
+                "prompt": "Execute mentalmente `int a{5}; int b{9}; int* p = &a; p = &b; *p = 12;`. Quanto vale a ao final?",
+                "accept": [
+                  "5"
+                ],
+                "explanation": "A atribuição p = &b muda o alvo guardado. Depois a indireção modifica b para 12; a continua 5."
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "simplification",
+              "title": "Endereço no modelo e endereço observado",
+              "text": "Setas mostram vínculos, não necessariamente endereços físicos de RAM. Uma referência não precisa ter armazenamento próprio na implementação. O debugger pode mostrar o endereço do alvo; isso não estabelece o tamanho de uma referência nem o custo de acessar por ela."
+            }
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Laboratório: preveja e avance",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "lab",
+              "labId": "cerne-intro-addresses-trace"
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "ponteiros-referencias",
+              "text": "Pare em `*purse = 120;`. Observe gold, silver, purse e alias. Avance e anote gold=120; após alias=130, gold=130. Em `purse = &silver;`, compare o endereço guardado antes e depois, sem confundir com o endereço da variável purse. Antes de `alias = silver;`, preveja se o vínculo de alias muda e confira que gold recebe 300. Depois da parada em `alias = silver;`, continue avançando linha a linha até passar de `purse = empty;` e confirme purse nulo; não execute a sugestão de modificar o programa para acessar nullptr. Endianness e bytes do ponteiro ficam para as aulas de memória."
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "memoria/ponteiros",
+              "text": "Compare cópia, ponteiro e referência no modelo. Registre quantos objetos int independentes existem, qual operação muda um alvo e qual muda o vínculo do ponteiro. O desenho não é um dump da memória física."
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Não pense em ponteiros como números JavaScript nem em referências C++ como referências gerenciadas de JS. Uma referência ou ponteiro não prolonga automaticamente a vida de seu alvo. Nesta aula todos os alvos são locais, inicializados e usados enquanto existem. Lifetime, const em ponteiros, ownership e alocação serão ensinados depois. Não execute exemplos de acesso inválido."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Vocabulário para leitura e code review",
+              "text": "“Dereference only a valid pointer.” Acesse por indireção apenas um ponteiro válido para o objeto. “This reference aliases the original.” A referência é outro caminho para o original. “The pointer was reseated.” O ponteiro passou a representar outro alvo. “Dangling pointer” é um ponteiro que perdeu o alvo válido."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "O que reaproveitar de TypeScript — e onde a analogia quebra",
+              "text": "Em JavaScript, passar um objeto a uma função permite modificar suas propriedades pelo valor que referencia o objeto. Isso não equivale a int& de C++: referências C++ vinculam-se ao alvo e uma atribuição através delas modifica o alvo, não refaz o vínculo. Ponteiros brutos C++ podem ser nulos e não garantem duração de vida do objeto. Não trate endereços como números de JS."
+            },
+            {
+              "type": "p",
+              "text": "Use uma referência int& para indicar um objeto obrigatório que a função pode modificar; use int* quando representar ausência de alvo faz parte do contrato. A linguagem não garante que uma referência seja válida se o programa violou as regras de duração de vida. Testar um ponteiro diferente de nullptr não prova que o objeto ainda existe. Nos exercícios, todos os alvos são locais, inicializados e permanecem vivos até o fim de main."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Parâmetro",
+                "Chamada",
+                "Efeito pretendido"
+              ],
+              "rows": [
+                [
+                  "int hp",
+                  "hit(hp)",
+                  "A função trabalha com outro int. Retorno pode ser usado pelo chamador."
+                ],
+                [
+                  "int& hp",
+                  "hit(hp)",
+                  "A função pode modificar o int original."
+                ],
+                [
+                  "int* hp",
+                  "hit(&hp) ou hit(nullptr)",
+                  "Se houver alvo válido, pode modificar por indireção; ausência deve ser tratada."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Referência",
+              "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    int& ref = hp;\n    ref = 90;\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "ref não contém uma cópia independente."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "90"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Ausência segura",
+              "code": "#include <iostream>\n\nint main() {\n    int* p = nullptr;\n    if (p == nullptr) { std::cout << \"None\\n\"; }\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "A verificação precede qualquer uso do alvo."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "None"
+            },
+            {
+              "type": "p",
+              "text": "Agora compare os parâmetros diretamente. hit recebe um ponteiro para Stats; a condição trata ausência de alvo, e o operador -> acessa hp. restore recebe referência ao membro int existente. Não há alocação dinâmica. A função hit aplica um dano fixo de 10 e restore devolve cinco pontos ao estado, para este exemplo."
+            },
+            {
+              "type": "code",
+              "title": "Alvo opcional e membro obrigatório",
+              "context": "cpp-standard",
+              "code": "#include <iostream>\n\nstruct Stats { int hp{100}; };\n\nvoid hit(Stats* target) {\n    if (target != nullptr) {\n        target->hp = target->hp - 10;\n    }\n}\n\nvoid restore(int& hp) {\n    hp = hp + 5;\n}\n\nint main() {\n    Stats hero;\n    hit(&hero);\n    hit(nullptr);\n    restore(hero.hp);\n    std::cout << hero.hp << \"\\n\";\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "O parâmetro pode representar ausência ou o endereço de uma Stats viva."
+                },
+                {
+                  "line": 6,
+                  "text": "O contrato exige teste antes de acessar o alvo opcional."
+                },
+                {
+                  "line": 7,
+                  "text": "A escrita alcança o membro do objeto escolhido."
+                },
+                {
+                  "line": 11,
+                  "text": "A referência vincula-se ao membro fornecido pelo chamador."
+                },
+                {
+                  "line": 17,
+                  "text": "Fornece o ponteiro para hero; não copia a struct."
+                },
+                {
+                  "line": 18,
+                  "text": "Nenhum alvo: o corpo não acessa memória por indireção."
+                },
+                {
+                  "line": 19,
+                  "text": "Passa o próprio membro como alvo obrigatório."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "95"
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-ref-not-rebind",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-addresses-c3"
+                ],
+                "skill": "explain",
+                "prompt": "Em `int a{4}; int b{9}; int& r = a; r = b; r = 7;`, qual par final (a, b)?",
+                "options": [
+                  {
+                    "text": "7, 9",
+                    "correct": true,
+                    "why": "r continua ligado a a; a primeira atribuição copia 9 e a segunda escreve 7."
+                  },
+                  {
+                    "text": "4, 7",
+                    "correct": false,
+                    "why": "Isso pressupõe que r foi redirecionada para b."
+                  },
+                  {
+                    "text": "9, 7",
+                    "correct": false,
+                    "why": "A última atribuição ainda é feita em a, não em b."
+                  }
+                ],
+                "explanation": "Uma referência não é redirecionada por uma atribuição. O valor do segundo objeto pode ser copiado para o alvo original."
+              }
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma referência de objeto exibida no Blueprint não é equivalente ao ponteiro bruto de C++. No editor, use uma variável Object Reference e observe a diferença entre ausência de objeto e referência atribuída. A gestão de UObjects, verificações de validade e ponteiros da Unreal são assuntos futuros."
+            },
+            {
+              "type": "p",
+              "text": "Este trecho usa um tipo C++ comum dentro de um módulo Unreal; não é um UObject. Declare o tipo no arquivo e use o segundo trecho dentro de uma função existente. O teste de nullptr é suficiente neste cenário porque o único alvo possível é Hero, local e vivo. Para UObjects reais, o contrato de validade e o gerenciamento pela engine são outros; não use este exemplo como receita de ownership de UObject."
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "struct LocalStats { int Health{100}; };\nvoid HitOptional(LocalStats* Target) {\n    if (Target != nullptr) {\n        Target->Health = Target->Health - 10;\n    }\n}",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "Recebe um alvo opcional."
+                },
+                {
+                  "line": 3,
+                  "text": "Ausência é tratada antes de acessar o membro."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "LocalStats Hero;\nHitOptional(&Hero);\nHitOptional(nullptr);\nUE_LOG(LogTemp, Display, TEXT(\"Health: %d\"), Hero.Health);",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "A instância continua viva durante a chamada."
+                },
+                {
+                  "line": 3,
+                  "text": "Não há objeto a modificar."
+                },
+                {
+                  "line": 4,
+                  "text": "O estado esperado da primeira chamada é 90."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q2",
+          "concepts": [
+            "cerne-intro-addresses-c1"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "O que int* p = &hp declara?",
+          "explanation": "O tipo int* pode apontar para um int.",
+          "options": [
+            {
+              "text": "Outro int com mesmo valor",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O tipo int* pode apontar para um int."
+            },
+            {
+              "text": "Uma função",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O tipo int* pode apontar para um int."
+            },
+            {
+              "text": "Ponteiro para int",
+              "correct": true,
+              "why": "O tipo int* pode apontar para um int."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "concepts": [
+            "cerne-intro-addresses-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "O que *p = 7 modifica se p aponta para hp?",
+          "explanation": "A indireção acessa o alvo.",
+          "options": [
+            {
+              "text": "O tipo int",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A indireção acessa o alvo."
+            },
+            {
+              "text": "hp",
+              "correct": true,
+              "why": "A indireção acessa o alvo."
+            },
+            {
+              "text": "O endereço guardado em p",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A indireção acessa o alvo."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cerne-intro-addresses-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "O que int& r = hp cria?",
+          "explanation": "r é outro nome para hp.",
+          "options": [
+            {
+              "text": "Cópia de hp",
+              "why": "Esta alternativa não corresponde à regra demonstrada. r é outro nome para hp."
+            },
+            {
+              "text": "Outro objeto int independente",
+              "why": "Esta alternativa não corresponde à regra demonstrada. r é outro nome para hp."
+            },
+            {
+              "text": "Referência a hp",
+              "correct": true,
+              "why": "r é outro nome para hp."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cerne-intro-addresses-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Qual expressão lê hp por ponteiro para Stats?",
+          "explanation": "-> acessa membro por ponteiro válido.",
+          "options": [
+            {
+              "text": "p::hp",
+              "why": "Esta alternativa não corresponde à regra demonstrada. -> acessa membro por ponteiro válido."
+            },
+            {
+              "text": "p->hp",
+              "correct": true,
+              "why": "-> acessa membro por ponteiro válido."
+            },
+            {
+              "text": "p.hp",
+              "why": "Esta alternativa não corresponde à regra demonstrada. -> acessa membro por ponteiro válido."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cerne-intro-addresses-c3"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual parâmetro permite modificar int existente sem usar * no corpo?",
+          "explanation": "A referência vincula o parâmetro ao objeto do chamador.",
+          "options": [
+            {
+              "text": "int hp",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A referência vincula o parâmetro ao objeto do chamador."
+            },
+            {
+              "text": "void hp",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A referência vincula o parâmetro ao objeto do chamador."
+            },
+            {
+              "text": "int& hp",
+              "correct": true,
+              "why": "A referência vincula o parâmetro ao objeto do chamador."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cerne-intro-addresses-c1",
+            "cerne-intro-addresses-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Se hp=12 e p=&hp, depois de *p=5 qual hp?",
+          "explanation": "p aponta para hp; a indireção escreve 5 no próprio hp.",
+          "accept": [
+            "5"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cerne-intro-addresses-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Se hp=30 e int r=hp; r=10, qual hp?",
+          "explanation": "r é outro int, inicializado com 30. A atribuição de 10 modifica apenas r.",
+          "accept": [
+            "30"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cerne-intro-addresses-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Se hp=30 e int& r=hp; r=10, qual hp?",
+          "explanation": "r é uma referência vinculada a hp. A atribuição através de r modifica hp para 10.",
+          "accept": [
+            "10"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cerne-intro-addresses-c1",
+            "cerne-intro-addresses-c2"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "O código deve evitar acesso a objeto quando o ponteiro não tem alvo. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. O ramo confirma ausência e mesmo assim tenta acessar o alvo; não execute esse trecho.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "int* p = nullptr;\nif (p == nullptr) { *p = 10; }"
+          },
+          "correctLines": [
+            2
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cerne-intro-addresses-c1",
+            "cerne-intro-addresses-c2",
+            "cerne-intro-addresses-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Endereços, ponteiros e referências: leitura inicial.",
+          "explanation": "Corretas: Um ponteiro pode ser nulo. Uma referência int& vinculada a hp permite modificar hp. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "Um ponteiro pode ser nulo.",
+              "correct": true,
+              "why": "nullptr pode inicializar um ponteiro sem alvo."
+            },
+            {
+              "text": "nullptr pode ser dereferenciado com segurança.",
+              "why": "Acesso ao objeto apontado exige um alvo válido, inexistente nesse caso."
+            },
+            {
+              "text": "Uma referência int& vinculada a hp permite modificar hp.",
+              "correct": true,
+              "why": "A referência permite acessar o mesmo objeto hp."
+            },
+            {
+              "text": "Um ponteiro prolonga sempre a vida do objeto.",
+              "why": "O valor de um ponteiro bruto não controla a duração de vida do alvo."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Atualizar pelo endereço",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-addresses-c1",
+            "cerne-intro-addresses-c3"
+          ],
+          "prompt": "Use p para alterar hp de 100 para 70.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '70\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int hp{100};\n    int* p = &hp;\n    // Use o ponteiro para gravar o novo valor no objeto que ele aponta, sem\n    // mencionar o nome hp nessa operação.\n\n    // Observe o valor do objeto original depois da escrita indireta.\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+          "expectedStdout": "70\n",
+          "hints": [
+            "p guarda o ponteiro para hp, não uma cópia do inteiro.",
+            "Escolha a operação que escreve no alvo em vez de substituir o endereço."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // O objeto que guarda a vida.\n    int hp{100};\n    // &hp é o endereço de hp; p guarda esse endereço. A vida não é copiada: p\n    // só registra onde ela está.\n    int* p = &hp;\n    // *p significa o objeto apontado. A escrita muda o próprio hp, e é segura\n    // porque hp está vivo.\n    *p = 70;\n    // Ler hp pelo nome comprova que a escrita pelo ponteiro atingiu o original.\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+            "explanation": "O operador * em uma expressão dá acesso ao objeto apontado. A alteração modifica hp, não o endereço armazenado em p."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Atualizar por referência",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-addresses-c2",
+            "cerne-intro-addresses-c3"
+          ],
+          "prompt": "Use ref para atualizar o hp original para 80.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '80 80\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int hp{100};\n    int ref = hp;\n    ref = 80;\n    std::cout << hp << \" \" << ref << \"\\n\";\n    return 0;\n}",
+          "expectedStdout": "80 80\n",
+          "hints": [
+            "Compare os dois valores impressos.",
+            "Verifique se a declaração de ref cria outro int ou um vínculo com hp."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Objeto original.\n    int hp{100};\n    // O & na declaração cria uma referência: um outro nome para hp, ligado na\n    // inicialização e que não pode ser religado depois.\n    int& ref = hp;\n    // Atribuir pela referência grava no próprio hp.\n    ref = 80;\n    // Os dois nomes mostram 80 porque existe um só objeto.\n    std::cout << hp << \" \" << ref << \"\\n\";\n    return 0;\n}",
+            "explanation": "A referência se vincula ao objeto hp. Os dois nomes acessam o mesmo valor, por isso ambos imprimem 80 depois da atribuição."
+          }
+        },
+        {
+          "id": "ex-optional-heal",
+          "title": "Curar um alvo opcional sem acessar um nulo",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-addresses-c1",
+            "cerne-intro-addresses-c2",
+            "cerne-intro-addresses-c3"
+          ],
+          "prompt": "Leia um seletor (0 = nenhum alvo, 1 = herói, 2 = aliado) e uma cura de 0 a 20. O herói inicia com 40 de vida e o aliado com 60. Implemente heal(int* target, int amount), que soma a cura se houver alvo. Em main, selecione um ponteiro, chame heal uma vez e imprima as duas vidas. Não limite a vida nesta tarefa.",
+          "requirements": [
+            "Comece com o ponteiro nulo e selecione apenas um alvo quando solicitado.",
+            "heal não deve acessar o objeto quando target for nullptr; não use alocação dinâmica."
+          ],
+          "starter": "#include <iostream>\nvoid heal(int* target, int amount) {\n    // Trate o caso sem alvo antes de tentar acessar um objeto.\n\n    // Atualize o inteiro apontado usando a cura.\n\n}\nint main() {\n    int choice{}, amount{};\n    if (!(std::cin >> choice >> amount)) return 1;\n    int hero{40}, ally{60};\n    int* target = nullptr;\n    // Selecione o endereço de hero ou ally conforme a entrada.\n\n    // Aplique a operação ao alvo selecionado, inclusive quando não há alvo.\n\n    std::cout << hero << \" \" << ally << \"\\n\";\n}\n",
+          "expectedStdout": "50 60\n",
+          "hints": [
+            "Faça a seleção em main antes de chamar heal.",
+            "Separe o valor do ponteiro do valor acessado por indireção."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nvoid heal(int* target, int amount) {\n    // Sem objeto, a operação termina antes de qualquer indireção.\n    if (target == nullptr) return;\n    // O valor guardado em target designa um dos inteiros vivos de main.\n    *target = *target + amount;\n}\nint main() {\n    // O seletor e a cura definem a operação deste teste.\n    int choice{}, amount{};\n    if (!(std::cin >> choice >> amount)) return 1;\n    // Os dois objetos existem durante toda a chamada de heal.\n    int hero{40}, ally{60};\n    // O estado inicial representa ausência de alvo.\n    int* target = nullptr;\n    if (choice == 1) {\n        // Altera o ponteiro, não a vida do herói.\n        target = &hero;\n    } else if (choice == 2) {\n        // A segunda opção seleciona outro objeto.\n        target = &ally;\n    }\n    // A função é responsável por tratar a ausência de alvo.\n    heal(target, amount);\n    // Ambos os valores revelam se apenas o objeto selecionado mudou.\n    std::cout << hero << \" \" << ally << \"\\n\";\n}\n",
+            "explanation": "O seletor decide qual endereço o ponteiro armazena. O parâmetro ponteiro é recebido por valor, mas a indireção acessa o objeto original. Como os dois ints vivem durante a chamada, os alvos não nulos escolhidos são válidos. O retorno antecipado impede acesso quando não há alvo."
+          },
+          "testCases": [
+            {
+              "label": "heroi",
+              "stdin": "1 10\n",
+              "expectedStdout": "50 60\n"
+            },
+            {
+              "label": "aliado",
+              "stdin": "2 20\n",
+              "expectedStdout": "40 80\n"
+            },
+            {
+              "label": "ausente",
+              "stdin": "0 15\n",
+              "expectedStdout": "40 60\n"
+            },
+            {
+              "label": "cura-zero",
+              "stdin": "2 0\n",
+              "expectedStdout": "40 60\n"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cerne-intro-addresses",
+      "title": "Ponteiro e alvo",
+      "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    int* p = &hp;\n    *p = 60;\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "60\n"
+    },
+    {
+      "lessonId": "cerne-intro-addresses",
+      "title": "Referência",
+      "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    int& ref = hp;\n    ref = 90;\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "90\n"
+    },
+    {
+      "lessonId": "cerne-intro-addresses",
+      "title": "Ausência segura",
+      "code": "#include <iostream>\n\nint main() {\n    int* p = nullptr;\n    if (p == nullptr) { std::cout << \"None\\n\"; }\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "None\n"
+    },
+    {
+      "lessonId": "cerne-intro-addresses",
+      "title": "Alvo opcional e membro obrigatório",
+      "code": "#include <iostream>\n\nstruct Stats { int hp{100}; };\n\nvoid hit(Stats* target) {\n    if (target != nullptr) {\n        target->hp = target->hp - 10;\n    }\n}\n\nvoid restore(int& hp) {\n    hp = hp + 5;\n}\n\nint main() {\n    Stats hero;\n    hit(&hero);\n    hit(nullptr);\n    restore(hero.hp);\n    std::cout << hero.hp << \"\\n\";\n}",
+      "stdin": "",
+      "stdout": "95\n"
+    }
+  ]
+}

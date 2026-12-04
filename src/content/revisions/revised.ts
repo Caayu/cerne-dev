@@ -4,6 +4,11 @@ import r0 from './installed/cerne-intro-first-program-revisao.json';
 import r1 from './installed/cerne-intro-types-revisao.json';
 import r2 from './installed/cerne-intro-conditions-revisao.json';
 import r3 from './installed/cerne-intro-loops-revisao.json';
+import r4 from './installed/cerne-intro-functions-revisao.json';
+import r5 from './installed/cerne-intro-scope-revisao.json';
+import r6 from './installed/cerne-intro-objects-revisao.json';
+import r7 from './installed/cerne-intro-addresses-revisao.json';
+import r8 from './installed/cerne-intro-files-revisao.json';
 
 /** Revisões editoriais instaladas, na ordem de aplicação. */
-export const installedRevisions: ContentRevision[] = [r0 as unknown as ContentRevision, r1 as unknown as ContentRevision, r2 as unknown as ContentRevision, r3 as unknown as ContentRevision];
+export const installedRevisions: ContentRevision[] = [r0 as unknown as ContentRevision, r1 as unknown as ContentRevision, r2 as unknown as ContentRevision, r3 as unknown as ContentRevision, r4 as unknown as ContentRevision, r5 as unknown as ContentRevision, r6 as unknown as ContentRevision, r7 as unknown as ContentRevision, r8 as unknown as ContentRevision];

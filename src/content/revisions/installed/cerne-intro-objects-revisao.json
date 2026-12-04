@@ -1,0 +1,722 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cerne-intro-objects-revisao",
+  "release": "1.0.0",
+  "title": "Structs, classes e objetos: leitura inicial — revisão editorial",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cerne-intro-objects",
+      "reason": "Revisão de fundamentos com verificações de compreensão, investigação real, exemplos de gameplay e precisão técnica.",
+      "expects": {
+        "duration": "811786ad1ae74adf",
+        "summary": "d2a17d4a65601ab5",
+        "references": "302587c0dd40b0fb",
+        "sections/intuition": "da06f30991f083d4",
+        "sections/model": "b47beac67a513e46",
+        "sections/lab": "feb9bdde9f972cf5",
+        "sections/deep": "2cc3c6f8d361e8e9",
+        "sections/cpp": "36adf2232f586147",
+        "sections/unreal": "d067641b8654c944",
+        "mastery/m-choice": "9523a43ff94243fa",
+        "mastery/m-predict-1": "e687003ba575c5a2",
+        "mastery/m-predict-2": "9aaec81c27df12ad",
+        "mastery/m-predict-3": "2c2ac41436d456c9",
+        "mastery/m-order": "91b9dc1272efc58f",
+        "mastery/m-lines": "6e05603962214aa5",
+        "mastery/m-multi": "b060565991c036f1",
+        "exercises/ex-1": "86914df608cea7b6",
+        "exercises/ex-2": "44526323864ba554"
+      },
+      "duration": 80,
+      "summary": [
+        "Um tipo descreve membros e operações; cada objeto concreto tem identidade.",
+        "Membros de dados não estáticos pertencem à instância neste modelo.",
+        "O ponto seleciona um membro do objeto.",
+        "struct e class diferem no acesso padrão; ambas podem ter funções-membro.",
+        "Uma interface pública pode concentrar regras do estado.",
+        "Verifique a regra para todo domínio de entrada definido, sem supor que private garante correção."
+      ],
+      "references": [
+        {
+          "title": "Classes",
+          "url": "https://en.cppreference.com/w/cpp/language/classes",
+          "source": "cppreference"
+        },
+        {
+          "title": "Class declaration",
+          "url": "https://en.cppreference.com/w/cpp/language/class",
+          "source": "cppreference"
+        },
+        {
+          "title": "Access specifiers",
+          "url": "https://en.cppreference.com/w/cpp/language/access",
+          "source": "cppreference"
+        },
+        {
+          "title": "Member functions",
+          "url": "https://en.cppreference.com/w/cpp/language/member_functions",
+          "source": "cppreference"
+        },
+        {
+          "title": "Blueprint Struct Variables",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-struct-variables-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Non-static data members",
+          "url": "https://en.cppreference.com/cpp/language/data_members",
+          "source": "cppreference"
+        },
+        {
+          "title": "Logging / Output Log na Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/logging-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "TypeScript — object types",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html",
+          "source": "Outro"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Em `struct Stats { int hp{100}; int armor{5}; };`, Stats é o nome de um tipo que descreve dois membros de dados. As chaves após cada nome inicializam o membro com um valor padrão quando criamos o objeto desta forma. `Stats hero;` cria um objeto concreto; `Stats enemy;` cria outro. `hero.hp` usa o ponto para selecionar o membro de hero. Não confunda `Stats`, a descrição, com hero, a instância. O ponto e vírgula termina a declaração do tipo."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "User-defined type",
+                  "Tipo cuja descrição foi criada pelo programador, como Stats."
+                ],
+                [
+                  "Instance",
+                  "Objeto concreto de um tipo, com seu próprio estado."
+                ],
+                [
+                  "Data member",
+                  "Campo de dados pertencente à descrição de um tipo."
+                ],
+                [
+                  "Member access",
+                  "Uso de . para acessar um membro de um objeto."
+                ],
+                [
+                  "Struct",
+                  "Forma de definir um tipo de classe com acesso padrão público."
+                ],
+                [
+                  "Class",
+                  "Forma de definir um tipo de classe com acesso padrão privado."
+                ],
+                [
+                  "Access control",
+                  "Regras que restringem quais partes do código podem usar membros."
+                ],
+                [
+                  "Member function",
+                  "Função associada ao tipo e, neste exemplo, a um objeto."
+                ]
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Momento",
+                "hero.hp",
+                "enemy.hp"
+              ],
+              "rows": [
+                [
+                  "Após criar ambos",
+                  "100",
+                  "100"
+                ],
+                [
+                  "hero.hp = 80",
+                  "80",
+                  "100"
+                ],
+                [
+                  "enemy.hp = 30",
+                  "80",
+                  "30"
+                ]
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-distinct-instances",
+                "kind": "predict",
+                "concepts": [
+                  "cerne-intro-objects-c1"
+                ],
+                "skill": "trace",
+                "prompt": "Após `Stats a; Stats b; a.hp = 45;`, usando a definição com hp inicial 100, quanto vale b.hp?",
+                "accept": [
+                  "100"
+                ],
+                "explanation": "Cada declaração cria um objeto. Escrever um membro de a não modifica o membro de b."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "struct e class são formas de declarar tipos de classe em C++. Aqui a diferença importante é o acesso padrão: public em struct, private em class. O que aparece após `public:` fica acessível ao chamador; após `private:`, o acesso é restrito a membros e amigos autorizados. Um método (função-membro não estática neste exemplo) é chamado em um objeto: `hero.hit(10)`. O corpo de hit pode usar os membros do objeto que recebeu a chamada, mesmo sem escrever hero.hp dentro dele. Herança e membros estáticos serão temas posteriores."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Structs, classes e objetos: leitura inicial.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Dois objetos",
+              "code": "#include <iostream>\n\nstruct Stats { int hp{100}; };\n\nint main() {\n    Stats hero;\n    Stats enemy;\n    hero.hp = 80;\n    std::cout << hero.hp << \" \" << enemy.hp << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 9,
+                  "text": "Membros não estáticos pertencem a cada objeto."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "80 100"
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-private-access",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-objects-c2"
+                ],
+                "skill": "explain",
+                "prompt": "Em `class Health { int hp{100}; public: int read() { return hp; } };`, como o chamador pode consultar hp de um objeto hero?",
+                "options": [
+                  {
+                    "text": "hero.read()",
+                    "correct": true,
+                    "why": "A função pública pode acessar o membro privado e devolver um valor."
+                  },
+                  {
+                    "text": "hero.hp",
+                    "correct": false,
+                    "why": "A declaração de hp é privada."
+                  },
+                  {
+                    "text": "Health.hp",
+                    "correct": false,
+                    "why": "Health é o nome do tipo, não o objeto."
+                  }
+                ],
+                "explanation": "A interface pública é a forma escolhida pelo autor para acessar estado privado. O compilador verifica as regras de acesso."
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "simplification",
+              "title": "Estado lógico, não layout de bytes",
+              "text": "O desenho representa membros por objeto. Não garante ausência de padding, tamanho fixo ou um layout de hardware específico. Os métodos não precisam ser copiados para cada objeto; o código pode atender várias instâncias."
+            }
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Laboratório: preveja e avance",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "lab",
+              "labId": "cerne-intro-objects-trace"
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "construcao-destruicao",
+              "text": "Esta demonstração contém sintaxe de construtores e herança que será estudada depois. Não tente explicá-la agora. Use o breakpoint `level = level + 1;` no corpo do construtor de Hero. Expanda this (o depurador mostra por onde a função acessa o objeto atual). Identifique level=1 antes da linha e avance para level=2. Veja se weapon.damage permanece 12. A pergunta aqui é qual membro mudou, não como a memória da classe está organizada. Volte e descreva o efeito local."
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um método pode preservar uma regra do objeto, como impedir vida negativa. Não confunda instância com definição de tipo. Construtores, destrutores, const, herança, virtual e layout serão estudados mais adiante. Aqui usamos inicializadores de membros e objetos locais simples, sem gerenciamento manual de memória."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Vocabulário para leitura e code review",
+              "text": "“Each instance has its own state.” Cada instância tem seu próprio estado. “Keep the member private.” Mantenha o membro privado. “The method preserves the invariant.” O método preserva a regra do estado. Invariant significa uma propriedade que deve permanecer verdadeira nos estados válidos do objeto."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "O que reaproveitar de TypeScript — e onde a analogia quebra",
+              "text": "Uma interface de TypeScript descreve uma forma de objeto para verificação de tipos; ela não cria por si só uma instância nem implementa métodos. Uma struct C++ define um tipo concreto e seus membros; `Stats hero;` cria um objeto. Além disso, `private` de C++ é controle de acesso verificado na linguagem, não uma garantia de proteção criptográfica ou de localização física dos dados."
+            },
+            {
+              "type": "p",
+              "text": "Uma regra preservada nos estados válidos recebe o nome de invariante. Para os valores pequenos e não negativos de dano usados aqui, Health mantém hp maior ou igual a zero ao final de cada operação pública. O exemplo não promete validar qualquer entrada: dano negativo e operações que excedem a faixa de int exigem contratos e verificações adicionais. `private` sozinho não torna uma classe correta; seu método precisa preservar a regra."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Acesso público",
+              "code": "#include <iostream>\n\nstruct Stats { int armor{5}; };\n\nint main() {\n    Stats hero;\n    hero.armor = 9;\n    std::cout << hero.armor << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "struct tem acesso público por padrão."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "9"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Método protege estado",
+              "code": "#include <iostream>\n\nclass Health {\n    int hp{100};\npublic:\n    void hit(int amount) {\n        hp -= amount;\n        if (hp < 0) {\n            hp = 0;\n        }\n    }\n    int read() { return hp; }\n};\n\nint main() {\n    Health hero;\n    hero.hit(120);\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "O membro privado guarda o estado de cada instância."
+                },
+                {
+                  "line": 5,
+                  "text": "A interface pública controla as operações que o chamador pode solicitar."
+                },
+                {
+                  "line": 7,
+                  "text": "Desconta o dano do objeto que recebeu a chamada."
+                },
+                {
+                  "line": 8,
+                  "text": "Repõe a regra de vida não negativa antes de retornar."
+                },
+                {
+                  "line": 12,
+                  "text": "Devolve uma cópia do inteiro, sem expor o membro."
+                },
+                {
+                  "line": 17,
+                  "text": "A chamada escolhe hero como o objeto afetado."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "0"
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-two-hits",
+                "kind": "predict",
+                "concepts": [
+                  "cerne-intro-objects-c3"
+                ],
+                "skill": "trace",
+                "prompt": "Com Health da aula, um objeto começa com 100 e recebe hit(65), depois hit(60). Qual valor read() devolve?",
+                "accept": [
+                  "0"
+                ],
+                "explanation": "O primeiro golpe deixa 35. O segundo produziria -25, mas o método repõe zero antes de retornar. A regra vale após as duas chamadas."
+              }
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Crie uma estrutura Blueprint com Health e Armor e duas variáveis desse tipo. Use Make/Break para observar os campos. Uma struct de C++ comum não se torna automaticamente um tipo refletido da Unreal; macros de reflexão serão explicadas em outro momento."
+            },
+            {
+              "type": "p",
+              "text": "Em um arquivo C++ de um módulo Unreal, uma estrutura não refletida pode agrupar dados de gameplay e ser usada por código C++. O trecho abaixo é uma struct comum, não uma USTRUCT; o código que a usa fica no corpo de uma função existente. Reflexão, serialização automática e exposição ao editor são capacidades separadas."
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "struct CombatStats {\n    int Health{100};\n    int Armor{5};\n};",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "Declara um tipo C++ comum."
+                },
+                {
+                  "line": 2,
+                  "text": "Estado inicial por instância."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "CombatStats Hero;\nCombatStats Enemy;\nHero.Health = 80;\nUE_LOG(LogTemp, Display, TEXT(\"Hero: %d Enemy: %d\"), Hero.Health, Enemy.Health);",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "Cria a primeira instância."
+                },
+                {
+                  "line": 3,
+                  "text": "A alteração escolhe apenas Hero."
+                },
+                {
+                  "line": 4,
+                  "text": "O log permite comparar os dois estados."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Se precisar editar a estrutura no Blueprint, siga a prática de campo usando uma estrutura criada no editor. Não espere que a struct comum acima apareça automaticamente na interface de assets."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cerne-intro-objects-c2",
+            "cerne-intro-objects-c3"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual organização protege uma regra de vida não negativa?",
+          "explanation": "A interface centraliza atualizações válidas.",
+          "options": [
+            {
+              "text": "Campo público alterado em todo lugar",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A interface centraliza atualizações válidas."
+            },
+            {
+              "text": "Um global para todos os inimigos",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A interface centraliza atualizações válidas."
+            },
+            {
+              "text": "Estado privado e método público que valida",
+              "correct": true,
+              "why": "A interface centraliza atualizações válidas."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cerne-intro-objects-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Dois objetos com hp=50; altera só o primeiro para 10. Qual hp do segundo?",
+          "explanation": "São dois objetos, não dois nomes do mesmo objeto. O segundo mantém 50.",
+          "accept": [
+            "50"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cerne-intro-objects-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "hp inicial 100; método subtrai 30. Qual resultado?",
+          "explanation": "O método opera no objeto escolhido pelo chamador; 100 menos 30 resulta em 70.",
+          "accept": [
+            "70"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cerne-intro-objects-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Método limita hp a zero depois de dano 150 em hp=100. Qual resultado?",
+          "explanation": "O cálculo intermediário seria -50, mas a regra repõe o limite inferior zero.",
+          "accept": [
+            "0"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "cerne-intro-objects-c1",
+            "cerne-intro-objects-c2",
+            "cerne-intro-objects-c3"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de Structs, classes e objetos: leitura inicial no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Definir o tipo e seus membros → Criar um objeto concreto → Chamar um método ou acessar membro permitido → Observar o estado do objeto.",
+          "items": [
+            "Definir o tipo e seus membros",
+            "Criar um objeto concreto",
+            "Chamar um método ou acessar membro permitido",
+            "Observar o estado do objeto"
+          ]
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cerne-intro-objects-c1",
+            "cerne-intro-objects-c2"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "O herói deveria receber 80 pontos de vida; o inimigo deve permanecer inalterado. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. A regra pede alterar hero, não enemy.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "struct Stats { int hp{100}; };\nStats hero; Stats enemy;\nenemy.hp = 80;"
+          },
+          "correctLines": [
+            3
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cerne-intro-objects-c1",
+            "cerne-intro-objects-c2",
+            "cerne-intro-objects-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Structs, classes e objetos: leitura inicial.",
+          "explanation": "Corretas: Struct e class podem definir métodos. Membros não estáticos de objetos distintos têm estado próprio. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "Struct e class podem definir métodos.",
+              "correct": true,
+              "why": "Ambas as formas definem tipos de classe C++ e admitem funções-membro."
+            },
+            {
+              "text": "Toda struct é automaticamente refletida pela Unreal.",
+              "why": "Um tipo C++ comum não adquire reflexão da Unreal automaticamente."
+            },
+            {
+              "text": "Membros não estáticos de objetos distintos têm estado próprio.",
+              "correct": true,
+              "why": "Neste caso cada instância tem seus próprios membros não estáticos."
+            },
+            {
+              "text": "private permite acesso irrestrito de qualquer função.",
+              "why": "private restringe acesso; membros e amigos autorizados podem acessar."
+            }
+          ]
+        },
+        {
+          "id": "m-access-contract",
+          "kind": "choice",
+          "concepts": [
+            "cerne-intro-objects-c2"
+          ],
+          "skill": "explain",
+          "prompt": "O designer precisa mudar o dano sem escrever diretamente na vida de Health. Qual interface preserva o controle de acesso?",
+          "options": [
+            {
+              "text": "Manter hp privado e expor hit(amount).",
+              "correct": true,
+              "why": "A operação pública pode verificar o contrato antes de concluir."
+            },
+            {
+              "text": "Tornar hp público e pedir que todos lembrem do limite.",
+              "correct": false,
+              "why": "O chamador pode contornar a regra."
+            },
+            {
+              "text": "Declarar um segundo hp global.",
+              "correct": false,
+              "why": "Cria um estado separado e não controla o membro."
+            }
+          ],
+          "explanation": "O controle de acesso ajuda a concentrar a atualização. A garantia depende do corpo de hit e do contrato de entrada."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Dois personagens",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-objects-c1",
+            "cerne-intro-objects-c3"
+          ],
+          "prompt": "Ajuste apenas hero.hp para 70; imprima 70 100.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '70 100\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nstruct Stats { int hp{100}; };\n\nint main() {\n    Stats hero;\n    Stats enemy;\n    // Atualize apenas o membro de vida do personagem pedido.\n\n    std::cout << hero.hp << \" \" << enemy.hp << \"\\n\";\n    return 0;\n}\n",
+          "expectedStdout": "70 100\n",
+          "hints": [
+            "O tipo é o mesmo, mas hero e enemy são objetos distintos.",
+            "Use o acesso ao membro do objeto que deve mudar."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Descrição do tipo: todo Stats nasce com o seu campo hp valendo 100.\nstruct Stats { int hp{100}; };\n\nint main() {\n    // Duas instâncias independentes, cada uma com memória própria para hp.\n    Stats hero; Stats enemy;\n    // O ponto escolhe o campo de um objeto específico. Só hero muda.\n    hero.hp = 70;\n    // Exibir os dois demonstra que o inimigo não foi afetado.\n    std::cout << hero.hp << \" \" << enemy.hp << \"\\n\";\n    return 0;\n}",
+            "explanation": "Cada objeto contém seu próprio membro não estático. Selecionar o objeto correto antes do ponto permite atualizar a vida sem alterar o outro personagem."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Limitar vida",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-objects-c2",
+            "cerne-intro-objects-c3"
+          ],
+          "prompt": "Implemente a regra de não permitir vida abaixo de zero, imprimindo 0 após dano 120.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '0\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nclass Health {\n    int hp{100};\npublic:\n    void hit(int amount) {\n        hp -= amount;\n    }\n    int read() { return hp; }\n};\n\nint main() {\n    Health hero;\n    hero.hit(120);\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}\n",
+          "expectedStdout": "0\n",
+          "hints": [
+            "Rastreie o valor do membro depois do golpe, antes de read.",
+            "A regra de vida precisa ser satisfeita no fim da operação pública."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// hp vem antes de public:, então é privado (padrão de class). hit é a porta de\n// entrada: desconta o dano e, na mesma operação, repõe o limite zero. Assim\n// quem usa o objeto nunca observa vida negativa. read apenas consulta.\nclass Health { int hp{100}; public: void hit(int amount) { hp -= amount; if(hp<0) { hp=0; } } int read() { return hp; } };\n\nint main() {\n    // Cria o objeto e pede que ele mesmo aplique o dano.\n    Health hero; hero.hit(120);\n    // Lê o valor pela função pública, sem acesso direto ao campo.\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
+            "explanation": "A classe concentra o controle do estado. A condição impede que o resultado negativo se torne um estado observável para os valores pequenos usados neste exercício."
+          }
+        },
+        {
+          "id": "ex-two-stamina",
+          "title": "Dois personagens, uma regra de stamina",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-objects-c1",
+            "cerne-intro-objects-c2",
+            "cerne-intro-objects-c3"
+          ],
+          "prompt": "Leia dois gastos inteiros de 0 a 100. Implemente a classe Stamina com energia privada iniciada em 60, método público spend(int amount) que desconta o gasto limitando a zero e método read() que devolve a energia. Crie dois objetos, aplique cada gasto ao objeto correspondente e imprima as duas energias.",
+          "requirements": [
+            "Mantenha energy privado; use somente os métodos públicos em main.",
+            "Cada chamada deve preservar a energia não negativa para as entradas válidas."
+          ],
+          "starter": "#include <iostream>\nclass Stamina {\n    int energy{60};\npublic:\n    void spend(int amount) {\n        // Desconte o gasto do objeto atual e preserve o limite inferior.\n\n    }\n    int read() { return energy; }\n};\nint main() {\n    int first{}, second{};\n    if (!(std::cin >> first >> second)) return 1;\n    Stamina hero;\n    Stamina companion;\n    // Aplique o primeiro gasto ao herói e o segundo ao companheiro.\n\n    std::cout << hero.read() << \" \" << companion.read() << \"\\n\";\n}\n",
+          "expectedStdout": "45 35\n",
+          "hints": [
+            "O gasto pode ser maior que a energia restante.",
+            "Crie e atualize cada objeto separadamente."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nclass Stamina {\n    // Cada objeto começa com seu próprio valor de energia.\n    int energy{60};\npublic:\n    void spend(int amount) {\n        // O método atualiza apenas o membro do objeto escolhido.\n        energy = energy - amount;\n        // Mantém a regra para gastos pequenos não negativos.\n        if (energy < 0) energy = 0;\n    }\n    // Devolve um inteiro, sem conceder acesso direto ao estado privado.\n    int read() { return energy; }\n};\nint main() {\n    // Os dois valores são gastos independentes.\n    int first{}, second{};\n    if (!(std::cin >> first >> second)) return 1;\n    // Duas instâncias: compartilhar o tipo não significa compartilhar o membro.\n    Stamina hero;\n    Stamina companion;\n    // O objeto antes do ponto determina qual energy será modificado.\n    hero.spend(first);\n    companion.spend(second);\n    // A consulta pública revela os resultados sem expor o membro.\n    std::cout << hero.read() << \" \" << companion.read() << \"\\n\";\n}\n",
+            "explanation": "A regra é implementada uma vez no tipo, mas cada chamada seleciona uma instância. A restrição de acesso evita escritas externas diretas; spend preserva o limite zero para o domínio de entradas declarado. read devolve um inteiro independente, adequado para apresentação."
+          },
+          "testCases": [
+            {
+              "label": "diferentes",
+              "stdin": "15 25\n",
+              "expectedStdout": "45 35\n"
+            },
+            {
+              "label": "exaustao",
+              "stdin": "80 10\n",
+              "expectedStdout": "0 50\n"
+            },
+            {
+              "label": "limite",
+              "stdin": "60 0\n",
+              "expectedStdout": "0 60\n"
+            },
+            {
+              "label": "ambos",
+              "stdin": "100 100\n",
+              "expectedStdout": "0 0\n"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cerne-intro-objects",
+      "title": "Dois objetos",
+      "code": "#include <iostream>\n\nstruct Stats { int hp{100}; };\n\nint main() {\n    Stats hero;\n    Stats enemy;\n    hero.hp = 80;\n    std::cout << hero.hp << \" \" << enemy.hp << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "80 100\n"
+    },
+    {
+      "lessonId": "cerne-intro-objects",
+      "title": "Acesso público",
+      "code": "#include <iostream>\n\nstruct Stats { int armor{5}; };\n\nint main() {\n    Stats hero;\n    hero.armor = 9;\n    std::cout << hero.armor << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "9\n"
+    },
+    {
+      "lessonId": "cerne-intro-objects",
+      "title": "Método protege estado",
+      "code": "#include <iostream>\n\nclass Health {\n    int hp{100};\npublic:\n    void hit(int amount) {\n        hp -= amount;\n        if (hp < 0) {\n            hp = 0;\n        }\n    }\n    int read() { return hp; }\n};\n\nint main() {\n    Health hero;\n    hero.hit(120);\n    std::cout << hero.read() << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "0\n"
+    }
+  ]
+}

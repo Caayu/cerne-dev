@@ -1,0 +1,75 @@
+SEMEADO (rascunho de arquivos via editor); esperando go.flag
+ok    histórico de tentativas idêntico (45 → 45)
+ok    fatia drafts idêntica
+ok    fatia notes idêntica
+ok    fatia cards idêntica
+ok    fatia milestones idêntica
+ok    fatia interview idêntica
+ok    fatia favorites idêntica
+ok    cerne-intro-functions: sectionsSeen preservado
+ok    cerne-intro-functions: answers preservado
+ok    cerne-intro-functions: exercises preservado
+ok    cerne-intro-functions: tasks preservado
+ok    cerne-intro-functions: masteryAttempts preservado
+      studied    true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      understood true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      practiced  true · 3/3 exercícios de programação · 2/2 práticas de campo  =>  false · 3/4 exercícios de programação · 2/2 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+ok    cerne-intro-scope: sectionsSeen preservado
+ok    cerne-intro-scope: answers preservado
+ok    cerne-intro-scope: exercises preservado
+ok    cerne-intro-scope: tasks preservado
+ok    cerne-intro-scope: masteryAttempts preservado
+      studied    true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      understood true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      practiced  true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+ok    cerne-intro-objects: sectionsSeen preservado
+ok    cerne-intro-objects: answers preservado
+ok    cerne-intro-objects: exercises preservado
+ok    cerne-intro-objects: tasks preservado
+ok    cerne-intro-objects: masteryAttempts preservado
+      studied    true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      understood true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      practiced  true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+ok    cerne-intro-addresses: sectionsSeen preservado
+ok    cerne-intro-addresses: answers preservado
+ok    cerne-intro-addresses: exercises preservado
+ok    cerne-intro-addresses: tasks preservado
+ok    cerne-intro-addresses: masteryAttempts preservado
+      studied    true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      understood true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      practiced  true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+ok    cerne-intro-files: sectionsSeen preservado
+ok    cerne-intro-files: answers preservado
+ok    cerne-intro-files: exercises preservado
+ok    cerne-intro-files: tasks preservado
+ok    cerne-intro-files: masteryAttempts preservado
+      studied    true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      understood true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      practiced  true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/3 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+ok    cerne-intro-functions/ex-1: editor mostra o rascunho salvo
+ok    cerne-intro-functions/ex-2: editor mostra o starter da revisão
+ok    cerne-intro-functions/ex-function-cases: editor mostra o starter da revisão
+ok    cerne-intro-functions/ex-damage-pipeline: editor mostra o starter da revisão
+ok    cerne-intro-scope/ex-1: editor mostra o rascunho salvo
+ok    cerne-intro-scope/ex-2: editor mostra o starter da revisão
+ok    cerne-intro-scope/ex-reward-namespace: editor mostra o starter da revisão
+ok    cerne-intro-objects/ex-1: editor mostra o rascunho salvo
+ok    cerne-intro-objects/ex-2: editor mostra o starter da revisão
+ok    cerne-intro-objects/ex-two-stamina: editor mostra o starter da revisão
+ok    cerne-intro-addresses/ex-1: editor mostra o rascunho salvo
+ok    cerne-intro-addresses/ex-2: editor mostra o starter da revisão
+ok    cerne-intro-addresses/ex-optional-heal: editor mostra o starter da revisão
+ok    cerne-intro-files/ex-1: editor mostra o rascunho salvo
+ok    cerne-intro-files/ex-2: editor mostra o starter da revisão
+ok    cerne-intro-files/ex-contract-before-body: editor mostra o starter da revisão
+(O log traz ainda avisos do recarregamento a quente do Vite, causados pela troca dos arquivos com o servidor ligado.)

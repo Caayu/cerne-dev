@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lote editorial 01 integrado (4 de 30 aulas revisadas); sem tag `v1.0` |
+| Fase atual | Lotes editoriais 01 e 02 integrados (9 de 30 aulas revisadas); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | `feat/cerne-editorial-lote-01` integrada por fast-forward |
+| main | `feat/cerne-editorial-lote-02` integrada por fast-forward |
 | Atualizado em | 2026-12-04 (horário local do Windows) |
 
 ## Fases
@@ -105,10 +105,18 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Três textos corrigidos na integração; preservação de progresso e passada em Chrome real aprovadas.
 - Relatório e pendências em `docs/editorial/lote-01/`.
 
+## Lote editorial 02 — integrado no Windows (2026-12-04)
+
+- `cerne-intro-functions`, `-scope`, `-objects`, `-addresses` e `-files` revisadas: 79 → 100 nas cinco (rubrica estrutural).
+- Oito correções de texto na integração; prática multiarquivo com MSVC e clang; preservação e navegador real aprovados.
+- Observado no Debugger e não investigado: depois do `for` de `condicoes-loops`, `hp` e `turn` aparecem também como "fora de
+  escopo".
+- Relatório e pendências em `docs/editorial/lote-02/`.
+
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
-2. Revisão editorial das 26 aulas restantes (o próximo lote só começa quando os JSONs chegarem) por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem
+2. Revisão editorial das 21 aulas restantes (o próximo lote só começa quando os JSONs chegarem) por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem
    dos achados de `docs/fase-7/RELATORIO.md`, com revisão de mérito contra as fontes.
 3. `npm run verify:cpp` inteiro, em lotes.
 4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.

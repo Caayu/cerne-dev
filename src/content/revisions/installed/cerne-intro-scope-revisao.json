@@ -1,0 +1,772 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cerne-intro-scope-revisao",
+  "release": "1.0.0",
+  "title": "Escopo, nomes e biblioteca padrão — revisão editorial",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cerne-intro-scope",
+      "reason": "Revisão de fundamentos com verificações de compreensão, investigação real, exemplos de gameplay e precisão técnica.",
+      "expects": {
+        "duration": "811786ad1ae74adf",
+        "summary": "5c558c7f7854edda",
+        "references": "d45789a1a8ad899c",
+        "sections/intuition": "3c5d2a0d7e244835",
+        "sections/model": "32e8ca54be9dfb25",
+        "sections/lab": "8a3bee83cb30eadd",
+        "sections/deep": "bb9b03609e2fff37",
+        "sections/cpp": "6bd958a516723413",
+        "sections/unreal": "e6ea0a428961049a",
+        "comprehension/q5": "618952fa1e6a712a",
+        "comprehension/q6": "1a72f4c7508901dd",
+        "mastery/m-choice": "1a5265d7a8fd8392",
+        "mastery/m-predict-1": "c9b5643bbfea40f7",
+        "mastery/m-predict-2": "2eb413c90a9b27d6",
+        "mastery/m-predict-3": "eea224c8d0eddb63",
+        "mastery/m-lines": "4ea98bf2e0857eea",
+        "mastery/m-multi": "b28e35074f7ae62b",
+        "mastery/m-open": "6c135348765762d4",
+        "exercises/ex-1": "bea611cf1ea7fc2f",
+        "exercises/ex-2": "de9e174eb04fe690"
+      },
+      "duration": 75,
+      "summary": [
+        "Escopo determina a busca de nomes; lifetime determina quando um objeto existe.",
+        "Uma declaração interna de mesmo nome pode ocultar uma externa.",
+        "Atribuir sem redeclarar modifica o objeto encontrado pela busca.",
+        "Namespaces organizam declarações, não instâncias.",
+        ":: qualifica nomes; #include disponibiliza declarações.",
+        "Use headers específicos e nomes qualificados para tornar dependências explícitas."
+      ],
+      "references": [
+        {
+          "title": "Scope",
+          "url": "https://en.cppreference.com/w/cpp/language/scope",
+          "source": "cppreference"
+        },
+        {
+          "title": "Namespaces",
+          "url": "https://en.cppreference.com/w/cpp/language/namespace",
+          "source": "cppreference"
+        },
+        {
+          "title": "Qualified name lookup",
+          "url": "https://en.cppreference.com/w/cpp/language/qualified_lookup",
+          "source": "cppreference"
+        },
+        {
+          "title": "iostream",
+          "url": "https://en.cppreference.com/w/cpp/header/iostream",
+          "source": "cppreference"
+        },
+        {
+          "title": "Blueprint Best Practices",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-best-practices-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "TypeScript Handbook — módulos",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/modules.html",
+          "source": "Outro"
+        },
+        {
+          "title": "Object lifetime",
+          "url": "https://en.cppreference.com/cpp/language/lifetime",
+          "source": "cppreference"
+        },
+        {
+          "title": "Logging / Output Log na Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/logging-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Escopo é a região do programa relacionada à visibilidade de uma declaração. Em um bloco `{ ... }`, um nome local pode ser encontrado depois de sua declaração e até o fim do bloco, respeitando as regras de busca de nomes. Blocos internos podem usar nomes de blocos externos. Duração de vida (lifetime) responde a outra pergunta: quando o objeto existe? Os int locais simples desta aula deixam de existir quando seu bloco termina. Isso não significa que a RAM seja apagada, nem que todo objeto tenha a mesma duração de vida de seu nome."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Block scope",
+                  "Região de visibilidade de nomes delimitada por um bloco de código."
+                ],
+                [
+                  "Local variable",
+                  "Variável declarada no escopo de uma função ou bloco."
+                ],
+                [
+                  "Shadowing",
+                  "Um nome interno oculta outro nome encontrado em um escopo externo."
+                ],
+                [
+                  "Namespace",
+                  "Agrupamento nomeado que organiza declarações e evita conflitos."
+                ],
+                [
+                  "Qualified name",
+                  "Nome indicado junto de seu escopo, como combat::damage."
+                ],
+                [
+                  "Scope resolution",
+                  "Operador :: usado para qualificar nomes por escopo."
+                ],
+                [
+                  "Standard library",
+                  "Conjunto de componentes especificados pela linguagem, acessíveis por headers apropriados."
+                ],
+                [
+                  "Name lookup",
+                  "Processo de encontrar declarações correspondentes a um nome no código."
+                ]
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Instrução",
+                "Nome encontrado",
+                "Efeito"
+              ],
+              "rows": [
+                [
+                  "int hp{100};",
+                  "hp externo",
+                  "Cria e inicializa"
+                ],
+                [
+                  "{ int hp{20};",
+                  "hp interno",
+                  "Cria outro objeto"
+                ],
+                [
+                  "hp = 40; }",
+                  "hp interno",
+                  "Só o interno muda"
+                ],
+                [
+                  "std::cout << hp;",
+                  "hp externo",
+                  "Envia 100"
+                ]
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-shadow-outer",
+                "kind": "predict",
+                "concepts": [
+                  "cerne-intro-scope-c1"
+                ],
+                "skill": "trace",
+                "prompt": "Em `int coins{12}; { int coins{3}; coins = 5; }`, quanto vale o coins externo depois do bloco?",
+                "accept": [
+                  "12"
+                ],
+                "explanation": "O int interno cria outro objeto. A atribuição encontra o nome mais interno e não modifica o externo."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um namespace agrupa declarações. namespace combat { int damage(){return 10;} } define um agrupamento chamado combat. combat::damage() solicita a função nesse namespace. std é o namespace da biblioteca padrão; #include <iostream> disponibiliza as declarações necessárias para std::cout."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Escopo, nomes e biblioteca padrão.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Escopo interno",
+              "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    { int bonus{5}; std::cout << hp+bonus << \"\\n\"; }\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "O escopo interno não altera hp."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "105\n100"
+            },
+            {
+              "type": "p",
+              "text": "O operador `::` é usado para qualificar nomes. `combat::points()` e `quest::points()` escolhem funções diferentes mesmo que o nome final seja igual. Namespace não é objeto nem define uma região de memória de NPCs; é uma maneira de organizar declarações. O compilador pode resolver o nome sem uma busca dinâmica durante a execução."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-qualified-pick",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-scope-c2"
+                ],
+                "skill": "explain",
+                "prompt": "Se combat::points devolve 10 e quest::points devolve 30, como selecionar a recompensa da missão?",
+                "options": [
+                  {
+                    "text": "quest::points()",
+                    "correct": true,
+                    "why": "Qualifica a função dentro de quest."
+                  },
+                  {
+                    "text": "combat::points()",
+                    "correct": false,
+                    "why": "Escolhe a função do combate."
+                  },
+                  {
+                    "text": "points()",
+                    "correct": false,
+                    "why": "Não identifica qual declaração deve ser usada neste caso."
+                  }
+                ],
+                "explanation": "O prefixo de namespace define a região em que o nome é procurado; o valor vem do corpo dessa função."
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "simplification",
+              "title": "Modelo de busca limitado",
+              "text": "Há regras adicionais para membros, overloads e funções encontradas por argumentos. Aqui só usamos nomes locais e nomes explicitamente qualificados. Não precisamos estudar todas as regras de busca agora."
+            }
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Laboratório: preveja e avance",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "lab",
+              "labId": "cerne-intro-scope-trace"
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "condicoes-loops",
+              "text": "Abra a demonstração e pare em `int damage = i * 2;`. Avance e observe i e damage. Use Continuar até a próxima volta e confira quando damage aparece como ainda não declarado. Ao sair do for, veja os dois nomes fora de escopo e hp ainda disponível. Explique a diferença entre o nome local a uma volta e o estado acumulado de main. Não tente ler bytes de uma variável fora de escopo."
+            },
+            {
+              "type": "p",
+              "text": "O debugger mostra o estado do programa compilado para depuração. Em uma compilação otimizada, um nome fonte pode nem ter uma localização que o depurador consiga exibir. Isso não é evidência de que o objeto foi apagado."
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma variável de um bloco interno pode ocultar outra de mesmo nome (shadowing). Evite repetir nomes quando isso prejudica clareza. using namespace std; introduz nomes na busca e pode gerar conflitos, especialmente em headers compartilhados. Prefira nomes qualificados enquanto aprende. Não presuma que todos os headers declarem todos os nomes da biblioteca."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Vocabulário para leitura e code review",
+              "text": "“This local variable shadows the outer one.” O nome local oculta o externo. “Use a qualified name.” Use um nome qualificado. “Include the header that declares the name.” Inclua o header que disponibiliza a declaração."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "O que reaproveitar de TypeScript — e onde a analogia quebra",
+              "text": "let e const em TypeScript ajudam a lembrar escopo de bloco. Mas não misture escopo com duração de vida nem suponha que namespace C++ equivale a import/export: namespaces organizam nomes; a inclusão de headers torna declarações disponíveis durante o build."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Dois sistemas",
+              "code": "#include <iostream>\n\nnamespace combat { int points() { return 10; } }\nnamespace quest { int points() { return 30; } }\n\nint main() {\n    std::cout << combat::points() << \"\\n\";\n    std::cout << quest::points() << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "O namespace desambigua os nomes."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "10\n30"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Nome ocultado",
+              "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    { int hp{20}; std::cout << hp << \"\\n\"; }\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "São duas variáveis distintas."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "20\n100"
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-header-namespace",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-scope-c3"
+                ],
+                "skill": "explain",
+                "prompt": "Qual combinação é a forma direta e independente de includes indiretos para enviar 10 à saída padrão?",
+                "options": [
+                  {
+                    "text": "#include <iostream> e std::cout << 10;",
+                    "correct": true,
+                    "why": "O header disponibiliza a declaração e a qualificação identifica cout."
+                  },
+                  {
+                    "text": "using namespace std; sem header",
+                    "correct": false,
+                    "why": "A diretiva não declara cout nem substitui a inclusão."
+                  },
+                  {
+                    "text": "#include <iostream> e std::points()",
+                    "correct": false,
+                    "why": "Esse nome não é a saída padrão."
+                  }
+                ],
+                "explanation": "O header e o namespace resolvem problemas diferentes: o primeiro disponibiliza declarações; o segundo organiza nomes."
+              }
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "No Blueprint, compare variáveis locais de uma função com variáveis da classe. Uma variável local é usada dentro da função; variáveis da classe representam dados de seus objetos. A analogia ajuda na leitura, mas regras de namespace C++ não são as mesmas que categorias visuais do Blueprint."
+            },
+            {
+              "type": "p",
+              "text": "Em um módulo da Unreal, você pode organizar funções C++ comuns por namespace. Não coloque tipos refletidos em namespaces por analogia com este caso; reflexão tem regras próprias e não está sendo testada aqui."
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "namespace QuestRules {\n    int Points() { return 30; }\n}\nnamespace CombatRules {\n    int Points() { return 10; }\n}",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "Agrupa a regra de missão, não cria uma instância."
+                },
+                {
+                  "line": 4,
+                  "text": "A regra de combate pode ter o mesmo nome final."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "int Reward = QuestRules::Points();\nUE_LOG(LogTemp, Display, TEXT(\"Quest: %d\"), Reward);",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "A qualificação identifica a função antes da execução."
+                },
+                {
+                  "line": 2,
+                  "text": "A mensagem observa o resultado da missão."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "O segundo trecho fica no corpo de uma função existente, com os headers usuais de logging. Compare com as categorias visuais de Blueprint: o agrupamento de nós não aplica as regras de busca de nomes de C++."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q5",
+          "concepts": [
+            "cerne-intro-scope-c2",
+            "cerne-intro-scope-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Qual prática evita introduzir todos os nomes de std?",
+          "explanation": "Qualificação é explícita.",
+          "options": [
+            {
+              "text": "using namespace std em todo header",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Qualificação é explícita."
+            },
+            {
+              "text": "Eliminar #include",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Qualificação é explícita."
+            },
+            {
+              "text": "Usar std::cout",
+              "correct": true,
+              "why": "Qualificação é explícita."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cerne-intro-scope-c1"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Qual nome está disponível fora de um bloco local?",
+          "explanation": "O nome local deixa de ser encontrado fora do seu bloco.",
+          "options": [
+            {
+              "text": "Nenhum nome",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O nome local deixa de ser encontrado fora do seu bloco."
+            },
+            {
+              "text": "O declarado no escopo externo",
+              "correct": true,
+              "why": "O nome local deixa de ser encontrado fora do seu bloco."
+            },
+            {
+              "text": "Toda variável local",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O nome local deixa de ser encontrado fora do seu bloco."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cerne-intro-scope-c2"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Como distinguir ui::update e combat::update?",
+          "explanation": "A qualificação comunica qual subsistema está sendo chamado.",
+          "options": [
+            {
+              "text": "Mudar só retorno",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A qualificação comunica qual subsistema está sendo chamado."
+            },
+            {
+              "text": "Usar um global update",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A qualificação comunica qual subsistema está sendo chamado."
+            },
+            {
+              "text": "Qualificar cada chamada com namespace",
+              "correct": true,
+              "why": "A qualificação comunica qual subsistema está sendo chamado."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cerne-intro-scope-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Qual valor externo se int x=7; {int x=2;} e imprimimos x depois?",
+          "explanation": "A declaração interna cria outro x. Ao sair do bloco, o nome externo volta a ser encontrado e continua valendo 7.",
+          "accept": [
+            "7"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cerne-intro-scope-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Qual valor se int x=7; {x=2;} e imprimimos x depois?",
+          "explanation": "Não há nova declaração; a atribuição escreve no x externo, que vale 2 após o bloco.",
+          "accept": [
+            "2"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cerne-intro-scope-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Qual valor de namespace a {int f(){return 9;}} ao chamar a::f()?",
+          "explanation": "a::f seleciona a função f do namespace a, cujo corpo devolve 9.",
+          "accept": [
+            "9"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cerne-intro-scope-c1"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "O objetivo é alterar a variável externa hp para 20, não criar uma variável nova. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. A nova declaração oculta hp em vez de atualizar a variável externa.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "int hp{100};\n{ int hp{20}; }\nstd::cout << hp;"
+          },
+          "correctLines": [
+            2
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cerne-intro-scope-c1",
+            "cerne-intro-scope-c2",
+            "cerne-intro-scope-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Escopo, nomes e biblioteca padrão.",
+          "explanation": "Corretas: std é um namespace. Um bloco interno pode ocultar nomes externos. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "std é um namespace.",
+              "correct": true,
+              "why": "std organiza nomes da biblioteca padrão."
+            },
+            {
+              "text": "Escopo é sinônimo de endereço de memória.",
+              "why": "Escopo diz respeito à visibilidade de um nome, não a uma posição de armazenamento."
+            },
+            {
+              "text": "Um bloco interno pode ocultar nomes externos.",
+              "correct": true,
+              "why": "A busca encontra a declaração interna antes da externa neste exemplo."
+            },
+            {
+              "text": "using namespace std deve estar em todo header.",
+              "why": "Uma diretiva using em um header pode afetar a busca de nomes em todos os arquivos que o incluem."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cerne-intro-scope-c2"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Dois subsistemas possuem função score. Proponha uma organização que permita chamar ambas sem ambiguidade.",
+          "explanation": "Compare a solução com cada critério da rubrica; a intenção é defender a decisão, não memorizar uma frase.",
+          "rubric": [
+            "Separar em namespaces nomeados.",
+            "Qualificar chamadas com ::.",
+            "Explicar por que nomes genéricos podem conflitar."
+          ],
+          "modelAnswer": "Defina quest::score e combat::score; cada chamador seleciona explicitamente o namespace. Evite diretivas using abrangentes em headers."
+        },
+        {
+          "id": "m-header-diagnosis",
+          "kind": "choice",
+          "concepts": [
+            "cerne-intro-scope-c3"
+          ],
+          "skill": "explain",
+          "prompt": "Um arquivo contém `std::cout << 5;`, mas o compilador informa que cout não foi declarado. Qual é a primeira verificação?",
+          "options": [
+            {
+              "text": "Se o arquivo inclui <iostream>.",
+              "correct": true,
+              "why": "A declaração deve estar disponível neste arquivo."
+            },
+            {
+              "text": "Se há uma classe cout dentro de main.",
+              "correct": false,
+              "why": "Não precisamos definir uma classe própria para a saída padrão."
+            },
+            {
+              "text": "Se o executável tem extensão .exe.",
+              "correct": false,
+              "why": "A falha ocorre antes da execução."
+            }
+          ],
+          "explanation": "A qualificação std:: não torna automaticamente disponíveis declarações que o arquivo ainda não incluiu."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Escolher namespace",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-scope-c1",
+            "cerne-intro-scope-c3"
+          ],
+          "prompt": "Imprima 30 usando a função points de quest, sem alterar as funções.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '30\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nnamespace combat { int points() { return 10; } }\nnamespace quest { int points() { return 30; } }\n\nint main() {\n    // Envie à saída o resultado da função de missão; use o nome qualificado.\n\n    return 0;\n}\n",
+          "expectedStdout": "30\n",
+          "hints": [
+            "As duas funções já existem e têm nomes finais iguais.",
+            "Identifique a região pelo prefixo, sem mudar o corpo das funções."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Cada namespace é uma região de nomes: por isso as duas funções points\n// convivem sem conflito.\nnamespace combat { int points() { return 10; } }\n// Esta é a definição que o enunciado pede.\nnamespace quest { int points() { return 30; } }\n\nint main() {\n    // O operador :: diz em qual região procurar points. quest:: seleciona a função\n    // que devolve 30; nenhuma definição precisou mudar.\n    std::cout << quest::points() << \"\\n\";\n    return 0;\n}",
+            "explanation": "A qualificação seleciona a declaração correta mesmo quando existem funções com o mesmo nome em namespaces diferentes."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Evitar ocultação",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-scope-c2",
+            "cerne-intro-scope-c3"
+          ],
+          "prompt": "Altere a variável hp externa dentro do bloco; imprima 80.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '80\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int hp{100};\n    { int hp{80}; }\n    std::cout << hp << \"\\n\";\n    return 0;\n}\n",
+          "expectedStdout": "80\n",
+          "hints": [
+            "Compare o estado observado após o bloco com o estado desejado.",
+            "O tipo escrito antes de um nome pode introduzir uma nova declaração."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Variável do escopo de main; vive até o fim da função.\n    int hp{100};\n    // Sem o tipo antes do nome, isto é atribuição, não declaração: o nome hp se\n    // refere à variável externa, visível dentro do bloco. Escrever int de novo\n    // criaria uma segunda variável que ocultaria a primeira e morreria no fecha\n    // chaves.\n    { hp = 80; }\n    // A mudança permanece depois do bloco, porque foi feita na variável externa.\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+            "explanation": "A atribuição sem int encontra hp do escopo externo. Declarar outra variável com mesmo nome ocultaria o objeto original em vez de atualizá-lo."
+          }
+        },
+        {
+          "id": "ex-reward-namespace",
+          "title": "Selecionar recompensas de subsistemas",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-scope-c1",
+            "cerne-intro-scope-c2",
+            "cerne-intro-scope-c3"
+          ],
+          "prompt": "Leia tipo (0 para combate, 1 para missão) e quantidade de eventos entre 0 e 10. As funções points abaixo já existem. Em main, inicialize total com zero; no ramo correto, calcule o total de eventos vezes a recompensa de cada evento e atualize a variável externa. Imprima total após a condição.",
+          "requirements": [
+            "Preserve as duas funções e selecione-as por nome qualificado.",
+            "O total exibido deve ser a variável de main, atualizada no ramo escolhido."
+          ],
+          "starter": "#include <iostream>\nnamespace combat { int points() { return 10; } }\nnamespace quest { int points() { return 30; } }\nint main() {\n    int kind{}, count{};\n    if (!(std::cin >> kind >> count)) return 1;\n    int total{0};\n    // Use a condição para escolher qual subsistema fornece pontos.\n\n    // Atualize o total externo a partir da quantidade de eventos e da recompensa.\n\n    std::cout << total << \"\\n\";\n}\n",
+          "expectedStdout": "30\n",
+          "hints": [
+            "O tipo do evento decide qual função usar.",
+            "O resultado precisa sobreviver ao fim das chaves do ramo."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n// A regra do combate permanece separada da regra da missão.\nnamespace combat { int points() { return 10; } }\nnamespace quest { int points() { return 30; } }\nint main() {\n    // Tipo do evento e quantidade são dados do chamador.\n    int kind{}, count{};\n    if (!(std::cin >> kind >> count)) return 1;\n    // O resultado precisa permanecer disponível após a condição.\n    int total{0};\n    if (kind == 0) {\n        // Sem uma nova declaração: escreve na variável externa.\n        total = count * combat::points();\n    } else {\n        // Seleciona a função homônima da missão.\n        total = count * quest::points();\n    }\n    // A busca de total encontra a declaração de main.\n    std::cout << total << \"\\n\";\n}\n",
+            "explanation": "Cada namespace tem uma função points distinta. O ramo escolhe qual chamada executar. total foi declarado antes dos ramos, por isso as atribuições permanecem observáveis depois deles. Uma declaração com int dentro de cada ramo criaria outro objeto e deixaria o total externo em zero."
+          },
+          "testCases": [
+            {
+              "label": "combate",
+              "stdin": "0 3\n",
+              "expectedStdout": "30\n"
+            },
+            {
+              "label": "missao",
+              "stdin": "1 3\n",
+              "expectedStdout": "90\n"
+            },
+            {
+              "label": "nenhum",
+              "stdin": "1 0\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "label": "limite",
+              "stdin": "0 10\n",
+              "expectedStdout": "100\n"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cerne-intro-scope",
+      "title": "Escopo interno",
+      "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    { int bonus{5}; std::cout << hp+bonus << \"\\n\"; }\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "105\n100\n"
+    },
+    {
+      "lessonId": "cerne-intro-scope",
+      "title": "Dois sistemas",
+      "code": "#include <iostream>\n\nnamespace combat { int points() { return 10; } }\nnamespace quest { int points() { return 30; } }\n\nint main() {\n    std::cout << combat::points() << \"\\n\";\n    std::cout << quest::points() << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "10\n30\n"
+    },
+    {
+      "lessonId": "cerne-intro-scope",
+      "title": "Nome ocultado",
+      "code": "#include <iostream>\n\nint main() {\n    int hp{100};\n    { int hp{20}; std::cout << hp << \"\\n\"; }\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "20\n100\n"
+    }
+  ]
+}

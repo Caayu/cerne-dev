@@ -1,0 +1,777 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cerne-intro-functions-revisao",
+  "release": "1.0.0",
+  "title": "Funções, parâmetros e resultados — revisão editorial",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cerne-intro-functions",
+      "reason": "Revisão de fundamentos com verificações de compreensão, investigação real, exemplos de gameplay e precisão técnica.",
+      "expects": {
+        "duration": "811786ad1ae74adf",
+        "summary": "ff31187920682280",
+        "references": "ebebb29b57ed3fae",
+        "sections/intuition": "fbae639e43179d96",
+        "sections/model": "c92b1ce12bda0309",
+        "sections/lab": "b400fe3972278ba0",
+        "sections/deep": "66fe803547953c02",
+        "sections/cpp": "e02782caf69d002f",
+        "sections/unreal": "6901e296bf6b6979",
+        "comprehension/q4": "054740199b1b5373",
+        "comprehension/q5": "a1dd9f07c08415f8",
+        "comprehension/q6": "c684d89d6179987b",
+        "mastery/m-predict-1": "3a0a449fd07012b0",
+        "mastery/m-predict-2": "2806100384cda7e7",
+        "mastery/m-predict-3": "2c78fdd7e22e7772",
+        "mastery/m-multi": "dc4cdc84af181710",
+        "exercises/ex-1": "e51e1904ce406b80",
+        "exercises/ex-2": "0bcb7bb25a5a43ba",
+        "exercises/ex-function-cases": "8febe98a15f2c77b"
+      },
+      "duration": 80,
+      "summary": [
+        "Uma função comum descreve nome, parâmetros, tipo de retorno e corpo.",
+        "Argumentos são expressões na chamada; parâmetros recebem os valores neste modelo.",
+        "Um int por valor é independente do argumento original.",
+        "O retorno transfere controle ao chamador e pode ser consumido por outra expressão.",
+        "void não impede efeitos, apenas não fornece um valor.",
+        "Separe cálculo, atualização do estado e exibição; teste fronteiras."
+      ],
+      "references": [
+        {
+          "title": "Functions",
+          "url": "https://en.cppreference.com/w/cpp/language/functions",
+          "source": "cppreference"
+        },
+        {
+          "title": "Function declaration",
+          "url": "https://en.cppreference.com/w/cpp/language/function",
+          "source": "cppreference"
+        },
+        {
+          "title": "Return statement",
+          "url": "https://en.cppreference.com/w/cpp/language/return",
+          "source": "cppreference"
+        },
+        {
+          "title": "Implicit conversions",
+          "url": "https://en.cppreference.com/w/cpp/language/implicit_conversion",
+          "source": "cppreference"
+        },
+        {
+          "title": "Blueprint Functions",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/functions-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "TypeScript Handbook — funções",
+          "url": "https://www.typescriptlang.org/docs/handbook/functions.html",
+          "source": "Outro"
+        },
+        {
+          "title": "Logging / Output Log na Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/logging-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Leia `int damage(int base, int bonus) { return base + bonus; }` da esquerda para a direita. O primeiro `int` diz o tipo do resultado. `damage` é o nome. Entre parênteses ficam os parâmetros: `base` e `bonus` são nomes que o corpo da função usa, cada um com seu tipo. As chaves delimitam o corpo. `return` encerra a chamada e entrega o resultado ao chamador. Em `damage(10, 3)`, 10 e 3 são argumentos; inicializam respectivamente base e bonus. A chamada é uma expressão cujo valor pode ser usado em outra expressão."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Function definition",
+                  "Corpo e declaração que estabelecem a implementação de uma função."
+                ],
+                [
+                  "Return type",
+                  "Tipo do valor devolvido pela função; void significa ausência de valor."
+                ],
+                [
+                  "Parameter",
+                  "Nome e tipo de um valor recebido dentro da função."
+                ],
+                [
+                  "Argument",
+                  "Expressão fornecida pelo chamador a um parâmetro."
+                ],
+                [
+                  "Function call",
+                  "Expressão que solicita a execução de uma função."
+                ],
+                [
+                  "Pass by value",
+                  "Parâmetro inicializado com valor do argumento, sem alias para o int original."
+                ],
+                [
+                  "Return statement",
+                  "Instrução que encerra a função e, quando apropriado, devolve um valor."
+                ],
+                [
+                  "Side effect",
+                  "Alteração observável além do valor devolvido, como escrever na saída."
+                ]
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Trecho",
+                "Papel"
+              ],
+              "rows": [
+                [
+                  "int damage",
+                  "Nome e tipo de resultado"
+                ],
+                [
+                  "int base, int bonus",
+                  "Parâmetros declarados"
+                ],
+                [
+                  "return base + bonus;",
+                  "Regra do cálculo e retorno"
+                ],
+                [
+                  "damage(10, 3)",
+                  "Chamada com argumentos"
+                ]
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-interface-read",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-functions-c1"
+                ],
+                "skill": "explain",
+                "prompt": "Qual cabeçalho declara uma função que recebe dois inteiros e devolve um inteiro?",
+                "options": [
+                  {
+                    "text": "int shield(int hp, int armor)",
+                    "correct": true,
+                    "why": "O tipo antes do nome é o de retorno; cada parâmetro tem tipo."
+                  },
+                  {
+                    "text": "void shield(int hp, int armor)",
+                    "correct": false,
+                    "why": "void não fornece um valor de retorno."
+                  },
+                  {
+                    "text": "int shield()",
+                    "correct": false,
+                    "why": "A lista vazia não recebe os dois parâmetros."
+                  }
+                ],
+                "explanation": "Leia o tipo antes do nome e conte os parâmetros; não é preciso executar o corpo para entender a interface."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Para parâmetros int por valor, cada chamada inicializa objetos independentes com os valores dos argumentos. O chamador pode ter uma variável chamada hp; outro hp dentro da função não é a mesma variável. O compilador precisa conhecer uma declaração antes da chamada. Por enquanto, defina a função acima de main. void indica que a chamada não fornece um valor; não significa que ela não faça trabalho. Um `return;` pode encerrar uma função void antecipadamente."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Funções, parâmetros e resultados.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Dano reutilizável",
+              "code": "#include <iostream>\n\nint damage(int base, int bonus) { return base + bonus; }\n\nint main() {\n    std::cout << damage(10,3) << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "O chamador utiliza o resultado."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "13"
+            },
+            {
+              "type": "table",
+              "head": [
+                "Momento",
+                "main",
+                "damage"
+              ],
+              "rows": [
+                [
+                  "Antes da chamada",
+                  "Avalia damage(10, 3)",
+                  "Ainda não está em execução"
+                ],
+                [
+                  "Entrada",
+                  "A expressão espera o resultado",
+                  "base=10, bonus=3"
+                ],
+                [
+                  "Retorno",
+                  "Recebe 13",
+                  "return base + bonus"
+                ],
+                [
+                  "Depois",
+                  "Pode imprimir, guardar ou usar 13",
+                  "A chamada terminou"
+                ]
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-value-copy",
+                "kind": "predict",
+                "concepts": [
+                  "cerne-intro-functions-c2"
+                ],
+                "skill": "trace",
+                "prompt": "Em `int cost(int n) { n = n + 4; return n; }`, se `int gold = 20; cost(gold);`, quanto vale gold depois?",
+                "accept": [
+                  "20"
+                ],
+                "explanation": "n foi inicializado com 20, mas é independente de gold. O 24 devolvido é descartado; gold permanece 20."
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "simplification",
+              "title": "Uma chamada não é uma receita de endereços",
+              "text": "O rastreamento mostra o comportamento exigido pela linguagem. Uma chamada pode corresponder a um novo frame na pilha em uma compilação de depuração, mas o compilador pode incorporar o corpo da função ao chamador ou usar registradores em código otimizado. Não deduza custo de chamada contando linhas."
+            }
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Laboratório: preveja e avance",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "lab",
+              "labId": "cerne-intro-functions-trace"
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "funcoes",
+              "text": "Comece no breakpoint `int damage = calculateDamage(12, 3);`. Step Into entra em calculateDamage; identifique attack=12 e armor=3. Avance até clampToZero e observe a call stack (lista de chamadas ainda ativas). Um frame é a representação da chamada ativa no depurador. Selecione main: a inicialização de damage ainda não terminou. Use Step Out (terminar a chamada atual) até voltar a main e confira damage=9 depois da atribuição. No breakpoint de applyByValue, preveja health=30 no chamador depois da chamada e confira. Deixe applyByReference para a aula de endereços."
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "memoria/pilha",
+              "text": "No modelo de pilha, acompanhe uma chamada e seu retorno. Identifique os parâmetros e o ponto de retorno; explique por que o chamador continua de onde parou. É uma visualização conceitual, não a organização de memória medida no hardware."
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A palavra assinatura costuma referir-se ao nome e aos tipos relevantes para distinguir funções; o tipo de retorno não permite sozinho diferenciar overloads de funções comuns. Overloads são funções de mesmo nome, no mesmo escopo, que diferem nos parâmetros. Não confundimos a descrição da interface com toda a definição. A regra de dano deve retornar um resultado, separando cálculo de apresentação. Ponteiros, referências e overloads serão aprofundados depois."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Vocabulário para leitura e code review",
+              "text": "“The caller passes two arguments.” O chamador fornece dois argumentos. “This function returns a value; it does not update the caller.” A função retorna um valor, sem alterar a variável de quem chamou. Signature, parameter, argument, return value e side effect aparecem em discussões de interfaces."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "O que reaproveitar de TypeScript — e onde a analogia quebra",
+              "text": "Em TypeScript, alterar um parâmetro number local também não altera o número do chamador. Mas o tipo declarado em C++ participa da compilação nativa; int não é o number de JavaScript. Para objetos, as regras também divergem: a passagem por valor de um tipo C++ pode criar outro objeto, enquanto passar um objeto JavaScript transmite um valor que referencia aquele objeto. Não generalize a cópia de int para todos os tipos."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Cópia do inteiro",
+              "code": "#include <iostream>\n\nvoid reduce(int hp) { hp -= 5; std::cout << hp << \"\\n\"; }\n\nint main() {\n    int hp{20};\n    reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "O parâmetro não é um alias da variável."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "15\n20"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Capturando o retorno",
+              "code": "#include <iostream>\n\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    int hp{20};\n    hp = reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "A mudança do original é explícita."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "15"
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-return-consumed",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-functions-c3"
+                ],
+                "skill": "explain",
+                "prompt": "Qual instrução usa o resultado de `int reduce(int hp)` para atualizar a variável hp do chamador?",
+                "options": [
+                  {
+                    "text": "hp = reduce(hp);",
+                    "correct": true,
+                    "why": "Atribuição usa o valor devolvido."
+                  },
+                  {
+                    "text": "reduce(hp);",
+                    "correct": false,
+                    "why": "O resultado é descartado."
+                  },
+                  {
+                    "text": "std::cout << reduce(hp);",
+                    "correct": false,
+                    "why": "Imprime o resultado, mas não atribui a hp."
+                  }
+                ],
+                "explanation": "O retorno pode ser consumido por uma atribuição, impressão ou outra expressão. A escolha do chamador é que determina a mudança da variável."
+              }
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Crie uma função Blueprint com entradas Base e Bonus e uma saída Result, todos inteiros. Some entradas e conecte o retorno. Compare a ideia de pinos de entrada e saída com os parâmetros e o return de C++; não é uma tradução automática entre as duas ferramentas."
+            },
+            {
+              "type": "p",
+              "text": "A mesma regra pode ser uma função C++ comum em um arquivo de um módulo da Unreal. Não precisa de reflexão nem de Blueprint para calcular um inteiro. O fragmento a seguir é uma função livre; o segundo bloco mostra o uso dentro de uma função que já existe, não fora dela. UE_LOG, LogTemp, Display, TEXT e %d foram apresentados na primeira aula, sobre o seu primeiro programa."
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "int CalculateDamage(int Base, int Bonus) {\n    return Base + Bonus;\n}",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "A interface explícita permite chamar a regra de vários pontos."
+                },
+                {
+                  "line": 2,
+                  "text": "Separar cálculo de log facilita testar a regra."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "int Damage = CalculateDamage(10, 3);\nUE_LOG(LogTemp, Display, TEXT(\"Damage: %d\"), Damage);",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "O chamador usa o valor devolvido pela regra."
+                },
+                {
+                  "line": 2,
+                  "text": "O log é um efeito separado do cálculo."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Para a prática Blueprint já proposta, compare as duas entradas e o retorno. Não conclua que toda função C++ se torna um nó: a exposição de funções à engine exige mecanismos próprios, que veremos nas aulas da Unreal."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q4",
+          "concepts": [
+            "cerne-intro-functions-c2"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Modificar um parâmetro int por valor modifica a variável original?",
+          "explanation": "O parâmetro é um objeto distinto.",
+          "options": [
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "O parâmetro é um objeto distinto."
+            },
+            {
+              "text": "Sempre",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O parâmetro é um objeto distinto."
+            },
+            {
+              "text": "Só quando zero",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O parâmetro é um objeto distinto."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cerne-intro-functions-c1",
+            "cerne-intro-functions-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "O que significa void como tipo de retorno?",
+          "explanation": "Uma função void ainda pode ter efeitos.",
+          "options": [
+            {
+              "text": "Não executa nada",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Uma função void ainda pode ter efeitos."
+            },
+            {
+              "text": "Não aceita parâmetros",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Uma função void ainda pode ter efeitos."
+            },
+            {
+              "text": "Não devolve valor",
+              "correct": true,
+              "why": "Uma função void ainda pode ter efeitos."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cerne-intro-functions-c1"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Por que definir a função acima de main neste exemplo?",
+          "explanation": "O nome deve estar declarado antes de uso.",
+          "options": [
+            {
+              "text": "main não pode chamar funções",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O nome deve estar declarado antes de uso."
+            },
+            {
+              "text": "O compilador já conhece a declaração na chamada",
+              "correct": true,
+              "why": "O nome deve estar declarado antes de uso."
+            },
+            {
+              "text": "A CPU só lê de cima para baixo",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O nome deve estar declarado antes de uso."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cerne-intro-functions-c2",
+            "cerne-intro-functions-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Qual retorno de int f(int x){return x*2;} ao chamar f(6)?",
+          "explanation": "x recebe 6; o corpo multiplica por 2 e devolve 12.",
+          "accept": [
+            "12"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cerne-intro-functions-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Qual retorno de int f(int x,int y){return x-y;} ao chamar f(8,3)?",
+          "explanation": "O primeiro argumento inicializa x (8), o segundo y (3). A subtração usa essa ordem e devolve 5.",
+          "accept": [
+            "5"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cerne-intro-functions-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Se hp=30 e hp=f(hp), com f retornando hp-10, qual hp final?",
+          "explanation": "A função calcula 20 a partir de 30. A atribuição usa o resultado para atualizar hp no chamador.",
+          "accept": [
+            "20"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cerne-intro-functions-c1",
+            "cerne-intro-functions-c2",
+            "cerne-intro-functions-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Funções, parâmetros e resultados.",
+          "explanation": "Corretas: Parâmetro int por valor é independente do argumento original. return e impressão são operações distintas. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "Parâmetro int por valor é independente do argumento original.",
+              "correct": true,
+              "why": "O parâmetro int é outro objeto neste caso."
+            },
+            {
+              "text": "void proíbe efeitos colaterais.",
+              "why": "void descreve ausência de resultado; ainda é possível imprimir ou modificar estado."
+            },
+            {
+              "text": "return e impressão são operações distintas.",
+              "correct": true,
+              "why": "return transfere controle e, quando há resultado, devolve-o; cout escreve em um fluxo."
+            },
+            {
+              "text": "O tipo de retorno sozinho diferencia duas funções comuns de mesmo nome (overloads).",
+              "why": "Uma função comum não pode ser distinguida de outra apenas pelo tipo de retorno."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Dano de espada",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-functions-c1",
+            "cerne-intro-functions-c3"
+          ],
+          "prompt": "Implemente uma função que some dano base e bônus; a chamada 12,8 deve imprimir 20.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '20\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint damage(int base, int bonus) {\n    // Produza o dano total a partir dos dois parâmetros, sem fazer a exibição aqui.\n\n    // Retorno provisório: substitua pela regra do enunciado.\n    return base;\n}\n\nint main() {\n    std::cout << damage(12, 8) << \"\\n\";\n    return 0;\n}\n",
+          "expectedStdout": "20\n",
+          "hints": [
+            "A regra usa os dois argumentos; o chamador já imprime o resultado.",
+            "O corpo precisa fornecer um inteiro pelo caminho de retorno."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// base e bonus recebem cópias dos argumentos da chamada. A função só calcula\n// a soma e a devolve; não imprime nem altera nada fora dela.\nint damage(int base, int bonus) { return base + bonus; }\n\nint main() {\n    // A chamada damage(12,8) é substituída pelo valor devolvido, que então é\n    // exibido.\n    std::cout << damage(12,8) << \"\\n\";\n    return 0;\n}",
+            "explanation": "A função retorna a soma, sem precisar conhecer a interface que irá exibir o resultado. O chamador imprime o valor retornado."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Aplicar dano",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-functions-c2",
+            "cerne-intro-functions-c3"
+          ],
+          "prompt": "Atualize a vida no chamador a partir do retorno de reduce; imprima 15.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '15\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    int hp{20};\n    reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+          "expectedStdout": "15\n",
+          "hints": [
+            "Compare o valor calculado dentro da função e o valor da variável em main.",
+            "Verifique como o chamador utiliza a expressão de chamada."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// O parâmetro é uma cópia (passagem por valor): calcular hp - 5 aqui não\n// altera a variável de quem chamou.\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    // Variável de main, distinta do parâmetro de mesmo nome.\n    int hp{20};\n    // O valor devolvido é atribuído à variável do chamador. Sem a atribuição, o\n    // resultado seria calculado e descartado.\n    hp = reduce(hp);\n    // Mostra o estado já atualizado.\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+            "explanation": "A função recebe uma cópia e devolve a vida reduzida. A variável original só é atualizada pela atribuição explícita no chamador."
+          }
+        },
+        {
+          "id": "ex-function-cases",
+          "title": "Cura limitada por função",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-functions-c1",
+            "cerne-intro-functions-c2",
+            "cerne-intro-functions-c3"
+          ],
+          "prompt": "Implemente heal(hp,amount,maximum) para retornar hp+amount limitado ao maximum. Leia três inteiros pequenos não negativos, com hp<=maximum. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+          "requirements": [
+            "Não modifique estado externo.",
+            "Use if para limitar resultado."
+          ],
+          "starter": "#include <iostream>\nint heal(int hp, int amount, int maximum) {\n    // Calcule a vida após a cura; use os parâmetros em vez de números fixos.\n\n    // Trate o caso em que o valor ultrapassa o máximo.\n\n    // Devolva o valor correspondente ao caminho normal, substituindo este retorno provisório.\n\n    return hp;\n}\nint main() {\n    int hp{}, amount{}, maximum{};\n    if (!(std::cin >> hp >> amount >> maximum)) return 1;\n    std::cout << heal(hp, amount, maximum) << \"\\n\";\n}\n",
+          "expectedStdout": "25\n",
+          "testCases": [
+            {
+              "label": "Normal",
+              "stdin": "20 5 100\n",
+              "expectedStdout": "25\n"
+            },
+            {
+              "label": "Acima",
+              "stdin": "90 25 100\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "label": "Exato",
+              "stdin": "50 50 100\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "label": "Cheio",
+              "stdin": "100 5 100\n",
+              "expectedStdout": "100\n"
+            }
+          ],
+          "hints": [
+            "Compare a vida que resultaria da soma com maximum.",
+            "Os dois caminhos precisam devolver um inteiro."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint heal(int hp,int amount,int maximum) {\n    // Guarda a soma em uma variável local para testá-la sem repetir a conta.\n    int result=hp+amount;\n    // return encerra a função imediatamente: a cura excedente é descartada. Com\n    // igualdade o if não entra, e a linha seguinte devolve o mesmo número.\n    if(result>maximum)return maximum;\n    // Caminho sem excesso. Nada externo foi modificado: os parâmetros são cópias.\n    return result;\n}\nint main() {\n    int hp{},amount{},maximum{};\n    // Lê os três inteiros; encerra com erro se a entrada não puder ser lida.\n    if(!(std::cin>>hp>>amount>>maximum))return 1;\n    // A função calcula e main decide o que fazer com o resultado: aqui, exibir.\n    std::cout<<heal(hp,amount,maximum)<<\"\\n\";\n}\n",
+            "explanation": "A função representa uma regra independente de I/O. O retorno é limitado ao teto do domínio. Casos normais e fronteiras demonstram por que apenas testar uma entrada não verifica a regra completa."
+          }
+        },
+        {
+          "id": "ex-damage-pipeline",
+          "title": "Reutilizar uma regra sem confundir cálculo e atualização",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-functions-c1",
+            "cerne-intro-functions-c2",
+            "cerne-intro-functions-c3"
+          ],
+          "prompt": "Leia dois inteiros: ataque e armadura, entre 0 e 100. Escreva `damage(int attack, int armor)` que devolva ataque menos armadura, limitado a zero. O chamador tem dois alvos com 100 e 60 de vida. Use a mesma chamada para obter o dano e subtraia-o das duas vidas; imprima as duas, separadas por espaço. Não limite a vida final nesta tarefa.",
+          "requirements": [
+            "A função não imprime nem altera variáveis externas.",
+            "Use o resultado de uma chamada para calcular as duas vidas restantes."
+          ],
+          "starter": "#include <iostream>\nint damage(int attack, int armor) {\n    // Calcule a diferença e trate a armadura suficiente para bloquear o ataque.\n\n    // Entregue o dano efetivo ao chamador, substituindo o retorno provisório.\n\n    return 0;\n}\nint main() {\n    int attack{}, armor{};\n    if (!(std::cin >> attack >> armor)) return 1;\n    int hero{100}, ally{60};\n    // Obtenha o dano efetivo pela função.\n\n    // Atualize as duas vidas com a mesma regra calculada.\n\n    std::cout << hero << \" \" << ally << \"\\n\";\n}\n",
+          "expectedStdout": "78 38\n",
+          "hints": [
+            "Ataque menor que armadura produz dano zero.",
+            "Guarde o resultado e use-o nos dois cálculos de main."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint damage(int attack, int armor) {\n    // Valores inteiros pequenos tornam a diferença representável.\n    int effective = attack - armor;\n    // Uma armadura maior que o ataque bloqueia o dano; não cura o alvo.\n    if (effective < 0) return 0;\n    // O resultado fica disponível para qualquer chamador, sem log.\n    return effective;\n}\nint main() {\n    // A leitura é separada da regra de combate.\n    int attack{}, armor{};\n    if (!(std::cin >> attack >> armor)) return 1;\n    // Cada variável representa uma vida independente.\n    int hero{100}, ally{60};\n    // Uma regra calculada uma vez é reutilizada nos dois alvos.\n    int applied = damage(attack, armor);\n    // Só o chamador decide qual estado modificar.\n    hero = hero - applied;\n    ally = ally - applied;\n    // As duas saídas permitem detectar uma atualização esquecida.\n    std::cout << hero << \" \" << ally << \"\\n\";\n}\n",
+            "explanation": "A função trata armadura como redução, sem depender de nenhum alvo. O retorno é reutilizável, e cada atribuição altera uma variável distinta. O limite zero vale para o dano, não para a vida; impor outra regra mudaria o contrato."
+          },
+          "testCases": [
+            {
+              "label": "normal",
+              "stdin": "30 8\n",
+              "expectedStdout": "78 38\n"
+            },
+            {
+              "label": "bloqueio",
+              "stdin": "10 40\n",
+              "expectedStdout": "100 60\n"
+            },
+            {
+              "label": "igual",
+              "stdin": "20 20\n",
+              "expectedStdout": "100 60\n"
+            },
+            {
+              "label": "zero",
+              "stdin": "0 0\n",
+              "expectedStdout": "100 60\n"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cerne-intro-functions",
+      "title": "Dano reutilizável",
+      "code": "#include <iostream>\n\nint damage(int base, int bonus) { return base + bonus; }\n\nint main() {\n    std::cout << damage(10,3) << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "13\n"
+    },
+    {
+      "lessonId": "cerne-intro-functions",
+      "title": "Cópia do inteiro",
+      "code": "#include <iostream>\n\nvoid reduce(int hp) { hp -= 5; std::cout << hp << \"\\n\"; }\n\nint main() {\n    int hp{20};\n    reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "15\n20\n"
+    },
+    {
+      "lessonId": "cerne-intro-functions",
+      "title": "Capturando o retorno",
+      "code": "#include <iostream>\n\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    int hp{20};\n    hp = reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "15\n"
+    }
+  ]
+}

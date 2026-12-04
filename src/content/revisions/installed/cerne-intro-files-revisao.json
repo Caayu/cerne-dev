@@ -1,0 +1,905 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cerne-intro-files-revisao",
+  "release": "1.0.0",
+  "title": "Arquivos .cpp e .h: prepare-se para o build — revisão editorial",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cerne-intro-files",
+      "reason": "Revisão de fundamentos com verificações de compreensão, investigação real, exemplos de gameplay e precisão técnica.",
+      "expects": {
+        "duration": "811786ad1ae74adf",
+        "summary": "155946a442321666",
+        "references": "bb7ea379def32bcf",
+        "sections/intuition": "6e2e73944c63cc2b",
+        "sections/model": "abffefb82030c38f",
+        "sections/lab": "0e60aa092078de97",
+        "sections/deep": "eafa4a0b7a9df4a2",
+        "sections/cpp": "aff6e804d9836e12",
+        "sections/unreal": "14f48c8b394d96b3",
+        "comprehension/q3": "cb3f99c6ab5b577c",
+        "comprehension/q4": "ee4f6fa3075db7b7",
+        "comprehension/q5": "c219e6bc9e76f629",
+        "mastery/m-predict-1": "3744ba252c8744ec",
+        "mastery/m-predict-2": "6252f3ad124080f3",
+        "mastery/m-predict-3": "f02e2864cd285157",
+        "mastery/m-order": "e26b00695e660796",
+        "mastery/m-lines": "91818d09433b82b9",
+        "mastery/m-multi": "c6619f00babe72d9",
+        "mastery/m-open": "8295c9b3d6534280",
+        "exercises/ex-1": "2debd6a75798573a",
+        "exercises/ex-2": "19c7f52acb16a468"
+      },
+      "duration": 85,
+      "summary": [
+        "Declarações fornecem nomes e tipos; definições fornecem a implementação neste exemplo.",
+        "O header compartilha declarações; #include não compila automaticamente o .cpp correspondente.",
+        "Cada .cpp é processado separadamente; a ligação reúne as partes.",
+        "A guarda evita inclusões repetidas no mesmo processamento.",
+        "Um executável antigo não muda quando o texto fonte muda; reconstrua e verifique o sucesso.",
+        "UBT é o sistema de build da Unreal; não é substituído pelo comando de console desta aula."
+      ],
+      "references": [
+        {
+          "title": "Function declaration",
+          "url": "https://en.cppreference.com/w/cpp/language/function",
+          "source": "cppreference"
+        },
+        {
+          "title": "Definitions",
+          "url": "https://en.cppreference.com/w/cpp/language/definition",
+          "source": "cppreference"
+        },
+        {
+          "title": "Source file inclusion",
+          "url": "https://en.cppreference.com/w/cpp/preprocessor/include",
+          "source": "cppreference"
+        },
+        {
+          "title": "GCC — Overall Options",
+          "url": "https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html",
+          "source": "Compilador"
+        },
+        {
+          "title": "Unreal Engine Modules — documentação geral",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-modules?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "TypeScript Handbook — módulos",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/modules.html",
+          "source": "Outro"
+        },
+        {
+          "title": "MSVC — /Fe (nome do executável)",
+          "url": "https://learn.microsoft.com/en-us/cpp/build/reference/fe-name-exe-file",
+          "source": "Compilador"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`int damage(int base);` é uma declaração: comunica nome, tipo do parâmetro e tipo do resultado sem fornecer o corpo. `int damage(int base) { return base + 5; }` também declara a função e a define, fornecendo sua implementação. O nome do parâmetro pode ser omitido na declaração simples (`int damage(int);`). Na definição, precisamos de um nome para usar o parâmetro no cálculo. Uma chamada como `damage(10)` não declara nem define a função: usa uma declaração visível. A regra de somar cinco está no corpo, não no tipo de retorno."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Source file",
+                  "Arquivo de texto que contém código escrito na linguagem."
+                ],
+                [
+                  "Header file basics",
+                  "Arquivo compartilhado que pode disponibilizar declarações e outras construções."
+                ],
+                [
+                  "Function declaration basics",
+                  "Anúncio do nome e dos tipos de uma função sem exigir seu corpo."
+                ],
+                [
+                  "Function body",
+                  "Bloco de instruções que implementa uma função."
+                ],
+                [
+                  "Include directive",
+                  "Diretiva #include usada para incluir conteúdo de um header."
+                ],
+                [
+                  "Build input",
+                  "Arquivo ou configuração fornecida ao processo de construção."
+                ],
+                [
+                  "Executable",
+                  "Artefato que pode ser executado pelo sistema operacional compatível."
+                ],
+                [
+                  "Compiler driver",
+                  "Programa de comando que coordena ferramentas de construção, como g++."
+                ]
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-declaration-contract",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-files-c1"
+                ],
+                "skill": "explain",
+                "prompt": "Qual informação está disponível apenas ao ler `int heal(int hp);`, sem ler seu corpo?",
+                "options": [
+                  {
+                    "text": "heal recebe um int e devolve um int.",
+                    "correct": true,
+                    "why": "O tipo do parâmetro e o retorno estão declarados."
+                  },
+                  {
+                    "text": "heal sempre soma cinco.",
+                    "correct": false,
+                    "why": "O valor do cálculo não aparece na declaração."
+                  },
+                  {
+                    "text": "heal já executou uma chamada.",
+                    "correct": false,
+                    "why": "Uma declaração não executa o corpo."
+                  }
+                ],
+                "explanation": "A declaração permite conferir o uso da função. O comportamento de gameplay depende da implementação e do contrato documentado."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um header (.h ou .hpp por convenção) pode reunir declarações compartilhadas. No modelo tradicional desta aula, `#include \"damage.h\"` solicita que o pré-processador disponibilize o conteúdo do header no processamento do arquivo que o inclui. Cada .cpp é preparado separadamente. damage.cpp inclui o próprio header e define a função; main.cpp inclui o mesmo header para conhecer a declaração antes de chamar. O header não obriga por si só o sistema de build a compilar damage.cpp. O exemplo abaixo usa um único arquivo para mostrar primeiro a diferença entre declarar e definir."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Arquivos .cpp e .h: prepare-se para o build.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Declaração antes do uso",
+              "code": "#include <iostream>\n\nint damage(int base);\nint damage(int base) { return base + 5; }\n\nint main() {\n    std::cout << damage(10) << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "Este exemplo usa arquivo único para praticar declaração antes do corpo."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "15"
+            },
+            {
+              "type": "table",
+              "head": [
+                "Arquivo",
+                "Responsabilidade",
+                "Não é"
+              ],
+              "rows": [
+                [
+                  "damage.h",
+                  "Declara a interface compartilhada",
+                  "Um executável"
+                ],
+                [
+                  "damage.cpp",
+                  "Define a regra de dano",
+                  "O ponto de entrada"
+                ],
+                [
+                  "main.cpp",
+                  "Usa a declaração e chama a regra",
+                  "Uma cópia da implementação"
+                ],
+                [
+                  "game / game.exe",
+                  "Artefato construído",
+                  "O código-fonte que você edita"
+                ]
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-header-is-not-linker",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-files-c2"
+                ],
+                "skill": "explain",
+                "prompt": "main.cpp inclui damage.h e chama damage(10). Qual ação ainda é necessária no build tradicional para usar o corpo escrito em damage.cpp?",
+                "options": [
+                  {
+                    "text": "Incluir damage.cpp entre os fontes compilados e ligados.",
+                    "correct": true,
+                    "why": "O header disponibiliza a declaração, não a implementação que está no .cpp separado."
+                  },
+                  {
+                    "text": "Renomear damage.h para game.exe.",
+                    "correct": false,
+                    "why": "A extensão não produz um programa."
+                  },
+                  {
+                    "text": "Chamar damage.h como função.",
+                    "correct": false,
+                    "why": "O header não é uma função."
+                  }
+                ],
+                "explanation": "O build precisa reunir a implementação com o chamador; #include não resolve automaticamente esse passo."
+              }
+            }
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Laboratório: preveja e avance",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "lab",
+              "labId": "cerne-intro-files-trace"
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "funcoes",
+              "text": "Abra as três abas main.cpp, combat.h e combat.cpp da demonstração. A linha `#pragma once` do header é outra forma de guarda de inclusão, fora do padrão da linguagem, mas aceita por GCC, Clang e MSVC. Localize a declaração de calculateDamage no header, sua definição no .cpp e sua chamada em main. Pare na chamada e use Step Into: o debugger entra na implementação em outro arquivo. Avance até o retorno e observe o valor 9 quando a atribuição em main terminar. Explique por que a declaração permite conferir a chamada, mas não é a linha que calcula o resultado. Ignore passagem por referência e frames avançados se ainda tiver dúvida."
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um build transforma os arquivos-fonte em artefatos. Um comando g++ pode coordenar pré-processamento, compilação e ligação. A ligação (linking) reúne as partes produzidas e resolve referências a funções definidas em outros arquivos. Por enquanto, use um único comando com os dois .cpp. O próximo módulo detalha essas etapas. Headers podem conter outras construções, mas para esta função comum não inline, mantenha uma declaração no header e uma definição no .cpp. Não copie o corpo para vários arquivos. A guarda de inclusão evita que o conteúdo seja repetido na preparação do mesmo arquivo-fonte; não substitui as regras de definição entre arquivos."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Vocabulário para leitura e code review",
+              "text": "“The declaration is visible, but the definition is missing from the build.” A declaração está visível, mas a definição não entrou no build. “Include the matching header first.” Inclua o header correspondente. Source, header, build e executable designam entradas e saídas distintas."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "O que reaproveitar de TypeScript — e onde a analogia quebra",
+              "text": "Em TypeScript, `import` resolve uma dependência de módulo para o verificador e para o sistema de módulos usado na execução ou empacotamento. No C++ tradicional, #include disponibiliza o conteúdo do header ao processamento do arquivo; não executa a função e não acrescenta automaticamente o .cpp correspondente ao build. São modelos diferentes."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Parâmetro e definição",
+              "code": "#include <iostream>\n\nint bonus(int);\nint bonus(int value) { return value + 2; }\n\nint main() {\n    std::cout << bonus(7) << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "O tipo do parâmetro precisa corresponder."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "9"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Duas regras",
+              "code": "#include <iostream>\n\nint heal(int);\nint hit(int);\nint heal(int hp) { return hp+5; }\nint hit(int hp) { return hp-5; }\n\nint main() {\n    std::cout << heal(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 9,
+                  "text": "Interfaces pequenas deixam as responsabilidades explícitas."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "35 25"
+            },
+            {
+              "type": "p",
+              "text": "Crie estes três arquivos na mesma pasta de teste. Cada bloco abaixo é um arquivo, não um programa independente. A guarda de inclusão usa diretivas do pré-processador: #ifndef testa se o identificador da guarda ainda não está definido; #define define esse identificador; #endif termina a região condicional. Não é uma condição executada pelo jogo. Use um nome próprio para evitar colisões."
+            },
+            {
+              "type": "code",
+              "title": "damage.h — declaração compartilhada (projeto multiarquivo)",
+              "context": "build",
+              "code": "#ifndef CERNE_DAMAGE_H\n#define CERNE_DAMAGE_H\n\nint damage(int base);\n\n#endif",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "A guarda evita repetir este conteúdo no mesmo processamento."
+                },
+                {
+                  "line": 4,
+                  "text": "O ponto e vírgula encerra uma declaração sem corpo."
+                }
+              ],
+              "lang": "cpp"
+            },
+            {
+              "type": "code",
+              "title": "damage.cpp — implementação",
+              "context": "build",
+              "code": "#include \"damage.h\"\n\nint damage(int base) {\n    return base + 5;\n}",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "Inclua o próprio header para que a interface seja conhecida neste arquivo."
+                },
+                {
+                  "line": 4,
+                  "text": "O cálculo pertence à definição única da função neste exemplo."
+                }
+              ],
+              "lang": "cpp"
+            },
+            {
+              "type": "code",
+              "title": "main.cpp — chamador",
+              "context": "build",
+              "code": "#include <iostream>\n#include \"damage.h\"\n\nint main() {\n    std::cout << damage(10) << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "A inclusão disponibiliza damage antes da chamada."
+                },
+                {
+                  "line": 5,
+                  "text": "A chamada usa a implementação que o build precisa reunir."
+                }
+              ],
+              "lang": "cpp"
+            },
+            {
+              "type": "code",
+              "context": "build",
+              "lang": "text",
+              "title": "GCC ou Clang (terminal na pasta dos três arquivos)",
+              "code": "g++ -std=c++20 -Wall -Wextra main.cpp damage.cpp -o game\n./game"
+            },
+            {
+              "type": "code",
+              "context": "build",
+              "lang": "text",
+              "title": "MSVC (Developer PowerShell ou Developer Command Prompt)",
+              "code": "cl /nologo /std:c++20 /EHsc /W4 main.cpp damage.cpp /Fe:game.exe\n.\\game.exe"
+            },
+            {
+              "type": "p",
+              "text": "Use apenas o comando do compilador que está disponível. No Windows com g++ ou clang++, escreva `-o game.exe` e execute `.\\game.exe` no PowerShell: o clang++ não acrescenta a extensão sozinho. No macOS, use clang++ no lugar de g++ se for seu compilador disponível. -o ou /Fe: escolhe o nome do executável; -Wall -Wextra e /W4 solicitam avisos. /EHsc configura o tratamento de exceções C++ no MSVC; seu significado detalhado ficará para outra aula. Saída esperada: 15. A plataforma compila apenas programas de arquivo único: este projeto de três arquivos precisa ser construído na sua máquina."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Investigue sem adivinhar",
+              "text": "Compile novamente omitindo damage.cpp em uma pasta temporária. A chamada ainda tem declaração, mas falta a definição que a ligação precisa resolver. O comando deve falhar; leia o diagnóstico real. Não execute o executável antigo depois de um build reprovado. Depois inclua damage.cpp novamente e altere apenas a constante 5 para 7. Antes de reconstruir, preveja a saída nova (17). O objetivo é distinguir fontes, build e execução."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-build-artifact",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-files-c3"
+                ],
+                "skill": "explain",
+                "prompt": "Você alterou a definição de damage em damage.cpp, mas executou o game antigo sem reconstruir. Qual hipótese deve verificar primeiro?",
+                "options": [
+                  {
+                    "text": "O executável ainda contém o resultado do build anterior.",
+                    "correct": true,
+                    "why": "Mudar o texto fonte não modifica automaticamente o artefato existente."
+                  },
+                  {
+                    "text": "O #include executou a função de novo.",
+                    "correct": false,
+                    "why": "A inclusão ocorre durante o processamento do fonte."
+                  },
+                  {
+                    "text": "A regra de retorno de int mudou.",
+                    "correct": false,
+                    "why": "A linguagem não muda porque você editou o arquivo."
+                  }
+                ],
+                "explanation": "Reconstrua com os dois fontes e só execute o artefato novo se o build tiver sucesso."
+              }
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Abra o diretório Source de um projeto C++ da Unreal e identifique pares .h e .cpp. Leia uma declaração e encontre sua definição quando existir. A Unreal acrescenta suas próprias ferramentas e macros; não tente editar código gerado agora. Na próxima aula, UBT, UHT e linking serão apresentados no contexto do pipeline."
+            },
+            {
+              "type": "p",
+              "text": "O mesmo princípio aparece em módulos da Unreal. O UnrealBuildTool (UBT) coordena a construção de módulos C++; não usamos o comando de console acima para compilar a engine. Um módulo reúne arquivos C++ e configuração de dependências. A Unreal possui convenções de pastas Public e Private; a aula de anatomia detalhará isso. Este par ilustrativo poderia ficar em Private dentro de um módulo existente e não depende de reflexão. Não é um módulo completo."
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "// DamageRules.h\n#ifndef CERNE_DAMAGE_RULES_H\n#define CERNE_DAMAGE_RULES_H\nint DamageRule(int Base);\n#endif",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "O contrato pode ser compartilhado dentro do módulo."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "// DamageRules.cpp\n#include \"DamageRules.h\"\nint DamageRule(int Base) {\n    return Base + 5;\n}",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "A implementação conhece a declaração correspondente."
+                },
+                {
+                  "line": 4,
+                  "text": "O cálculo usa C++ padrão, sem dependência do editor."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Na prática de campo, localize um par .h/.cpp real no projeto CerneBridge ou em um projeto C++ seu. Não edite arquivos gerados. O exemplo não requer UCLASS, UFUNCTION ou UHT; esses mecanismos serão estudados depois. Não afirmamos que este par foi compilado pelo UBT."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q3",
+          "concepts": [
+            "cerne-intro-files-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Qual diretiva inclui um header?",
+          "explanation": "A diretiva é processada no build.",
+          "options": [
+            {
+              "text": "#main",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A diretiva é processada no build."
+            },
+            {
+              "text": "#include",
+              "correct": true,
+              "why": "A diretiva é processada no build."
+            },
+            {
+              "text": "#return",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A diretiva é processada no build."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cerne-intro-files-c1",
+            "cerne-intro-files-c2"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Por que damage.cpp inclui seu próprio header?",
+          "explanation": "O compilador pode verificar a declaração e definição.",
+          "options": [
+            {
+              "text": "Conferir compatibilidade do contrato",
+              "correct": true,
+              "why": "O compilador pode verificar a declaração e definição."
+            },
+            {
+              "text": "Executar main duas vezes",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O compilador pode verificar a declaração e definição."
+            },
+            {
+              "text": "Evitar definir a função",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O compilador pode verificar a declaração e definição."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cerne-intro-files-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Qual resultado final do build de console?",
+          "explanation": "O build produz artefato executável quando bem-sucedido.",
+          "options": [
+            {
+              "text": "Só uma variável",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O build produz artefato executável quando bem-sucedido."
+            },
+            {
+              "text": "Um arquivo .h novo obrigatório",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O build produz artefato executável quando bem-sucedido."
+            },
+            {
+              "text": "Executável",
+              "correct": true,
+              "why": "O build produz artefato executável quando bem-sucedido."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cerne-intro-files-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "int f(int x){return x+3;} retorna quanto para f(4)?",
+          "explanation": "A definição fornece a regra x+3; a chamada fornece 4 e devolve 7. A declaração isolada não revela essa regra.",
+          "accept": [
+            "7"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cerne-intro-files-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Se heal adiciona 5, qual heal(0)?",
+          "explanation": "O resultado vem da implementação fornecida pelo enunciado; a declaração do header, sozinha, não determina o valor.",
+          "accept": [
+            "5"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cerne-intro-files-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Se hit subtrai 5, qual hit(20)?",
+          "explanation": "A regra implementada devolve 15 para a entrada 20. É necessário reconstruir se a implementação fonte mudar para observar a versão nova.",
+          "accept": [
+            "15"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "cerne-intro-files-c2"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Para o roteiro de trabalho apresentado (contrato primeiro), organize as quatro ações até construir o programa.",
+          "explanation": "É a ordem do roteiro desta aula: contrato, implementação, uso e build. Escrever os dois .cpp em outra ordem também pode funcionar; a dependência obrigatória é que as declarações e a definição estejam disponíveis quando o build precisar delas.",
+          "items": [
+            "Escrever o contrato compartilhado no header",
+            "Implementar a função no arquivo .cpp",
+            "Incluir o header no chamador",
+            "Construir com os dois arquivos-fonte"
+          ]
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cerne-intro-files-c1"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "A função deveria adicionar cinco pontos, respeitando a regra descrita. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. A definição viola a regra de gameplay, apesar de respeitar o tipo.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "int damage(int);\nint damage(int base) { return base-5; }\n// contrato do jogo: somar 5"
+          },
+          "correctLines": [
+            2
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cerne-intro-files-c1",
+            "cerne-intro-files-c2"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Arquivos .cpp e .h: prepare-se para o build.",
+          "explanation": "Corretas: Uma definição de função comum contém corpo. Um header pode disponibilizar declarações. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "Uma definição de função comum contém corpo.",
+              "correct": true,
+              "why": "A definição com corpo fornece a implementação da função deste exemplo."
+            },
+            {
+              "text": ".exe contém necessariamente código-fonte C++ legível.",
+              "why": "Um executável é um artefato produzido a partir dos fontes, não o texto fonte necessariamente legível."
+            },
+            {
+              "text": "Um header pode disponibilizar declarações.",
+              "correct": true,
+              "why": "O header disponibiliza declarações aos arquivos que o incluem."
+            },
+            {
+              "text": "Todo arquivo .h deve conter main.",
+              "why": "A função main pertence ao programa convencional; headers não precisam defini-la."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cerne-intro-files-c1",
+            "cerne-intro-files-c2",
+            "cerne-intro-files-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Organize um projeto de cura em heal.h, heal.cpp e main.cpp. Descreva o conteúdo dos três e um comando de build.",
+          "explanation": "Compare a solução com cada critério da rubrica; a intenção é defender a decisão, não memorizar uma frase.",
+          "rubric": [
+            "Header declara int heal(int).",
+            "heal.cpp inclui header e define corpo; main inclui e chama.",
+            "Comando inclui ambos os .cpp."
+          ],
+          "modelAnswer": "heal.h anuncia int heal(int); heal.cpp inclui heal.h e implementa a regra; main.cpp inclui heal.h e imprime o retorno. Use g++ -std=c++20 main.cpp heal.cpp -o game.exe no ambiente apropriado."
+        },
+        {
+          "id": "m-build-missing-definition",
+          "kind": "choice",
+          "concepts": [
+            "cerne-intro-files-c3"
+          ],
+          "skill": "explain",
+          "prompt": "main.cpp e damage.h estão corretos. Um build que omite damage.cpp falha ao resolver a referência a damage. Qual correção mantém a organização em três arquivos?",
+          "options": [
+            {
+              "text": "Adicionar damage.cpp ao build.",
+              "correct": true,
+              "why": "A ligação precisa da implementação."
+            },
+            {
+              "text": "Colar a chamada no header.",
+              "correct": false,
+              "why": "Não fornece a definição que falta."
+            },
+            {
+              "text": "Trocar o nome do executável.",
+              "correct": false,
+              "why": "Não muda os fontes construídos."
+            }
+          ],
+          "explanation": "O diagnóstico identifica uma referência à função sem a definição necessária; fornecer o fonte que a define resolve este caso, sem mudar o contrato."
+        },
+        {
+          "id": "m-header-shared-contract",
+          "kind": "choice",
+          "concepts": [
+            "cerne-intro-files-c2"
+          ],
+          "skill": "explain",
+          "prompt": "Ao alterar a lista de parâmetros de uma função usada por dois arquivos .cpp, por que manter um header compartilhado?",
+          "options": [
+            {
+              "text": "Todos os chamadores e a definição podem conferir o mesmo contrato durante o build.",
+              "correct": true,
+              "why": "A declaração comum reduz divergências acidentais."
+            },
+            {
+              "text": "O header executa a função em todos os arquivos.",
+              "correct": false,
+              "why": "Incluir não executa."
+            },
+            {
+              "text": "Ele impede qualquer erro de lógica da implementação.",
+              "correct": false,
+              "why": "Tipos compatíveis não garantem a regra de gameplay."
+            }
+          ],
+          "explanation": "A declaração única compartilhada permite conferir as chamadas; ainda é necessário reconstruir, ligar e testar o comportamento."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Implementar contrato",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-files-c1",
+            "cerne-intro-files-c3"
+          ],
+          "prompt": "Preserve declaração int damage(int); e faça chamada damage(12) retornar 17.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '17\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint damage(int);\nint damage(int base) {\n    // Implemente o corpo da função, mantendo a declaração e usando o argumento recebido.\n\n    // Substitua este retorno provisório pelo resultado da regra.\n    return base;\n}\n\nint main() {\n    std::cout << damage(12) << \"\\n\";\n    return 0;\n}\n",
+          "expectedStdout": "17\n",
+          "hints": [
+            "A declaração não é o lugar de implementar a regra.",
+            "Compare a entrada 12 com a saída 17 e deduza a operação que usa base."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Declaração: anuncia nome, parâmetro e retorno para que main possa chamar.\nint damage(int);\n// Definição: o corpo que cumpre a declaração, com a mesma assinatura. Somar 5\n// a 12 produz os 17 pedidos.\nint damage(int base) { return base+5; }\n\nint main() {\n    // A chamada foi conferida pelo compilador contra a declaração.\n    std::cout << damage(12) << \"\\n\";\n    return 0;\n}",
+            "explanation": "A declaração informa a interface sem impor a fórmula. Corrigir o corpo preserva a chamada e torna a regra disponível para outros usos."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Separar as responsabilidades",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-files-c2",
+            "cerne-intro-files-c3"
+          ],
+          "prompt": "Mantenha heal e hit distintos; imprima 35 25 para vida 30.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '35 25\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint heal(int);\nint hit(int);\nint heal(int hp) { return hp+5; }\nint hit(int hp) { return hp-5; }\n\nint main() {\n    std::cout << hit(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
+          "expectedStdout": "35 25\n",
+          "hints": [
+            "Cada metade da saída tem uma regra diferente.",
+            "Leia as definições e identifique qual chamada não atende ao contrato."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Duas declarações, uma por responsabilidade.\nint heal(int);\nint hit(int);\n// Curar soma; recebe uma cópia e devolve o novo valor.\nint heal(int hp) { return hp+5; }\n// Ferir subtrai; também não altera nada fora da função.\nint hit(int hp) { return hp-5; }\n\nint main() {\n    // As duas chamadas partem do mesmo 30 e são independentes: heal dá 35 e hit\n    // dá 25.\n    std::cout << heal(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
+            "explanation": "A interface de cada função comunica a operação esperada. Usar hit duas vezes produz uma regra de dano, não uma combinação de cura e dano."
+          }
+        },
+        {
+          "id": "ex-contract-before-body",
+          "title": "Chamador antes da implementação",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-files-c1",
+            "cerne-intro-files-c2"
+          ],
+          "prompt": "No formato de arquivo único do editor, preserve as declarações int reward(int); e int penalty(int); antes de main. Leia dois inteiros pequenos não negativos (base e count, ambos 0 a 10). Implemente reward que soma 5 ao argumento e penalty que subtrai 2. Em main, aplique reward à base e penalty ao count e imprima os dois resultados. As definições devem ficar depois de main.",
+          "requirements": [
+            "Não modifique as declarações fornecidas nem mova os corpos para cima de main.",
+            "Use cada chamada no cálculo indicado; imprima as duas saídas separadas por espaço."
+          ],
+          "starter": "#include <iostream>\nint reward(int);\nint penalty(int);\nint main() {\n    int base{}, count{};\n    if (!(std::cin >> base >> count)) return 1;\n    // Chame as funções a partir dos contratos que já estão visíveis e exiba os resultados.\n\n}\nint reward(int base) {\n    // Implemente a regra de recompensa, substituindo o retorno provisório.\n\n    return base;\n}\nint penalty(int count) {\n    // Implemente a regra de penalidade, substituindo o retorno provisório.\n\n    return count;\n}\n",
+          "expectedStdout": "9 4\n",
+          "hints": [
+            "Leia os tipos declarados antes de escrever os corpos.",
+            "A saída usa a recompensa da primeira entrada e a penalidade da segunda."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n// As declarações tornam a interface conhecida antes das chamadas em main.\nint reward(int);\nint penalty(int);\nint main() {\n    // Entradas pequenas mantêm a aritmética dentro da faixa de int.\n    int base{}, count{};\n    if (!(std::cin >> base >> count)) return 1;\n    // Cada chamada usa uma declaração visível, mesmo com corpo mais abaixo.\n    std::cout << reward(base) << \" \" << penalty(count) << \"\\n\";\n}\nint reward(int base) {\n    // A definição implementa a mesma interface declarada acima.\n    return base + 5;\n}\nint penalty(int count) {\n    // O segundo contrato é independente: desconta dois, sem limite inferior.\n    return count - 2;\n}\n",
+            "explanation": "A ordem textual das definições não exige que os corpos estejam acima de main quando uma declaração já está visível. As declarações representam os contratos que seriam compartilhados por um header. O exercício não simula o linker: é uma preparação de arquivo único. A prática de campo separa arquivos e executa um build real."
+          },
+          "testCases": [
+            {
+              "label": "normal",
+              "stdin": "4 6\n",
+              "expectedStdout": "9 4\n"
+            },
+            {
+              "label": "zero",
+              "stdin": "0 0\n",
+              "expectedStdout": "5 -2\n"
+            },
+            {
+              "label": "limite",
+              "stdin": "10 10\n",
+              "expectedStdout": "15 8\n"
+            },
+            {
+              "label": "misto",
+              "stdin": "1 2\n",
+              "expectedStdout": "6 0\n"
+            }
+          ]
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-multifile-build",
+          "title": "Compile o projeto de três arquivos e investigue o linker",
+          "env": "toolchain",
+          "goal": "Distinguir uma declaração visível, uma definição realmente ligada e um executável atualizado.",
+          "steps": [
+            "Crie damage.h, damage.cpp e main.cpp em uma pasta de teste. Copie exatamente os três blocos do projeto multiarquivo da seção de experimentos.",
+            "Compile com os dois .cpp no GCC, Clang ou MSVC e execute somente após o build passar. Registre a saída.",
+            "Em outra saída de build, omita damage.cpp. Registre a falha real e identifique a referência à definição ausente. Não execute o artefato antigo.",
+            "Reponha damage.cpp, altere a soma de 5 para 7, preveja 17 e reconstrua. Compare a saída."
+          ],
+          "evidence": [
+            "Registrei versão do compilador, comando de build completo e saída 15.",
+            "Registrei diagnóstico real do build incompleto e código de saída não zero.",
+            "Registrei a previsão, a alteração e a saída 17 depois do novo build."
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cerne-intro-files",
+      "title": "Declaração antes do uso",
+      "code": "#include <iostream>\n\nint damage(int base);\nint damage(int base) { return base + 5; }\n\nint main() {\n    std::cout << damage(10) << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "15\n"
+    },
+    {
+      "lessonId": "cerne-intro-files",
+      "title": "Parâmetro e definição",
+      "code": "#include <iostream>\n\nint bonus(int);\nint bonus(int value) { return value + 2; }\n\nint main() {\n    std::cout << bonus(7) << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "9\n"
+    },
+    {
+      "lessonId": "cerne-intro-files",
+      "title": "Duas regras",
+      "code": "#include <iostream>\n\nint heal(int);\nint hit(int);\nint heal(int hp) { return hp+5; }\nint hit(int hp) { return hp-5; }\n\nint main() {\n    std::cout << heal(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "35 25\n"
+    }
+  ]
+}

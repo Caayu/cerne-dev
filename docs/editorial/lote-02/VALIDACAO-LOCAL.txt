@@ -1,0 +1,59 @@
+Verificação local auxiliar: g++ (Debian 14.2.0-19) 14.2.0
+C++20 -O1 -Wall -Wextra -Werror
+Ponteiro e alvo: 1 casos PASS
+Referência: 1 casos PASS
+Ausência segura: 1 casos PASS
+Alvo opcional e membro obrigatório: 1 casos PASS
+Atualizar pelo endereço: 1 casos PASS
+Atualizar pelo endereço: starter não compila (esperado)
+Atualizar por referência: 1 casos PASS
+Atualizar por referência: starter não resolve todos os casos
+Curar um alvo opcional sem acessar um nulo: 4 casos PASS
+Curar um alvo opcional sem acessar um nulo: starter não compila (esperado)
+Declaração antes do uso: 1 casos PASS
+Parâmetro e definição: 1 casos PASS
+Duas regras: 1 casos PASS
+Implementar contrato: 1 casos PASS
+Implementar contrato: starter não resolve todos os casos
+Separar as responsabilidades: 1 casos PASS
+Separar as responsabilidades: starter não resolve todos os casos
+Chamador antes da implementação: 4 casos PASS
+Chamador antes da implementação: starter não resolve todos os casos
+Dano reutilizável: 1 casos PASS
+Cópia do inteiro: 1 casos PASS
+Capturando o retorno: 1 casos PASS
+Dano de espada: 1 casos PASS
+Dano de espada: starter não compila (esperado)
+Aplicar dano: 1 casos PASS
+Aplicar dano: starter não resolve todos os casos
+Cura limitada por função: 4 casos PASS
+Cura limitada por função: starter não compila (esperado)
+Reutilizar uma regra sem confundir cálculo e atualização: 4 casos PASS
+Reutilizar uma regra sem confundir cálculo e atualização: starter não compila (esperado)
+Dois objetos: 1 casos PASS
+Acesso público: 1 casos PASS
+Método protege estado: 1 casos PASS
+Dois personagens: 1 casos PASS
+Dois personagens: starter não resolve todos os casos
+Limitar vida: 1 casos PASS
+Limitar vida: starter não resolve todos os casos
+Dois personagens, uma regra de stamina: 4 casos PASS
+Dois personagens, uma regra de stamina: starter não compila (esperado)
+Escopo interno: 1 casos PASS
+Dois sistemas: 1 casos PASS
+Nome ocultado: 1 casos PASS
+Escolher namespace: 1 casos PASS
+Escolher namespace: starter não resolve todos os casos
+Evitar ocultação: 1 casos PASS
+Evitar ocultação: starter não compila (esperado)
+Selecionar recompensas de subsistemas: 4 casos PASS
+Selecionar recompensas de subsistemas: starter não resolve todos os casos
+Total: 50 execuções de exemplos/soluções; falhas: 0
+Não substitui content validate/import nem valida Unreal.
+
+Projeto multif arquivo (GCC local): build completo PASS (15); fonte omitido: falha de ligação esperada (exit 1); alteração e novo build PASS (17).
+cerne-intro-addresses: 21 hashes conferidos; 3 checks; dominio por conceito: 3/4/5; IDs, figuras, laboratórios e formatos preservados
+cerne-intro-files: 21 hashes conferidos; 3 checks; dominio por conceito: 7/4/2; IDs, figuras, laboratórios e formatos preservados
+cerne-intro-functions: 19 hashes conferidos; 3 checks; dominio por conceito: 2/4/5; IDs, figuras, laboratórios e formatos preservados
+cerne-intro-objects: 18 hashes conferidos; 3 checks; dominio por conceito: 4/5/6; IDs, figuras, laboratórios e formatos preservados
+cerne-intro-scope: 20 hashes conferidos; 3 checks; dominio por conceito: 4/5/2; IDs, figuras, laboratórios e formatos preservados

@@ -37,6 +37,51 @@
         "cerne-intro-loops"
       ],
       "importedAt": "2026-12-04T17:31:47.337Z"
+    },
+    {
+      "id": "cerne-intro-functions-revisao",
+      "release": "1.0.0",
+      "sha256": "78efd200999f8d60df9124b6f695a83f4e431247f77bca27b7298e8e1aa9ba6a",
+      "lessons": [
+        "cerne-intro-functions"
+      ],
+      "importedAt": "2026-12-04T18:19:00.587Z"
+    },
+    {
+      "id": "cerne-intro-scope-revisao",
+      "release": "1.0.0",
+      "sha256": "33a02fa9467ec6a5d92ee9f4c7706b27d518dbde076a471ff593e0ee106b9fc6",
+      "lessons": [
+        "cerne-intro-scope"
+      ],
+      "importedAt": "2026-12-04T18:19:42.645Z"
+    },
+    {
+      "id": "cerne-intro-objects-revisao",
+      "release": "1.0.0",
+      "sha256": "5a879af4f7f9bb2376a542a1f7f0305614f360104652148b1cd2888cfb413f40",
+      "lessons": [
+        "cerne-intro-objects"
+      ],
+      "importedAt": "2026-12-04T18:20:14.516Z"
+    },
+    {
+      "id": "cerne-intro-addresses-revisao",
+      "release": "1.0.0",
+      "sha256": "9aaf8ac6f290097a446436e7e1f853c0e17c6d75a71b8a436a252acb1b911d4d",
+      "lessons": [
+        "cerne-intro-addresses"
+      ],
+      "importedAt": "2026-12-04T18:20:46.318Z"
+    },
+    {
+      "id": "cerne-intro-files-revisao",
+      "release": "1.0.0",
+      "sha256": "bdc812cf9f0ce1f99f6b1e85a9f2401e9ddcd1ac58e392a09f1fa035ced65fd9",
+      "lessons": [
+        "cerne-intro-files"
+      ],
+      "importedAt": "2026-12-04T18:21:20.521Z"
     }
   ]
 }
