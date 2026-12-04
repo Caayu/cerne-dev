@@ -32,6 +32,7 @@ export const loadPlatform: PlatformLoader = async (root) => {
     const activities = await load('/src/content/activities.ts');
     const installed = await load('/src/content/packages/installed.ts');
     const baseline = await load('/src/content/baseline.ts');
+    const career = await load('/src/content/career.ts');
     const r = {
       areas: curriculum.areas as Area[],
       stubs: curriculum.allStubs as Platform['stubs'],
@@ -41,6 +42,7 @@ export const loadPlatform: PlatformLoader = async (root) => {
       labs: (labs.labs as Platform['labs']).map(({ id, lessonId, title }) => ({ id, lessonId, title })),
       activities: activities.activities as Platform['activities'],
       packages: installed.installedPackages as ContentPackage[],
+      interview: (career.interviewQuestions as { id: string }[]).map(({ id }) => ({ id })),
       unrealVersion: (baseline.baseline as { unreal: { version: string } }).unreal.version,
     };
     return { ...r, ctx: contextFrom(r) };

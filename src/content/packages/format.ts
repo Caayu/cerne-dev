@@ -17,6 +17,7 @@
  *   lessons    produzir uma aula PLANEJADA do currículo (ou atualizar a que ele mesmo produziu). Uma aula escrita em
  *              TypeScript ou de outro pacote nunca é sobrescrita.
  *   labs       rastreamentos guiados usados pelas suas aulas
+ *   interview  perguntas de entrevista das suas aulas (o banco de carreira exige ao menos uma por aula produzida)
  *   removals   retirar algo que ele mesmo criou, com motivo. Nada é retirado por omissão: uma release que deixa de
  *              trazer uma aula, conceito ou laboratório sem listá-lo aqui é recusada.
  *
@@ -24,6 +25,7 @@
  */
 import type { Concept, Lesson, Section, SectionKind } from '../schema.ts';
 import type { LabExperiment } from '../../labs/types.ts';
+import type { InterviewQuestion } from '../career.ts';
 
 export const PACKAGE_FORMAT = 'cerne-content-package';
 export const PACKAGE_VERSION = 1;
@@ -104,6 +106,8 @@ export interface ContentPackage {
   concepts: Concept[];
   lessons: PackageLesson[];
   labs: PackageLab[];
+  /** Perguntas de entrevista (em inglês) das aulas do pacote: toda aula produzida tem ao menos uma. */
+  interview: InterviewQuestion[];
   removals: Removal[];
 }
 

@@ -1,0 +1,23 @@
+{
+  "format": "cerne-content-lock",
+  "version": 1,
+  "packages": [
+    {
+      "id": "math-vectors-demo",
+      "release": "1.0.0",
+      "sha256": "27a63753755448550f391c9f95ec8a933c2212d1e455c3c829aa1851c230e482",
+      "lessons": [
+        "math-vectors"
+      ],
+      "concepts": [
+        "math-vectors-ops",
+        "math-vectors-dot",
+        "math-vectors-cross"
+      ],
+      "labs": [
+        "math-vectors-trace"
+      ],
+      "importedAt": "2026-12-04T08:53:29.897Z"
+    }
+  ]
+}

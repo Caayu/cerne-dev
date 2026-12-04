@@ -31,6 +31,8 @@ export interface ValidationContext {
   labOwner: Map<string, string>;
   /** Termo do glossário → dono. */
   termOwner: Map<string, string>;
+  /** Pergunta de entrevista → dono. */
+  interviewOwner: Map<string, string>;
   /** Atividades existentes, como `<kind>:<id>` (src/content/activities.ts). */
   activities: Set<string>;
   /** Versão da Unreal da baseline, para conferir links da documentação da Epic. */
@@ -220,6 +222,19 @@ const packageShape = obj({
       simplification: str,
       experiments: arr(obj({ do: str, observe: str })),
       cases: arr(obj({ title: str, code: str, steps: arr(tuple(str, str)), output: anyStr })),
+    }),
+  ),
+  interview: arr(
+    obj({
+      id: pattern(KEBAB, 'kebab-case'),
+      category: oneOf('build', 'memory', 'lifetime', 'oop', 'ue-project', 'ue-framework', 'performance', 'math'),
+      question: str,
+      concepts: arr(str),
+      lessonId: str,
+      outline: arr(str),
+      modelAnswer: str,
+      sayIt: str,
+      followUps: arr(str),
     }),
   ),
   removals: arr(obj({ kind: oneOf('lesson', 'concept', 'lab'), id: str, reason: str })),
@@ -497,6 +512,24 @@ export function validatePackage(raw: unknown, ctx: ValidationContext): Validatio
       issues,
     ),
   );
+
+  // Entrevista: as regras de src/content/career.test.ts; toda aula do pacote precisa de ao menos uma pergunta.
+  const interviewIds = pkg.interview.map((q) => q.id);
+  if (!unique(interviewIds)) err(issues, '$.interview', `perguntas repetidas: ${dupes(interviewIds).join(', ')}`);
+  for (const id of interviewIds) if (ctx.interviewOwner.has(id) && ctx.interviewOwner.get(id) !== own) err(issues, '$.interview', `a pergunta "${id}" já existe (dono: ${ctx.interviewOwner.get(id)})`);
+  pkg.interview.forEach((q, i) => {
+    const p = `$.interview[${i}]`;
+    if (!lessonIds.includes(q.lessonId)) err(issues, `${p}.lessonId`, 'a pergunta precisa ser de uma aula do pacote');
+    if (!q.concepts.length) err(issues, `${p}.concepts`, 'ao menos um conceito');
+    for (const c of q.concepts) if (!defined.has(c)) err(issues, `${p}.concepts`, `conceito inexistente "${c}"`);
+    if (!q.concepts.some((c) => pkg.concepts.find((x) => x.id === c)?.lessonId === q.lessonId)) err(issues, `${p}.concepts`, 'nenhum conceito pertence à aula');
+    if (q.outline.length < 3) err(issues, `${p}.outline`, 'ao menos 3 pontos');
+    if (q.modelAnswer.length <= 200) err(issues, `${p}.modelAnswer`, 'resposta de referência com mais de 200 caracteres');
+    if (q.sayIt.length <= 20) err(issues, `${p}.sayIt`, 'frase em inglês com mais de 20 caracteres');
+    if (q.followUps.length < 1 || q.followUps.length > 2) err(issues, `${p}.followUps`, 'uma ou duas perguntas de seguimento');
+    if (!/[?.]$/.test(q.question.trim())) err(issues, `${p}.question`, 'termina em ? ou .');
+  });
+  for (const id of lessonIds) if (!pkg.interview.some((q) => q.lessonId === id)) err(issues, '$.interview', `a aula "${id}" precisa de ao menos uma pergunta de entrevista (banco de carreira)`);
 
   // Remoções: forma e coerência interna. O que é removível depende do que está instalado (plan.ts).
   pkg.removals.forEach((r, i) => {

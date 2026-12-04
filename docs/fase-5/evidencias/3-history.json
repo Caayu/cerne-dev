@@ -1,0 +1,11 @@
+[
+  {
+    "at": "2026-12-04T08:53:29.897Z",
+    "packageId": "math-vectors-demo",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "27a63753755448550f391c9f95ec8a933c2212d1e455c3c829aa1851c230e482",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 7 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T08-53-29-897Z"
+  }
+]

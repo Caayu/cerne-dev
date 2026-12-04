@@ -1,5 +1,6 @@
 import type { Inline, Question } from './schema';
 import { code } from './helpers';
+import { installedPackages } from './packages/installed';
 
 /**
  * Conteúdo da seção Carreira.
@@ -336,7 +337,7 @@ export const observations: Observation[] = [
 /* Banco de entrevista                                                 */
 /* ------------------------------------------------------------------ */
 
-export type InterviewCategory = 'build' | 'memory' | 'lifetime' | 'oop' | 'ue-project' | 'ue-framework' | 'performance';
+export type InterviewCategory = 'build' | 'memory' | 'lifetime' | 'oop' | 'ue-project' | 'ue-framework' | 'performance' | 'math';
 
 export const interviewCategoryLabel: Record<InterviewCategory, string> = {
   performance: 'Performance e profiling',
@@ -346,6 +347,7 @@ export const interviewCategoryLabel: Record<InterviewCategory, string> = {
   oop: 'Classes e polimorfismo',
   'ue-project': 'Projeto e build na Unreal',
   'ue-framework': 'Actors, Components e reflection',
+  math: 'Matemática 3D',
 };
 
 export interface InterviewQuestion {
@@ -363,7 +365,7 @@ export interface InterviewQuestion {
   followUps: string[];
 }
 
-export const interviewQuestions: InterviewQuestion[] = [
+const authoredInterview: InterviewQuestion[] = [
   {"id":"modern-interview-cpp-templates","category":"build","question":"Why do template definitions commonly live in headers?","concepts":["cpp-templates-c1","cpp-templates-c2","cpp-templates-c3"],"lessonId":"cpp-templates","outline":["Deduzir T a partir de argumentos sem confundir dedução com conversão.","Relacionar especializações concretas à compilação e ao linking.","Projetar tipos genéricos e parâmetros de valor sem duplicação manual."],"modelAnswer":"Em TypeScript, o tipo genérico geralmente desaparece no JavaScript emitido. Em C++, um template parametriza uma declaração da linguagem. O compilador pode instanciar especializações para argumentos concretos. Isso permite escolher operações conforme o tipo em tempo de compilação. Não é um macro de texto: o compilador verifica semântica e tipos. `template<class T>` introduz um parâmetro de tipo T; `class` e `typename` são equivalentes nesta posição. Em `T limit(T value, T max)`, T aparece no retorno e nos parâmetros. `limit(7, 10)` deduz int; `limit(7.0, 10.0)` deduz double. `limit(7, 10.0)` tenta deduzir o mesmo T de dois argumentos conflitantes e não funciona dessa forma. Uma chamada explícita `limit<double>(7, 10.0)` escolhe double e permite conversão do 7. Não significa que todos os templates exigem tipos iguais: podemos declarar dois parâmetros.","sayIt":"A template is instantiated when its definition is needed; visibility matters.","followUps":["What would change for a library that supports only int and float?"]},
   {"id":"modern-interview-cpp-lambdas-callables","category":"build","question":"What is the difference between capturing by value and by reference?","concepts":["cpp-lambdas-callables-c1","cpp-lambdas-callables-c2","cpp-lambdas-callables-c3"],"lessonId":"cpp-lambdas-callables","outline":["Explicar lambda como objeto chamável com estado.","Escolher valor ou referência e garantir lifetime.","Comparar template, ponteiro de função e std::function."],"modelAnswer":"Uma expressão lambda tem forma `[capturas](parâmetros){ corpo }`. Ela cria um objeto de tipo único não nomeado pela sintaxe comum. `auto` deduz seu tipo. O compilador disponibiliza um operador de chamada; escrever `filter(health)` invoca esse operador. Em JavaScript, funções também carregam contexto, mas lifetime e captura explícita em C++ exigem atenção. `[limit]` captura uma cópia do valor de limit ao criar a lambda. Mudanças posteriores na variável original não mudam essa cópia. `[&limit]` acessa a variável externa; uma alteração posterior é vista na chamada. O acesso só é válido enquanto o alvo existe. Capturar `this` não torna o objeto possuído pela lambda. Para callbacks que sobrevivem ao escopo, prefira capturas de valor ou um protocolo explícito de ownership.","sayIt":"A value capture stores a snapshot; a reference capture requires a valid target.","followUps":["What happens when a deferred callback outlives a local variable?"]},
   {"id":"modern-interview-cpp-value-categories","category":"build","question":"Why is a named rvalue reference an lvalue expression?","concepts":["cpp-value-categories-c1","cpp-value-categories-c2","cpp-value-categories-c3"],"lessonId":"cpp-value-categories","outline":["Distinguir lvalue, prvalue e xvalue pela expressão, não apenas pelo tipo.","Deduzir T e aplicar colapso em parâmetros de forwarding.","Preservar categoria usando std::forward e evitar transferências acidentais."],"modelAnswer":"Uma expressão tem tipo e categoria de valor. `int hp=10;` contém um objeto; a expressão `hp` é lvalue. `10` é prvalue. `std::move(hp)` é xvalue, uma expressão que ainda identifica hp e permite selecionar operações de movimento. A expressão `hp` continua lvalue depois. std::move não altera o objeto por si só. Considere `void f(int&)` e `void f(int&&)`. Um int nomeado escolhe a primeira; um literal ou std::move escolhe a segunda. Dentro de `void g(int&& x)`, a expressão `x` tem nome, portanto é lvalue, apesar de seu tipo declarado ser int&&. Não confunda tipo de referência com categoria da expressão.","sayIt":"A named parameter is an lvalue expression even when its declared type is an rvalue reference.","followUps":["How does std::forward use the deduced T?"]},
@@ -1237,6 +1239,9 @@ export const interviewQuestions: InterviewQuestion[] = [
     followUps: ['What is the difference between BlueprintImplementableEvent and BlueprintNativeEvent?', 'What is the cost of a Blueprint call compared to a native one, and when does it matter?'],
   },
 ];
+
+/** Perguntas escritas aqui, seguidas das que os pacotes editoriais instalados trazem para as suas aulas. */
+export const interviewQuestions: InterviewQuestion[] = [...authoredInterview, ...installedPackages.flatMap((p) => p.interview)];
 
 /* ------------------------------------------------------------------ */
 /* Code review e debugging                                             */

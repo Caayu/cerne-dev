@@ -491,6 +491,19 @@ const pkg = {
   ],
   lessons: [lesson],
   labs: [lab],
+  interview: [
+    {
+      id: 'math-interview-dot-cross',
+      category: 'math',
+      question: 'How would you check whether a target is inside an NPC field of view, and on which side it is?',
+      concepts: [C2, C3, C1],
+      lessonId: L,
+      outline: ['Direção até o alvo com `alvo - eu`, tratando o vetor nulo.', 'Dot com o forward contra o cosseno da meia-abertura, pré-calculado: sem `acos` por alvo.', 'Lado pelo dot com o vetor da direita, ou pelo sinal do cross com a convenção de eixos explícita.'],
+      modelAnswer: 'Calculo a seta do NPC até o alvo (`alvo - eu`) e, se o comprimento for quase zero, não decido nada, porque não há direção. Normalizo a seta e comparo `dot(forward, dir)` com o cosseno da meia-abertura, calculado uma vez: dentro do cone o ângulo é menor, então o cosseno é maior, e evito `acos` e seus NaN perto de ±1. Para o lado, uso o dot com o vetor da direita do ator, ou o sinal de `cross(forward, dir).z` com Z para cima, deixando a convenção de eixos escrita. Para distância, comparo quadrados. Testo com alvos em posições conhecidas, nas fronteiras e sobrepostos.',
+      sayIt: 'I compare the dot product with a precomputed cosine, so there is no acos per target.',
+      followUps: ['What changes if the forward vector is not normalized?'],
+    },
+  ],
   removals: [],
 };
 

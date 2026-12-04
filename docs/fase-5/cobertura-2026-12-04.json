@@ -1,0 +1,1907 @@
+{
+  "format": "cerne-content-coverage",
+  "version": 1,
+  "generatedAt": "2026-12-04T08:57:29.435Z",
+  "totals": {
+    "areas": 14,
+    "stubs": 198,
+    "produced": 38,
+    "concepts": 127,
+    "conceptsWithGaps": 105
+  },
+  "areas": [
+    {
+      "id": "cpp-foundations",
+      "number": 1,
+      "title": "C++ Foundations",
+      "produced": 23,
+      "planned": 0,
+      "layers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "qualidade"
+      ],
+      "missingLayers": [
+        "producao"
+      ]
+    },
+    {
+      "id": "modern-cpp",
+      "number": 2,
+      "title": "Modern C++ Engineering",
+      "produced": 10,
+      "planned": 5,
+      "layers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao",
+        "qualidade"
+      ],
+      "missingLayers": []
+    },
+    {
+      "id": "ue-foundations",
+      "number": 3,
+      "title": "Unreal Engine Foundations",
+      "produced": 3,
+      "planned": 11,
+      "layers": [
+        "fundamentos",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao"
+      ],
+      "missingLayers": [
+        "algoritmos",
+        "cpp-padrao",
+        "qualidade"
+      ]
+    },
+    {
+      "id": "math-3d",
+      "number": 4,
+      "title": "3D Mathematics for Games",
+      "produced": 0,
+      "planned": 10,
+      "layers": [],
+      "missingLayers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao",
+        "qualidade"
+      ]
+    },
+    {
+      "id": "character-movement",
+      "number": 5,
+      "title": "Character & Movement Engineering",
+      "produced": 0,
+      "planned": 11,
+      "layers": [],
+      "missingLayers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao",
+        "qualidade"
+      ]
+    },
+    {
+      "id": "combat-animation",
+      "number": 6,
+      "title": "Combat & Animation Engineering",
+      "produced": 0,
+      "planned": 14,
+      "layers": [],
+      "missingLayers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao",
+        "qualidade"
+      ]
+    },
+    {
+      "id": "gas",
+      "number": 7,
+      "title": "Gameplay Ability System",
+      "produced": 0,
+      "planned": 13,
+      "layers": [],
+      "missingLayers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao",
+        "qualidade"
+      ]
+    },
+    {
+      "id": "game-ai",
+      "number": 8,
+      "title": "Game AI Engineering",
+      "produced": 0,
+      "planned": 17,
+      "layers": [],
+      "missingLayers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao",
+        "qualidade"
+      ]
+    },
+    {
+      "id": "rpg-systems",
+      "number": 9,
+      "title": "RPG Systems Engineering",
+      "produced": 0,
+      "planned": 14,
+      "layers": [],
+      "missingLayers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao",
+        "qualidade"
+      ]
+    },
+    {
+      "id": "gameplay-architecture",
+      "number": 10,
+      "title": "Professional Gameplay Architecture",
+      "produced": 0,
+      "planned": 12,
+      "layers": [],
+      "missingLayers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao",
+        "qualidade"
+      ]
+    },
+    {
+      "id": "ue-internals",
+      "number": 11,
+      "title": "Unreal Engine Internals",
+      "produced": 0,
+      "planned": 16,
+      "layers": [],
+      "missingLayers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao",
+        "qualidade"
+      ]
+    },
+    {
+      "id": "graphics-performance",
+      "number": 12,
+      "title": "Graphics & Performance Engineering",
+      "produced": 2,
+      "planned": 14,
+      "layers": [
+        "fundamentos",
+        "custos",
+        "diagnostico",
+        "qualidade"
+      ],
+      "missingLayers": [
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "producao"
+      ]
+    },
+    {
+      "id": "production",
+      "number": 13,
+      "title": "Production Engineering",
+      "produced": 0,
+      "planned": 13,
+      "layers": [],
+      "missingLayers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao",
+        "qualidade"
+      ]
+    },
+    {
+      "id": "portfolio",
+      "number": 14,
+      "title": "AAA Gameplay Portfolio",
+      "produced": 0,
+      "planned": 10,
+      "layers": [],
+      "missingLayers": [
+        "fundamentos",
+        "algoritmos",
+        "cpp-padrao",
+        "unreal",
+        "internals",
+        "tradeoffs",
+        "custos",
+        "diagnostico",
+        "producao",
+        "qualidade"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "intro-program-structure",
+      "lessonId": "cerne-intro-first-program",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 4,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "intro-integer-variable",
+      "lessonId": "cerne-intro-first-program",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 3,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "intro-output-flow",
+      "lessonId": "cerne-intro-first-program",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 3,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-types-c1",
+      "lessonId": "cerne-intro-types",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-types-c2",
+      "lessonId": "cerne-intro-types",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-types-c3",
+      "lessonId": "cerne-intro-types",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-conditions-c1",
+      "lessonId": "cerne-intro-conditions",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-conditions-c2",
+      "lessonId": "cerne-intro-conditions",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-conditions-c3",
+      "lessonId": "cerne-intro-conditions",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-loops-c1",
+      "lessonId": "cerne-intro-loops",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-loops-c2",
+      "lessonId": "cerne-intro-loops",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-loops-c3",
+      "lessonId": "cerne-intro-loops",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-functions-c1",
+      "lessonId": "cerne-intro-functions",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-functions-c2",
+      "lessonId": "cerne-intro-functions",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 2,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-functions-c3",
+      "lessonId": "cerne-intro-functions",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 3,
+      "flashcards": 2,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-scope-c1",
+      "lessonId": "cerne-intro-scope",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-scope-c2",
+      "lessonId": "cerne-intro-scope",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-scope-c3",
+      "lessonId": "cerne-intro-scope",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-objects-c1",
+      "lessonId": "cerne-intro-objects",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-objects-c2",
+      "lessonId": "cerne-intro-objects",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-objects-c3",
+      "lessonId": "cerne-intro-objects",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-addresses-c1",
+      "lessonId": "cerne-intro-addresses",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-addresses-c2",
+      "lessonId": "cerne-intro-addresses",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 2,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-addresses-c3",
+      "lessonId": "cerne-intro-addresses",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-files-c1",
+      "lessonId": "cerne-intro-files",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-files-c2",
+      "lessonId": "cerne-intro-files",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cerne-intro-files-c3",
+      "lessonId": "cerne-intro-files",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "translation-unit",
+      "lessonId": "cpp-build-pipeline",
+      "comprehension": 3,
+      "mastery": 1,
+      "checks": 1,
+      "exercises": 1,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "menos de 2 questões de domínio: uma demonstração exige 2 acertos independentes"
+      ]
+    },
+    {
+      "id": "preprocessor",
+      "lessonId": "cpp-build-pipeline",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 3,
+      "flashcards": 4,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "declaration-definition",
+      "lessonId": "cpp-build-pipeline",
+      "comprehension": 5,
+      "mastery": 5,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 4,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "object-files",
+      "lessonId": "cpp-build-pipeline",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 1,
+      "exercises": 0,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhum exercício de programação"
+      ]
+    },
+    {
+      "id": "linking",
+      "lessonId": "cpp-build-pipeline",
+      "comprehension": 3,
+      "mastery": 4,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 5,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "object-representation",
+      "lessonId": "cpp-types-memory",
+      "comprehension": 1,
+      "mastery": 3,
+      "checks": 1,
+      "exercises": 0,
+      "flashcards": 2,
+      "activities": 1,
+      "gaps": [
+        "nenhum exercício de programação"
+      ]
+    },
+    {
+      "id": "integer-representation",
+      "lessonId": "cpp-types-memory",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 1,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "floating-point",
+      "lessonId": "cpp-types-memory",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 1,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "type-conversions",
+      "lessonId": "cpp-types-memory",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 3,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "alignment-padding",
+      "lessonId": "cpp-types-memory",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 2,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "storage-duration",
+      "lessonId": "cpp-stack-heap-lifetime",
+      "comprehension": 3,
+      "mastery": 3,
+      "checks": 1,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 1,
+      "gaps": []
+    },
+    {
+      "id": "stack-frames",
+      "lessonId": "cpp-stack-heap-lifetime",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 1,
+      "exercises": 1,
+      "flashcards": 2,
+      "activities": 2,
+      "gaps": []
+    },
+    {
+      "id": "heap-allocation",
+      "lessonId": "cpp-stack-heap-lifetime",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 3,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "object-lifetime",
+      "lessonId": "cpp-stack-heap-lifetime",
+      "comprehension": 3,
+      "mastery": 6,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 4,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "memory-bugs",
+      "lessonId": "cpp-stack-heap-lifetime",
+      "comprehension": 2,
+      "mastery": 5,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 4,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "pointers",
+      "lessonId": "cpp-pointers-references",
+      "comprehension": 1,
+      "mastery": 4,
+      "checks": 1,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 2,
+      "gaps": []
+    },
+    {
+      "id": "references",
+      "lessonId": "cpp-pointers-references",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 1,
+      "exercises": 2,
+      "flashcards": 1,
+      "activities": 2,
+      "gaps": []
+    },
+    {
+      "id": "parameter-passing",
+      "lessonId": "cpp-pointers-references",
+      "comprehension": 2,
+      "mastery": 4,
+      "checks": 2,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "const-basics",
+      "lessonId": "cpp-pointers-references",
+      "comprehension": 3,
+      "mastery": 2,
+      "checks": 2,
+      "exercises": 3,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "pointer-validity",
+      "lessonId": "cpp-pointers-references",
+      "comprehension": 2,
+      "mastery": 4,
+      "checks": 1,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": []
+    },
+    {
+      "id": "classes-encapsulation",
+      "lessonId": "cpp-classes-objects",
+      "comprehension": 2,
+      "mastery": 4,
+      "checks": 2,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "constructors-destructors",
+      "lessonId": "cpp-classes-objects",
+      "comprehension": 4,
+      "mastery": 4,
+      "checks": 1,
+      "exercises": 3,
+      "flashcards": 4,
+      "activities": 1,
+      "gaps": []
+    },
+    {
+      "id": "composition-inheritance",
+      "lessonId": "cpp-classes-objects",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 1,
+      "exercises": 1,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "virtual-dispatch",
+      "lessonId": "cpp-classes-objects",
+      "comprehension": 2,
+      "mastery": 4,
+      "checks": 1,
+      "exercises": 3,
+      "flashcards": 4,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "ue-project-layout",
+      "lessonId": "ue-project-anatomy",
+      "comprehension": 4,
+      "mastery": 3,
+      "checks": 1,
+      "exercises": 0,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhum exercício de programação"
+      ]
+    },
+    {
+      "id": "ue-modules",
+      "lessonId": "ue-project-anatomy",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 1,
+      "exercises": 2,
+      "flashcards": 4,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "ue-build-chain",
+      "lessonId": "ue-project-anatomy",
+      "comprehension": 2,
+      "mastery": 4,
+      "checks": 1,
+      "exercises": 3,
+      "flashcards": 5,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "ue-iteration-loop",
+      "lessonId": "ue-project-anatomy",
+      "comprehension": 2,
+      "mastery": 4,
+      "checks": 0,
+      "exercises": 0,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhum exercício de programação",
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "uobject-basics",
+      "lessonId": "ue-actors-components",
+      "comprehension": 4,
+      "mastery": 4,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 5,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "actor-model",
+      "lessonId": "ue-actors-components",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 1,
+      "exercises": 1,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "component-composition",
+      "lessonId": "ue-actors-components",
+      "comprehension": 3,
+      "mastery": 3,
+      "checks": 1,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "transform-hierarchy",
+      "lessonId": "ue-actors-components",
+      "comprehension": 1,
+      "mastery": 4,
+      "checks": 1,
+      "exercises": 1,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "actor-lifecycle",
+      "lessonId": "ue-actors-components",
+      "comprehension": 2,
+      "mastery": 6,
+      "checks": 1,
+      "exercises": 3,
+      "flashcards": 7,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "reflection-system",
+      "lessonId": "ue-blueprint-cpp-bridge",
+      "comprehension": 2,
+      "mastery": 4,
+      "checks": 4,
+      "exercises": 2,
+      "flashcards": 5,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "uproperty-exposure",
+      "lessonId": "ue-blueprint-cpp-bridge",
+      "comprehension": 2,
+      "mastery": 4,
+      "checks": 2,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "ufunction-exposure",
+      "lessonId": "ue-blueprint-cpp-bridge",
+      "comprehension": 2,
+      "mastery": 5,
+      "checks": 2,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": []
+    },
+    {
+      "id": "bp-cpp-boundary",
+      "lessonId": "ue-blueprint-cpp-bridge",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 4,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-functions-overloading-c1",
+      "lessonId": "cpp-functions-overloading",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-functions-overloading-c2",
+      "lessonId": "cpp-functions-overloading",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 2,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-functions-overloading-c3",
+      "lessonId": "cpp-functions-overloading",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-const-correctness-c1",
+      "lessonId": "cpp-const-correctness",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-const-correctness-c2",
+      "lessonId": "cpp-const-correctness",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-const-correctness-c3",
+      "lessonId": "cpp-const-correctness",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-raii-ownership-c1",
+      "lessonId": "cpp-raii-ownership",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-raii-ownership-c2",
+      "lessonId": "cpp-raii-ownership",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 2,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-raii-ownership-c3",
+      "lessonId": "cpp-raii-ownership",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 3,
+      "flashcards": 2,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-copy-move-c1",
+      "lessonId": "cpp-copy-move",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-copy-move-c2",
+      "lessonId": "cpp-copy-move",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-copy-move-c3",
+      "lessonId": "cpp-copy-move",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 3,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-smart-pointers-c1",
+      "lessonId": "cpp-smart-pointers",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 2,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-smart-pointers-c2",
+      "lessonId": "cpp-smart-pointers",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-smart-pointers-c3",
+      "lessonId": "cpp-smart-pointers",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "perf-frame-anatomy-c1",
+      "lessonId": "perf-frame-anatomy",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "perf-frame-anatomy-c2",
+      "lessonId": "perf-frame-anatomy",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "perf-frame-anatomy-c3",
+      "lessonId": "perf-frame-anatomy",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 3,
+      "flashcards": 2,
+      "activities": 2,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-polymorphism-deep-c1",
+      "lessonId": "cpp-polymorphism-deep",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-polymorphism-deep-c2",
+      "lessonId": "cpp-polymorphism-deep",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-polymorphism-deep-c3",
+      "lessonId": "cpp-polymorphism-deep",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-stl-containers-c1",
+      "lessonId": "cpp-stl-containers",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-stl-containers-c2",
+      "lessonId": "cpp-stl-containers",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-stl-containers-c3",
+      "lessonId": "cpp-stl-containers",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 3,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-undefined-behavior-c1",
+      "lessonId": "cpp-undefined-behavior",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-undefined-behavior-c2",
+      "lessonId": "cpp-undefined-behavior",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-undefined-behavior-c3",
+      "lessonId": "cpp-undefined-behavior",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 3,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-debugging-native-c1",
+      "lessonId": "cpp-debugging-native",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-debugging-native-c2",
+      "lessonId": "cpp-debugging-native",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-debugging-native-c3",
+      "lessonId": "cpp-debugging-native",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "perf-methodology-c1",
+      "lessonId": "perf-methodology",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 4,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "perf-methodology-c2",
+      "lessonId": "perf-methodology",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "perf-methodology-c3",
+      "lessonId": "perf-methodology",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 3,
+      "flashcards": 2,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-templates-c1",
+      "lessonId": "cpp-templates",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-templates-c2",
+      "lessonId": "cpp-templates",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-templates-c3",
+      "lessonId": "cpp-templates",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-lambdas-callables-c1",
+      "lessonId": "cpp-lambdas-callables",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-lambdas-callables-c2",
+      "lessonId": "cpp-lambdas-callables",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-lambdas-callables-c3",
+      "lessonId": "cpp-lambdas-callables",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-value-categories-c1",
+      "lessonId": "cpp-value-categories",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-value-categories-c2",
+      "lessonId": "cpp-value-categories",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-value-categories-c3",
+      "lessonId": "cpp-value-categories",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-error-handling-c1",
+      "lessonId": "cpp-error-handling",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-error-handling-c2",
+      "lessonId": "cpp-error-handling",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-error-handling-c3",
+      "lessonId": "cpp-error-handling",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-generic-design-c1",
+      "lessonId": "cpp-generic-design",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-generic-design-c2",
+      "lessonId": "cpp-generic-design",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-generic-design-c3",
+      "lessonId": "cpp-generic-design",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-metaprogramming-c1",
+      "lessonId": "cpp-metaprogramming",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-metaprogramming-c2",
+      "lessonId": "cpp-metaprogramming",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-metaprogramming-c3",
+      "lessonId": "cpp-metaprogramming",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-memory-layout-c1",
+      "lessonId": "cpp-memory-layout",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 2,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-memory-layout-c2",
+      "lessonId": "cpp-memory-layout",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 6,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-memory-layout-c3",
+      "lessonId": "cpp-memory-layout",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-allocators-c1",
+      "lessonId": "cpp-allocators",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-allocators-c2",
+      "lessonId": "cpp-allocators",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-allocators-c3",
+      "lessonId": "cpp-allocators",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-data-oriented-c1",
+      "lessonId": "cpp-data-oriented",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 3,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-data-oriented-c2",
+      "lessonId": "cpp-data-oriented",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 4,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-data-oriented-c3",
+      "lessonId": "cpp-data-oriented",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 0,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-concurrency-c1",
+      "lessonId": "cpp-concurrency",
+      "comprehension": 2,
+      "mastery": 2,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-concurrency-c2",
+      "lessonId": "cpp-concurrency",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 1,
+      "flashcards": 3,
+      "activities": 3,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    },
+    {
+      "id": "cpp-concurrency-c3",
+      "lessonId": "cpp-concurrency",
+      "comprehension": 2,
+      "mastery": 3,
+      "checks": 0,
+      "exercises": 2,
+      "flashcards": 2,
+      "activities": 1,
+      "gaps": [
+        "nenhuma verificação rápida dentro das seções"
+      ]
+    }
+  ]
+}

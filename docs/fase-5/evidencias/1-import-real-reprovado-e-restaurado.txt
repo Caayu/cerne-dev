@@ -1,0 +1,43 @@
+0 erro(s), 0 aviso(s) editorial(is).
+INSTALAR  math-vectors-demo 1.0.0
+  + lesson math-vectors
+  + concept math-vectors-ops
+  + concept math-vectors-dot
+  + concept math-vectors-cross
+  + lab math-vectors-trace
+Cerne Sandbox: cerne-sandbox:1-ecac1d8c45b8 (sha256:eaa081716144…) em linux/x86_64, Docker 29.10.1.
+  [ok] math-vectors/ex-cone-solucao — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors/ex-cone-inicial — não deve passar: 3 warning(s) (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors/ex-side-solucao — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors/ex-side-inicial — não deve passar: direita, esquerda, à frente: wrong-output (obtido "esquerda\ndireita\nalinhado\n"); alvo sobre o observador: wrong-output (obtido "alinhado\nesquerda\n"); forward para +Y: wrong-output (obtido "direita\nesquerda\n") (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors-trace/caso-1 — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors-trace/caso-2 — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors-trace/caso-3 — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+backup      .cerne\content-backups\2026-12-04T08-50-50-395Z
+verificando: vitest run src/content …
+
+ FAIL  src/content/packages/packages.test.ts > pacote de demonstração > produz uma aula planejada do currículo, que ainda não está produzida
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/content/packages/packages.test.ts:33:58
+     31|   it('produz uma aula planejada do currículo, que ainda não está produ…
+     32|     expect(allStubs.some((s) => s.id === 'math-vectors')).toBe(true);
+     33|     expect(lessons.some((l) => l.id === 'math-vectors')).toBe(false);
+       |                                                          ^
+     34|   });
+     35| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 3 passed | 1 skipped (6)
+      Tests  2 failed | 336 passed | 194 skipped (532)
+   Start at  05:51:15
+   Duration  1.89s (transform 73%, import 22%, tests 4%, worker 1%)
+A verificação depois de instalar falhou (a suíte de conteúdo (vitest run src/content) falhou). Tudo foi restaurado ao estado anterior; o backup continua em .cerne\content-backups\2026-12-04T08-50-50-395Z.

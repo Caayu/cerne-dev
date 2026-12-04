@@ -249,14 +249,15 @@ export async function contentCoverage(out: string | undefined, deps: ContentDeps
 export const realVerifier: Verifier = async (root, io, signal) => {
   const run = (args: string[]) =>
     new Promise<number>((done) => {
-      const child = spawn(process.execPath, args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, signal, env: { ...process.env, FORCE_COLOR: '0' } });
+      const child = spawn(process.execPath, args, { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, signal, env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' } });
       let tail = '';
-      const keep = (chunk: Buffer) => (tail = (tail + chunk.toString()).slice(-4000));
+      const keep = (chunk: Buffer) => (tail = (tail + chunk.toString()).slice(-20_000));
       child.stdout.on('data', keep);
       child.stderr.on('data', keep);
       child.on('error', () => done(-1));
       child.on('close', (code) => {
-        if (code !== 0) io.err(tail.trim().split('\n').slice(-25).join('\n'));
+        // Os testes reprovados primeiro (a saída do Vitest termina pelo resumo), depois o fim da saída.
+        if (code !== 0) io.err([...new Set(tail.split('\n').filter((l) => /FAIL|AssertionError|error TS\d/.test(l)))].slice(0, 40).concat(tail.trim().split('\n').slice(-8)).join('\n'));
         done(code ?? -1);
       });
     });

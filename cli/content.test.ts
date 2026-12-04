@@ -9,7 +9,9 @@ import { lessons } from '@/content/lessons';
 import { activities } from '@/content/activities';
 import { baseline } from '@/content/baseline';
 import { labs } from '@/labs/registry';
+import { interviewQuestions } from '@/content/career';
 import { contextFrom } from '@/content/packages/context';
+import { installedPackages } from '@/content/packages/installed';
 import type { ContentPackage } from '@/content/packages/format';
 import type { ExecutionReport, Executor } from '../src/runtime/contract.ts';
 import { contentImport, contentVerify, type ContentDeps, type Verifier } from './content/command.ts';
@@ -26,10 +28,19 @@ let root: string;
 let lines: string[];
 const io = { out: (l: string) => lines.push(l), err: (l: string) => lines.push(l) };
 
+/** Os registros sem o que os pacotes instalados no repositório trazem: a pasta temporária decide o que está instalado. */
+const ofPackages = (pick: (p: ContentPackage) => { id: string }[]) => new Set(installedPackages.flatMap((p) => pick(p).map((x) => x.id)));
+const base = {
+  lessons: lessons.filter((l) => !ofPackages((p) => p.lessons).has(l.id)),
+  concepts: concepts.filter((c) => !ofPackages((p) => p.concepts).has(c.id)),
+  labs: labs.filter((l) => !ofPackages((p) => p.labs).has(l.id)),
+  interview: interviewQuestions.filter((q) => !ofPackages((p) => p.interview).has(q.id)),
+};
+
 async function platformAt(dir: string): Promise<Platform> {
   const lock = await readLock(dir);
   const packages: ContentPackage[] = await Promise.all(lock.packages.map(async (p) => JSON.parse(await readFile(join(dir, installedFile(p.id)), 'utf8'))));
-  const r = { stubs: allStubs, lessons: [...lessons, ...packages.flatMap((p) => p.lessons)] as never, concepts: [...concepts, ...packages.flatMap((p) => p.concepts)], labs: [...labs, ...packages.flatMap((p) => p.labs)], activities, packages, unrealVersion: baseline.unreal.version };
+  const r = { stubs: allStubs, lessons: [...base.lessons, ...packages.flatMap((p) => p.lessons)] as never, concepts: [...base.concepts, ...packages.flatMap((p) => p.concepts)], labs: [...base.labs, ...packages.flatMap((p) => p.labs)], activities, interview: [...base.interview, ...packages.flatMap((p) => p.interview)], packages, unrealVersion: baseline.unreal.version };
   return { ...r, areas, recommendedPath, ctx: contextFrom(r) } as unknown as Platform;
 }
 

@@ -1,0 +1,43 @@
+0 erro(s), 0 aviso(s) editorial(is).
+INSTALAR  math-vectors-demo 1.0.0
+  + lesson math-vectors
+  + concept math-vectors-ops
+  + concept math-vectors-dot
+  + concept math-vectors-cross
+  + lab math-vectors-trace
+Cerne Sandbox: cerne-sandbox:1-ecac1d8c45b8 (sha256:eaa081716144…) em linux/x86_64, Docker 29.10.1.
+  [ok] math-vectors/ex-cone-solucao — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors/ex-cone-inicial — não deve passar: 3 warning(s) (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors/ex-side-solucao — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors/ex-side-inicial — não deve passar: direita, esquerda, à frente: wrong-output (obtido "esquerda\ndireita\nalinhado\n"); alvo sobre o observador: wrong-output (obtido "alinhado\nesquerda\n"); forward para +Y: wrong-output (obtido "direita\nesquerda\n") (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors-trace/caso-1 — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors-trace/caso-2 — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors-trace/caso-3 — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+backup      .cerne\content-backups\2026-12-04T08-51-47-400Z
+verificando: vitest run src/content …
+    "cpp-types-memory",
+    "cpp-undefined-behavior",
+    "cpp-value-categories",
+-   "math-vectors",
+    "perf-frame-anatomy",
+    "perf-methodology",
+    "ue-actors-components",
+    "ue-blueprint-cpp-bridge",
+    "ue-project-anatomy",
+
+ ❯ src/content/career.test.ts:71:40
+     69|     }
+     70|     // Todas as oito aulas produzidas têm ao menos uma pergunta.
+     71|     expect([...coveredLessons].sort()).toEqual([...recommendedPath].so…
+       |                                        ^
+     72|   });
+     73|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed | 1 skipped (6)
+      Tests  1 failed | 337 passed | 194 skipped (532)
+   Start at  05:52:13
+   Duration  1.05s (transform 49%, import 42%, tests 8%, worker 1%)
+A verificação depois de instalar falhou (a suíte de conteúdo (vitest run src/content) falhou). Tudo foi restaurado ao estado anterior; o backup continua em .cerne\content-backups\2026-12-04T08-51-47-400Z.

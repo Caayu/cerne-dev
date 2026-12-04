@@ -6,10 +6,10 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | 4 — integração na main (aprovação provisória) |
-| Branch atual | `feat/cerne-adaptive-learning` |
-| main antes da integração | `c95ea4f` |
-| Atualizado em | 2026-12-04 06:05 (horário local do Windows) |
+| Fase atual | 5 — integração na main (aprovação provisória) |
+| Branch atual | `feat/cerne-content-manager` |
+| main antes da integração | `40d21fb` |
+| Atualizado em | 2026-12-04 06:20 (horário local do Windows; o registro anterior dizia 06:05, mas foi feito por volta de 05:45) |
 
 ## Fases
 
@@ -17,8 +17,8 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 | --- | --- | --- |
 | 1A, 1B, 1C, 2 | — | integradas na main |
 | 3 Performance Lab | `feat/cerne-performance` | integrada na main (`c95ea4f`); aprovação provisória (pendências do Mac) |
-| 4 Adaptive Learning 2.0 | `feat/cerne-adaptive-learning` | aprovada no Windows x64; integração provisória (repetição no Mac pendente) |
-| 5 Content Manager | `feat/cerne-content-manager` | não iniciada |
+| 4 Adaptive Learning 2.0 | `feat/cerne-adaptive-learning` | integrada na main (`40d21fb`); aprovação provisória (pendências do Mac) |
+| 5 Content Manager | `feat/cerne-content-manager` | aprovada no Windows x64; integração provisória (repetição no Mac pendente) |
 | 6 Unreal Bridge | `feat/cerne-unreal-bridge` | não iniciada |
 | 7 Revisão pedagógica | `feat/cerne-pedagogical-revision` | não iniciada |
 | Auditoria 1.0 | `audit/cerne-1.0` | não iniciada |
@@ -42,11 +42,19 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
   criar registro de exercício. Backup v2 com migração do v1.
 - typecheck, `npm test` (1867 aprovados), build e `verify:browser` (185/0) aprovados.
 
+## Fase 5 — concluído no Windows
+
+- Pacotes editoriais declarativos (`cerne-content-package` 1), validação, plano, import transacional com compilação real,
+  `verify`, inventário e cobertura; bloco `activity` com "Voltar à aula" (`docs/fase-5/RELATORIO.md`).
+- Import real isolado em worktree: duas reprovações restauradas (o portão achou defeitos de verdade) e uma aprovação.
+- typecheck, `npm test` (1901 aprovados), build, `verify:runtime` (146/0) e `verify:browser` (185/0) aprovados; `content verify`
+  coerente.
+
 ## Próxima ação exata
 
-1. Commit da Fase 4; push da branch; `git fetch`; merge `--ff-only` na `main`; push da `main`; conferir o hash remoto.
-2. Criar `feat/cerne-content-manager` a partir da `main` atualizada e aplicar os rascunhos da Fase 5 (formato, validação,
-   plano, CLI `content`, pacote de demonstração).
+1. Commit da Fase 5; push da branch; merge `--ff-only` na `main`; push da `main`; conferir o hash remoto.
+2. Criar `feat/cerne-unreal-bridge` a partir da `main` atualizada; aplicar o rascunho da ponte (detecção, toolchain, projeto
+   isolado, build, automação, trace) e rodar de verdade na UE 5.4.4 instalada (a baseline 5.8 não está instalada).
 
 ## Pendências no Mac (acumuladas)
 
@@ -55,6 +63,8 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Importar no Mac os resultados medidos no Windows (`docs/fase-3/resultados/*-win32-x64*`, `*-linux-x64*`).
 - Backup entre as máquinas, nos dois sentidos.
 - Fase 4: `npm test`, build e `verify:browser` no Mac; backup v2 Windows → Mac e Mac → Windows.
+- Fase 5: `npm test`, build, `verify:runtime` e `verify:browser` no Mac; `content import --dry-run --sandbox` do pacote de
+  demonstração (Sandbox linux/arm64).
 
 ## Decisões
 

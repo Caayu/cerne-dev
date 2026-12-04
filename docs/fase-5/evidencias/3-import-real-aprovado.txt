@@ -1,0 +1,19 @@
+0 erro(s), 0 aviso(s) editorial(is).
+INSTALAR  math-vectors-demo 1.0.0
+  + lesson math-vectors
+  + concept math-vectors-ops
+  + concept math-vectors-dot
+  + concept math-vectors-cross
+  + lab math-vectors-trace
+Cerne Sandbox: cerne-sandbox:1-ecac1d8c45b8 (sha256:eaa081716144…) em linux/x86_64, Docker 29.10.1.
+  [ok] math-vectors/ex-cone-solucao — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors/ex-cone-inicial — não deve passar: 3 warning(s) (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors/ex-side-solucao — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors/ex-side-inicial — não deve passar: direita, esquerda, à frente: wrong-output (obtido "esquerda\ndireita\nalinhado\n"); alvo sobre o observador: wrong-output (obtido "alinhado\nesquerda\n"); forward para +Y: wrong-output (obtido "direita\nesquerda\n") (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors-trace/caso-1 — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors-trace/caso-2 — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+  [ok] math-vectors-trace/caso-3 — deve passar: todos os casos passaram (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))
+backup      .cerne\content-backups\2026-12-04T08-53-29-897Z
+verificando: vitest run src/content …
+verificando: tsc --noEmit …
+Instalado: math-vectors-demo@1.0.0. Verificação: vitest run src/content e tsc --noEmit aprovados.

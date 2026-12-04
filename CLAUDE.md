@@ -117,6 +117,9 @@ src/
     activities.ts   Workbenches, Debugger e Performance Lab → conceitos (curado; o teste confere com os catálogos)
     lessons/<id>/   lesson.ts (+ figures.tsx) de cada aula produzida; index.ts é o registro
     glossary.ts     derivado das aulas     projects.ts, career.ts
+    packages/       Fase 5: pacotes editoriais — format.ts, validate.ts e plan.ts (puros, usados pelo CLI), materialize.tsx,
+                    report.ts (inventário e cobertura); installed/<id>.json, lock.json, installed.ts (GERADO) e history.json
+                    são escritos só por `content import`
   debug/          contrato do Debugger Workbench: estados, operações, validação, comparação de paradas — puro, usado pelo serviço e pela interface
   runtime/        contrato de execução (contract.ts), manifesto, diagnósticos, veredito e relatório — puro, usado também pelo CLI
   labs/<id>/      meta.ts (objetivo, simplificação, experimentos) · sim.ts (modelo puro) · sim.test.ts · index.tsx
@@ -172,6 +175,18 @@ por `experiments.test.ts` e por `cli/performance.verify.test.ts`; nenhum teste e
 Regras de dependência: `content` não importa `features`/`pages`/`storage`; `learning` é puro (sem React, sem
 IndexedDB); componentes leem o estado persistido só pelo `useStore`.
 
+`cli/content/` é o Content Manager (`node cli/cerne.mjs content validate|inspect|import|verify|inventory|coverage`). Um pacote
+(`cerne-content-package` 1, JSON, exemplo em `examples/content/`) só produz aulas **planejadas** cujos pré-requisitos já estão
+produzidos, nunca sobrescreve conteúdo de outro dono e não traz código: figuras declarativas e laboratórios de rastreamento
+guiado. O import exige `--sandbox` ou `--trust-host-code` e compila de verdade soluções, códigos iniciais (que não podem passar)
+e casos de laboratório; escreve com backup em `.cerne/content-backups/`, roda `vitest run src/content` e `tsc` e restaura tudo
+se falharem. Nada sai por omissão (`removals` com motivo). Não edite `installed.ts`, `lock.json` nem `installed/` à mão:
+`content verify` confere. Aulas, conceitos, laboratórios e perguntas de entrevista instalados entram nos registros normais
+(`lessons`, `concepts`, `labs`, `interviewQuestions`, fim da `recommendedPath`) e passam pelos mesmos testes.
+
+Bloco `activity` (`{ type: 'activity', kind, id, text }`): leva a uma atividade de `content/activities.ts`; a página aberta mostra
+"Voltar à aula" (`?voltar=/aula/<id>#<seção>`, só endereços de aula existentes).
+
 Marcação em linha (`Inline`): `` `código` ``, `**forte**`, `*ênfase*`, `[rótulo](https://…)`, `[[termo-id]]`,
 `[[termo-id|rótulo]]`. Strings de código usam a template tag `code` de `content/helpers.ts`.
 
@@ -201,6 +216,7 @@ npm run verify:sandbox  # isolamento real em Docker (ao mexer em cli/sandbox ou 
 npm run verify:debugger # GDB e Docker reais (ao mexer em src/debug, cli/debugger, docker/debugger ou nas demonstrações)
 npm run verify:performance # benchmarks reais, nativo e Docker (ao mexer em src/performance ou cli/bench); máquina ociosa
 npm run verify:browser  # Chrome, Docker e GDB reais (ao mexer em src/workbenches, na Performance ou na página do Debugger)
+node cli/cerne.mjs content verify   # pacotes instalados coerentes (ao mexer em src/content/packages ou cli/content)
 npm run build         # typecheck + build de produção
 ```
 

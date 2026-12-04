@@ -8,6 +8,7 @@ import { lessons } from '../lessons';
 import { activities } from '../activities';
 import { baseline } from '../baseline';
 import { labs } from '@/labs/registry';
+import { interviewQuestions } from '../career';
 import { installedPackages } from './installed';
 import { contextFrom, type PlatformRegistries } from './context';
 import { emptyLock, type ContentPackage } from './format';
@@ -18,7 +19,7 @@ import { validatePackage } from './validate';
 
 const DEMO = 'examples/content/math-vectors-demo.cerne-package.json';
 const demo = (): ContentPackage => JSON.parse(readFileSync(DEMO, 'utf8'));
-const registries: PlatformRegistries = { stubs: allStubs, lessons, concepts, labs, activities, packages: installedPackages, unrealVersion: baseline.unreal.version };
+const registries: PlatformRegistries = { stubs: allStubs, lessons, concepts, labs, activities, interview: interviewQuestions, packages: installedPackages, unrealVersion: baseline.unreal.version };
 const ctx = contextFrom(registries);
 const errors = (pkg: unknown) => validatePackage(pkg, ctx).issues.filter((i) => i.severity === 'error');
 const has = (pkg: unknown, text: string) => errors(pkg).some((i) => `${i.path}: ${i.message}`.includes(text));
@@ -28,9 +29,9 @@ describe('pacote de demonstração', () => {
     expect(validatePackage(demo(), ctx).issues).toEqual([]);
   });
 
-  it('produz uma aula planejada do currículo, que ainda não está produzida', () => {
+  it('produz uma aula planejada do currículo que não é escrita em TypeScript (instalada ou não)', () => {
     expect(allStubs.some((s) => s.id === 'math-vectors')).toBe(true);
-    expect(lessons.some((l) => l.id === 'math-vectors')).toBe(false);
+    expect(ctx.lessonOwner.get('math-vectors') ?? 'math-vectors-demo').toBe('math-vectors-demo');
   });
 });
 
@@ -109,6 +110,18 @@ describe('validação: sentido', () => {
     const block = act.lessons[0].sections[3].blocks.find((b) => b.type === 'activity')!;
     Object.assign(block, { id: 'nao-existe' });
     expect(has(act, 'atividade inexistente "workbench:nao-existe"')).toBe(true);
+  });
+
+  it('toda aula do pacote tem pergunta de entrevista, nas regras do banco de carreira', () => {
+    const none = demo();
+    none.interview = [];
+    expect(has(none, 'precisa de ao menos uma pergunta de entrevista')).toBe(true);
+    const short = demo();
+    short.interview[0].modelAnswer = 'curta';
+    expect(has(short, 'resposta de referência com mais de 200 caracteres')).toBe(true);
+    const taken = demo();
+    taken.interview[0].id = interviewQuestions[0].id;
+    expect(has(taken, `a pergunta "${interviewQuestions[0].id}" já existe`)).toBe(true);
   });
 
   it('aplica o portão estrutural de content.test.ts', () => {

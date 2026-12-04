@@ -1,0 +1,2332 @@
+{
+  "format": "cerne-content-inventory",
+  "version": 1,
+  "generatedAt": "2026-12-04T08:57:31.377Z",
+  "lessons": [
+    {
+      "id": "cerne-intro-first-program",
+      "areaId": "cpp-foundations",
+      "title": "Seu primeiro programa C++: leia antes de compilar",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 45,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cerne-intro-trace"
+      ],
+      "activities": [],
+      "codeSamples": 4,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 0,
+        "withTestCases": 1
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 9,
+      "glossary": 9,
+      "references": {
+        "total": 8,
+        "epic": 2,
+        "cppreference": 5,
+        "other": 1
+      },
+      "concepts": [
+        "intro-program-structure",
+        "intro-integer-variable",
+        "intro-output-flow"
+      ]
+    },
+    {
+      "id": "cerne-intro-types",
+      "areaId": "cpp-foundations",
+      "title": "Tipos, valores e operações: o que cada símbolo quer dizer",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 45,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cerne-intro-types-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 5,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 0
+      },
+      "concepts": [
+        "cerne-intro-types-c1",
+        "cerne-intro-types-c2",
+        "cerne-intro-types-c3"
+      ]
+    },
+    {
+      "id": "cerne-intro-conditions",
+      "areaId": "cpp-foundations",
+      "title": "Condições e comparações: decidir sem ambiguidades",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 45,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cerne-intro-conditions-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 5,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 0
+      },
+      "concepts": [
+        "cerne-intro-conditions-c1",
+        "cerne-intro-conditions-c2",
+        "cerne-intro-conditions-c3"
+      ]
+    },
+    {
+      "id": "cerne-intro-loops",
+      "areaId": "cpp-foundations",
+      "title": "Laços, contadores e limites",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 45,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cerne-intro-loops-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 5,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 0
+      },
+      "concepts": [
+        "cerne-intro-loops-c1",
+        "cerne-intro-loops-c2",
+        "cerne-intro-loops-c3"
+      ]
+    },
+    {
+      "id": "cerne-intro-functions",
+      "areaId": "cpp-foundations",
+      "title": "Funções, parâmetros e resultados",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 45,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cerne-intro-functions-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 0,
+        "withTestCases": 1
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 5,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 0
+      },
+      "concepts": [
+        "cerne-intro-functions-c1",
+        "cerne-intro-functions-c2",
+        "cerne-intro-functions-c3"
+      ]
+    },
+    {
+      "id": "cerne-intro-scope",
+      "areaId": "cpp-foundations",
+      "title": "Escopo, nomes e biblioteca padrão",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 45,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cerne-intro-scope-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 5,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 0
+      },
+      "concepts": [
+        "cerne-intro-scope-c1",
+        "cerne-intro-scope-c2",
+        "cerne-intro-scope-c3"
+      ]
+    },
+    {
+      "id": "cerne-intro-objects",
+      "areaId": "cpp-foundations",
+      "title": "Structs, classes e objetos: leitura inicial",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 45,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cerne-intro-objects-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 5,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 0
+      },
+      "concepts": [
+        "cerne-intro-objects-c1",
+        "cerne-intro-objects-c2",
+        "cerne-intro-objects-c3"
+      ]
+    },
+    {
+      "id": "cerne-intro-addresses",
+      "areaId": "cpp-foundations",
+      "title": "Endereços, ponteiros e referências: leitura inicial",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 45,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cerne-intro-addresses-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 5,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 0
+      },
+      "concepts": [
+        "cerne-intro-addresses-c1",
+        "cerne-intro-addresses-c2",
+        "cerne-intro-addresses-c3"
+      ]
+    },
+    {
+      "id": "cerne-intro-files",
+      "areaId": "cpp-foundations",
+      "title": "Arquivos .cpp e .h: prepare-se para o build",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 45,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cerne-intro-files-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 5,
+        "epic": 1,
+        "cppreference": 3,
+        "other": 1
+      },
+      "concepts": [
+        "cerne-intro-files-c1",
+        "cerne-intro-files-c2",
+        "cerne-intro-files-c3"
+      ]
+    },
+    {
+      "id": "cpp-build-pipeline",
+      "areaId": "cpp-foundations",
+      "title": "Do código-fonte ao executável",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 10,
+      "figures": 2,
+      "labs": [
+        "build-pipeline"
+      ],
+      "activities": [],
+      "codeSamples": 9,
+      "checks": 2,
+      "comprehension": 7,
+      "mastery": 9,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 2,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 3,
+        "open": 1
+      },
+      "flashcards": 10,
+      "glossary": 17,
+      "references": {
+        "total": 11,
+        "epic": 5,
+        "cppreference": 4,
+        "other": 2
+      },
+      "concepts": [
+        "translation-unit",
+        "preprocessor",
+        "declaration-definition",
+        "object-files",
+        "linking"
+      ]
+    },
+    {
+      "id": "ue-project-anatomy",
+      "areaId": "ue-foundations",
+      "title": "Anatomia de um projeto Unreal",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 80,
+      "sections": 11,
+      "figures": 2,
+      "labs": [
+        "project-explorer"
+      ],
+      "activities": [],
+      "codeSamples": 10,
+      "checks": 3,
+      "comprehension": 8,
+      "mastery": 9,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 1,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 4,
+        "toolchain": 0
+      },
+      "challenges": {
+        "total": 3,
+        "open": 1
+      },
+      "flashcards": 12,
+      "glossary": 16,
+      "references": {
+        "total": 16,
+        "epic": 14,
+        "cppreference": 1,
+        "other": 1
+      },
+      "concepts": [
+        "ue-project-layout",
+        "ue-modules",
+        "ue-build-chain",
+        "ue-iteration-loop"
+      ]
+    },
+    {
+      "id": "cpp-types-memory",
+      "areaId": "cpp-foundations",
+      "title": "Tipos, valores e representação na memória",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 95,
+      "sections": 12,
+      "figures": 4,
+      "labs": [
+        "bit-inspector",
+        "struct-layout"
+      ],
+      "activities": [],
+      "codeSamples": 15,
+      "checks": 3,
+      "comprehension": 8,
+      "mastery": 11,
+      "exercises": {
+        "cpp": 4,
+        "unreal": 1,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 2,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 3,
+        "open": 1
+      },
+      "flashcards": 12,
+      "glossary": 14,
+      "references": {
+        "total": 18,
+        "epic": 5,
+        "cppreference": 7,
+        "other": 6
+      },
+      "concepts": [
+        "object-representation",
+        "integer-representation",
+        "floating-point",
+        "type-conversions",
+        "alignment-padding"
+      ]
+    },
+    {
+      "id": "cpp-stack-heap-lifetime",
+      "areaId": "cpp-foundations",
+      "title": "Stack, heap e lifetime",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 85,
+      "sections": 11,
+      "figures": 4,
+      "labs": [
+        "memory-machine"
+      ],
+      "activities": [],
+      "codeSamples": 12,
+      "checks": 2,
+      "comprehension": 9,
+      "mastery": 10,
+      "exercises": {
+        "cpp": 4,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 2,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 3,
+        "open": 1
+      },
+      "flashcards": 11,
+      "glossary": 14,
+      "references": {
+        "total": 20,
+        "epic": 7,
+        "cppreference": 5,
+        "other": 8
+      },
+      "concepts": [
+        "storage-duration",
+        "stack-frames",
+        "heap-allocation",
+        "object-lifetime",
+        "memory-bugs"
+      ]
+    },
+    {
+      "id": "cpp-pointers-references",
+      "areaId": "cpp-foundations",
+      "title": "Ponteiros e referências",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 90,
+      "sections": 10,
+      "figures": 4,
+      "labs": [
+        "pointer-bench"
+      ],
+      "activities": [],
+      "codeSamples": 17,
+      "checks": 5,
+      "comprehension": 7,
+      "mastery": 9,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 3,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 3,
+        "open": 1
+      },
+      "flashcards": 12,
+      "glossary": 14,
+      "references": {
+        "total": 12,
+        "epic": 4,
+        "cppreference": 4,
+        "other": 4
+      },
+      "concepts": [
+        "pointers",
+        "references",
+        "parameter-passing",
+        "const-basics",
+        "pointer-validity"
+      ]
+    },
+    {
+      "id": "cpp-classes-objects",
+      "areaId": "cpp-foundations",
+      "title": "Classes, objetos e ciclo de vida",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 110,
+      "sections": 14,
+      "figures": 4,
+      "labs": [
+        "object-lifecycle"
+      ],
+      "activities": [],
+      "codeSamples": 24,
+      "checks": 5,
+      "comprehension": 8,
+      "mastery": 10,
+      "exercises": {
+        "cpp": 4,
+        "unreal": 1,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 2,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 3,
+        "open": 1
+      },
+      "flashcards": 12,
+      "glossary": 19,
+      "references": {
+        "total": 13,
+        "epic": 4,
+        "cppreference": 6,
+        "other": 3
+      },
+      "concepts": [
+        "classes-encapsulation",
+        "constructors-destructors",
+        "composition-inheritance",
+        "virtual-dispatch"
+      ]
+    },
+    {
+      "id": "ue-actors-components",
+      "areaId": "ue-foundations",
+      "title": "Actors, Components e composição",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 110,
+      "sections": 12,
+      "figures": 6,
+      "labs": [
+        "actor-composer",
+        "actor-lifecycle"
+      ],
+      "activities": [],
+      "codeSamples": 12,
+      "checks": 4,
+      "comprehension": 9,
+      "mastery": 10,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 1,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 3,
+        "toolchain": 0
+      },
+      "challenges": {
+        "total": 4,
+        "open": 1
+      },
+      "flashcards": 15,
+      "glossary": 19,
+      "references": {
+        "total": 17,
+        "epic": 15,
+        "cppreference": 1,
+        "other": 1
+      },
+      "concepts": [
+        "uobject-basics",
+        "actor-model",
+        "component-composition",
+        "transform-hierarchy",
+        "actor-lifecycle"
+      ]
+    },
+    {
+      "id": "ue-blueprint-cpp-bridge",
+      "areaId": "ue-foundations",
+      "title": "A ponte entre C++ e Blueprint",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 90,
+      "sections": 12,
+      "figures": 3,
+      "labs": [
+        "reflection-bridge"
+      ],
+      "activities": [],
+      "codeSamples": 13,
+      "checks": 6,
+      "comprehension": 7,
+      "mastery": 9,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 2,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 4,
+        "toolchain": 0
+      },
+      "challenges": {
+        "total": 3,
+        "open": 1
+      },
+      "flashcards": 12,
+      "glossary": 18,
+      "references": {
+        "total": 14,
+        "epic": 12,
+        "cppreference": 2,
+        "other": 0
+      },
+      "concepts": [
+        "reflection-system",
+        "uproperty-exposure",
+        "ufunction-exposure",
+        "bp-cpp-boundary"
+      ]
+    },
+    {
+      "id": "cpp-functions-overloading",
+      "areaId": "cpp-foundations",
+      "title": "Funções: overloads, inline e constexpr",
+      "tier": "fundamental",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cpp-functions-overloading-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 5,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 0
+      },
+      "concepts": [
+        "cpp-functions-overloading-c1",
+        "cpp-functions-overloading-c2",
+        "cpp-functions-overloading-c3"
+      ]
+    },
+    {
+      "id": "cpp-const-correctness",
+      "areaId": "cpp-foundations",
+      "title": "Const correctness",
+      "tier": "intermediario",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cpp-const-correctness-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 1
+      },
+      "concepts": [
+        "cpp-const-correctness-c1",
+        "cpp-const-correctness-c2",
+        "cpp-const-correctness-c3"
+      ]
+    },
+    {
+      "id": "cpp-raii-ownership",
+      "areaId": "cpp-foundations",
+      "title": "RAII e ownership",
+      "tier": "intermediario",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-raii-ownership-trace"
+      ],
+      "activities": [],
+      "codeSamples": 7,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 0,
+        "withTestCases": 1
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 1
+      },
+      "concepts": [
+        "cpp-raii-ownership-c1",
+        "cpp-raii-ownership-c2",
+        "cpp-raii-ownership-c3"
+      ]
+    },
+    {
+      "id": "cpp-copy-move",
+      "areaId": "cpp-foundations",
+      "title": "Copy e move semantics",
+      "tier": "intermediario",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-copy-move-trace"
+      ],
+      "activities": [],
+      "codeSamples": 7,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 0,
+        "withTestCases": 1
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 1,
+        "cppreference": 5,
+        "other": 0
+      },
+      "concepts": [
+        "cpp-copy-move-c1",
+        "cpp-copy-move-c2",
+        "cpp-copy-move-c3"
+      ]
+    },
+    {
+      "id": "cpp-smart-pointers",
+      "areaId": "cpp-foundations",
+      "title": "Smart pointers",
+      "tier": "intermediario",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cpp-smart-pointers-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 2,
+        "cppreference": 4,
+        "other": 0
+      },
+      "concepts": [
+        "cpp-smart-pointers-c1",
+        "cpp-smart-pointers-c2",
+        "cpp-smart-pointers-c3"
+      ]
+    },
+    {
+      "id": "perf-frame-anatomy",
+      "areaId": "graphics-performance",
+      "title": "Anatomia de um frame",
+      "tier": "avancado",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "perf-frame-anatomy-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 0,
+        "withTestCases": 1
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 4,
+        "cppreference": 0,
+        "other": 2
+      },
+      "concepts": [
+        "perf-frame-anatomy-c1",
+        "perf-frame-anatomy-c2",
+        "perf-frame-anatomy-c3"
+      ]
+    },
+    {
+      "id": "cpp-polymorphism-deep",
+      "areaId": "cpp-foundations",
+      "title": "Polimorfismo a fundo",
+      "tier": "intermediario",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cpp-polymorphism-deep-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 1
+      },
+      "concepts": [
+        "cpp-polymorphism-deep-c1",
+        "cpp-polymorphism-deep-c2",
+        "cpp-polymorphism-deep-c3"
+      ]
+    },
+    {
+      "id": "cpp-stl-containers",
+      "areaId": "cpp-foundations",
+      "title": "STL: containers, iteradores e algoritmos",
+      "tier": "intermediario",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-stl-containers-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 0,
+        "withTestCases": 1
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 1,
+        "cppreference": 5,
+        "other": 0
+      },
+      "concepts": [
+        "cpp-stl-containers-c1",
+        "cpp-stl-containers-c2",
+        "cpp-stl-containers-c3"
+      ]
+    },
+    {
+      "id": "cpp-undefined-behavior",
+      "areaId": "cpp-foundations",
+      "title": "Undefined behavior",
+      "tier": "intermediario",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cpp-undefined-behavior-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 0,
+        "withTestCases": 1
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 1,
+        "cppreference": 3,
+        "other": 2
+      },
+      "concepts": [
+        "cpp-undefined-behavior-c1",
+        "cpp-undefined-behavior-c2",
+        "cpp-undefined-behavior-c3"
+      ]
+    },
+    {
+      "id": "cpp-debugging-native",
+      "areaId": "cpp-foundations",
+      "title": "Debugging nativo",
+      "tier": "intermediario",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 7,
+      "figures": 1,
+      "labs": [
+        "cpp-debugging-native-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 0
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 5,
+        "epic": 1,
+        "cppreference": 0,
+        "other": 4
+      },
+      "concepts": [
+        "cpp-debugging-native-c1",
+        "cpp-debugging-native-c2",
+        "cpp-debugging-native-c3"
+      ]
+    },
+    {
+      "id": "perf-methodology",
+      "areaId": "graphics-performance",
+      "title": "Metodologia de benchmarking",
+      "tier": "avancado",
+      "owner": "authored",
+      "duration": 75,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "perf-methodology-trace"
+      ],
+      "activities": [],
+      "codeSamples": 6,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 3,
+        "unreal": 0,
+        "withTestCases": 1
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 1
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 5,
+        "epic": 2,
+        "cppreference": 1,
+        "other": 2
+      },
+      "concepts": [
+        "perf-methodology-c1",
+        "perf-methodology-c2",
+        "perf-methodology-c3"
+      ]
+    },
+    {
+      "id": "cpp-templates",
+      "areaId": "modern-cpp",
+      "title": "Templates e instanciação",
+      "tier": "intermediario",
+      "owner": "authored",
+      "duration": 90,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-templates-lab"
+      ],
+      "activities": [],
+      "codeSamples": 3,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 2
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 2
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 1,
+        "cppreference": 2,
+        "other": 3
+      },
+      "concepts": [
+        "cpp-templates-c1",
+        "cpp-templates-c2",
+        "cpp-templates-c3"
+      ]
+    },
+    {
+      "id": "cpp-lambdas-callables",
+      "areaId": "modern-cpp",
+      "title": "Lambdas e callables",
+      "tier": "intermediario",
+      "owner": "authored",
+      "duration": 90,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-lambdas-callables-lab"
+      ],
+      "activities": [],
+      "codeSamples": 3,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 2
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 2
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 1,
+        "cppreference": 3,
+        "other": 2
+      },
+      "concepts": [
+        "cpp-lambdas-callables-c1",
+        "cpp-lambdas-callables-c2",
+        "cpp-lambdas-callables-c3"
+      ]
+    },
+    {
+      "id": "cpp-value-categories",
+      "areaId": "modern-cpp",
+      "title": "Value categories e perfect forwarding",
+      "tier": "avancado",
+      "owner": "authored",
+      "duration": 90,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-value-categories-lab"
+      ],
+      "activities": [],
+      "codeSamples": 3,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 2
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 2
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 0,
+        "cppreference": 4,
+        "other": 2
+      },
+      "concepts": [
+        "cpp-value-categories-c1",
+        "cpp-value-categories-c2",
+        "cpp-value-categories-c3"
+      ]
+    },
+    {
+      "id": "cpp-error-handling",
+      "areaId": "modern-cpp",
+      "title": "Tratamento de erros",
+      "tier": "avancado",
+      "owner": "authored",
+      "duration": 90,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-error-handling-lab"
+      ],
+      "activities": [],
+      "codeSamples": 3,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 2
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 2
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 7,
+        "epic": 1,
+        "cppreference": 5,
+        "other": 1
+      },
+      "concepts": [
+        "cpp-error-handling-c1",
+        "cpp-error-handling-c2",
+        "cpp-error-handling-c3"
+      ]
+    },
+    {
+      "id": "cpp-generic-design",
+      "areaId": "modern-cpp",
+      "title": "Concepts e design genérico",
+      "tier": "avancado",
+      "owner": "authored",
+      "duration": 90,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-generic-design-lab"
+      ],
+      "activities": [],
+      "codeSamples": 3,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 2
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 2
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 6,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 1
+      },
+      "concepts": [
+        "cpp-generic-design-c1",
+        "cpp-generic-design-c2",
+        "cpp-generic-design-c3"
+      ]
+    },
+    {
+      "id": "cpp-metaprogramming",
+      "areaId": "modern-cpp",
+      "title": "Metaprogramação e compile-time",
+      "tier": "profissional",
+      "owner": "authored",
+      "duration": 120,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-metaprogramming-lab"
+      ],
+      "activities": [],
+      "codeSamples": 3,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 2
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 2
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 7,
+        "epic": 0,
+        "cppreference": 6,
+        "other": 1
+      },
+      "concepts": [
+        "cpp-metaprogramming-c1",
+        "cpp-metaprogramming-c2",
+        "cpp-metaprogramming-c3"
+      ]
+    },
+    {
+      "id": "cpp-memory-layout",
+      "areaId": "modern-cpp",
+      "title": "Layout de memória e cache",
+      "tier": "avancado",
+      "owner": "authored",
+      "duration": 90,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-memory-layout-lab"
+      ],
+      "activities": [],
+      "codeSamples": 3,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 2
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 2
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 7,
+        "epic": 1,
+        "cppreference": 5,
+        "other": 1
+      },
+      "concepts": [
+        "cpp-memory-layout-c1",
+        "cpp-memory-layout-c2",
+        "cpp-memory-layout-c3"
+      ]
+    },
+    {
+      "id": "cpp-allocators",
+      "areaId": "modern-cpp",
+      "title": "Allocators",
+      "tier": "profissional",
+      "owner": "authored",
+      "duration": 120,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-allocators-lab"
+      ],
+      "activities": [],
+      "codeSamples": 3,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 2
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 2
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 7,
+        "epic": 1,
+        "cppreference": 5,
+        "other": 1
+      },
+      "concepts": [
+        "cpp-allocators-c1",
+        "cpp-allocators-c2",
+        "cpp-allocators-c3"
+      ]
+    },
+    {
+      "id": "cpp-data-oriented",
+      "areaId": "modern-cpp",
+      "title": "Programação orientada a dados",
+      "tier": "profissional",
+      "owner": "authored",
+      "duration": 120,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-data-oriented-lab"
+      ],
+      "activities": [],
+      "codeSamples": 3,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 2
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 2
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 7,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 2
+      },
+      "concepts": [
+        "cpp-data-oriented-c1",
+        "cpp-data-oriented-c2",
+        "cpp-data-oriented-c3"
+      ]
+    },
+    {
+      "id": "cpp-concurrency",
+      "areaId": "modern-cpp",
+      "title": "Concorrência e modelo de memória",
+      "tier": "profissional",
+      "owner": "authored",
+      "duration": 120,
+      "sections": 8,
+      "figures": 1,
+      "labs": [
+        "cpp-concurrency-lab"
+      ],
+      "activities": [],
+      "codeSamples": 3,
+      "checks": 0,
+      "comprehension": 6,
+      "mastery": 8,
+      "exercises": {
+        "cpp": 2,
+        "unreal": 0,
+        "withTestCases": 2
+      },
+      "fieldPractice": {
+        "unreal": 1,
+        "toolchain": 1
+      },
+      "challenges": {
+        "total": 2,
+        "open": 2
+      },
+      "flashcards": 8,
+      "glossary": 8,
+      "references": {
+        "total": 7,
+        "epic": 1,
+        "cppreference": 4,
+        "other": 2
+      },
+      "concepts": [
+        "cpp-concurrency-c1",
+        "cpp-concurrency-c2",
+        "cpp-concurrency-c3"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "intro-program-structure",
+      "lessonId": "cerne-intro-first-program",
+      "owner": "authored"
+    },
+    {
+      "id": "intro-integer-variable",
+      "lessonId": "cerne-intro-first-program",
+      "owner": "authored"
+    },
+    {
+      "id": "intro-output-flow",
+      "lessonId": "cerne-intro-first-program",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-types-c1",
+      "lessonId": "cerne-intro-types",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-types-c2",
+      "lessonId": "cerne-intro-types",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-types-c3",
+      "lessonId": "cerne-intro-types",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-conditions-c1",
+      "lessonId": "cerne-intro-conditions",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-conditions-c2",
+      "lessonId": "cerne-intro-conditions",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-conditions-c3",
+      "lessonId": "cerne-intro-conditions",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-loops-c1",
+      "lessonId": "cerne-intro-loops",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-loops-c2",
+      "lessonId": "cerne-intro-loops",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-loops-c3",
+      "lessonId": "cerne-intro-loops",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-functions-c1",
+      "lessonId": "cerne-intro-functions",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-functions-c2",
+      "lessonId": "cerne-intro-functions",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-functions-c3",
+      "lessonId": "cerne-intro-functions",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-scope-c1",
+      "lessonId": "cerne-intro-scope",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-scope-c2",
+      "lessonId": "cerne-intro-scope",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-scope-c3",
+      "lessonId": "cerne-intro-scope",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-objects-c1",
+      "lessonId": "cerne-intro-objects",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-objects-c2",
+      "lessonId": "cerne-intro-objects",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-objects-c3",
+      "lessonId": "cerne-intro-objects",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-addresses-c1",
+      "lessonId": "cerne-intro-addresses",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-addresses-c2",
+      "lessonId": "cerne-intro-addresses",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-addresses-c3",
+      "lessonId": "cerne-intro-addresses",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-files-c1",
+      "lessonId": "cerne-intro-files",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-files-c2",
+      "lessonId": "cerne-intro-files",
+      "owner": "authored"
+    },
+    {
+      "id": "cerne-intro-files-c3",
+      "lessonId": "cerne-intro-files",
+      "owner": "authored"
+    },
+    {
+      "id": "translation-unit",
+      "lessonId": "cpp-build-pipeline",
+      "owner": "authored"
+    },
+    {
+      "id": "preprocessor",
+      "lessonId": "cpp-build-pipeline",
+      "owner": "authored"
+    },
+    {
+      "id": "declaration-definition",
+      "lessonId": "cpp-build-pipeline",
+      "owner": "authored"
+    },
+    {
+      "id": "object-files",
+      "lessonId": "cpp-build-pipeline",
+      "owner": "authored"
+    },
+    {
+      "id": "linking",
+      "lessonId": "cpp-build-pipeline",
+      "owner": "authored"
+    },
+    {
+      "id": "object-representation",
+      "lessonId": "cpp-types-memory",
+      "owner": "authored"
+    },
+    {
+      "id": "integer-representation",
+      "lessonId": "cpp-types-memory",
+      "owner": "authored"
+    },
+    {
+      "id": "floating-point",
+      "lessonId": "cpp-types-memory",
+      "owner": "authored"
+    },
+    {
+      "id": "type-conversions",
+      "lessonId": "cpp-types-memory",
+      "owner": "authored"
+    },
+    {
+      "id": "alignment-padding",
+      "lessonId": "cpp-types-memory",
+      "owner": "authored"
+    },
+    {
+      "id": "storage-duration",
+      "lessonId": "cpp-stack-heap-lifetime",
+      "owner": "authored"
+    },
+    {
+      "id": "stack-frames",
+      "lessonId": "cpp-stack-heap-lifetime",
+      "owner": "authored"
+    },
+    {
+      "id": "heap-allocation",
+      "lessonId": "cpp-stack-heap-lifetime",
+      "owner": "authored"
+    },
+    {
+      "id": "object-lifetime",
+      "lessonId": "cpp-stack-heap-lifetime",
+      "owner": "authored"
+    },
+    {
+      "id": "memory-bugs",
+      "lessonId": "cpp-stack-heap-lifetime",
+      "owner": "authored"
+    },
+    {
+      "id": "pointers",
+      "lessonId": "cpp-pointers-references",
+      "owner": "authored"
+    },
+    {
+      "id": "references",
+      "lessonId": "cpp-pointers-references",
+      "owner": "authored"
+    },
+    {
+      "id": "parameter-passing",
+      "lessonId": "cpp-pointers-references",
+      "owner": "authored"
+    },
+    {
+      "id": "const-basics",
+      "lessonId": "cpp-pointers-references",
+      "owner": "authored"
+    },
+    {
+      "id": "pointer-validity",
+      "lessonId": "cpp-pointers-references",
+      "owner": "authored"
+    },
+    {
+      "id": "classes-encapsulation",
+      "lessonId": "cpp-classes-objects",
+      "owner": "authored"
+    },
+    {
+      "id": "constructors-destructors",
+      "lessonId": "cpp-classes-objects",
+      "owner": "authored"
+    },
+    {
+      "id": "composition-inheritance",
+      "lessonId": "cpp-classes-objects",
+      "owner": "authored"
+    },
+    {
+      "id": "virtual-dispatch",
+      "lessonId": "cpp-classes-objects",
+      "owner": "authored"
+    },
+    {
+      "id": "ue-project-layout",
+      "lessonId": "ue-project-anatomy",
+      "owner": "authored"
+    },
+    {
+      "id": "ue-modules",
+      "lessonId": "ue-project-anatomy",
+      "owner": "authored"
+    },
+    {
+      "id": "ue-build-chain",
+      "lessonId": "ue-project-anatomy",
+      "owner": "authored"
+    },
+    {
+      "id": "ue-iteration-loop",
+      "lessonId": "ue-project-anatomy",
+      "owner": "authored"
+    },
+    {
+      "id": "uobject-basics",
+      "lessonId": "ue-actors-components",
+      "owner": "authored"
+    },
+    {
+      "id": "actor-model",
+      "lessonId": "ue-actors-components",
+      "owner": "authored"
+    },
+    {
+      "id": "component-composition",
+      "lessonId": "ue-actors-components",
+      "owner": "authored"
+    },
+    {
+      "id": "transform-hierarchy",
+      "lessonId": "ue-actors-components",
+      "owner": "authored"
+    },
+    {
+      "id": "actor-lifecycle",
+      "lessonId": "ue-actors-components",
+      "owner": "authored"
+    },
+    {
+      "id": "reflection-system",
+      "lessonId": "ue-blueprint-cpp-bridge",
+      "owner": "authored"
+    },
+    {
+      "id": "uproperty-exposure",
+      "lessonId": "ue-blueprint-cpp-bridge",
+      "owner": "authored"
+    },
+    {
+      "id": "ufunction-exposure",
+      "lessonId": "ue-blueprint-cpp-bridge",
+      "owner": "authored"
+    },
+    {
+      "id": "bp-cpp-boundary",
+      "lessonId": "ue-blueprint-cpp-bridge",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-functions-overloading-c1",
+      "lessonId": "cpp-functions-overloading",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-functions-overloading-c2",
+      "lessonId": "cpp-functions-overloading",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-functions-overloading-c3",
+      "lessonId": "cpp-functions-overloading",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-const-correctness-c1",
+      "lessonId": "cpp-const-correctness",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-const-correctness-c2",
+      "lessonId": "cpp-const-correctness",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-const-correctness-c3",
+      "lessonId": "cpp-const-correctness",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-raii-ownership-c1",
+      "lessonId": "cpp-raii-ownership",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-raii-ownership-c2",
+      "lessonId": "cpp-raii-ownership",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-raii-ownership-c3",
+      "lessonId": "cpp-raii-ownership",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-copy-move-c1",
+      "lessonId": "cpp-copy-move",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-copy-move-c2",
+      "lessonId": "cpp-copy-move",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-copy-move-c3",
+      "lessonId": "cpp-copy-move",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-smart-pointers-c1",
+      "lessonId": "cpp-smart-pointers",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-smart-pointers-c2",
+      "lessonId": "cpp-smart-pointers",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-smart-pointers-c3",
+      "lessonId": "cpp-smart-pointers",
+      "owner": "authored"
+    },
+    {
+      "id": "perf-frame-anatomy-c1",
+      "lessonId": "perf-frame-anatomy",
+      "owner": "authored"
+    },
+    {
+      "id": "perf-frame-anatomy-c2",
+      "lessonId": "perf-frame-anatomy",
+      "owner": "authored"
+    },
+    {
+      "id": "perf-frame-anatomy-c3",
+      "lessonId": "perf-frame-anatomy",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-polymorphism-deep-c1",
+      "lessonId": "cpp-polymorphism-deep",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-polymorphism-deep-c2",
+      "lessonId": "cpp-polymorphism-deep",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-polymorphism-deep-c3",
+      "lessonId": "cpp-polymorphism-deep",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-stl-containers-c1",
+      "lessonId": "cpp-stl-containers",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-stl-containers-c2",
+      "lessonId": "cpp-stl-containers",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-stl-containers-c3",
+      "lessonId": "cpp-stl-containers",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-undefined-behavior-c1",
+      "lessonId": "cpp-undefined-behavior",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-undefined-behavior-c2",
+      "lessonId": "cpp-undefined-behavior",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-undefined-behavior-c3",
+      "lessonId": "cpp-undefined-behavior",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-debugging-native-c1",
+      "lessonId": "cpp-debugging-native",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-debugging-native-c2",
+      "lessonId": "cpp-debugging-native",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-debugging-native-c3",
+      "lessonId": "cpp-debugging-native",
+      "owner": "authored"
+    },
+    {
+      "id": "perf-methodology-c1",
+      "lessonId": "perf-methodology",
+      "owner": "authored"
+    },
+    {
+      "id": "perf-methodology-c2",
+      "lessonId": "perf-methodology",
+      "owner": "authored"
+    },
+    {
+      "id": "perf-methodology-c3",
+      "lessonId": "perf-methodology",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-templates-c1",
+      "lessonId": "cpp-templates",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-templates-c2",
+      "lessonId": "cpp-templates",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-templates-c3",
+      "lessonId": "cpp-templates",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-lambdas-callables-c1",
+      "lessonId": "cpp-lambdas-callables",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-lambdas-callables-c2",
+      "lessonId": "cpp-lambdas-callables",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-lambdas-callables-c3",
+      "lessonId": "cpp-lambdas-callables",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-value-categories-c1",
+      "lessonId": "cpp-value-categories",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-value-categories-c2",
+      "lessonId": "cpp-value-categories",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-value-categories-c3",
+      "lessonId": "cpp-value-categories",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-error-handling-c1",
+      "lessonId": "cpp-error-handling",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-error-handling-c2",
+      "lessonId": "cpp-error-handling",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-error-handling-c3",
+      "lessonId": "cpp-error-handling",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-generic-design-c1",
+      "lessonId": "cpp-generic-design",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-generic-design-c2",
+      "lessonId": "cpp-generic-design",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-generic-design-c3",
+      "lessonId": "cpp-generic-design",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-metaprogramming-c1",
+      "lessonId": "cpp-metaprogramming",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-metaprogramming-c2",
+      "lessonId": "cpp-metaprogramming",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-metaprogramming-c3",
+      "lessonId": "cpp-metaprogramming",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-memory-layout-c1",
+      "lessonId": "cpp-memory-layout",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-memory-layout-c2",
+      "lessonId": "cpp-memory-layout",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-memory-layout-c3",
+      "lessonId": "cpp-memory-layout",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-allocators-c1",
+      "lessonId": "cpp-allocators",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-allocators-c2",
+      "lessonId": "cpp-allocators",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-allocators-c3",
+      "lessonId": "cpp-allocators",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-data-oriented-c1",
+      "lessonId": "cpp-data-oriented",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-data-oriented-c2",
+      "lessonId": "cpp-data-oriented",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-data-oriented-c3",
+      "lessonId": "cpp-data-oriented",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-concurrency-c1",
+      "lessonId": "cpp-concurrency",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-concurrency-c2",
+      "lessonId": "cpp-concurrency",
+      "owner": "authored"
+    },
+    {
+      "id": "cpp-concurrency-c3",
+      "lessonId": "cpp-concurrency",
+      "owner": "authored"
+    }
+  ],
+  "packages": []
+}
