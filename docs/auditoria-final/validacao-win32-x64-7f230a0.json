@@ -1,0 +1,138 @@
+{
+  "format": "cerne-platform-validation",
+  "version": 1,
+  "platform": "win32-x64",
+  "date": "2026-12-04T09:49:26.366Z",
+  "commit": "7f230a00787873b047ee6b3c3426e943883a468b",
+  "workingTree": "limpo",
+  "node": "v24.12.0",
+  "docker": "29.10.1 linux/amd64",
+  "capabilities": [
+    "AMD Ryzen 7 5800X 8-Core Processor · x64 · Microsoft Windows 11 Pro (10.0.26300)",
+    "núcleos lógicos 16 · 8 núcleos",
+    "",
+    "Disponível      Tempo de parede [std::chrono::steady_clock]",
+    "                Relógio monotônico, lido antes e depois de cada lote. O passo e o custo de leitura são medidos no início de cada execução.",
+    "Indisponível    Tempo de CPU por amostra [GetProcessTimes]",
+    "                No Windows o tempo de CPU do processo avança no passo do escalonador (da ordem de 15 ms), maior que uma amostra típica. Não é registrado.",
+    "Indisponível    Instruções executadas",
+    "                O Windows não oferece a um processo comum o contador de instruções; pelo ETW (WPR com contadores), exige elevação.",
+    "Indisponível    Ciclos",
+    "                QueryProcessCycleTime conta tempo em unidades do TSC, não ciclos do núcleo: não é apresentado como ciclos nem usado para IPC.",
+    "Disponível      Page faults e trocas involuntárias [GetProcessMemoryInfo (só page faults)]",
+    "                Trocas de contexto involuntárias não são informadas ao próprio processo.",
+    "Disponível      Memória residente de pico [GetProcessMemoryInfo]",
+    "                Do processo inteiro, incluindo a preparação dos dados.",
+    "Não medida      Cache misses (L1/L2/LLC)",
+    "                A Cerne não mede. Exige ferramenta do fabricante ou contadores pelo ETW com elevação.",
+    "Não medida      Erros de previsão de desvio",
+    "                A Cerne não mede e não estima.",
+    "Não medida      Tráfego físico de memória",
+    "                Os bytes mostrados são lógicos: o que o programa pede. Prefetch, escrita com alocação e linhas inteiras movem mais do que isso.",
+    "Não medida      Utilização de unidades de execução",
+    "                Não é inferida do Assembly.",
+    "Não medida      Energia e frequência dos núcleos",
+    "                A Cerne não mede.",
+    "Não suportada   Amostragem de pilha integrada",
+    "                No Windows, a amostragem de CPU do kernel (ETW) exige um terminal elevado. A Cerne não pede elevação: use WPR por conta própria e abra no WPA.",
+    "Indisponível    ETW · Windows Performance Recorder [wpr.exe]",
+    "                Instalado, mas a gravação de CPU pede um terminal de administrador, que você abre se quiser.",
+    "Disponível      Windows Performance Analyzer [wpa.exe]",
+    "                Abre gravações .etl, com símbolos e pilhas.",
+    "Indisponível    xperf [xperf.exe]",
+    "                A gravação de eventos do kernel exige elevação.",
+    "Disponível      Profiler do Visual Studio (linha de comando) [VSDiagnostics.exe]",
+    "                Coleta externa, por comando seu: VSDiagnostics start/stop com o agente de uso de CPU. Pode pedir elevação conforme a coleta.",
+    "Não suportada   Contadores no Cerne Sandbox",
+    "                O container não tem acesso à PMU, e o perfil de seccomp não permite perf_event_open. Nada é afrouxado para medir.",
+    "Não medida      GPU",
+    "                Profiling de GPU e Unreal Insights pertencem a fases futuras."
+  ],
+  "toolchains": [
+    "msvc   Microsoft (R) C/C++ Optimizing Compiler Version 19.52.37029 for x64",
+    "       … Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe",
+    "       sanitizers declarados: address (cada uso é confirmado com um defeito de controle)",
+    "clang  clang version 22.1.3 (https://github.com/llvm/llvm-project e9846648fd6183ee6d8cbdb4502213fcf902a211) (x86_64-pc-windows-msvc)",
+    "       … Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\Llvm\\x64\\bin\\clang++.exe",
+    "       sanitizers declarados: address, undefined (cada uso é confirmado com um defeito de controle)",
+    "Cerne Native (--trust-host-code): sem isolamento; só para código em que você confia.",
+    "Cerne Sandbox (--sandbox): Docker encontrado; rode `sandbox doctor` para a verificação completa."
+  ],
+  "gates": [
+    {
+      "gate": "typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 1,
+      "summary": [],
+      "failures": []
+    },
+    {
+      "gate": "test",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 51,
+      "summary": [
+        "Test Files  83 passed | 6 skipped (89)",
+        "Tests  1924 passed | 577 skipped (2501)"
+      ],
+      "failures": []
+    },
+    {
+      "gate": "verify:runtime",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 400,
+      "summary": [
+        "Test Files  2 passed (2)",
+        "Tests  146 passed | 114 skipped (260)"
+      ],
+      "failures": []
+    },
+    {
+      "gate": "verify:sandbox",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 161,
+      "summary": [
+        "Test Files  1 passed (1)",
+        "Tests  68 passed (68)"
+      ],
+      "failures": []
+    },
+    {
+      "gate": "verify:debugger",
+      "status": "FAIL",
+      "exitCode": 1,
+      "seconds": 664,
+      "summary": [
+        "Test Files  1 failed | 1 passed (2)",
+        "Tests  1 failed | 302 passed (303)"
+      ],
+      "failures": [
+        "FAIL  cli/debugger.verify.test.ts > processo do serviço (cerne debug serve) > SIGINT encerra o serviço e suas sessões",
+        "AssertionError: expected [ 'cerne-sbx-1ab81169-debug-d0b0' ] to deeply equal []"
+      ]
+    },
+    {
+      "gate": "verify:browser",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 806,
+      "summary": [
+        "185 verificações aprovadas, 0 reprovadas"
+      ],
+      "failures": []
+    },
+    {
+      "gate": "build",
+      "status": "PASS",
+      "exitCode": 0,
+      "seconds": 3,
+      "summary": [
+        "✓ built in 995ms"
+      ],
+      "failures": []
+    }
+  ]
+}
