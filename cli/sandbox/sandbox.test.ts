@@ -36,15 +36,38 @@ describe('tar', () => {
     expect(out.get('bin/program')).toEqual(binary);
   });
 
-  it('o `tar` do sistema entende o que o Runtime escreve (nomes, modos e pastas)', () => {
-    const dir = execFileSync('mktemp', ['-d']).toString().trim();
+  it('o `tar` do sistema entende o que o Runtime escreve (nomes, modos e pastas)', async () => {
+    const archive = createTar([{ path: 'src', mode: 0o755 }, { path: 'src/a.cpp', mode: 0o644, content: Buffer.from('abc') }, { path: 'bin/p', mode: 0o500, content: Buffer.from('#!') }]);
+    // Só o `tar` do sistema (bsdtar no Windows e no macOS, GNU tar no Linux): utilitários de shell não são presumidos.
+    // A listagem detalhada mostra os modos *gravados no arquivo*, lidos pelo próprio tar, em qualquer sistema de arquivos.
+    const listed = new Map(
+      execFileSync('tar', ['-tvf', '-'], { input: archive })
+        .toString()
+        .split(/\r?\n/)
+        .filter(Boolean)
+        .map((line) => {
+          const fields = line.trim().split(/\s+/);
+          return [fields[fields.length - 1].replace(/\/$/, ''), fields[0]] as const;
+        }),
+    );
+    expect(listed.get('src')).toBe('drwxr-xr-x');
+    expect(listed.get('src/a.cpp')).toBe('-rw-r--r--');
+    expect(listed.get('bin/p')).toBe('-r-x------');
+
+    const dir = await mkdtemp(join(tmpdir(), 'cerne-tar-'));
     try {
-      execFileSync('tar', ['-x', '--no-same-owner', '-C', dir, '-f', '-'], { input: createTar([{ path: 'src', mode: 0o755 }, { path: 'src/a.cpp', mode: 0o644, content: Buffer.from('abc') }, { path: 'bin/p', mode: 0o500, content: Buffer.from('#!') }]) });
-      expect(execFileSync('cat', [`${dir}/src/a.cpp`]).toString()).toBe('abc');
-      // Pelo Node: as opções do `stat` diferem entre GNU e BSD (macOS).
-      expect(statSync(`${dir}/bin/p`).mode & 0o777).toBe(0o500);
+      execFileSync('tar', ['-x', '--no-same-owner', '-C', dir, '-f', '-'], { input: archive });
+      expect(readFileSync(join(dir, 'src', 'a.cpp'), 'utf8')).toBe('abc');
+      expect(readFileSync(join(dir, 'bin', 'p'), 'utf8')).toBe('#!');
+      expect(statSync(join(dir, 'src')).isDirectory()).toBe(true);
+      if (process.platform !== 'win32') {
+        // Permissões POSIX de verdade no disco. No NTFS não há bits de modo: o Windows só reflete o atributo
+        // somente-leitura, por isso lá o modo é conferido na listagem acima, e não no arquivo extraído.
+        expect(statSync(join(dir, 'bin', 'p')).mode & 0o777).toBe(0o500);
+        expect(statSync(join(dir, 'src', 'a.cpp')).mode & 0o777).toBe(0o644);
+      }
     } finally {
-      execFileSync('rm', ['-rf', dir]);
+      await rm(dir, { recursive: true, force: true });
     }
   });
 
