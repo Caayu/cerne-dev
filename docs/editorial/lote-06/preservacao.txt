@@ -1,0 +1,133 @@
+== Execução completa
+navegador: Chrome/158.0.8127.108
+semeado no conteúdo antigo: 56 tentativas, 32 cartões, 8 rascunhos, 4 notas
+ok    preservado ao abrir o conteúdo novo: attempts
+ok    preservado ao abrir o conteúdo novo: lessons
+ok    preservado ao abrir o conteúdo novo: cards
+ok    preservado ao abrir o conteúdo novo: notes
+ok    preservado ao abrir o conteúdo novo: drafts
+ok    preservado ao abrir o conteúdo novo: favorites
+ok    preservado ao abrir o conteúdo novo: milestones
+ok    preservado ao abrir o conteúdo novo: interview
+      cpp-templates nível: mastered  =>  mastered
+      cpp-templates studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-templates understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-templates practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/3 práticas de campo
+      cpp-templates mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-lambdas-callables nível: mastered  =>  mastered
+      cpp-lambdas-callables studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-lambdas-callables understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-lambdas-callables practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      cpp-lambdas-callables mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-value-categories nível: mastered  =>  mastered
+      cpp-value-categories studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-value-categories understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-value-categories practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      cpp-value-categories mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-error-handling nível: mastered  =>  mastered
+      cpp-error-handling studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-error-handling understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-error-handling practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      cpp-error-handling mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+ok    desktop cpp-templates: página, figura, editores, práticas e largura — 3 editores, 1 atividade(s)
+ok    desktop cpp-templates: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    desktop cpp-templates: sem erros de página
+ok    desktop cpp-lambdas-callables: página, figura, editores, práticas e largura — 3 editores, 1 atividade(s)
+ok    desktop cpp-lambdas-callables: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    desktop cpp-lambdas-callables: sem erros de página
+ok    desktop cpp-value-categories: página, figura, editores, práticas e largura — 3 editores, 1 atividade(s)
+ok    desktop cpp-value-categories: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    desktop cpp-value-categories: sem erros de página
+ok    desktop cpp-error-handling: página, figura, editores, práticas e largura — 3 editores, 1 atividade(s)
+ok    desktop cpp-error-handling: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    desktop cpp-error-handling: sem erros de página
+ok    mobile cpp-templates: página, figura, editores, práticas e largura — 3 editores, 1 atividade(s), 6 bloco(s) de código com rolagem própria
+ok    mobile cpp-templates: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    mobile cpp-templates: sem erros de página
+ok    mobile cpp-lambdas-callables: página, figura, editores, práticas e largura — 3 editores, 1 atividade(s), 4 bloco(s) de código com rolagem própria
+ok    mobile cpp-lambdas-callables: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    mobile cpp-lambdas-callables: sem erros de página
+ok    mobile cpp-value-categories: página, figura, editores, práticas e largura — 3 editores, 1 atividade(s)
+ok    mobile cpp-value-categories: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    mobile cpp-value-categories: sem erros de página
+ok    mobile cpp-error-handling: página, figura, editores, práticas e largura — 3 editores, 1 atividade(s), 3 bloco(s) de código com rolagem própria
+ok    mobile cpp-error-handling: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    mobile cpp-error-handling: sem erros de página
+ok    cpp-templates: 3 verificações rápidas respondidas com o mouse
+ok    cpp-templates: respostas persistem após recarregar — check-l06-deducao, check-l06-classe, check-l06-ligacao
+ok    cpp-templates: nota e rascunhos antigos visíveis — nota no caderno (conferida no banco)
+ok    cpp-lambdas-callables: 3 verificações rápidas respondidas com o mouse
+ok    cpp-lambdas-callables: respostas persistem após recarregar — check-l06-snapshot, check-l06-closure, check-l06-wrapper
+ok    cpp-lambdas-callables: nota e rascunhos antigos visíveis — nota no caderno (conferida no banco)
+ok    cpp-value-categories: 3 verificações rápidas respondidas com o mouse
+ok    cpp-value-categories: respostas persistem após recarregar — check-l06-named, check-l06-collapse, check-l06-forward
+ok    cpp-value-categories: nota e rascunhos antigos visíveis — nota no caderno (conferida no banco)
+ok    cpp-error-handling: 3 verificações rápidas respondidas com o mouse
+ok    cpp-error-handling: respostas persistem após recarregar — check-l06-optional, check-l06-priority, check-l06-strong
+ok    cpp-error-handling: nota e rascunhos antigos visíveis — nota no caderno (conferida no banco)
+ok    debug doctor
+ok    cpp-templates: atividade performance compilador/abstracoes — /performance/compilador/abstracoes · variantes Laço por índice e Tipo com operadores presentes; nada medido · voltou a #deep
+ok    cpp-lambdas-callables: atividade performance compilador/abstracoes — /performance/compilador/abstracoes · variantes Laço por índice e std::inner_product presentes; nada medido · voltou a #deep
+ok    cpp-value-categories: atividade debugger ponteiros-referencias — /debugger/ponteiros-referencias · 3 paradas; gold, alias e purse inspecionados · voltou a #deep
+FALHA cpp-error-handling: atividade debugger raii-smart-pointers
+      esperei 10000 ms por: atividade aberta
+ok    cpp-templates/ex-deduced-array: starter reprovado e solução aprovada (Compiler Explorer) — inicial: attempted; solução: verified; rascunho gravado
+ok    cpp-lambdas-callables/ex-stored-damage: starter reprovado e solução aprovada (Compiler Explorer) — inicial: attempted; solução: verified; rascunho gravado
+ok    cpp-value-categories/ex-forward-three-overloads: starter reprovado e solução aprovada (Compiler Explorer) — inicial: attempted; solução: verified; rascunho gravado
+ok    cpp-error-handling/ex-purchase-optional: starter reprovado e solução aprovada (Compiler Explorer) — inicial: attempted; solução: verified; rascunho gravado
+ok    tentativas antigas intactas ao fim (nenhuma recalculada)
+ok    intacto ao fim: cards
+ok    intacto ao fim: notes
+ok    intacto ao fim: favorites
+ok    intacto ao fim: milestones
+ok    intacto ao fim: interview
+ok    rascunhos antigos intactos ao fim
+ok    nenhum erro de página no total
+
+Falhas: 1
+
+== Repetição das atividades (a falha acima foi um clique do roteiro com a página ainda se rearrumando; o roteiro passou a esperar)
+navegador: Chrome/158.0.8127.108
+semeado no conteúdo antigo: 56 tentativas, 32 cartões, 8 rascunhos, 4 notas
+ok    preservado ao abrir o conteúdo novo: attempts
+ok    preservado ao abrir o conteúdo novo: lessons
+ok    preservado ao abrir o conteúdo novo: cards
+ok    preservado ao abrir o conteúdo novo: notes
+ok    preservado ao abrir o conteúdo novo: drafts
+ok    preservado ao abrir o conteúdo novo: favorites
+ok    preservado ao abrir o conteúdo novo: milestones
+ok    preservado ao abrir o conteúdo novo: interview
+ok    debug doctor
+      url: /performance/compilador/abstracoes?voltar=%2Faula%2Fcpp-templates%23deep
+ok    cpp-templates: atividade performance compilador/abstracoes — /performance/compilador/abstracoes · variantes Laço por índice e Tipo com operadores presentes; nada medido · voltou a #deep
+      url: /performance/compilador/abstracoes?voltar=%2Faula%2Fcpp-lambdas-callables%23deep
+ok    cpp-lambdas-callables: atividade performance compilador/abstracoes — /performance/compilador/abstracoes · variantes Laço por índice e std::inner_product presentes; nada medido · voltou a #deep
+      url: /debugger/ponteiros-referencias?voltar=%2Faula%2Fcpp-value-categories%23deep
+ok    cpp-value-categories: atividade debugger ponteiros-referencias — /debugger/ponteiros-referencias · 3 paradas; gold, alias e purse inspecionados · voltou a #deep
+      url: /debugger/raii-smart-pointers?voltar=%2Faula%2Fcpp-error-handling%23deep
+ok    cpp-error-handling: atividade debugger raii-smart-pointers — /debugger/raii-smart-pointers · 5 paradas; destrutor com consume na call stack: 0 Texture::~Texture(this=0x5efbaeef92b0)novo main.cpp:13 1 std::default_delete<Texture>::operator()(this=0x7ffc409bc190, __ptr=0x5efbaeef92b0)novo unique_ptr.h  · voltou a #deep
+ok    tentativas antigas intactas ao fim (nenhuma recalculada)
+ok    intacto ao fim: cards
+ok    intacto ao fim: notes
+ok    intacto ao fim: favorites
+ok    intacto ao fim: milestones
+ok    intacto ao fim: interview
+ok    rascunhos antigos intactos ao fim
+ok    nenhum erro de página no total
+
+Falhas: 0
+
+== Programas errados contra os quatro exercícios novos (MSVC 19.52)
+cpp-templates/ex-deduced-array: 4 casos, 4 saídas distintas (programa de saída constante não passa)
+  ok    extensão fixada em 2: reprovado em Misto, Todos
+  ok    comparação não estrita: reprovado em Misto, Iguais, Assimétrico
+cpp-lambdas-callables/ex-stored-damage: 4 casos, 4 saídas distintas (programa de saída constante não passa)
+  ok    sem limite inferior: reprovado em Redução
+  ok    bônus ignorado: reprovado em Positivo, Redução, Limites
+cpp-value-categories/ex-forward-three-overloads: 4 casos, 4 saídas distintas (programa de saída constante não passa)
+  ok    nome repassado sem forward: reprovado em Xvalue, Outro xvalue
+  ok    std::move no lugar de forward: reprovado em Lvalue
+cpp-error-handling/ex-purchase-optional: 5 casos, 4 saídas distintas (programa de saída constante não passa)
+  ok    saldo zero tratado como ausência: reprovado em Saldo zero, Grátis
+  ok    presença confundida com valor: reprovado em Saldo zero, Grátis
+Mutantes aprovados indevidamente: 0

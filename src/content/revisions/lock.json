@@ -208,6 +208,42 @@
         "cpp-debugging-native"
       ],
       "importedAt": "2026-12-04T22:10:51.766Z"
+    },
+    {
+      "id": "cpp-templates-revisao",
+      "release": "1.0.0",
+      "sha256": "a0e910fef26b6a01c71653993c72803243995162a0f331b059488fccb94d06e0",
+      "lessons": [
+        "cpp-templates"
+      ],
+      "importedAt": "2026-12-04T22:53:55.754Z"
+    },
+    {
+      "id": "cpp-lambdas-callables-revisao",
+      "release": "1.0.0",
+      "sha256": "9b89b13f2c05cfc2d818872b79c030caa09c92ee9b2c9d16111e72a6e5f1a964",
+      "lessons": [
+        "cpp-lambdas-callables"
+      ],
+      "importedAt": "2026-12-04T22:54:41.748Z"
+    },
+    {
+      "id": "cpp-value-categories-revisao",
+      "release": "1.0.0",
+      "sha256": "f495bc91e864b669d4ae30f54ea6710b13077b94718f4de076ed45fdd3be532c",
+      "lessons": [
+        "cpp-value-categories"
+      ],
+      "importedAt": "2026-12-04T22:55:29.456Z"
+    },
+    {
+      "id": "cpp-error-handling-revisao",
+      "release": "1.0.0",
+      "sha256": "6903a2901e47c8d3923b22aacaa02eac163d07f1cef0ff6f39b2343e0ce36dc1",
+      "lessons": [
+        "cpp-error-handling"
+      ],
+      "importedAt": "2026-12-04T22:56:15.275Z"
     }
   ]
 }

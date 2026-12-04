@@ -1,0 +1,94 @@
+Validação auxiliar — Linux local; não substitui o importador da Cerne.
+g++ (Debian 14.2.0-19) 14.2.0
+clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)
+Comando: -std=c++20 -O1 -Wall -Wextra -Werror
+g++ | cpp-templates | ex-1-solution | PASS | 3 | 
+g++ | cpp-templates | ex-1-starter | PASS_NEG | 3 | ('Acima do limite', 0, '12 2.5\n', '10 2\n')
+g++ | cpp-templates | ex-2-solution | PASS | 3 | 
+g++ | cpp-templates | ex-2-starter | PASS_NEG | 3 | ('Valores mistos', 0, '0\n', '6\n'); ('Negativos', 0, '0\n', '-2\n'); ('Zeros', 0, '0\n', '5\n')
+g++ | cpp-templates | ex-deduced-array-solution | PASS | 4 | 
+g++ | cpp-templates | ex-deduced-array-starter | PASS_NEG | 4 | ('Misto', 0, '0 0\n', '1 2\n'); ('Todos', 0, '0 0\n', '2 4\n'); ('Assimétrico', 0, '0 0\n', '0 2\n')
+g++ | cpp-templates | Uma regra, dois tipos | PASS | 1 | 
+g++ | cpp-templates | Capacidade no tipo | PASS | 1 | 
+g++ | cpp-templates | Argumento explícito | PASS | 1 | 
+g++ | cpp-lambdas-callables | ex-1-solution | PASS | 3 | 
+g++ | cpp-lambdas-callables | ex-1-starter | PASS_NEG | 3 | ('Morto e fronteira', 0, '2\n', '1\n')
+g++ | cpp-lambdas-callables | ex-2-solution | PASS | 3 | 
+g++ | cpp-lambdas-callables | ex-2-starter | PASS_NEG | 3 | ('Aumento', 0, '30 30\n', '25 30\n'); ('Redução', 0, '1 1\n', '8 1\n')
+g++ | cpp-lambdas-callables | ex-stored-damage-solution | PASS | 4 | 
+g++ | cpp-lambdas-callables | ex-stored-damage-starter | PASS_NEG | 4 | ('Positivo', 0, 'EMPTY\n', '15 25\n'); ('Redução', 0, 'EMPTY\n', '0 12\n'); ('Sem bônus', 0, 'EMPTY\n', '7 0\n'); ('Limites', 0, 'EMPTY\n', '1000 2000\n')
+g++ | cpp-lambdas-callables | Valor versus referência | PASS | 1 | 
+g++ | cpp-lambdas-callables | Estado interno | PASS | 1 | 
+g++ | cpp-lambdas-callables | Algoritmo parametrizado | PASS | 1 | 
+g++ | cpp-value-categories | ex-1-solution | PASS | 3 | 
+g++ | cpp-value-categories | ex-1-starter | PASS_NEG | 3 | ('Prvalue', 0, 'L\n', 'R\n'); ('Outro prvalue', 0, 'L\n', 'R\n')
+g++ | cpp-value-categories | ex-2-solution | PASS | 3 | 
+g++ | cpp-value-categories | ex-2-starter | PASS_NEG | 3 | ('Move', 0, 'L\n', 'R\n')
+g++ | cpp-value-categories | ex-forward-three-overloads-solution | PASS | 4 | 
+g++ | cpp-value-categories | ex-forward-three-overloads-starter | PASS_NEG | 4 | ('Xvalue', 0, 'L 9\n', 'R 9\n'); ('Outro xvalue', 0, 'L -3\n', 'R -3\n')
+g++ | cpp-value-categories | Overloads por categoria | PASS | 1 | 
+g++ | cpp-value-categories | Parâmetro nomeado | PASS | 1 | 
+g++ | cpp-value-categories | Encaminhar corretamente | PASS | 1 | 
+g++ | cpp-error-handling | ex-1-solution | PASS | 4 | 
+g++ | cpp-error-handling | ex-1-starter | PASS_NEG | 4 | ('Sem mana', 0, 'OK -2\n', 'NO_MANA 3\n'); ('Inválido', 0, 'OK 6\n', 'INVALID 10\n')
+g++ | cpp-error-handling | ex-2-solution | PASS | 4 | 
+g++ | cpp-error-handling | ex-2-starter | PASS_NEG | 4 | ('Outro', 0, '0\n', '70\n'); ('Ausente', 0, '0\n', '-1\n'); ('Inválido', 0, '0\n', '-1\n')
+g++ | cpp-error-handling | ex-purchase-optional-solution | PASS | 5 | 
+g++ | cpp-error-handling | ex-purchase-optional-starter | PASS_NEG | 5 | ('Saldo zero', 0, 'REJECT 10\n', 'OK 0\n'); ('Compra normal', 0, 'REJECT 20\n', 'OK 13\n'); ('Grátis', 0, 'REJECT 0\n', 'OK 0\n')
+g++ | cpp-error-handling | Resultado explícito | PASS | 1 | 
+g++ | cpp-error-handling | Ausência de alvo | PASS | 1 | 
+g++ | cpp-error-handling | Desenrolar de escopo | PASS | 1 | 
+clang++ | cpp-templates | ex-1-solution | PASS | 3 | 
+clang++ | cpp-templates | ex-1-starter | PASS_NEG | 3 | ('Acima do limite', 0, '12 2.5\n', '10 2\n')
+clang++ | cpp-templates | ex-2-solution | PASS | 3 | 
+clang++ | cpp-templates | ex-2-starter | PASS_NEG | 3 | ('Valores mistos', 0, '0\n', '6\n'); ('Negativos', 0, '0\n', '-2\n'); ('Zeros', 0, '0\n', '5\n')
+clang++ | cpp-templates | ex-deduced-array-solution | PASS | 4 | 
+clang++ | cpp-templates | ex-deduced-array-starter | PASS_NEG | 4 | ('Misto', 0, '0 0\n', '1 2\n'); ('Todos', 0, '0 0\n', '2 4\n'); ('Assimétrico', 0, '0 0\n', '0 2\n')
+clang++ | cpp-templates | Uma regra, dois tipos | PASS | 1 | 
+clang++ | cpp-templates | Capacidade no tipo | PASS | 1 | 
+clang++ | cpp-templates | Argumento explícito | PASS | 1 | 
+clang++ | cpp-lambdas-callables | ex-1-solution | PASS | 3 | 
+clang++ | cpp-lambdas-callables | ex-1-starter | PASS_NEG | 3 | ('Morto e fronteira', 0, '2\n', '1\n')
+clang++ | cpp-lambdas-callables | ex-2-solution | PASS | 3 | 
+clang++ | cpp-lambdas-callables | ex-2-starter | PASS_NEG | 3 | ('Aumento', 0, '30 30\n', '25 30\n'); ('Redução', 0, '1 1\n', '8 1\n')
+clang++ | cpp-lambdas-callables | ex-stored-damage-solution | PASS | 4 | 
+clang++ | cpp-lambdas-callables | ex-stored-damage-starter | PASS_NEG | 4 | ('Positivo', 0, 'EMPTY\n', '15 25\n'); ('Redução', 0, 'EMPTY\n', '0 12\n'); ('Sem bônus', 0, 'EMPTY\n', '7 0\n'); ('Limites', 0, 'EMPTY\n', '1000 2000\n')
+clang++ | cpp-lambdas-callables | Valor versus referência | PASS | 1 | 
+clang++ | cpp-lambdas-callables | Estado interno | PASS | 1 | 
+clang++ | cpp-lambdas-callables | Algoritmo parametrizado | PASS | 1 | 
+clang++ | cpp-value-categories | ex-1-solution | PASS | 3 | 
+clang++ | cpp-value-categories | ex-1-starter | PASS_NEG | 3 | ('Prvalue', 0, 'L\n', 'R\n'); ('Outro prvalue', 0, 'L\n', 'R\n')
+clang++ | cpp-value-categories | ex-2-solution | PASS | 3 | 
+clang++ | cpp-value-categories | ex-2-starter | PASS_NEG | 3 | ('Move', 0, 'L\n', 'R\n')
+clang++ | cpp-value-categories | ex-forward-three-overloads-solution | PASS | 4 | 
+clang++ | cpp-value-categories | ex-forward-three-overloads-starter | PASS_NEG | 4 | ('Xvalue', 0, 'L 9\n', 'R 9\n'); ('Outro xvalue', 0, 'L -3\n', 'R -3\n')
+clang++ | cpp-value-categories | Overloads por categoria | PASS | 1 | 
+clang++ | cpp-value-categories | Parâmetro nomeado | PASS | 1 | 
+clang++ | cpp-value-categories | Encaminhar corretamente | PASS | 1 | 
+clang++ | cpp-error-handling | ex-1-solution | PASS | 4 | 
+clang++ | cpp-error-handling | ex-1-starter | PASS_NEG | 4 | ('Sem mana', 0, 'OK -2\n', 'NO_MANA 3\n'); ('Inválido', 0, 'OK 6\n', 'INVALID 10\n')
+clang++ | cpp-error-handling | ex-2-solution | PASS | 4 | 
+clang++ | cpp-error-handling | ex-2-starter | PASS_NEG | 4 | ('Outro', 0, '0\n', '70\n'); ('Ausente', 0, '0\n', '-1\n'); ('Inválido', 0, '0\n', '-1\n')
+clang++ | cpp-error-handling | ex-purchase-optional-solution | PASS | 5 | 
+clang++ | cpp-error-handling | ex-purchase-optional-starter | PASS_NEG | 5 | ('Saldo zero', 0, 'REJECT 10\n', 'OK 0\n'); ('Compra normal', 0, 'REJECT 20\n', 'OK 13\n'); ('Grátis', 0, 'REJECT 0\n', 'OK 0\n')
+clang++ | cpp-error-handling | Resultado explícito | PASS | 1 | 
+clang++ | cpp-error-handling | Ausência de alvo | PASS | 1 | 
+clang++ | cpp-error-handling | Desenrolar de escopo | PASS | 1 | 
+Resultados: Counter({'PASS': 48, 'PASS_NEG': 24})
+Cobertura de domínio e hashes: [('cpp-templates', {'cpp-templates-c1': 4, 'cpp-templates-c2': 6, 'cpp-templates-c3': 4}, 3, 3, 3), ('cpp-lambdas-callables', {'cpp-lambdas-callables-c3': 5, 'cpp-lambdas-callables-c2': 7, 'cpp-lambdas-callables-c1': 2}, 3, 3, 3), ('cpp-value-categories', {'cpp-value-categories-c1': 4, 'cpp-value-categories-c3': 7, 'cpp-value-categories-c2': 4}, 3, 3, 3), ('cpp-error-handling', {'cpp-error-handling-c3': 8, 'cpp-error-handling-c1': 7, 'cpp-error-handling-c2': 3}, 3, 3, 3)]
+
+Prática multiarquivo, fora do importador (6 verificações, 4 execuções positivas e 2 falhas esperadas de ligação)
+g++: int => 5 (PASS)
+g++: double ausente => link rejeitado (PASS negativo):
+/usr/bin/ld: /tmp/ccweqshY.o: in function `main':
+main.cpp:(.text+0x1d): undefined reference to `double limitValue<double>(double, double)'
+collect2: error: ld returned 1 exit status
+
+g++: double fornecido => 5.5 (PASS)
+clang++: int => 5 (PASS)
+clang++: double ausente => link rejeitado (PASS negativo):
+/usr/bin/ld: /tmp/main-e16254.o: in function `main':
+main.cpp:(.text+0x15): undefined reference to `double limitValue<double>(double, double)'
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+
+clang++: double fornecido => 5.5 (PASS)

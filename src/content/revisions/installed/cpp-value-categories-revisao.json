@@ -1,0 +1,887 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-value-categories-revisao",
+  "release": "1.0.0",
+  "title": "Value categories e perfect forwarding — revisão de precisão e prática",
+  "summary": "Precisar categorias de expressões e colapso, preservar const e demonstrar a seleção de overloads sem confundir encaminhamento com transferência de recursos.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-value-categories",
+      "reason": "Precisar categorias de expressões e colapso, preservar const e demonstrar a seleção de overloads sem confundir encaminhamento com transferência de recursos.",
+      "expects": {
+        "references": "8137457960e911e8",
+        "sections/intuition": "d89893b78f3bb00e",
+        "sections/model": "d0ca0df81e4c2807",
+        "sections/deep": "d6beeb8a51036bb7",
+        "sections/cpp": "4f67f17840578eff",
+        "sections/unreal": "af2dc15946933c8d",
+        "sections/debug": "7445466397c58739",
+        "comprehension/c-2": "8d211f66202316a7",
+        "comprehension/c-3": "996d1c35e0115998",
+        "comprehension/c-4": "9032eb4c7a708ba4",
+        "comprehension/c-5": "39ac5d1e689f73ad",
+        "comprehension/c-6": "7a686009c0bf3447",
+        "mastery/m-choice-1": "e62007287afdf807",
+        "mastery/m-choice-2": "f0736b2a526c5301",
+        "mastery/m-predict": "9b98b5a2d284c3d9",
+        "mastery/m-multi": "1c3de8970113e1f1",
+        "mastery/m-order": "a8c581cd6b5a8732",
+        "mastery/m-debug": "86f042d12f9fedf1",
+        "mastery/m-open": "b3e83e70f6cb8e1a",
+        "exercises/ex-1": "161e90f2c46a86e0",
+        "exercises/ex-2": "22b11062091beb24",
+        "flashcards/f-2": "5c9be556248f02f8",
+        "flashcards/f-3": "8ef3fa9dd5ba8329",
+        "flashcards/f-5": "2ac5cd5c97bfe8f1",
+        "flashcards/f-6": "c6f7e4822fbe0c11",
+        "flashcards/f-7": "961fbce5995e0477",
+        "flashcards/f-8": "c45b4a6e4e62032a"
+      },
+      "references": [
+        {
+          "title": "C++20 — deduction",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/temp.deduct",
+          "source": "ISO C++"
+        },
+        {
+          "title": "Value categories",
+          "url": "https://en.cppreference.com/w/cpp/language/value_category",
+          "source": "cppreference"
+        },
+        {
+          "title": "References",
+          "url": "https://en.cppreference.com/w/cpp/language/reference",
+          "source": "cppreference"
+        },
+        {
+          "title": "std::forward",
+          "url": "https://en.cppreference.com/w/cpp/utility/forward",
+          "source": "cppreference"
+        },
+        {
+          "title": "std::move",
+          "url": "https://en.cppreference.com/w/cpp/utility/move",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "Forward — UE 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/Forward?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Da intuição à linguagem",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma expressão tem tipo e categoria de valor. `int hp=10;` contém um objeto; a expressão `hp` é lvalue. `10` é prvalue. `std::move(hp)` é xvalue, uma expressão que ainda identifica hp e permite selecionar operações de movimento. A expressão `hp` continua lvalue depois. std::move não altera o objeto por si só."
+            },
+            {
+              "type": "p",
+              "text": "Considere `void f(int&)` e `void f(int&&)`. Um int não const nomeado escolhe a primeira; um literal ou std::move de int não const escolhe a segunda. Dentro de `void g(int&& x)`, a expressão `x` usada diretamente é lvalue, apesar de seu tipo declarado ser int&&. Não confunda tipo declarado de referência com categoria da expressão. Um int const exige overload compatível com const; não pode ser ligado a int& nem a int&& não const."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Tipo declarado e expressão",
+              "text": "Em TypeScript, passar um objeto para uma função não seleciona overload de runtime por lvalue ou rvalue. Em C++, as categorias participam da ligação de referências e da seleção de overloads. `std::move` não altera a variável; o que acontece depois depende da operação escolhida."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l06-named",
+                "kind": "choice",
+                "skill": "trace",
+                "concepts": [
+                  "cpp-value-categories-c1"
+                ],
+                "prompt": "Dentro de `void g(int&& x)`, qual categoria tem a expressão `x` em `sink(x)`?",
+                "options": [
+                  {
+                    "text": "lvalue",
+                    "correct": true,
+                    "why": "É uma expressão que nomeia a entidade."
+                  },
+                  {
+                    "text": "xvalue",
+                    "correct": false,
+                    "why": "O tipo declarado && não transforma o uso do nome em xvalue."
+                  },
+                  {
+                    "text": "prvalue",
+                    "correct": false,
+                    "why": "A expressão nomeia o objeto referenciado."
+                  }
+                ],
+                "explanation": "A categoria pertence à expressão. Um parâmetro int&&, quando nomeado diretamente, é lvalue."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e contratos",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`template<class T> void relay(T&& x)` pode receber lvalues e rvalues quando T é deduzido. Para lvalue int, T deduz int&, então T&& colapsa para int&. Para rvalue int, T é int e o parâmetro é int&&. A regra de colapso: &, combinada com qualquer referência, resulta em &; && com && resulta em &&. `const T&&` não é forwarding reference nesse sentido."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Representação dos parâmetros e resultados do modelo de Value categories e perfect forwarding.",
+              "simplified": "Modelo didático de int sem const e sem arrays; não implementa todas as regras de dedução de C++."
+            },
+            {
+              "type": "p",
+              "text": "No caso de `relay` com T deduzido, um lvalue const int deduz T = const int& e o parâmetro colapsa para const int&. Um parâmetro de tipo já fixado pelo template de classe não vira forwarding reference apenas por aparecer com &&. O colapso de referências preserva o const do tipo referenciado."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l06-collapse",
+                "kind": "choice",
+                "skill": "trace",
+                "concepts": [
+                  "cpp-value-categories-c2"
+                ],
+                "prompt": "`const int hp = 5; relay(hp);` com `template<class T> void relay(T&& x)`: que tipo tem T?",
+                "options": [
+                  {
+                    "text": "const int&",
+                    "correct": true,
+                    "why": "A dedução para forwarding reference usa referência de lvalue e preserva const."
+                  },
+                  {
+                    "text": "int",
+                    "correct": false,
+                    "why": "Perderia const e a categoria da chamada."
+                  },
+                  {
+                    "text": "const int&&",
+                    "correct": false,
+                    "why": "O argumento é lvalue, não rvalue."
+                  }
+                ],
+                "explanation": "Para a dedução por lvalue, T inclui a referência e a qualificação; T&& colapsa para const int&."
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Limites, custos e decisões",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`std::forward<T>(x)` produz a categoria apropriada à dedução: para T=int&, devolve lvalue; para T=int, devolve xvalue. Ele depende do T original. Não use std::forward com tipo escolhido ao acaso. `std::move` expressa intenção de permitir consumo; `std::forward` conserva a intenção recebida. Se o wrapper guarda referência, perfect forwarding não garante lifetime. Retornar referência a temporário destruído continua incorreto."
+            },
+            {
+              "type": "p",
+              "text": "Um overload universal pode capturar chamadas que seriam esperadas por outra API; imponha restrições quando o domínio não é qualquer tipo. Em uma interface estável, passagem por valor ou const& pode ser mais clara. Lembre que o custo de cópia/move depende de implementação; teste e inspecione construtores, não apenas o número de &&."
+            },
+            {
+              "type": "p",
+              "text": "Há uma nuance em “preservar categoria”: um prvalue que entra por referência é materializado quando necessário, e std::forward<T> produz xvalue ao encaminhar um rvalue. Preserva a possibilidade de ligação a rvalue reference, não recria o prvalue original. O wrapper pode perder oportunidades de elisão de cópia. Perfect forwarding não é uma garantia de custo zero nem de que qualquer expressão pode ser encaminhada."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l06-forward",
+                "kind": "choice",
+                "skill": "trace",
+                "concepts": [
+                  "cpp-value-categories-c3"
+                ],
+                "prompt": "O chamador passou um int lvalue e relay deduziu T=int&. Qual expressão repassa a condição de lvalue sem forçar consumo?",
+                "options": [
+                  {
+                    "text": "std::forward<T>(x)",
+                    "correct": true,
+                    "why": "T conserva int& e o resultado é lvalue."
+                  },
+                  {
+                    "text": "std::move(x)",
+                    "correct": false,
+                    "why": "Resultaria em xvalue."
+                  },
+                  {
+                    "text": "std::forward<int>(x)",
+                    "correct": false,
+                    "why": "Usa tipo escolhido manualmente; resulta em xvalue."
+                  }
+                ],
+                "explanation": "Use o mesmo T deduzido no wrapper; forward não transfere recursos por si só."
+              }
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "ponteiros-referencias",
+              "text": "Na demonstração, compare `gold`, `alias` e `purse`. Observe o endereço de gold e o endereço apresentado para alias; veja a alteração por alias sem refazer a referência. É uma revisão de identidade e ligação, não uma demonstração direta de forwarding: a seleção de overload será observada no exercício de console."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Código C++20: experimente",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Overloads por categoria",
+              "code": "#include <iostream>\n#include <utility>\nvoid show(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid show(int&&) {\n    std::cout<<\"R\\n\";\n}\nint main() {\n    int hp=10;\n    show(hp);\n    show(10);\n}\n",
+              "notes": [
+                {
+                  "line": 11,
+                  "text": "A variável hp é lvalue; o literal 10 pode ligar-se ao overload int&&."
+                },
+                {
+                  "line": 12,
+                  "text": "Saída: L, R, uma por linha."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Parâmetro nomeado",
+              "code": "#include <iostream>\n#include <utility>\nvoid show(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid show(int&&) {\n    std::cout<<\"R\\n\";\n}\nvoid relay(int&& x) {\n    show(x);\n}\nint main() {\n    relay(10);\n}\n",
+              "notes": [
+                {
+                  "line": 10,
+                  "text": "O nome x é lvalue dentro de relay, mesmo que a declaração do parâmetro use &&. Saída: L."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Encaminhar corretamente",
+              "code": "#include <iostream>\n#include <utility>\nvoid show(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid show(int&&) {\n    std::cout<<\"R\\n\";\n}\ntemplate<class T>void relay(T&& x) {\n    show(std::forward<T>(x));\n}\nint main() {\n    int hp=10;\n    relay(hp);\n    relay(10);\n}\n",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "<utility> declara std::forward e std::move."
+                },
+                {
+                  "line": 10,
+                  "text": "Encaminhe usando o mesmo T deduzido na assinatura: lvalue continua lvalue; rvalue chega como xvalue."
+                },
+                {
+                  "line": 15,
+                  "text": "Saída: L, R, uma por linha."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Entrada dos exercícios",
+              "text": "std::cin lê valores da entrada padrão. `std::cin >> x` tenta ler x; `if (!(std::cin >> x)) return 1;` encerra com falha se não houver valor válido. A Cerne fornece entradas separadas para cada caso. Não imprima prompts; compare saída e código de retorno."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação à Unreal (prática local)",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Procure Forward e MoveTemp em código da Unreal e identifique o contexto de dedução. Não trate suas assinaturas como garantidas por esta aula; compare a implementação instalada com std::forward e std::move. Reserve forwarding para wrappers e factories em que categoria realmente importa."
+            },
+            {
+              "type": "p",
+              "text": "O header Templates/UnrealTemplate.h fornece Forward. O padrão de uso com o T deduzido é semelhante ao std::forward; não confunda com MoveTemp, que tem restrições próprias. O exemplo abaixo demonstra uma fronteira de encaminhamento com overloads, sem depender de mover um UObject."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Forward com overloads (ilustrativo; não compilado na Unreal)",
+              "code": "#include \"CoreMinimal.h\"\n#include \"Templates/UnrealTemplate.h\"\n\nvoid LogValue(const int32&) {\n    UE_LOG(LogTemp, Log, TEXT(\"L\"));\n}\nvoid LogValue(int32&&) {\n    UE_LOG(LogTemp, Log, TEXT(\"R\"));\n}\n\ntemplate<class T>\nvoid RelayValue(T&& Value) {\n    LogValue(Forward<T>(Value));\n}\n",
+              "notes": [
+                {
+                  "line": 12,
+                  "text": "T é deduzido na chamada de RelayValue."
+                },
+                {
+                  "line": 13,
+                  "text": "Forward usa esse mesmo T para escolher a categoria de ligação."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "debug",
+          "title": "Diagnóstico e revisão",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ao revisar um wrapper, compare o que o chamador entregou com o que o destino recebeu. Use std::forward quando essa categoria precisa sobreviver ao encaminhamento."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Verifique o contrato",
+              "text": "Uma factory pode receber um lvalue cuja posse não foi oferecida. std::move permitiria consumir esse objeto. std::forward<T> respeita a dedução; ainda é preciso garantir que o objeto construído não armazene referência pendente."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo",
+                "Definição"
+              ],
+              "rows": [
+                [
+                  "Lvalue",
+                  "Expressão glvalue que não é xvalue; normalmente identifica entidade persistente."
+                ],
+                [
+                  "Prvalue",
+                  "Expressão usada para inicializar objeto ou calcular valor de operando."
+                ],
+                [
+                  "Xvalue",
+                  "Glvalue que identifica objeto cujos recursos podem ser reutilizados."
+                ],
+                [
+                  "Glvalue",
+                  "Categoria que determina identidade de entidade: lvalue ou xvalue."
+                ],
+                [
+                  "Rvalue",
+                  "Categoria que reúne prvalue e xvalue."
+                ],
+                [
+                  "Reference collapsing",
+                  "Regra que combina referências durante substituição: & prevalece exceto && com &&."
+                ],
+                [
+                  "Forwarding reference",
+                  "Parâmetro de referência a T deduzido na forma apropriada T&&, preservando categoria da chamada."
+                ],
+                [
+                  "Perfect forwarding",
+                  "Encaminhamento que conserva propriedades relevantes de categoria e qualificação do argumento."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Vocabulário de revisão",
+              "text": "“Named rvalue reference” descreve uma variável declarada com &&; usada pelo nome, é lvalue. “Preserve value category” no contexto de forwarding significa preservar o comportamento de ligação lvalue/rvalue, sem descartar const."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-2",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-value-categories-c1"
+          ],
+          "prompt": "Qual categoria de literal 3?",
+          "options": [
+            {
+              "text": "Prvalue",
+              "correct": true,
+              "why": "Um literal int fornece valor."
+            },
+            {
+              "text": "Lvalue"
+            },
+            {
+              "text": "Referência"
+            }
+          ],
+          "explanation": "Um literal int fornece valor."
+        },
+        {
+          "id": "c-3",
+          "kind": "choice",
+          "skill": "trace",
+          "concepts": [
+            "cpp-value-categories-c1",
+            "cpp-value-categories-c3"
+          ],
+          "prompt": "std::move(hp) por si só?",
+          "options": [
+            {
+              "text": "Destrói hp"
+            },
+            {
+              "text": "Copia hp"
+            },
+            {
+              "text": "Converte a categoria da expressão",
+              "correct": true,
+              "why": "Permite seleção de operação de movimento."
+            }
+          ],
+          "explanation": "Permite seleção de operação de movimento."
+        },
+        {
+          "id": "c-4",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-value-categories-c2"
+          ],
+          "prompt": "int& combinado com && resulta em?",
+          "options": [
+            {
+              "text": "int"
+            },
+            {
+              "text": "int&",
+              "correct": true,
+              "why": "Referência lvalue prevalece no colapso."
+            },
+            {
+              "text": "int&&"
+            }
+          ],
+          "explanation": "Referência lvalue prevalece no colapso."
+        },
+        {
+          "id": "c-5",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-value-categories-c1",
+            "cpp-value-categories-c3"
+          ],
+          "prompt": "Dentro de relay, x nomeado é?",
+          "options": [
+            {
+              "text": "Lvalue",
+              "correct": true,
+              "why": "Nomear o parâmetro produz expressão lvalue."
+            },
+            {
+              "text": "Sempre rvalue"
+            },
+            {
+              "text": "Sem tipo"
+            }
+          ],
+          "explanation": "Nomear o parâmetro produz expressão lvalue."
+        },
+        {
+          "id": "c-6",
+          "kind": "choice",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-value-categories-c2"
+          ],
+          "prompt": "Quando T&& é forwarding reference?",
+          "options": [
+            {
+              "text": "Sempre, inclusive const T&&"
+            },
+            {
+              "text": "Apenas se T for int"
+            },
+            {
+              "text": "Quando T é parâmetro de tipo deduzido na forma apropriada",
+              "correct": true,
+              "why": "Dedução e forma importam."
+            }
+          ],
+          "explanation": "Dedução e forma importam."
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice-1",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-value-categories-c1",
+            "cpp-value-categories-c3"
+          ],
+          "prompt": "Por que não aplicar std::move a qualquer argumento?",
+          "options": [
+            {
+              "text": "Porque impede overload"
+            },
+            {
+              "text": "Pode permitir consumo não desejado de lvalue",
+              "correct": true,
+              "why": "A intenção do chamador deve ser preservada."
+            },
+            {
+              "text": "Porque move sempre copia"
+            }
+          ],
+          "explanation": "A intenção do chamador deve ser preservada."
+        },
+        {
+          "id": "m-choice-2",
+          "kind": "choice",
+          "skill": "review",
+          "concepts": [
+            "cpp-value-categories-c3"
+          ],
+          "prompt": "O forwarding prolonga lifetime?",
+          "options": [
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "Referência encaminhada não é ownership."
+            },
+            {
+              "text": "Sempre"
+            },
+            {
+              "text": "Só para int"
+            }
+          ],
+          "explanation": "Referência encaminhada não é ownership."
+        },
+        {
+          "id": "m-predict",
+          "kind": "predict",
+          "skill": "trace",
+          "concepts": [
+            "cpp-value-categories-c2"
+          ],
+          "prompt": "T deduz int&; T&& colapsa em int& ou int&&?",
+          "accept": [
+            "int&"
+          ],
+          "explanation": "A referência lvalue & prevalece no colapso, então int& combinado com && continua int&.",
+          "placeholder": "resposta"
+        },
+        {
+          "id": "m-multi",
+          "kind": "multi",
+          "skill": "review",
+          "concepts": [
+            "cpp-value-categories-c1"
+          ],
+          "prompt": "Selecione as afirmações corretas: Value categories e perfect forwarding.",
+          "options": [
+            {
+              "text": "A expressão x nomeada é lvalue",
+              "correct": true,
+              "why": "Categoria da expressão é distinta do tipo declarado."
+            },
+            {
+              "text": "x é sempre xvalue"
+            },
+            {
+              "text": "std::move permite selecionar movimento, mas não transfere recursos por si só.",
+              "correct": true,
+              "why": "std::move permite selecionar movimento, mas não transfere recursos por si só. Esse contrato está explicado no modelo mental."
+            },
+            {
+              "text": "x nunca se refere a objeto"
+            }
+          ],
+          "explanation": "Categoria da expressão é distinta do tipo declarado. std::move permite selecionar movimento, mas não transfere recursos por si só."
+        },
+        {
+          "id": "m-order",
+          "kind": "order",
+          "skill": "trace",
+          "concepts": [
+            "cpp-value-categories-c2",
+            "cpp-value-categories-c3"
+          ],
+          "prompt": "Organize a sequência de trabalho para Value categories e perfect forwarding conforme o procedimento praticado.",
+          "items": [
+            "Identificar categoria do argumento na chamada",
+            "Deduzir T",
+            "Aplicar colapso de referências",
+            "Usar std::forward<T> e observar overload"
+          ],
+          "explanation": "A sequência começa por identificar categoria do argumento na chamada e termina por usar std::forward<t> e observar overload."
+        },
+        {
+          "id": "m-debug",
+          "kind": "lines",
+          "skill": "debug",
+          "concepts": [
+            "cpp-value-categories-c1",
+            "cpp-value-categories-c3"
+          ],
+          "prompt": "O wrapper precisa preservar a categoria da chamada. Marque a linha que perde a categoria.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Revisão independente — trecho, não programa completo",
+            "code": "template<class T> void relay(T&& x) {\n    log(x);\n    sink(x);\n}"
+          },
+          "correctLines": [
+            3
+          ],
+          "explanation": "O parâmetro x nomeado é lvalue. Encaminhe ao sink com std::forward<T>(x). Aqui log recebe leitura síncrona; não consome o argumento."
+        },
+        {
+          "id": "m-open",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-value-categories-c2",
+            "cpp-value-categories-c3"
+          ],
+          "prompt": "Explique por que uma factory com template<class T> make(T&& x) não deveria sempre chamar std::move(x).",
+          "rubric": [
+            "Identifica lvalue deduzido como T&",
+            "Descreve consumo acidental",
+            "Preserva categoria e lifetime"
+          ],
+          "modelAnswer": "Uma factory pode receber um lvalue cuja posse não foi oferecida. std::move permitiria consumir esse objeto. std::forward<T> respeita a dedução; ainda é preciso garantir que o objeto construído não armazene referência pendente.",
+          "explanation": "Uma factory pode receber um lvalue cuja posse não foi oferecida. std::move permitiria consumir esse objeto. std::forward<T> respeita a dedução; ainda é preciso garantir que o objeto construído não armazene referência pendente."
+        },
+        {
+          "id": "m-l06-const-forward",
+          "kind": "open",
+          "skill": "design",
+          "concepts": [
+            "cpp-value-categories-c1",
+            "cpp-value-categories-c2",
+            "cpp-value-categories-c3"
+          ],
+          "prompt": "Um wrapper recebe const int lvalue, um int lvalue e um literal. Descreva os três T deduzidos, o colapso e como std::forward afeta as chamadas.",
+          "modelAnswer": "T deduz const int&, int& e int, respectivamente; T&& vira const int&, int& e int&&. Usar o nome x sem forward daria lvalue nos três casos. std::forward<T>(x) repassa os dois primeiros como lvalues com a qualificação original e o terceiro como xvalue. Nenhum recurso é movido pelo cast sozinho.",
+          "rubric": [
+            "Deduz os três tipos corretamente.",
+            "Aplica colapso e preserva const.",
+            "Distingue categoria encaminhada de movimento efetivo."
+          ],
+          "explanation": "A dedução guarda informação que se perde se o nome do parâmetro for passado diretamente."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Preservar intenção",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-value-categories-c1",
+            "cpp-value-categories-c2",
+            "cpp-value-categories-c3"
+          ],
+          "prompt": "Leia n; se n for 0 chame relay com uma variável, senão com um literal. Complete relay para preservar a categoria. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Use std::forward<T>.",
+            "Não mova indiscriminadamente."
+          ],
+          "starter": "#include <iostream>\n#include <utility>\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\ntemplate<class T>void relay(T&& x) {\n    // Dentro de relay, x tem nome. Repasse-o de modo que sink receba a mesma\n    // categoria do argumento original, sem forçar movimento.\n    sink(x);\n}\nint main() {\n    int n{},hp=10;\n    if(!(std::cin>>n))return 1;\n    if(n==0)relay(hp);\n    else relay(10);\n}\n",
+          "expectedStdout": "L\n",
+          "testCases": [
+            {
+              "label": "Lvalue",
+              "stdin": "0\n",
+              "expectedStdout": "L\n"
+            },
+            {
+              "label": "Prvalue",
+              "stdin": "1\n",
+              "expectedStdout": "R\n"
+            },
+            {
+              "label": "Outro prvalue",
+              "stdin": "2\n",
+              "expectedStdout": "R\n"
+            }
+          ],
+          "hints": [
+            "x tem nome dentro da função.",
+            "T pode ser referência deduzida."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <utility>\n// Overload escolhido para lvalues.\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\n// Overload escolhido para rvalues.\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\n// T&& com T deduzido é forwarding reference: T registra a categoria original.\ntemplate<class T>void relay(T&& x) {\n    // Uma expressão com nome é lvalue; std::forward só devolve a condição de rvalue\n    // quando o argumento original era um. O cast não move recursos por si só.\n    sink(std::forward<T>(x));\n}\nint main() {\n    int n{},hp=10;\n    if(!(std::cin>>n))return 1;\n    // Passa um lvalue.\n    if(n==0)relay(hp);\n    // Passa um prvalue.\n    else relay(10);\n}\n",
+            "explanation": "std::forward preserva a intenção expressa na chamada, ao contrário de passar x diretamente, que é lvalue. Nenhuma transferência de recursos acontece no exemplo de diagnóstico."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Diagnosticar categoria",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-value-categories-c1"
+          ],
+          "prompt": "Leia modo; mostre a categoria selecionada ao passar hp (modo 0), std::move(hp) (1) ou literal (2) para sink. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Imprima L para lvalue e R para rvalue.",
+            "Use std::move apenas no modo 1."
+          ],
+          "starter": "#include <iostream>\n#include <utility>\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\nint main() {\n    int mode{},hp=2;\n    if(!(std::cin>>mode))return 1;\n    if(mode==0)sink(hp);\n    // Este ramo quer tratar hp como algo cujo conteúdo pode ser aproveitado. Altere\n    // apenas a categoria da expressão passada aqui.\n    else if(mode==1)sink(hp);\n    else sink(2);\n}\n",
+          "expectedStdout": "L\n",
+          "testCases": [
+            {
+              "label": "Nome",
+              "stdin": "0\n",
+              "expectedStdout": "L\n"
+            },
+            {
+              "label": "Move",
+              "stdin": "1\n",
+              "expectedStdout": "R\n"
+            },
+            {
+              "label": "Literal",
+              "stdin": "2\n",
+              "expectedStdout": "R\n"
+            }
+          ],
+          "hints": [
+            "A expressão nomeada hp é lvalue.",
+            "std::move permite overload &&."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <utility>\nvoid sink(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid sink(int&&) {\n    std::cout<<\"R\\n\";\n}\nint main() {\n    int mode{},hp=2;\n    if(!(std::cin>>mode))return 1;\n    // Nome de variável é lvalue.\n    if(mode==0)sink(hp);\n    // std::move converte a expressão em xvalue; não move nada por si. Para int, nada\n    // é transferido: só muda o overload selecionado.\n    else if(mode==1)sink(std::move(hp));\n    // Um literal é prvalue e liga ao parâmetro &&.\n    else sink(2);\n}\n",
+            "explanation": "As três expressões selecionam overloads distintos conforme categoria. A função sink apenas registra a seleção; isso evidencia que std::move não é, sozinho, uma operação de transferência."
+          }
+        },
+        {
+          "id": "ex-forward-three-overloads",
+          "title": "Encaminhar três contratos",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-value-categories-c1",
+            "cpp-value-categories-c2",
+            "cpp-value-categories-c3"
+          ],
+          "prompt": "Leia modo e valor. Modo 0 passa int lvalue, 1 passa const int lvalue, 2 passa xvalue. Complete relay e imprima L, C ou R seguido do valor, através do overload correto.",
+          "requirements": [
+            "Use std::forward com o parâmetro deduzido.",
+            "Não substitua os overloads por lógica manual baseada no modo."
+          ],
+          "starter": "#include <iostream>\n#include <utility>\n\nvoid sink(int& x) { std::cout << \"L \" << x << '\\n'; }\nvoid sink(const int& x) { std::cout << \"C \" << x << '\\n'; }\nvoid sink(int&& x) { std::cout << \"R \" << x << '\\n'; }\n\ntemplate<class T>\nvoid relay(T&& x) {\n    // Encaminhe x ao overload que respeita a categoria original.\n    sink(x);\n}\nint main() {\n    int mode{}, value{};\n    if (!(std::cin >> mode >> value)) return 1;\n    const int fixed = value;\n    if (mode == 0) relay(value);\n    else if (mode == 1) relay(fixed);\n    else if (mode == 2) relay(std::move(value));\n    else return 1;\n}\n",
+          "solution": {
+            "code": "#include <iostream>\n#include <utility>\n\n// Três overloads: lvalue modificável, lvalue const e rvalue.\nvoid sink(int& x) { std::cout << \"L \" << x << '\\n'; }\nvoid sink(const int& x) { std::cout << \"C \" << x << '\\n'; }\nvoid sink(int&& x) { std::cout << \"R \" << x << '\\n'; }\n\ntemplate<class T>\nvoid relay(T&& x) {\n    // T preserva a informação de referência e const da dedução.\n    // O cast só permite ligação rvalue quando T não é referência lvalue.\n    sink(std::forward<T>(x));\n}\nint main() {\n    int mode{}, value{};\n    if (!(std::cin >> mode >> value)) return 1;\n    // Uma cópia const permite exercitar o caminho que não pode perder o const.\n    const int fixed = value;\n    // Cada modo entrega uma categoria diferente; outro modo encerra com falha.\n    if (mode == 0) relay(value);\n    else if (mode == 1) relay(fixed);\n    else if (mode == 2) relay(std::move(value));\n    else return 1;\n}\n",
+            "explanation": "T guarda a referência lvalue quando há uma, incluindo const. No modo 2 T é int e forward produz um xvalue, permitindo o overload int&&. A saída inclui valor e categoria selecionada, tornando o resultado dependente da entrada."
+          },
+          "hints": [
+            "O nome x é lvalue dentro de relay.",
+            "O T deduzido é o argumento necessário de std::forward."
+          ],
+          "expectedStdout": "L 7\n",
+          "testCases": [
+            {
+              "label": "Lvalue",
+              "stdin": "0 7\n",
+              "expectedStdout": "L 7\n"
+            },
+            {
+              "label": "Const",
+              "stdin": "1 -12\n",
+              "expectedStdout": "C -12\n"
+            },
+            {
+              "label": "Xvalue",
+              "stdin": "2 9\n",
+              "expectedStdout": "R 9\n"
+            },
+            {
+              "label": "Outro xvalue",
+              "stdin": "2 -3\n",
+              "expectedStdout": "R -3\n"
+            }
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-2",
+          "front": "Explique Prvalue.",
+          "back": "Expressão usada para inicializar objeto ou calcular valor de operando.",
+          "concepts": [
+            "cpp-value-categories-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "Explique Xvalue.",
+          "back": "Glvalue que identifica objeto cujos recursos podem ser reutilizados.",
+          "concepts": [
+            "cpp-value-categories-c1"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "Explique Rvalue.",
+          "back": "Categoria que reúne prvalue e xvalue.",
+          "concepts": [
+            "cpp-value-categories-c1"
+          ]
+        },
+        {
+          "id": "f-6",
+          "front": "Explique Reference collapsing.",
+          "back": "Regra que combina referências durante substituição: & prevalece exceto && com &&.",
+          "concepts": [
+            "cpp-value-categories-c2"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "Explique Forwarding reference.",
+          "back": "Parâmetro de referência a T deduzido na forma apropriada T&&, preservando categoria da chamada.",
+          "concepts": [
+            "cpp-value-categories-c2",
+            "cpp-value-categories-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "Explique Perfect forwarding.",
+          "back": "Encaminhamento que conserva propriedades relevantes de categoria e qualificação do argumento.",
+          "concepts": [
+            "cpp-value-categories-c3"
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-value-categories",
+      "title": "Overloads por categoria",
+      "code": "#include <iostream>\n#include <utility>\nvoid show(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid show(int&&) {\n    std::cout<<\"R\\n\";\n}\nint main() {\n    int hp=10;\n    show(hp);\n    show(10);\n}\n",
+      "stdin": "",
+      "stdout": "L\nR\n"
+    },
+    {
+      "lessonId": "cpp-value-categories",
+      "title": "Parâmetro nomeado",
+      "code": "#include <iostream>\n#include <utility>\nvoid show(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid show(int&&) {\n    std::cout<<\"R\\n\";\n}\nvoid relay(int&& x) {\n    show(x);\n}\nint main() {\n    relay(10);\n}\n",
+      "stdin": "",
+      "stdout": "L\n"
+    },
+    {
+      "lessonId": "cpp-value-categories",
+      "title": "Encaminhar corretamente",
+      "code": "#include <iostream>\n#include <utility>\nvoid show(int&) {\n    std::cout<<\"L\\n\";\n}\nvoid show(int&&) {\n    std::cout<<\"R\\n\";\n}\ntemplate<class T>void relay(T&& x) {\n    show(std::forward<T>(x));\n}\nint main() {\n    int hp=10;\n    relay(hp);\n    relay(10);\n}\n",
+      "stdin": "",
+      "stdout": "L\nR\n"
+    }
+  ]
+}

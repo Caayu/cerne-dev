@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lotes editoriais 01 a 05 integrados (23 de 30 aulas revisadas); sem tag `v1.0` |
+| Fase atual | Lotes editoriais 01 a 06 integrados (27 das 38 aulas com revisão; 8 ainda em 79 na rubrica); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | `feat/cerne-editorial-lote-05` integrada por fast-forward |
+| main | `feat/cerne-editorial-lote-06` integrada por fast-forward |
 | Atualizado em | 2026-12-04 (horário local do Windows) |
 
 ## Fases
@@ -146,11 +146,23 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
   preservação de progresso e navegador aprovados. Nenhum benchmark executado.
 - Relatório e pendências em `docs/editorial/lote-05/`.
 
+## Lote editorial 06 — integrado no Windows (2026-12-04)
+
+- `cpp-templates`, `-lambdas-callables`, `-value-categories` e `-error-handling` revisadas: 79 → 100 nas quatro
+  (rubrica estrutural; média das 38 aulas 93,1 → 95,3).
+- Uma revisão recusada pelo `validate` como veio (cobertura de compreensão) e corrigida; fontes reabertas, headers da
+  Unreal 5.8.4 lidos, instanciação explícita com MSVC e Clang, preservação de progresso, navegador e Debugger aprovados.
+  Nenhum benchmark executado.
+- Pendência de cobertura: `cpp-lambdas-callables-c1` tem só 2 questões de domínio.
+- Relatório e pendências em `docs/editorial/lote-06/`.
+
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
-2. Revisão editorial das 7 aulas restantes (o próximo lote só começa quando os JSONs chegarem) por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem
-   dos achados de `docs/fase-7/RELATORIO.md`, com revisão de mérito contra as fontes.
+2. Revisão editorial das 8 aulas ainda em 79 (`perf-frame-anatomy`, `perf-methodology`, `cpp-generic-design`,
+   `cpp-metaprogramming`, `cpp-memory-layout`, `cpp-allocators`, `cpp-data-oriented`, `cpp-concurrency`), por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem dos
+   achados de `docs/fase-7/RELATORIO.md`, com revisão de mérito contra as fontes. O próximo lote só começa quando os
+   JSONs chegarem.
 3. `npm run verify:cpp` inteiro, em lotes.
 4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
 

@@ -1,0 +1,820 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-lambdas-callables-revisao",
+  "release": "1.0.0",
+  "title": "Lambdas e callables — revisão de precisão e prática",
+  "summary": "Distinguir tipo e estado de closure, captura e lifetime, e contratos de armazenamento de callbacks sem confundir type erasure com alocação obrigatória.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-lambdas-callables",
+      "reason": "Distinguir tipo e estado de closure, captura e lifetime, e contratos de armazenamento de callbacks sem confundir type erasure com alocação obrigatória.",
+      "expects": {
+        "references": "f5720ed89b0fe141",
+        "sections/intuition": "84f2fdf99ede0ac2",
+        "sections/model": "e966eb63fb9c6029",
+        "sections/deep": "fa8a34f536f0a707",
+        "sections/cpp": "63564335f8e66d82",
+        "sections/unreal": "d50d10466f22c732",
+        "sections/debug": "f3208f16c26e2965",
+        "comprehension/c-3": "b5f30bff233d02a6",
+        "comprehension/c-4": "116dfb71690014aa",
+        "comprehension/c-5": "9291d73eeb0091d5",
+        "mastery/m-choice-1": "849df79cb2f9e590",
+        "mastery/m-predict": "f216c79972c79f04",
+        "mastery/m-multi": "a2ba164ff45a90f6",
+        "mastery/m-order": "50d8461e7296dabf",
+        "mastery/m-open": "d0f69b4034f68980",
+        "exercises/ex-1": "8753e051c36cd124",
+        "exercises/ex-2": "ba34e65214e659a8",
+        "flashcards/f-1": "9e3506a9d120aa20",
+        "flashcards/f-2": "a7179e5484ba09c7",
+        "flashcards/f-3": "90ab325a7f5305a0",
+        "flashcards/f-4": "e7f84fed643c9a7c",
+        "flashcards/f-5": "d18bc385d8f62919",
+        "flashcards/f-6": "6d6619eefb591e6b",
+        "flashcards/f-7": "bdff51314a819437",
+        "flashcards/f-8": "8a3b698c99e7a7d4"
+      },
+      "references": [
+        {
+          "title": "Lambda expressions",
+          "url": "https://en.cppreference.com/w/cpp/language/lambda",
+          "source": "cppreference"
+        },
+        {
+          "title": "std::function",
+          "url": "https://en.cppreference.com/cpp/utility/functional/function",
+          "source": "cppreference"
+        },
+        {
+          "title": "Placeholder types",
+          "url": "https://en.cppreference.com/w/cpp/language/auto",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++20 — lambda expressions",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/expr.prim.lambda",
+          "source": "ISO C++"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "Epic C++ Coding Standard",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "TArray::FilterByPredicate — UE 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TArray/FilterByPredicate?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Da intuição à linguagem",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma expressão lambda tem forma `[capturas](parâmetros){ corpo }`. Ela cria um objeto de tipo único não nomeado pela sintaxe comum. `auto` deduz seu tipo. O compilador disponibiliza um operador de chamada; escrever `filter(health)` invoca esse operador. Em JavaScript, funções também carregam contexto, mas lifetime e captura explícita em C++ exigem atenção."
+            },
+            {
+              "type": "p",
+              "text": "`[limit]` captura uma cópia do valor de limit ao criar a lambda. Mudanças posteriores na variável original não mudam essa cópia. `[&limit]` acessa a variável externa; uma alteração posterior é vista na chamada. O acesso só é válido enquanto o alvo existe. Capturar `this` não torna o objeto possuído pela lambda. Para callbacks que sobrevivem ao escopo, prefira capturas de valor ou um protocolo explícito de ownership."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Closure em C++ e JavaScript",
+              "text": "Em JavaScript, funções podem manter acesso ao ambiente lexical que escapou. Em C++, `[&limit]` não estende o lifetime do objeto capturado. Uma cópia de int em `[limit]` é estado próprio; uma cópia de ponteiro cru não passa a possuir o alvo."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l06-snapshot",
+                "kind": "choice",
+                "skill": "trace",
+                "concepts": [
+                  "cpp-lambdas-callables-c2"
+                ],
+                "prompt": "A lambda captura `limit` por valor quando vale 10. Depois limit vira 20. Ao executar `hp < limit` com hp=15 dentro dela, qual resultado?",
+                "options": [
+                  {
+                    "text": "false",
+                    "correct": true,
+                    "why": "A cópia ainda contém 10."
+                  },
+                  {
+                    "text": "true",
+                    "correct": false,
+                    "why": "A variável externa mudou, não o membro capturado."
+                  },
+                  {
+                    "text": "Depende da otimização",
+                    "correct": false,
+                    "why": "Os valores observáveis são definidos por essa captura."
+                  }
+                ],
+                "explanation": "A captura por valor cria estado próprio ao avaliar a expressão lambda; essa cópia não acompanha alterações posteriores."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e contratos",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Em C++20, o operador de chamada da lambda é const por padrão. `mutable` permite alterar os membros capturados por valor (quando seus tipos permitem mutação), não a variável externa original. Parâmetros `auto` criam uma lambda genérica, com dedução a cada tipo relevante. Uma lambda sem captura pode converter para um ponteiro de função compatível, inclusive por conversão template no caso genérico."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Representação dos parâmetros e resultados do modelo de Lambdas e callables.",
+              "simplified": "Valores inteiros e closures hipotéticos; não mede tamanho real, alocação ou lifetime de objetos arbitrários."
+            },
+            {
+              "type": "p",
+              "text": "Duas instâncias produzidas pela mesma expressão lambda têm o mesmo tipo de closure, mas estados próprios. Duas expressões lambda distintas têm tipos distintos, mesmo que o texto seja igual. Uma lambda genérica usa um operador de chamada template. Sem captura, é possível converter uma lambda compatível para ponteiro de função; lambdas genéricas sem captura também têm conversão template quando a assinatura é compatível."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l06-closure",
+                "kind": "choice",
+                "skill": "trace",
+                "concepts": [
+                  "cpp-lambdas-callables-c1"
+                ],
+                "prompt": "Copiei um closure `[count]() mutable { return ++count; }` com count inicial 2. Chamo cada cópia uma vez. Qual resultado?",
+                "options": [
+                  {
+                    "text": "3 e 3",
+                    "correct": true,
+                    "why": "As cópias de int pertencem a objetos distintos."
+                  },
+                  {
+                    "text": "3 e 4",
+                    "correct": false,
+                    "why": "Seria possível com um estado compartilhado, não neste exemplo."
+                  },
+                  {
+                    "text": "2 e 2",
+                    "correct": false,
+                    "why": "O incremento ocorre antes do retorno."
+                  }
+                ],
+                "explanation": "Copiar um closure com estado int por valor copia o estado. Isso não implica cópia profunda de qualquer objeto capturado."
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Limites, custos e decisões",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Templates recebem o tipo concreto do callable e podem permitir inlining; `std::function<R(Args...)>` é um wrapper copiável que uniformiza callables compatíveis com assinatura, usando type erasure. Pode envolver alocação e despacho indireto; não prometa um custo fixo nem que toda captura cabe em armazenamento local. Uma função vazia lançaria bad_function_call se chamada; valide `if (f)` quando o callback é opcional. Em C++20, não use std::function para armazenar um closure move-only sem adaptação."
+            },
+            {
+              "type": "p",
+              "text": "Uma fila de trabalho assíncrono torna lifetime explícito: `queue([&local]{...})` é perigoso quando local morre antes da execução. Uma cópia de ponteiro bruto ainda não possui o alvo. Copiar um buffer grande por valor também pode ser caro. Defina se o callback é síncrono ou armazenado, quem possui os dados e em que thread executa."
+            },
+            {
+              "type": "p",
+              "text": "O wrapper `std::function` em C++20 requer alvo copiável. Para um closure que contém unique_ptr por valor, o tipo do closure não é copiável. Um algoritmo síncrono que recebe o tipo concreto por referência pode invocá-lo sem exigir cópia; um armazenamento de callbacks move-only precisa de outro contrato. `std::function` guarda um alvo, não uma garantia de thread safety dos objetos acessados."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l06-wrapper",
+                "kind": "choice",
+                "skill": "trace",
+                "concepts": [
+                  "cpp-lambdas-callables-c3"
+                ],
+                "prompt": "Um callback opcional está guardado em `std::function<void()>` vazio. O que fazer antes de invocá-lo?",
+                "options": [
+                  {
+                    "text": "Verificar `if (callback)`.",
+                    "correct": true,
+                    "why": "A conversão para bool informa se existe alvo."
+                  },
+                  {
+                    "text": "Usar std::move(callback) para preencher.",
+                    "correct": false,
+                    "why": "O cast não cria alvo."
+                  },
+                  {
+                    "text": "Executar e presumir no-op.",
+                    "correct": false,
+                    "why": "Chamar um std::function vazio lança bad_function_call."
+                  }
+                ],
+                "explanation": "A ausência de callback é representada explicitamente pelo wrapper vazio; escolha a política para o caso ausente."
+              }
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "compilador/abstracoes",
+              "text": "Abra Laço por índice e std::inner_product. No segundo kernel, identifique a lambda da fórmula. Compare a execução e o Assembly com mesma configuração. O alvo concreto é conhecido na compilação, mas não presuma que o compilador integre cada chamada. Não use este experimento para estimar o custo de std::function: ele não é a variante medida."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Código C++20: experimente",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Valor versus referência",
+              "code": "#include <iostream>\nint main() {\n    int limit=10;\n    auto byValue=[limit](int hp) {\n        return hp<limit;\n    };\n    auto byRef=[&limit](int hp) {\n        return hp<limit;\n    };\n    limit=20;\n    std::cout<<byValue(15)<<\" \"<<byRef(15)<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 10,
+                  "text": "A variável externa passa a valer 20; as duas capturas preservam contratos diferentes."
+                },
+                {
+                  "line": 11,
+                  "text": "Saída: 0 1."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Estado interno",
+              "code": "#include <iostream>\nint main() {\n    int count=2;\n    auto next=[count]()mutable {\n        return ++count;\n    };\n    const int first = next();\n    const int second = next();\n    std::cout << first << \" \" << second << \" \" << count << \"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "mutable permite modificar o membro copiado."
+                },
+                {
+                  "line": 7,
+                  "text": "Duas chamadas em comandos distintos: primeiro 3, depois 4. O count externo continua 2."
+                },
+                {
+                  "line": 9,
+                  "text": "Saída: 3 4 2."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Algoritmo parametrizado",
+              "code": "#include <iostream>\ntemplate<class F> int countAlive(F filter) {\n    int hp[]={0,10,20};\n    int n=0;\n    for(int x:hp)if(filter(x))++n;\n    return n;\n}\nint main() {\n    std::cout<<countAlive([](int hp) {\n        return hp>0;\n    })<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "F deduz o tipo concreto do objeto chamável."
+                },
+                {
+                  "line": 5,
+                  "text": "Cada chamada usa o predicado recebido; o compilador pode integrar seu corpo."
+                },
+                {
+                  "line": 9,
+                  "text": "Saída: 2."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Entrada dos exercícios",
+              "text": "std::cin lê valores da entrada padrão. `std::cin >> x` tenta ler x; `if (!(std::cin >> x)) return 1;` encerra com falha se não houver valor válido. A Cerne fornece entradas separadas para cada caso. Não imprima prompts; compare saída e código de retorno."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação à Unreal (prática local)",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Na Unreal, delegates e funções assíncronas podem aceitar callables, mas o contrato de binding determina lifetime e segurança. Inspecione a documentação de delegates e um callback existente; compare captura de valor e referência. Não assuma que capturar um UObject mantém sua validade; estude os mecanismos de referências fracas da engine."
+            },
+            {
+              "type": "p",
+              "text": "Em uma função de módulo Unreal, FilterByPredicate de TArray devolve um novo array com elementos aprovados pelo predicado. O predicado abaixo é síncrono; a captura de int32 representa um limite fixo. Isso não autoriza reusar a mesma captura de referência em um delegate armazenado."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Predicado em TArray (ilustrativo; não compilado na Unreal)",
+              "code": "#include \"CoreMinimal.h\"\n\nTArray<int32> SelectWounded(const TArray<int32>& Health,\n                           int32 Limit) {\n    return Health.FilterByPredicate([Limit](int32 HP) {\n        return HP > 0 && HP < Limit;\n    });\n}\n",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "FilterByPredicate recebe o callable; a saída é uma nova coleção."
+                },
+                {
+                  "line": 6,
+                  "text": "Zero é excluído; a fronteira é estrita."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "debug",
+          "title": "Diagnóstico e revisão",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ao revisar um callable, pergunte quando ele é chamado e quem precisa continuar vivo até lá. Em chamada síncrona recebida por template, o tipo concreto pode ser usado diretamente."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Verifique o contrato",
+              "text": "Para o filtro síncrono posso referenciar dados garantidamente vivos. Para o callback armazenado copio parâmetros pequenos e uso um mecanismo de validade/propriedade para objetos, evitando capturas de locais. Testo mudança do limite e desaparecimento do alvo."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo",
+                "Definição"
+              ],
+              "rows": [
+                [
+                  "Callable",
+                  "Objeto ou função que pode ser invocado com argumentos."
+                ],
+                [
+                  "Closure",
+                  "Objeto produzido pela expressão lambda, contendo estado capturado quando necessário."
+                ],
+                [
+                  "Capture",
+                  "Regra que determina como a lambda acessa entidades do escopo externo."
+                ],
+                [
+                  "Capture by reference",
+                  "Captura que referencia entidade externa sem prolongar automaticamente seu lifetime."
+                ],
+                [
+                  "Mutable lambda",
+                  "Lambda que permite modificar suas cópias capturadas no operador de chamada."
+                ],
+                [
+                  "Generic lambda",
+                  "Lambda com parâmetro auto que possui operador de chamada parametrizado."
+                ],
+                [
+                  "Type erasure",
+                  "Ocultação do tipo concreto atrás de uma interface uniforme."
+                ],
+                [
+                  "Function pointer",
+                  "Valor que identifica função com assinatura compatível."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Vocabulário de code review",
+              "text": "“Dangling capture” é uma captura que ficou sem alvo válido. “Capture by value” não equivale a deep copy. “Type-erased callable” esconde o tipo concreto atrás de uma assinatura comum."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-3",
+          "kind": "choice",
+          "skill": "trace",
+          "concepts": [
+            "cpp-lambdas-callables-c2"
+          ],
+          "prompt": "Quando [&x] é perigoso?",
+          "options": [
+            {
+              "text": "Quando x é int"
+            },
+            {
+              "text": "Quando a lambda pode sobreviver a x",
+              "correct": true,
+              "why": "A referência não prolonga automaticamente o lifetime."
+            },
+            {
+              "text": "Quando x vale zero"
+            }
+          ],
+          "explanation": "A referência não prolonga automaticamente o lifetime."
+        },
+        {
+          "id": "c-4",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-lambdas-callables-c1",
+            "cpp-lambdas-callables-c2"
+          ],
+          "prompt": "O que mutable permite nesse contexto?",
+          "options": [
+            {
+              "text": "Modificar cópias capturadas",
+              "correct": true,
+              "why": "O operador de chamada deixa de ser const."
+            },
+            {
+              "text": "Modificar qualquer variável externa"
+            },
+            {
+              "text": "Desativar verificação de tipos"
+            }
+          ],
+          "explanation": "O operador de chamada deixa de ser const."
+        },
+        {
+          "id": "c-5",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-lambdas-callables-c3"
+          ],
+          "prompt": "Por que template pode facilitar inlining?",
+          "options": [
+            {
+              "text": "Sempre não há código"
+            },
+            {
+              "text": "Toda chamada usa heap"
+            },
+            {
+              "text": "Tipo concreto conhecido",
+              "correct": true,
+              "why": "O otimizador pode ver o alvo, sem garantia."
+            }
+          ],
+          "explanation": "O otimizador pode ver o alvo, sem garantia."
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice-1",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-lambdas-callables-c3"
+          ],
+          "prompt": "Como tratar um callback opcional guardado em std::function?",
+          "options": [
+            {
+              "text": "Verificar presença antes da chamada",
+              "correct": true,
+              "why": "std::function pode estar vazio."
+            },
+            {
+              "text": "Invocar sempre"
+            },
+            {
+              "text": "Capturar this obrigatoriamente"
+            }
+          ],
+          "explanation": "std::function pode estar vazio."
+        },
+        {
+          "id": "m-predict",
+          "kind": "predict",
+          "skill": "trace",
+          "concepts": [
+            "cpp-lambdas-callables-c1",
+            "cpp-lambdas-callables-c2"
+          ],
+          "prompt": "x=2; auto f=[x]{return x;}; x=9; f() retorna quanto?",
+          "accept": [
+            "2"
+          ],
+          "explanation": "A captura por valor conserva 2.",
+          "placeholder": "resposta"
+        },
+        {
+          "id": "m-multi",
+          "kind": "multi",
+          "skill": "review",
+          "concepts": [
+            "cpp-lambdas-callables-c2"
+          ],
+          "prompt": "Selecione as afirmações corretas: Lambdas e callables.",
+          "options": [
+            {
+              "text": "O alvo precisa estar vivo na chamada",
+              "correct": true,
+              "why": "A validade depende do lifetime do alvo."
+            },
+            {
+              "text": "O alvo vive enquanto closure vive"
+            },
+            {
+              "text": "Capturar uma referência não prolonga automaticamente o lifetime do alvo.",
+              "correct": true,
+              "why": "Capturar uma referência não prolonga automaticamente o lifetime do alvo. Esse contrato está explicado no modelo mental."
+            },
+            {
+              "text": "Toda captura cria uma cópia independente do objeto externo."
+            }
+          ],
+          "explanation": "A validade depende do lifetime do alvo. Capturar uma referência não prolonga automaticamente o lifetime do alvo."
+        },
+        {
+          "id": "m-order",
+          "kind": "order",
+          "skill": "trace",
+          "concepts": [
+            "cpp-lambdas-callables-c2",
+            "cpp-lambdas-callables-c3"
+          ],
+          "prompt": "Organize a sequência de trabalho para Lambdas e callables conforme o procedimento praticado.",
+          "items": [
+            "Definir quando o callback executa",
+            "Identificar dados que precisa acessar",
+            "Escolher captura e propriedade",
+            "Testar após mudanças de estado e fim de escopo aplicável"
+          ],
+          "explanation": "A sequência começa por definir quando o callback executa e termina por testar após mudanças de estado e fim de escopo aplicável."
+        },
+        {
+          "id": "m-open",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-lambdas-callables-c2",
+            "cpp-lambdas-callables-c3"
+          ],
+          "prompt": "Projete filtros de alvo para uma busca síncrona e um evento executado depois do fim da função.",
+          "rubric": [
+            "Distingue captura por valor e referência",
+            "Justifica lifetime de cada callback",
+            "Propõe testes de alteração e destruição"
+          ],
+          "modelAnswer": "Para o filtro síncrono posso referenciar dados garantidamente vivos. Para o callback armazenado copio parâmetros pequenos e uso um mecanismo de validade/propriedade para objetos, evitando capturas de locais. Testo mudança do limite e desaparecimento do alvo.",
+          "explanation": "Para o filtro síncrono posso referenciar dados garantidamente vivos. Para o callback armazenado copio parâmetros pequenos e uso um mecanismo de validade/propriedade para objetos, evitando capturas de locais. Testo mudança do limite e desaparecimento do alvo."
+        },
+        {
+          "id": "m-l06-callback-copy",
+          "kind": "open",
+          "skill": "design",
+          "concepts": [
+            "cpp-lambdas-callables-c1",
+            "cpp-lambdas-callables-c2",
+            "cpp-lambdas-callables-c3"
+          ],
+          "prompt": "Um callback armazenado contém um int copiado e uma referência a um objeto local. Explique o que acontece ao copiar o callback e como torná-lo seguro após a função retornar.",
+          "modelAnswer": "Cada cópia tem seu próprio int capturado por valor. A captura por referência continua acessando o mesmo objeto externo; copiar o callable não estende seu lifetime. Para execução posterior, capture dados por valor que sejam suficientes, ou use propriedade/observação explícita com validade conferida. Se usar std::function em C++20, o alvo precisa ser copiável.",
+          "rubric": [
+            "Distingue estado copiado e objeto referenciado.",
+            "Explica lifetime da captura por referência.",
+            "Propõe contrato seguro de armazenamento."
+          ],
+          "explanation": "O tipo de armazenamento do callback e o lifetime dos alvos são decisões distintas."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Filtro de alvo",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-lambdas-callables-c1",
+            "cpp-lambdas-callables-c2"
+          ],
+          "prompt": "Leia limite e três valores de vida. Use lambda que captura limite por valor, conte hp positivos menores que limite. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Não inclua mortos.",
+            "O filtro deve depender do limite recebido."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int limit{},x{};\n    if(!(std::cin>>limit))return 1;\n    auto filter=[limit](int hp) {\n        // A regra de filtro tem duas exigências sobre o valor de vida. Releia o\n        // enunciado e complete a expressão devolvida.\n        return hp<limit;\n    };\n    int n=0;\n    for(int i=0;i<3;++i) {\n        if(!(std::cin>>x))return 1;\n        if(filter(x))++n;\n    }\n    std::cout<<n<<\"\\n\";\n}\n",
+          "expectedStdout": "1\n",
+          "testCases": [
+            {
+              "label": "Morto e fronteira",
+              "stdin": "10 0 5 10\n",
+              "expectedStdout": "1\n"
+            },
+            {
+              "label": "Todos vivos",
+              "stdin": "100 1 2 3\n",
+              "expectedStdout": "3\n"
+            },
+            {
+              "label": "Nenhum",
+              "stdin": "0 0 10 20\n",
+              "expectedStdout": "0\n"
+            }
+          ],
+          "hints": [
+            "Capture limit com [limit].",
+            "Combine hp>0 e hp<limit."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    int limit{},x{};\n    if(!(std::cin>>limit))return 1;\n    // A lambda é um objeto com uma cópia de limit como membro; o tipo é anônimo, por\n    // isso se usa auto.\n    auto filter=[limit](int hp) {\n        // Conta só quem está vivo e abaixo do limite.\n        return hp>0&&hp<limit;\n    };\n    int n=0;\n    // Processa os três valores sem guardá-los.\n    for(int i=0;i<3;++i) {\n        if(!(std::cin>>x))return 1;\n        // Chamada direta do objeto, que o compilador normalmente consegue expandir\n        // inline, sem alocação.\n        if(filter(x))++n;\n    }\n    // Exibe a contagem final.\n    std::cout<<n<<\"\\n\";\n}\n",
+            "explanation": "O filtro combina duas condições e captura o limite definido pelo chamador. O laço usa a mesma regra para cada entidade, sem depender de valores fixos no programa."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Callback com snapshot",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-lambdas-callables-c1",
+            "cpp-lambdas-callables-c2"
+          ],
+          "prompt": "Leia bônus inicial, novo bônus e dano. Crie dois callables, um snapshot e outro que observa a variável; atualize o bônus e imprima os dois danos. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Snapshot usa o valor original.",
+            "Observador usa o novo valor durante lifetime válido."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int bonus{},next{},damage{};\n    if(!(std::cin>>bonus>>next>>damage))return 1;\n    // Um destes callables deve lembrar o bônus do momento da criação. Revise a lista\n    // de captura dele.\n    auto snapshot=[&bonus](int d) {\n        return d+bonus;\n    };\n    // Este deve acompanhar mudanças posteriores. Confirme que a captura atende e que\n    // a variável continua viva enquanto ele é usado.\n    auto live=[&bonus](int d) {\n        return d+bonus;\n    };\n    bonus=next;\n    std::cout<<snapshot(damage)<<\" \"<<live(damage)<<\"\\n\";\n}\n",
+          "expectedStdout": "25 30\n",
+          "testCases": [
+            {
+              "label": "Aumento",
+              "stdin": "5 10 20\n",
+              "expectedStdout": "25 30\n"
+            },
+            {
+              "label": "Redução",
+              "stdin": "8 1 0\n",
+              "expectedStdout": "8 1\n"
+            },
+            {
+              "label": "Sem alteração",
+              "stdin": "2 2 5\n",
+              "expectedStdout": "7 7\n"
+            }
+          ],
+          "hints": [
+            "Escolha captura por valor e por referência.",
+            "Atualize bônus só após criar as lambdas."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    int bonus{},next{},damage{};\n    if(!(std::cin>>bonus>>next>>damage))return 1;\n    // Captura por valor: a lambda guarda sua cópia, feita agora.\n    auto snapshot=[bonus](int d) {\n        return d+bonus;\n    };\n    // Captura por referência: lê a variável no momento da chamada. Se a lambda\n    // sobrevivesse a bonus, a referência ficaria pendurada.\n    auto live=[&bonus](int d) {\n        return d+bonus;\n    };\n    // Muda depois da criação das duas, o que torna a diferença observável.\n    bonus=next;\n    // Primeiro o bônus antigo, depois o novo.\n    std::cout<<snapshot(damage)<<\" \"<<live(damage)<<\"\\n\";\n}\n",
+            "explanation": "A diferença é o estado armazenado pelo closure. A captura por referência só é segura aqui porque ambas as chamadas acontecem antes do fim do escopo da variável bonus."
+          }
+        },
+        {
+          "id": "ex-stored-damage",
+          "title": "Callback armazenado com bônus fixo",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-lambdas-callables-c1",
+            "cpp-lambdas-callables-c2",
+            "cpp-lambdas-callables-c3"
+          ],
+          "prompt": "Leia bônus e dois danos base (bônus de -1000 a 1000, danos de 0 a 1000). Complete makeDamage para devolver um std::function que soma o bônus fixo e nunca devolve valor abaixo de zero. Aplique aos dois danos depois que makeDamage retornar; imprima os dois resultados.",
+          "requirements": [
+            "Capture o bônus por valor, nunca por referência ao parâmetro local.",
+            "Use a função devolvida para calcular os dois resultados, limitando dano a zero."
+          ],
+          "starter": "#include <functional>\n#include <iostream>\n\nstd::function<int(int)> makeDamage(int bonus) {\n    // Devolva um callable que conserve o bonus quando a função retornar.\n    (void)bonus;\n    return {};\n}\nint main() {\n    int bonus{}, a{}, b{};\n    if (!(std::cin >> bonus >> a >> b)) return 1;\n    if (bonus < -1000 || bonus > 1000 ||\n        a < 0 || a > 1000 || b < 0 || b > 1000) return 1;\n    auto damage = makeDamage(bonus);\n    if (!damage) {\n        std::cout << \"EMPTY\\n\";\n        return 0;\n    }\n    std::cout << damage(a) << ' ' << damage(b) << '\\n';\n}\n",
+          "solution": {
+            "code": "#include <functional>\n#include <iostream>\n\nstd::function<int(int)> makeDamage(int bonus) {\n    // A captura copia bonus para o closure; o parâmetro pode morrer.\n    return [bonus](int base) {\n        // O intervalo de entrada mantém a soma representável em int.\n        const int total = base + bonus;\n        // A regra impede dano negativo; não modifica estado externo.\n        return total < 0 ? 0 : total;\n    };\n}\nint main() {\n    int bonus{}, a{}, b{};\n    // Lê e valida as faixas do enunciado antes de usar os valores.\n    if (!(std::cin >> bonus >> a >> b)) return 1;\n    if (bonus < -1000 || bonus > 1000 ||\n        a < 0 || a > 1000 || b < 0 || b > 1000) return 1;\n    // O parâmetro de makeDamage já não existe quando damage for chamado.\n    auto damage = makeDamage(bonus);\n    // std::function vazio converte para false; chamá-lo lançaria bad_function_call.\n    if (!damage) {\n        std::cout << \"EMPTY\\n\";\n        return 0;\n    }\n    std::cout << damage(a) << ' ' << damage(b) << '\\n';\n}\n",
+            "explanation": "A função retorna um wrapper copiável contendo o closure; a cópia do bônus vive com ele. A faixa de entrada impede overflow da soma e a regra de clamp inferior é aplicada a cada chamada sem depender do estado do chamador."
+          },
+          "hints": [
+            "O tipo std::function<int(int)> representa um callable que recebe int e devolve int.",
+            "A expressão lambda precisa guardar o valor do bônus dentro do closure."
+          ],
+          "expectedStdout": "15 25\n",
+          "testCases": [
+            {
+              "label": "Positivo",
+              "stdin": "5 10 20\n",
+              "expectedStdout": "15 25\n"
+            },
+            {
+              "label": "Redução",
+              "stdin": "-8 5 20\n",
+              "expectedStdout": "0 12\n"
+            },
+            {
+              "label": "Sem bônus",
+              "stdin": "0 7 0\n",
+              "expectedStdout": "7 0\n"
+            },
+            {
+              "label": "Limites",
+              "stdin": "1000 0 1000\n",
+              "expectedStdout": "1000 2000\n"
+            }
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-1",
+          "front": "Explique Callable.",
+          "back": "Objeto ou função que pode ser invocado com argumentos.",
+          "concepts": [
+            "cpp-lambdas-callables-c3"
+          ]
+        },
+        {
+          "id": "f-2",
+          "front": "Explique Closure.",
+          "back": "Objeto produzido pela expressão lambda, contendo estado capturado quando necessário.",
+          "concepts": [
+            "cpp-lambdas-callables-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "Explique Capture.",
+          "back": "Regra que determina como a lambda acessa entidades do escopo externo.",
+          "concepts": [
+            "cpp-lambdas-callables-c2"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "Explique Capture by reference.",
+          "back": "Captura que referencia entidade externa sem prolongar automaticamente seu lifetime.",
+          "concepts": [
+            "cpp-lambdas-callables-c2"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "Explique Mutable lambda.",
+          "back": "Lambda que permite modificar suas cópias capturadas no operador de chamada.",
+          "concepts": [
+            "cpp-lambdas-callables-c1",
+            "cpp-lambdas-callables-c2"
+          ]
+        },
+        {
+          "id": "f-6",
+          "front": "Explique Generic lambda.",
+          "back": "Lambda com parâmetro auto que possui operador de chamada parametrizado.",
+          "concepts": [
+            "cpp-lambdas-callables-c1"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "Explique Type erasure.",
+          "back": "Ocultação do tipo concreto atrás de uma interface uniforme.",
+          "concepts": [
+            "cpp-lambdas-callables-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "Explique Function pointer.",
+          "back": "Valor que identifica função com assinatura compatível.",
+          "concepts": [
+            "cpp-lambdas-callables-c3"
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-lambdas-callables",
+      "title": "Valor versus referência",
+      "code": "#include <iostream>\nint main() {\n    int limit=10;\n    auto byValue=[limit](int hp) {\n        return hp<limit;\n    };\n    auto byRef=[&limit](int hp) {\n        return hp<limit;\n    };\n    limit=20;\n    std::cout<<byValue(15)<<\" \"<<byRef(15)<<\"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "0 1\n"
+    },
+    {
+      "lessonId": "cpp-lambdas-callables",
+      "title": "Estado interno",
+      "code": "#include <iostream>\nint main() {\n    int count=2;\n    auto next=[count]()mutable {\n        return ++count;\n    };\n    const int first = next();\n    const int second = next();\n    std::cout << first << \" \" << second << \" \" << count << \"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "3 4 2\n"
+    },
+    {
+      "lessonId": "cpp-lambdas-callables",
+      "title": "Algoritmo parametrizado",
+      "code": "#include <iostream>\ntemplate<class F> int countAlive(F filter) {\n    int hp[]={0,10,20};\n    int n=0;\n    for(int x:hp)if(filter(x))++n;\n    return n;\n}\nint main() {\n    std::cout<<countAlive([](int hp) {\n        return hp>0;\n    })<<\"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "2\n"
+    }
+  ]
+}

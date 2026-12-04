@@ -1,0 +1,867 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-templates-revisao",
+  "release": "1.0.0",
+  "title": "Templates e instanciação — revisão de precisão e prática",
+  "summary": "Aprofundar dedução, identidade de tipos e instanciação, com investigação de código gerado e exercícios de tamanhos distintos.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-templates",
+      "reason": "Aprofundar dedução, identidade de tipos e instanciação, com investigação de código gerado e exercícios de tamanhos distintos.",
+      "expects": {
+        "references": "0c740c6d63c1ab59",
+        "sections/intuition": "e59c0524c31445e7",
+        "sections/model": "acfcaadb2bcd8388",
+        "sections/deep": "2df85be0d40d7e68",
+        "sections/cpp": "a32c37d12fcb40e7",
+        "sections/unreal": "5b72b6a29250b160",
+        "sections/debug": "b0fa8c9a5bda911f",
+        "comprehension/c-2": "b145d92d3aabef79",
+        "comprehension/c-3": "94bc35529e1cbbf2",
+        "comprehension/c-4": "cd17e6660182cfaa",
+        "comprehension/c-6": "b0e1e4aaed775dbe",
+        "mastery/m-choice-3": "2d6d425b2a4e5e43",
+        "mastery/m-predict": "ba3c81f2cf86c26b",
+        "mastery/m-multi": "e9ac0bf17032d42e",
+        "mastery/m-order": "ee6c187abe9c0d63",
+        "mastery/m-debug": "577190e28aa9d5b4",
+        "mastery/m-open": "b4ec53645ab7d601",
+        "exercises/ex-1": "6ed1cc90db0a5eae",
+        "exercises/ex-2": "2c858eaa78550e0a",
+        "flashcards/f-2": "b650717e64ac6b81",
+        "flashcards/f-3": "6cba9f4e2d8ce0d4",
+        "flashcards/f-4": "65a245610019df9f",
+        "flashcards/f-5": "a6c170711eb9e024",
+        "flashcards/f-7": "09db6fd95cd31dfd"
+      },
+      "references": [
+        {
+          "title": "C++20 — implicit instantiation",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/temp.inst",
+          "source": "ISO C++"
+        },
+        {
+          "title": "C++20 — template argument deduction",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/temp.deduct",
+          "source": "ISO C++"
+        },
+        {
+          "title": "Class template",
+          "url": "https://en.cppreference.com/w/cpp/language/class_template",
+          "source": "cppreference"
+        },
+        {
+          "title": "Function template",
+          "url": "https://en.cppreference.com/w/cpp/language/function_template",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "Epic C++ Coding Standard",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "TArray — UE 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TArray?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "C++20 — explicit instantiation",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/temp.explicit",
+          "source": "ISO C++"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Da intuição à linguagem",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Em TypeScript, o tipo genérico geralmente desaparece no JavaScript emitido. Em C++, um template parametriza uma declaração da linguagem. O compilador pode instanciar especializações para argumentos concretos. Isso permite escolher operações conforme o tipo em tempo de compilação. Não é um macro de texto: o compilador verifica semântica e tipos."
+            },
+            {
+              "type": "p",
+              "text": "`template<class T>` introduz um parâmetro de tipo T; `class` e `typename` são equivalentes nesta posição. Em `T limit(T value, T max)`, T aparece no retorno e nos parâmetros. `limit(7, 10)` deduz int; `limit(7.0, 10.0)` deduz double. `limit(7, 10.0)` tenta deduzir o mesmo T de dois argumentos conflitantes e não funciona dessa forma. Uma chamada explícita `limit<double>(7, 10.0)` escolhe double e permite conversão do 7. Não significa que todos os templates exigem tipos iguais: podemos declarar dois parâmetros."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Genéricos não são a mesma implementação",
+              "text": "O tipo de uma função genérica TypeScript é apagado na emissão de JavaScript; o código JS ainda precisa lidar com os valores em runtime. Em C++, a dedução seleciona argumentos da declaração e as especializações obedecem aos tipos concretos. Isso não promete uma cópia física de código para cada chamada."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l06-deducao",
+                "kind": "choice",
+                "skill": "trace",
+                "concepts": [
+                  "cpp-templates-c1"
+                ],
+                "prompt": "Dada a assinatura `T limit(T, T)`, qual chamada seleciona double sem dedução conflitante?",
+                "options": [
+                  {
+                    "text": "`limit<double>(3, 4.5)`",
+                    "correct": true,
+                    "why": "T já foi fornecido; o int converte para double."
+                  },
+                  {
+                    "text": "`limit(3, 4.5)`",
+                    "correct": false,
+                    "why": "Os dois argumentos deduzem T de modos incompatíveis."
+                  },
+                  {
+                    "text": "`limit<int>(3, 4.5)`",
+                    "correct": false,
+                    "why": "T é int, e 4.5 seria convertido para int."
+                  }
+                ],
+                "explanation": "Primeiro se determina T, depois se verificam as conversões dos argumentos para os parâmetros da especialização."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e contratos",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Templates de classe geram tipos: `Bag<int, 4>` e `Bag<int, 8>` são tipos distintos. O segundo argumento pode ser um valor conhecido na compilação. Um membro `T items[N]` usa esse valor na definição; neste exemplo N deve ser positivo. Não suponha que todo template exige alocação dinâmica."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Representação dos parâmetros e resultados do modelo de Templates e instanciação.",
+              "simplified": "Modelo de chaves de especialização de Bag<T,N>; não executa compilador nem estima código de máquina."
+            },
+            {
+              "type": "p",
+              "text": "O exemplo usa armazenamento de array dentro de Bag; isso não significa que o objeto Bag esteja sempre na stack. A duração de armazenamento depende de onde o objeto é criado. Se T possui recursos próprios, esses recursos ainda podem usar alocação dinâmica. N é parte da identidade do tipo."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l06-classe",
+                "kind": "choice",
+                "skill": "trace",
+                "concepts": [
+                  "cpp-templates-c3"
+                ],
+                "prompt": "Por que `Bag<int, 4>` não pode ser usado diretamente como `Bag<int, 8>`?",
+                "options": [
+                  {
+                    "text": "São tipos distintos.",
+                    "correct": true,
+                    "why": "Os argumentos concretos integram a especialização."
+                  },
+                  {
+                    "text": "São o mesmo tipo e a capacidade é um campo.",
+                    "correct": false,
+                    "why": "N não é um campo de instância neste exemplo."
+                  },
+                  {
+                    "text": "São aliases de um array sem tamanho.",
+                    "correct": false,
+                    "why": "A declaração contém um array de N elementos."
+                  }
+                ],
+                "explanation": "O valor N participa da especialização e define a extensão do array interno."
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Limites, custos e decisões",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A instanciação acontece quando a definição é necessária segundo as regras da linguagem. Para templates usados em diversos arquivos, a definição costuma ficar em header, porque o compilador precisa vê-la para instanciar. Uma alternativa para conjunto fechado de tipos é instanciação explícita numa TU e declarações correspondentes. `inline` não é requisito geral para templates. Nomes dependentes são analisados segundo regras específicas; por exemplo `typename T::value_type` informa que o nome dependente representa um tipo. Não memorize exceções agora: procure o primeiro diagnóstico relevante e a cadeia de instanciação."
+            },
+            {
+              "type": "p",
+              "text": "Há custo potencial de build e de tamanho do código quando muitas especializações geram trabalho distinto. O linker pode combinar algumas cópias ou o otimizador pode eliminar código; número de especializações não é contagem garantida de funções no binário. Para avaliar, compile um arquivo com usos diferentes, compare símbolos e tamanho com a mesma configuração. Não use templates só para substituir uma função simples."
+            },
+            {
+              "type": "p",
+              "text": "Uma declaração de função template pode ser conhecida sem que a definição esteja disponível naquela unidade. Uma chamada pode compilar e ainda falhar no linking se a especialização necessária não for fornecida. Para um conjunto fechado, uma definição de instanciação explícita, como `template int limit<int>(int, int);`, fornece essa especialização; a declaração correspondente pode ser usada por outras TUs. Uma declaração `extern template` pode impedir instanciação implícita naquele ponto; ela não fornece o corpo."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l06-ligacao",
+                "kind": "choice",
+                "skill": "trace",
+                "concepts": [
+                  "cpp-templates-c2"
+                ],
+                "prompt": "Uma TU conhece `template<class T> T limit(T,T);` mas não a definição, e chama `limit(2,4)`. Se nenhuma TU fornece a especialização necessária, o que investigar?",
+                "options": [
+                  {
+                    "text": "Definição acessível ou instanciação fornecida em outra TU.",
+                    "correct": true,
+                    "why": "A chamada precisa de uma definição quando usada dessa forma."
+                  },
+                  {
+                    "text": "O valor 2 em runtime.",
+                    "correct": false,
+                    "why": "A dedução int já pode acontecer pela declaração."
+                  },
+                  {
+                    "text": "Trocar int por uma classe base.",
+                    "correct": false,
+                    "why": "Não há requisito de herança para instanciação."
+                  }
+                ],
+                "explanation": "A declaração permite análise da chamada; a falta de definição pode aparecer na ligação. Não é falha de conversão."
+              }
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "compilador/abstracoes",
+              "text": "Compare Laço por índice e Tipo com operadores com o mesmo tamanho e configuração. Leia o kernel e o Assembly; formule uma hipótese sobre as abstrações que podem desaparecer. Só interprete a medição se a verificação de resultado passar. O experimento não mede diretamente tempo de instanciação nem tamanho total do binário."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Código C++20: experimente",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Uma regra, dois tipos",
+              "code": "#include <iostream>\ntemplate<class T>\nT limit(T value, T max) {\n    return value > max ? max : value;\n}\nint main() {\n    std::cout << limit(7, 5) << \" \" << limit(7.5, 5.0) << \"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "O operador `>` exige uma comparação válida para T; `?:` escolhe o menor valor."
+                },
+                {
+                  "line": 7,
+                  "text": "Cada chamada tem um T concreto. Saída: 5 5."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Capacidade no tipo",
+              "code": "#include <iostream>\ntemplate<class T, int N>\nstruct Bag {\n    T items[N] {\n    };\n};\nint main() {\n    Bag<int, 3> bag;\n    bag.items[1] = 9;\n    std::cout << bag.items[1] << \"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "N determina a extensão do array; a lista de inicialização vazia inicializa os elementos (zero para int). Os índices válidos vão de 0 a N-1."
+                },
+                {
+                  "line": 10,
+                  "text": "Saída: 9."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Argumento explícito",
+              "code": "#include <iostream>\ntemplate<class T> T twice(T x) {\n    return x+x;\n}\nint main() {\n    std::cout << twice<double>(3) << \"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "T foi indicado explicitamente como double; 3 é convertido para double. Saída: 6."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Entrada dos exercícios",
+              "text": "std::cin lê valores da entrada padrão. `std::cin >> x` tenta ler x; `if (!(std::cin >> x)) return 1;` encerra com falha se não houver valor válido. A Cerne fornece entradas separadas para cada caso. Não imprima prompts; compare saída e código de retorno."
+            },
+            {
+              "type": "p",
+              "text": "Para deduzir também o tamanho de um array C, use um parâmetro `const T (&items)[N]`: os parênteses fazem `items` ser referência ao array inteiro de N elementos, não um array de referências. Sem essa referência, um parâmetro de função declarado como array é ajustado para ponteiro e não preserva N dessa maneira. No exercício, dois arrays int têm tamanhos 2 e 4; o mesmo template deduz N em cada chamada. A contagem cabe em int nesses arrays."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação à Unreal (prática local)",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "TArray<int32> é um exemplo de tipo parametrizado na Unreal; a escolha do elemento afeta o código e o armazenamento. Não tente expor templates arbitrários diretamente ao Blueprint: reflexão tem suas regras. Abra um header de container da engine e identifique parâmetros de tipo e de allocator; confirme na versão instalada antes de usar."
+            },
+            {
+              "type": "p",
+              "text": "No corpo de uma função C++ de um módulo, `TArray<int32>` e `TArray<float>` são especializações diferentes. Inclua CoreMinimal.h ou os headers necessários. O método `Num()` informa a quantidade de elementos, não o número de especializações emitidas."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Especializações de TArray (ilustrativo; não compilado na Unreal)",
+              "code": "#include \"CoreMinimal.h\"\n\nvoid InspectInventory() {\n    TArray<int32> Counts{2, 4};\n    TArray<float> Weights{1.5f, 2.0f};\n    UE_LOG(LogTemp, Log, TEXT(\"%d %d\"),\n           Counts.Num(), Weights.Num());\n}\n",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "O elemento de Counts é int32; Weights usa float."
+                },
+                {
+                  "line": 7,
+                  "text": "Num informa a quantidade de elementos em cada objeto."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "debug",
+          "title": "Diagnóstico e revisão",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ao revisar um template que falha, separe três perguntas: T foi deduzido sem conflito? A definição está disponível onde a especialização é exigida? Se o conjunto de tipos é fechado, ele pode permitir centralizar as instanciações."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Verifique o contrato",
+              "text": "Um Bag<T,N> usa N positivo e verifica índice menor que N; testa as capacidades 1 e 4 com dois tipos. A definição fica no header ou as especializações permitidas são instanciadas explicitamente. Testo a chamada em duas TUs e o binário sem inferir tamanho pelo número de chamadas."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo",
+                "Definição"
+              ],
+              "rows": [
+                [
+                  "Template parameter",
+                  "Nome que parametriza uma declaração de template, como T em template<class T>."
+                ],
+                [
+                  "Template argument",
+                  "Tipo ou valor fornecido para um parâmetro de template."
+                ],
+                [
+                  "Type deduction",
+                  "Determinação de argumentos de template a partir da chamada conforme regras de dedução."
+                ],
+                [
+                  "Instantiation",
+                  "Formação de uma especialização a partir de um template quando exigida."
+                ],
+                [
+                  "Specialization",
+                  "Entidade obtida para uma lista concreta de argumentos de template."
+                ],
+                [
+                  "Non-type parameter",
+                  "Parâmetro de template que recebe valor permitido, como um tamanho inteiro."
+                ],
+                [
+                  "Dependent name",
+                  "Nome cujo significado depende de argumento de template."
+                ],
+                [
+                  "Explicit instantiation",
+                  "Pedido explícito de instanciação para argumentos determinados."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Vocabulário de diagnóstico",
+              "text": "“Conflicting deductions for T” indica deduções incompatíveis para T. “Undefined reference to a specialization” indica que é preciso investigar a ligação; uma declaração não substitui a definição. A redação exata depende do compilador."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-2",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-templates-c1"
+          ],
+          "prompt": "limit(2, 4) deduz qual T?",
+          "options": [
+            {
+              "text": "void"
+            },
+            {
+              "text": "int",
+              "correct": true,
+              "why": "Os dois literais têm tipo int."
+            },
+            {
+              "text": "double"
+            }
+          ],
+          "explanation": "Os dois literais têm tipo int."
+        },
+        {
+          "id": "c-3",
+          "kind": "choice",
+          "skill": "trace",
+          "concepts": [
+            "cpp-templates-c1"
+          ],
+          "prompt": "Por que limit(2, 4.0) falha no exemplo?",
+          "options": [
+            {
+              "text": "Dedução conflitante para T",
+              "correct": true,
+              "why": "Cada argumento fornece um T diferente."
+            },
+            {
+              "text": "Double não pode aparecer em templates"
+            },
+            {
+              "text": "Falta namespace"
+            }
+          ],
+          "explanation": "Cada argumento fornece um T diferente."
+        },
+        {
+          "id": "c-4",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-templates-c3"
+          ],
+          "prompt": "Bag<int,3> e Bag<int,4> são?",
+          "options": [
+            {
+              "text": "O mesmo tipo com valor distinto"
+            },
+            {
+              "text": "Duas instâncias do mesmo objeto"
+            },
+            {
+              "text": "Tipos diferentes",
+              "correct": true,
+              "why": "N é argumento de template e faz parte da especialização."
+            }
+          ],
+          "explanation": "N é argumento de template e faz parte da especialização."
+        },
+        {
+          "id": "c-6",
+          "kind": "choice",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-templates-c2"
+          ],
+          "prompt": "Qual custo potencial aumenta com especializações?",
+          "options": [
+            {
+              "text": "Tempo de build e tamanho de código",
+              "correct": true,
+              "why": "Código e trabalho de compilação podem se repetir, sem garantia linear."
+            },
+            {
+              "text": "Apenas RAM do aluno"
+            },
+            {
+              "text": "Sempre latência de rede"
+            }
+          ],
+          "explanation": "Código e trabalho de compilação podem se repetir, sem garantia linear."
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice-3",
+          "kind": "choice",
+          "skill": "explain",
+          "concepts": [
+            "cpp-templates-c2"
+          ],
+          "prompt": "Qual estratégia para só int e float em biblioteca fechada?",
+          "options": [
+            {
+              "text": "Considerar instanciação explícita e testar linking",
+              "correct": true,
+              "why": "O conjunto fechado pode permitir centralizar instanciações."
+            },
+            {
+              "text": "Instanciar todo tipo existente"
+            },
+            {
+              "text": "Usar reinterpret_cast"
+            }
+          ],
+          "explanation": "O conjunto fechado pode permitir centralizar instanciações."
+        },
+        {
+          "id": "m-predict",
+          "kind": "predict",
+          "skill": "trace",
+          "concepts": [
+            "cpp-templates-c3"
+          ],
+          "prompt": "Quantos elementos tem Bag<int,7> com items[N]?",
+          "accept": [
+            "7"
+          ],
+          "explanation": "N determina a extensão do array.",
+          "placeholder": "resposta"
+        },
+        {
+          "id": "m-multi",
+          "kind": "multi",
+          "skill": "review",
+          "concepts": [
+            "cpp-templates-c2",
+            "cpp-templates-c3"
+          ],
+          "prompt": "Selecione as afirmações corretas: Templates e instanciação.",
+          "options": [
+            {
+              "text": "Especializações podem ser otimizadas ou combinadas",
+              "correct": true,
+              "why": "O número de chamadas não corresponde diretamente ao código emitido."
+            },
+            {
+              "text": "Cada chamada sempre gera nova função"
+            },
+            {
+              "text": "Um parâmetro de valor N pode distinguir tipos de classe template.",
+              "correct": true,
+              "why": "Um parâmetro de valor N pode distinguir tipos de classe template. Esse contrato está explicado no modelo mental."
+            },
+            {
+              "text": "Template sempre executa mais rápido"
+            }
+          ],
+          "explanation": "O número de chamadas não corresponde diretamente ao código emitido. Um parâmetro de valor N pode distinguir tipos de classe template."
+        },
+        {
+          "id": "m-order",
+          "kind": "order",
+          "skill": "trace",
+          "concepts": [
+            "cpp-templates-c1",
+            "cpp-templates-c2"
+          ],
+          "prompt": "Organize a sequência de trabalho para Templates e instanciação conforme o procedimento praticado.",
+          "items": [
+            "Deduzir ou fornecer argumentos de template",
+            "Substituir parâmetros na declaração candidata",
+            "Verificar viabilidade e escolher especialização",
+            "Instanciar definição quando exigido"
+          ],
+          "explanation": "A sequência começa por deduzir ou fornecer argumentos de template e termina por instanciar definição quando exigido."
+        },
+        {
+          "id": "m-debug",
+          "kind": "lines",
+          "skill": "debug",
+          "concepts": [
+            "cpp-templates-c1"
+          ],
+          "prompt": "A chamada deve aceitar dois doubles sem truncamento. A dedução conflitante é o defeito; marque a linha da chamada.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Revisão independente — trecho, não programa completo",
+            "code": "template<class T> T minOf(T a, T b) { return a < b ? a : b; }\nint main() {\n    double x = minOf(2, 3.5);\n    (void)x;\n}"
+          },
+          "correctLines": [
+            3
+          ],
+          "explanation": "A chamada fornece int e double para o mesmo T. Use argumentos coerentes ou minOf<double>(2, 3.5) para selecionar double explicitamente."
+        },
+        {
+          "id": "m-open",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-templates-c2",
+            "cpp-templates-c3"
+          ],
+          "prompt": "Projete um template de inventário com capacidade fixa e tipos diferentes. Explique como testar N=1, N=4 e a separação em arquivos.",
+          "rubric": [
+            "Justifica parâmetro de tipo e de valor",
+            "Define limites e acesso seguro",
+            "Explica visibilidade da definição e teste de linking"
+          ],
+          "modelAnswer": "Um Bag<T,N> usa N positivo e verifica índice menor que N; testa as capacidades 1 e 4 com dois tipos. A definição fica no header ou as especializações permitidas são instanciadas explicitamente. Testo a chamada em duas TUs e o binário sem inferir tamanho pelo número de chamadas.",
+          "explanation": "Um Bag<T,N> usa N positivo e verifica índice menor que N; testa as capacidades 1 e 4 com dois tipos. A definição fica no header ou as especializações permitidas são instanciadas explicitamente. Testo a chamada em duas TUs e o binário sem inferir tamanho pelo número de chamadas."
+        },
+        {
+          "id": "m-l06-instantiation-boundary",
+          "kind": "open",
+          "skill": "design",
+          "concepts": [
+            "cpp-templates-c1",
+            "cpp-templates-c2",
+            "cpp-templates-c3"
+          ],
+          "prompt": "Uma biblioteca oferece Bag<int,4> e Bag<float,4>. Um módulo pede Bag<int,8>. Explique o que muda no tipo e como decidir se a implementação deve ficar no header ou se o conjunto é fechado.",
+          "modelAnswer": "N=8 muda a especialização, mesmo mantendo int. Para uso aberto, disponibilizo a definição de template no header conforme a ODR. Para conjunto fechado, disponibilizo as especializações necessárias com instanciações explícitas e testo cada chamada que a API oferece em outra unidade. O número de usos não determina sozinho tamanho de código.",
+          "rubric": [
+            "Identifica o tipo diferente.",
+            "Explica visibilidade da definição e conjunto fechado.",
+            "Separa contagem de usos de tamanho de código."
+          ],
+          "explanation": "O modelo distingue identidade de tipo, necessidade de definição e geração física de código."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Regra genérica de cura",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-templates-c1",
+            "cpp-templates-c2"
+          ],
+          "prompt": "Implemente limit<T> para retornar o menor entre valor e máximo; main lê dois inteiros e dois doubles e usa a mesma função para os dois tipos. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Não converta o double para int.",
+            "Use um único template de função e imprima os dois resultados."
+          ],
+          "starter": "#include <iostream>\ntemplate<class T> T limit(T v, T m) {\n    // (void)m só silencia o aviso enquanto o máximo não é usado.\n    (void)m;\n    // Decida qual dos dois valores deve sair, de um modo que sirva a qualquer tipo\n    // comparável.\n    return v;\n}\nint main() {\n    int a{},b{};\n    double c{},d{};\n    if(!(std::cin>>a>>b>>c>>d))return 1;\n    std::cout<<limit(a,b)<<\" \"<<limit(c,d)<<\"\\n\";\n}\n",
+          "expectedStdout": "10 2\n",
+          "testCases": [
+            {
+              "label": "Acima do limite",
+              "stdin": "12 10 2.5 2\n",
+              "expectedStdout": "10 2\n"
+            },
+            {
+              "label": "Abaixo",
+              "stdin": "-3 0 1.5 4\n",
+              "expectedStdout": "-3 1.5\n"
+            },
+            {
+              "label": "Igual",
+              "stdin": "4 4 0.5 0.5\n",
+              "expectedStdout": "4 0.5\n"
+            }
+          ],
+          "hints": [
+            "T aparece em ambos os parâmetros.",
+            "Compare os valores e devolva o menor."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n// A chamada seleciona uma especialização para int ou double.\n// Os dois argumentos precisam deduzir o mesmo tipo.\ntemplate<class T> T limit(T v, T m) {\n    // Devolve o menor. Exige operator> e cópia de T; não converte double em int.\n    return v>m?m:v;\n}\nint main() {\n    int a{},b{};\n    double c{},d{};\n    // Lê um par de cada tipo.\n    if(!(std::cin>>a>>b>>c>>d))return 1;\n    // Duas especializações selecionadas em compilação;\n    // o código emitido depende das otimizações.\n    std::cout<<limit(a,b)<<\" \"<<limit(c,d)<<\"\\n\";\n}\n",
+            "explanation": "A função mantém o tipo escolhido e não duplica a lógica. Comparar antes de retornar conserva tanto inteiros quanto frações. O contrato é limitado aos valores comparáveis e finitos dos testes."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Capacidade fixa",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-templates-c3"
+          ],
+          "prompt": "Implemente Bag<T,N>::sum() para somar N elementos; main preenche uma bolsa de três inteiros com a entrada. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Itere apenas pelos N elementos.",
+            "Retorne um T inicializado, sem tamanho fixado em 3 dentro do método."
+          ],
+          "starter": "#include <iostream>\ntemplate<class T,int N> struct Bag {\n    T items[N] {\n    };\n    T sum()const{\n        // Prepare um acumulador do mesmo tipo dos itens, com valor inicial.\n\n        // Percorra os elementos, usando o tamanho que o próprio template conhece.\n\n        // Entregue o total; o return deste ponto precisa refletir o acumulado.\n        return T{};\n    }\n};\nint main() {\n    Bag<int,3> b;\n    for(int& x:b.items)if(!(std::cin>>x))return 1;\n    std::cout<<b.sum()<<\"\\n\";\n}\n",
+          "expectedStdout": "6\n",
+          "testCases": [
+            {
+              "label": "Valores mistos",
+              "stdin": "1 2 3\n",
+              "expectedStdout": "6\n"
+            },
+            {
+              "label": "Negativos",
+              "stdin": "-3 1 0\n",
+              "expectedStdout": "-2\n"
+            },
+            {
+              "label": "Zeros",
+              "stdin": "0 0 5\n",
+              "expectedStdout": "5\n"
+            }
+          ],
+          "hints": [
+            "T{} inicializa o acumulador.",
+            "Use i < N."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n// T é o tipo dos itens e N é um valor conhecido na compilação.\ntemplate<class T,int N> struct Bag {\n    // Array embutido no objeto; as chaves inicializam os elementos (zero para int).\n    T items[N] {\n    };\n    // total{} inicializa por valor, o que para números significa zero.\n    T sum()const{T total{};\n    // N delimita o laço, então a função serve a qualquer N positivo; as somas devem caber em T.\n    for(int i=0;i<N;++i)total+=items[i];\n    // Devolve por valor; sum const não altera a bolsa.\n    return total;\n    }\n};\nint main() {\n    Bag<int,3> b;\n    // Referências permitem preencher o array original.\n    for(int& x:b.items)if(!(std::cin>>x))return 1;\n    std::cout<<b.sum()<<\"\\n\";\n}\n",
+            "explanation": "N é parte do tipo, portanto sum funciona para outras capacidades positivas sem reescrever o laço. O acumulador começa em T{}; os testes usam inteiros pequenos para evitar overflow."
+          }
+        },
+        {
+          "id": "ex-deduced-array",
+          "title": "Contar itens acima do limite",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-templates-c1",
+            "cpp-templates-c3"
+          ],
+          "prompt": "Leia limite, dois valores do primeiro array e quatro do segundo. Complete countAbove para contar estritamente acima do limite em cada array. Imprima as duas contagens.",
+          "requirements": [
+            "Use a mesma função template para os dois arrays.",
+            "Compare estritamente com o limite; use N, sem fixar tamanho."
+          ],
+          "starter": "#include <iostream>\n\ntemplate<class T, int N>\nint countAbove(const T (&items)[N], T limit) {\n    // Percorra exatamente N posições e conte as que excedem o limite.\n    (void)items;\n    (void)limit;\n    return 0;\n}\nint main() {\n    int a[2]{}, b[4]{}, limit{};\n    if (!(std::cin >> limit)) return 1;\n    for (int& x : a) if (!(std::cin >> x)) return 1;\n    for (int& x : b) if (!(std::cin >> x)) return 1;\n    std::cout << countAbove(a, limit) << ' '\n              << countAbove(b, limit) << '\\n';\n}\n",
+          "solution": {
+            "code": "#include <iostream>\n\ntemplate<class T, int N>\nint countAbove(const T (&items)[N], T limit) {\n    // O acumulador conta elementos, não valores de T.\n    int count = 0;\n    // N foi deduzido da referência ao array; nenhum índice fora dele é lido.\n    for (int i = 0; i < N; ++i) {\n        // A comparação exige que T tenha operator> apropriado.\n        if (items[i] > limit) ++count;\n    }\n    return count;\n}\nint main() {\n    int a[2]{}, b[4]{}, limit{};\n    // Lê o limite e preenche os dois arrays; entrada incompleta encerra com falha.\n    if (!(std::cin >> limit)) return 1;\n    for (int& x : a) if (!(std::cin >> x)) return 1;\n    for (int& x : b) if (!(std::cin >> x)) return 1;\n    // N vale 2 na primeira chamada e 4 na segunda: duas especializações da mesma regra.\n    std::cout << countAbove(a, limit) << ' '\n              << countAbove(b, limit) << '\\n';\n}\n",
+            "explanation": "A referência preserva o tipo de array e permite deduzir N. O mesmo corpo percorre extensões diferentes sem supor que ambas têm tamanho 2 ou 4; o contador representa quantidade e não depende do tipo do elemento."
+          },
+          "hints": [
+            "N é conhecido no corpo sem ler um campo de tamanho.",
+            "Comece com contagem zero; só incremente quando items[i] > limit."
+          ],
+          "expectedStdout": "1 2\n",
+          "testCases": [
+            {
+              "label": "Misto",
+              "stdin": "5 1 8 6 5 7 3\n",
+              "expectedStdout": "1 2\n"
+            },
+            {
+              "label": "Todos",
+              "stdin": "-1 0 2 0 1 2 3\n",
+              "expectedStdout": "2 4\n"
+            },
+            {
+              "label": "Iguais",
+              "stdin": "4 4 4 4 4 4 4\n",
+              "expectedStdout": "0 0\n"
+            },
+            {
+              "label": "Assimétrico",
+              "stdin": "0 -2 -1 1 2 0 -1\n",
+              "expectedStdout": "0 2\n"
+            }
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-2",
+          "front": "Explique Template argument.",
+          "back": "Tipo ou valor fornecido para um parâmetro de template.",
+          "concepts": [
+            "cpp-templates-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "Explique Type deduction.",
+          "back": "Determinação de argumentos de template a partir da chamada conforme regras de dedução.",
+          "concepts": [
+            "cpp-templates-c1"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "Explique Instantiation.",
+          "back": "Formação de uma especialização a partir de um template quando exigida.",
+          "concepts": [
+            "cpp-templates-c2"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "Explique Specialization.",
+          "back": "Entidade obtida para uma lista concreta de argumentos de template.",
+          "concepts": [
+            "cpp-templates-c2",
+            "cpp-templates-c3"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "Explique Dependent name.",
+          "back": "Nome cujo significado depende de argumento de template.",
+          "concepts": [
+            "cpp-templates-c2"
+          ]
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-explicit-instantiation",
+          "title": "Investigue uma especialização ausente na ligação",
+          "env": "toolchain",
+          "goal": "Distinguir declaração visível, instanciação explícita e disponibilidade de uma especialização em outra unidade de tradução.",
+          "steps": [
+            "Em uma pasta temporária, salve os três blocos como limit.hpp, limit.cpp e main.cpp. #pragma once evita incluir o mesmo header mais de uma vez na mesma unidade nos compiladores deste exercício.",
+            "Em um Developer PowerShell x64, execute `cl /nologo /std:c++20 /EHsc /W4 /WX main.cpp limit.cpp /Fe:limit_demo.exe` e depois `.\\limit_demo.exe`. Com Clang ou GCC, use `clang++ -std=c++20 -Wall -Wextra -Werror main.cpp limit.cpp -o limit_demo.exe` (troque clang++ por g++ se disponível). Em Linux/macOS use `-o limit_demo` e `./limit_demo`. A saída esperada é 5.",
+            "Apague somente o executável criado para esta investigação. Troque a chamada para `limitValue(9.5, 5.5)`. Preveja o diagnóstico e repita o build. A definição de template está em outra TU e só a especialização int é fornecida. Nos compiladores usuais, a ligação falha. Registre o diagnóstico e não execute binário antigo.",
+            "Acrescente `template double limitValue<double>(double, double);` ao fim de limit.cpp. Reconstrua e execute. Confira saída 5.5. A nova especialização foi fornecida sem mudar a declaração do header.",
+            "Compare com a alternativa de colocar a definição do template no header (necessária em muitos usos abertos). Explique por que um conjunto fechado de instanciações limita quais combinações podem ser utilizadas. Não confunda o número de chamadas com o número de funções emitidas."
+          ],
+          "code": [
+            {
+              "title": "limit.hpp",
+              "context": "cpp-standard",
+              "code": "#pragma once\n\ntemplate<class T>\nT limitValue(T value, T maximum);\n"
+            },
+            {
+              "title": "limit.cpp",
+              "context": "cpp-standard",
+              "code": "#include \"limit.hpp\"\n\ntemplate<class T>\nT limitValue(T value, T maximum) {\n    return value > maximum ? maximum : value;\n}\n\n// Disponibiliza a especialização int para outras unidades.\ntemplate int limitValue<int>(int, int);\n"
+            },
+            {
+              "title": "main.cpp",
+              "context": "cpp-standard",
+              "code": "#include \"limit.hpp\"\n#include <iostream>\n\nint main() {\n    std::cout << limitValue(9, 5) << '\\n';\n}\n"
+            }
+          ],
+          "evidence": [
+            "Build com int e saída 5; versões e comandos registrados.",
+            "Diagnóstico real após trocar para double, sem executar artefato anterior.",
+            "Build após acrescentar a instanciação double, saída 5.5 e explicação sobre a disponibilidade da definição."
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-templates",
+      "title": "Uma regra, dois tipos",
+      "code": "#include <iostream>\ntemplate<class T>\nT limit(T value, T max) {\n    return value > max ? max : value;\n}\nint main() {\n    std::cout << limit(7, 5) << \" \" << limit(7.5, 5.0) << \"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "5 5\n"
+    },
+    {
+      "lessonId": "cpp-templates",
+      "title": "Capacidade no tipo",
+      "code": "#include <iostream>\ntemplate<class T, int N>\nstruct Bag {\n    T items[N] {\n    };\n};\nint main() {\n    Bag<int, 3> bag;\n    bag.items[1] = 9;\n    std::cout << bag.items[1] << \"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "9\n"
+    },
+    {
+      "lessonId": "cpp-templates",
+      "title": "Argumento explícito",
+      "code": "#include <iostream>\ntemplate<class T> T twice(T x) {\n    return x+x;\n}\nint main() {\n    std::cout << twice<double>(3) << \"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "6\n"
+    }
+  ]
+}
