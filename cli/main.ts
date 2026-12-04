@@ -14,7 +14,7 @@ import { Docker, findDocker, inspectEngine } from './sandbox/docker.ts';
 import { buildImage, locateImage } from './sandbox/image.ts';
 import { createSandboxExecutor, type SandboxFamily } from './sandbox/sandboxExecutor.ts';
 import { findToolchains, type LocalToolchain } from './toolchains.ts';
-import { ContentError, contentCoverage, contentImport, contentInspect, contentInventory, contentValidate, contentVerify, defaultDeps } from './content/command.ts';
+import { ContentError, contentAudit, contentCoverage, contentImport, contentInspect, contentInventory, contentValidate, contentVerify, defaultDeps } from './content/command.ts';
 import { StoreError } from './content/store.ts';
 import { defaultUnrealDeps, unrealBuild, unrealDetect, unrealDoctor, UnrealError, unrealProbe, unrealTest, unrealTrace } from './unreal/command.ts';
 import { baseline } from '../src/content/baseline.ts';
@@ -51,6 +51,7 @@ const USAGE = `Cerne Runtime — compila e executa C++ de verdade, na sua máqui
   node cli/cerne.mjs content verify             lock, arquivos instalados e módulo gerado coerentes; pacotes revalidados
   node cli/cerne.mjs content inventory [--out <arquivo.json>]   inventário de aulas, conceitos e pacotes
   node cli/cerne.mjs content coverage [--out <arquivo.json>]    cobertura por área, camada e conceito
+  node cli/cerne.mjs content audit [--out <arquivo.json>]       rubrica estrutural de 100 pontos por aula (e um .md ao lado)
 
   node cli/cerne.mjs unreal detect [--engine <pasta>]   instalações da Unreal Engine nesta máquina (só lê)
   node cli/cerne.mjs unreal doctor [--engine <pasta>]   toolchain pelas regras da engine e o que a ponte consegue fazer aqui
@@ -319,6 +320,7 @@ async function contentCommand(action: string | undefined, rest: string[], option
     if (action === 'verify' && !rest.length) return await contentVerify(deps, safe);
     if (action === 'inventory' && !rest.length) return await contentInventory(out, deps, safe);
     if (action === 'coverage' && !rest.length) return await contentCoverage(out, deps, safe);
+    if (action === 'audit' && !rest.length) return await contentAudit(out, deps, safe);
   } catch (err) {
     if (err instanceof ContentError) {
       safe.err(err.message);
@@ -330,7 +332,7 @@ async function contentCommand(action: string | undefined, rest: string[], option
     }
     throw err;
   }
-  throw new UsageError('Comando de content não reconhecido (validate, inspect, import, verify, inventory, coverage).');
+  throw new UsageError('Comando de content não reconhecido (validate, inspect, import, verify, inventory, coverage, audit).');
 }
 
 export async function main(argv: string[], io: Io, signal: AbortSignal): Promise<number> {

@@ -175,7 +175,9 @@ por `experiments.test.ts` e por `cli/performance.verify.test.ts`; nenhum teste e
 Regras de dependência: `content` não importa `features`/`pages`/`storage`; `learning` é puro (sem React, sem
 IndexedDB); componentes leem o estado persistido só pelo `useStore`.
 
-`cli/content/` é o Content Manager (`node cli/cerne.mjs content validate|inspect|import|verify|inventory|coverage`). Um pacote
+`cli/content/` é o Content Manager (`node cli/cerne.mjs content validate|inspect|import|verify|inventory|coverage|audit`). `audit`
+aplica a rubrica estrutural de 100 pontos (`src/content/audit/rubric.ts`): mede o contrato que o portão não cobra e nunca pontua
+mérito técnico; não é portão e não substitui `content.test.ts`. Um pacote
 (`cerne-content-package` 1, JSON, exemplo em `examples/content/`) só produz aulas **planejadas** cujos pré-requisitos já estão
 produzidos, nunca sobrescreve conteúdo de outro dono e não traz código: figuras declarativas e laboratórios de rastreamento
 guiado. O import exige `--sandbox` ou `--trust-host-code` e compila de verdade soluções, códigos iniciais (que não podem passar)

@@ -1285,6 +1285,26 @@ export const lesson: Lesson = {
       explanation:
         'Forward declaration em headers, include em `.cpp`: é a prática padrão para reduzir acoplamento de compilação, e a primeira coisa que um revisor procura em um header novo.',
     },
+    {
+      id: 'm-header-error-repeats',
+      kind: 'choice',
+      skill: 'investigate',
+      concepts: ['translation-unit'],
+      prompt:
+        'Num projeto de C++ padrão compilado arquivo por arquivo, você esquece um `;` em `Stats.h`, que tem `#pragma once`. O build mostra o mesmo erro `C2143` três vezes, sempre no mesmo arquivo e na mesma linha de `Stats.h`. O que isso indica?',
+      options: [
+        {
+          text: 'Três arquivos `.cpp` incluem `Stats.h`, direta ou indiretamente: cada um é uma translation unit compilada à parte, e cada compilação encontra o mesmo texto quebrado.',
+          correct: true,
+          why: 'O header não é compilado sozinho; o texto dele entra em cada TU que o inclui.',
+        },
+        { text: 'O compilador fez três passadas pelo header antes de desistir.', why: 'Cada TU é compilada uma vez; as três mensagens vêm de três compilações independentes.' },
+        { text: 'O `#pragma once` falhou e o header foi colado três vezes no mesmo `.cpp`.', why: '`#pragma once` impede a repetição dentro de uma TU; o que se repete são as TUs.' },
+        { text: 'O linker encontrou três cópias do mesmo símbolo.', why: 'Um erro com prefixo `C` é do compilador; com a compilação falhando, o linker nem roda.' },
+      ],
+      explanation:
+        'Um erro dentro de um header aparece uma vez para cada translation unit que o inclui. Consertar a linha no header resolve todas as mensagens de uma vez; o número de repetições diz quantas TUs dependem dele.',
+    },
   ],
 
   summary: [

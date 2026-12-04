@@ -6,10 +6,10 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | 6 — integração na main (aprovação provisória, com bloqueios) |
-| Branch atual | `feat/cerne-unreal-bridge` |
-| main antes da integração | `20a2004` |
-| Atualizado em | 2026-12-04 06:32 (horário local do Windows) |
+| Fase atual | 7 — integração na main (auditoria; reescrita das aulas pendente) |
+| Branch atual | `feat/cerne-pedagogical-revision` |
+| main antes da integração | `a2666e6` |
+| Atualizado em | 2026-12-04 06:45 (horário local do Windows) |
 
 ## Fases
 
@@ -19,8 +19,8 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 | 3 Performance Lab | `feat/cerne-performance` | integrada na main (`c95ea4f`); aprovação provisória (pendências do Mac) |
 | 4 Adaptive Learning 2.0 | `feat/cerne-adaptive-learning` | integrada na main (`40d21fb`); aprovação provisória (pendências do Mac) |
 | 5 Content Manager | `feat/cerne-content-manager` | integrada na main (`2d6ac9f`, correção de fim de linha em `20a2004`); aprovação provisória |
-| 6 Unreal Bridge | `feat/cerne-unreal-bridge` | detecção, doctor e sonda PASS na UE 5.4.4; compilação/testes/trace do módulo BLOCKED (API de Setup do VS vazia); 5.8 BLOCKED |
-| 7 Revisão pedagógica | `feat/cerne-pedagogical-revision` | não iniciada |
+| 6 Unreal Bridge | `feat/cerne-unreal-bridge` | integrada na main (`a2666e6`); detecção, doctor e sonda PASS na UE 5.4.4; compilação/testes/trace do módulo BLOCKED; 5.8 BLOCKED |
+| 7 Revisão pedagógica | `feat/cerne-pedagogical-revision` | auditoria estrutural concluída (média 82,6/100); revisão de mérito e reescrita das 30 aulas pendentes |
 | Auditoria 1.0 | `audit/cerne-1.0` | não iniciada |
 
 ## Fase 3 — concluído no Windows
@@ -61,11 +61,18 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Compilação BLOQUEADA: o UBT 5.4 só acha o Visual Studio pela API de Setup, e o registro de instâncias desta máquina não existe;
   reparar é ação do Visual Studio Installer (administrador, global), fora da autorização.
 
+## Fase 7 — auditoria concluída no Windows
+
+- Rubrica estrutural de 100 pontos (`src/content/audit/rubric.ts`), `content audit`, auditoria e matriz de conceitos em
+  `docs/fase-7/`. Três defeitos da própria rubrica achados ao conferir os resultados e corrigidos com teste.
+- 8 aulas entre 95 e 98; 30 entre 75 e 79, com as mesmas faltas (verificações rápidas, `bridge`, `english`, código da Unreal).
+- `cpp-build-pipeline` ganhou uma questão de domínio para `translation-unit` (tinha uma só).
+
 ## Próxima ação exata
 
-1. Commit da Fase 6; push da branch; merge `--ff-only` na `main`; push da `main`; conferir o hash remoto.
-2. Criar `feat/cerne-pedagogical-revision` a partir da `main` atualizada; aplicar a rubrica estrutural de 100 pontos
-   (`src/content/audit/`), gerar a auditoria das aulas produzidas e a matriz de conceitos.
+1. Commit da Fase 7; push da branch; merge `--ff-only` na `main`; push da `main`; conferir o hash remoto.
+2. Criar `audit/cerne-1.0` a partir da `main` atualizada e escrever `docs/auditoria-final/RELATORIO.md` (sem tag v1.0: há
+   bloqueios).
 
 ## Pendências Unreal
 
@@ -82,6 +89,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Fase 4: `npm test`, build e `verify:browser` no Mac; backup v2 Windows → Mac e Mac → Windows.
 - Fase 5: `npm test`, build, `verify:runtime` e `verify:browser` no Mac; `content import --dry-run --sandbox` do pacote de
   demonstração (Sandbox linux/arm64).
+- Fase 7: `npm test` e build no Mac.
 - Fase 6: `npm test` no Mac (os testes de `cli/unreal` são puros e devem passar; os comandos reais recusam fora do Windows).
 
 ## Decisões

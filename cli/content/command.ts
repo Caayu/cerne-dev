@@ -17,6 +17,7 @@ import type { Executor } from '../../src/runtime/contract.ts';
 import type { ContentPackage } from '../../src/content/packages/format.ts';
 import { lockIssues, planImport, type ImportPlan } from '../../src/content/packages/plan.ts';
 import { coverage, inventory } from '../../src/content/packages/report.ts';
+import { auditLessons, auditMarkdown } from '../../src/content/audit/rubric.ts';
 import { validatePackage, type Issue } from '../../src/content/packages/validate.ts';
 import { AUTHORED } from '../../src/content/packages/context.ts';
 import { checkCode, type CodeCheck } from './compile.ts';
@@ -242,6 +243,25 @@ export async function contentCoverage(out: string | undefined, deps: ContentDeps
   io.out(`${data.totals.produced} de ${data.totals.stubs} aulas produzidas · ${data.totals.concepts} conceitos, ${data.totals.conceptsWithGaps} com lacunas`);
   for (const a of data.areas) io.out(`${String(a.number).padStart(2)} ${a.title.padEnd(38)} ${String(a.produced).padStart(2)} produzida(s), ${String(a.planned).padStart(2)} planejada(s)${a.produced ? ` · camadas ausentes: ${a.missingLayers.join(', ') || 'nenhuma'}` : ''}`);
   if (!out) for (const c of data.concepts.filter((x) => x.gaps.length)) io.out(`  ${c.id} (${c.lessonId}): ${c.gaps.join('; ')}`);
+  return EXIT.ok;
+}
+
+/**
+ * Rubrica estrutural de 100 pontos das aulas produzidas. Com `--out x.json`, grava o JSON e, ao lado, `x.md` com a tabela e o
+ * que falta em cada aula. A nota é estrutural: correção técnica e clareza continuam como revisão humana pendente.
+ */
+export async function contentAudit(out: string | undefined, deps: ContentDeps, io: ContentIo): Promise<number> {
+  const p = await deps.loadPlatform(deps.root);
+  const data = auditLessons(p.lessons, deps.now().toISOString());
+  if (out) {
+    await emit(data, out, io);
+    const md = resolve(out).replace(/\.json$/i, '') + '.md';
+    await writeFile(md, auditMarkdown(data));
+    io.out(`Relatório legível: ${md}`);
+  }
+  io.out(`${data.summary.lessons} aula(s) produzida(s) · média ${data.summary.mean}/100 · mínima ${data.summary.min} · máxima ${data.summary.max}`);
+  for (const c of data.summary.byCriterion) io.out(`  ${c.id.padEnd(12)} média ${String(c.mean).padStart(4)}/${c.max} · nota máxima em ${c.full} aula(s)`);
+  io.out('Mérito técnico, clareza e adequação ao nível não entram na nota: são revisão humana.');
   return EXIT.ok;
 }
 
