@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { ChevronDown, ChevronRight, MemoryStick } from 'lucide-react';
 import type { Snapshot, VariableNode } from '@/debug/contract';
-import { baselineFor, diffVariables, NO_VARIABLE_DIFF, type VariableDiff } from '@/debug/diff';
-import { DOUBT_TEXT, ROLE_TEXT, STATE_TEXT } from '@/debug/explain';
+import { baselineFor, diffVariables, isPartial, NO_VARIABLE_DIFF, type VariableDiff } from '@/debug/diff';
+import { DOUBT_TEXT, LEFT_UNKNOWN_TEXT, leftText, ROLE_TEXT, STATE_TEXT } from '@/debug/explain';
 import { interpretationFor } from '@/debug/interpret';
 import { Hint } from './parts';
 
@@ -59,7 +59,7 @@ function flatten(nodes: VariableNode[], depth = 0, out: { node: VariableNode; de
 export function useVariableDiff(snapshot: Snapshot, history: Snapshot[]): { diff: VariableDiff; since: number | null } {
   return useMemo(() => {
     const baseline = baselineFor(history, snapshot, snapshot.view.level);
-    return baseline ? { diff: diffVariables(baseline.view.variables.variables, snapshot.view.variables.variables), since: baseline.stop.n } : { diff: NO_VARIABLE_DIFF, since: null };
+    return baseline ? { diff: diffVariables(baseline.view.variables.variables, snapshot.view.variables.variables, isPartial(snapshot.view.variables)), since: baseline.stop.n } : { diff: NO_VARIABLE_DIFF, since: null };
   }, [snapshot, history]);
 }
 
@@ -137,7 +137,7 @@ export function VariablesPanel({ snapshot, history, expanded, selected, disabled
           {diff.left.map((node) => (
             <tr key={`left-${node.key}`} className="border-b border-line/50 opacity-60">
               <td className="truncate py-px pl-[1.4rem] text-faint line-through">{node.name}</td>
-              <td className="px-1 py-px text-faint italic" title="O bloco em que foi declarada terminou: o objeto não existe mais, mesmo que os bytes ainda estejam lá.">
+              <td className="px-1 py-px text-faint italic" title={leftText(node)}>
                 fora de escopo
               </td>
               <td className="truncate px-1 py-px text-faint">{node.type}</td>
@@ -146,6 +146,7 @@ export function VariablesPanel({ snapshot, history, expanded, selected, disabled
         </tbody>
       </table>
       {view.variables.truncated ? <Hint>A lista foi cortada: há nós demais abertos.</Hint> : null}
+      {diff.leftUnknown ? <Hint>{LEFT_UNKNOWN_TEXT}</Hint> : null}
       {chosen ? <Details node={chosen} byteOrder={byteOrder} changed={diff.changed.get(chosen.key)?.before} onMemory={onMemory} disabled={disabled} /> : null}
       <p className="mt-auto px-3 py-1 text-2xs text-faint">{since !== null ? `● mudou desde a parada #${since}, a última neste frame` : 'Primeira parada observada neste frame'}</p>
     </div>

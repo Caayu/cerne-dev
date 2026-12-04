@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Location, Snapshot } from '@/debug/contract';
 import { diffSnapshots, HISTORY_LIMIT } from '@/debug/diff';
-import { stopText } from '@/debug/explain';
+import { LEFT_UNKNOWN_TEXT, stopText } from '@/debug/explain';
 import { Hint } from './parts';
 
 const where = (l: Location) => `${l.func}${l.file ? ` · ${l.file}:${l.line}` : ''}`;
@@ -59,7 +59,8 @@ export function HistoryPanel({ history }: { history: Snapshot[] }) {
                   <span className="text-faint">o frame do topo é outro: as variáveis não são as mesmas</span>
                 ) : (
                   <>
-                    {!diff.variables.changed.size && !diff.variables.initialized.size && !diff.variables.left.length ? <span className="text-faint">nenhuma mudou</span> : null}
+                    {diff.variables.leftUnknown ? <p className="text-faint">{LEFT_UNKNOWN_TEXT}</p> : null}
+                    {!diff.variables.leftUnknown && !diff.variables.changed.size && !diff.variables.initialized.size && !diff.variables.left.length ? <span className="text-faint">nenhuma mudou</span> : null}
                     <ul className="font-mono text-[0.74rem]">
                       {[...diff.variables.changed].slice(0, SHOWN).map(([key, { before }]) => (
                         <li key={key} className="truncate">

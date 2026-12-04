@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { debugDemos, suggestedLine } from '../src/content/debugDemos';
 import { lessons } from '../src/content/lessons';
 import { DEBUG_LIMITS, DEBUG_PROTOCOL, type LaunchRequest, type Snapshot, type VariableNode } from '../src/debug/contract.ts';
-import { diffMemory, diffRegisters, diffSnapshots } from '../src/debug/diff.ts';
+import { baselineFor, diffMemory, diffRegisters, diffSnapshots, remember } from '../src/debug/diff.ts';
 import { interpret } from '../src/debug/interpret.ts';
 import { casesFor } from '../src/features/editor/exerciseCases';
 import { DEFAULT_BUILD, DEFAULT_LIMITS } from '../src/runtime/contract.ts';
@@ -1102,6 +1102,243 @@ describe.skipIf(!ready)('catálogo de demonstrações', () => {
     for (let i = 0; i < 2; i++) flags = await c.step('stepInstruction');
     expect(register(flags, status)).not.toBe(undefined);
     expect(flags.registers.find((r) => r.name === status)!.description).toMatch(/^\[/);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+
+const SCOPES = `#include <iostream>
+
+struct Point { int x; int y; };
+
+int probe(int seed) {
+    if (seed > 0) {
+        int inner = seed;
+        seed = inner + 1;
+    }
+    return seed;
+}
+
+int main() {
+    int value = 1;
+    Point point{2, 3};
+    {
+        int value = 10;
+        point.x = value;
+    }
+    { int twin = 4; point.y = twin; } { int twin = 5; point.x = twin; }
+    {
+        static int kept = 7;
+        kept += 1;
+        value = kept;
+    }
+    {
+        int later = value;
+        value = later + probe(value);
+    }
+    std::cout << value << point.x << point.y << std::endl;
+    return 0;
+}
+`;
+
+const CALLS = `#include <iostream>
+
+int twice(int n) {
+    int result = n * 2;
+    return result;
+}
+
+int down(int n) {
+    int mine = n;
+    if (n == 0) return mine;
+    int below = down(n - 1);
+    return mine + below;
+}
+
+int main() {
+    int total = 0;
+    for (int k = 1; k <= 2; ++k) total += twice(k);
+    total += down(2);
+    std::cout << total << std::endl;
+    return 0;
+}
+`;
+
+const CROWD = `#include <iostream>
+
+int main() {
+    int a[100] = {}, b[100] = {}, c[100] = {}, d[100] = {}, e[100] = {}, f[100] = {};
+    int tail = 1;
+    tail += a[0] + b[0] + c[0] + d[0] + e[0] + f[0];
+    std::cout << tail << std::endl;
+    return 0;
+}
+`;
+
+const vars = (s: Snapshot) => s.view.variables.variables;
+const named = (s: Snapshot, name: string) => vars(s).filter((v) => v.name === name);
+const keyOf = (s: Snapshot, name: string) => variable(s, name).key;
+const leftNames = (a: Snapshot, b: Snapshot) => diffSnapshots(a, b).variables!.left.map((v) => v.name).sort();
+const unique = (s: Snapshot) => expect(new Set(vars(s).map((v) => v.key)).size).toBe(vars(s).length);
+
+describe.skipIf(!ready).each(['gcc', 'clang'] as const)('identidade e escopo das variáveis (%s)', (toolchain) => {
+  let service: DebugService;
+  const begin = async (source: string, marks: string[] = []) => {
+    service = await serve();
+    return open(service, source, marks, { toolchain });
+  };
+
+  it('condições e loops: hp e turn atravessam o for com a mesma chave; só i e damage saem de escopo', async () => {
+    const d = debugDemos.find((x) => x.id === 'condicoes-loops')!;
+    const source = d.files[0].content;
+    const after = lineOf(source, 'while (hp < 0)');
+    const c = await begin(source);
+    const stops = [await c.step('start')];
+    while (stops.at(-1)!.stop.location.line !== after) {
+      stops.push(await c.step('stepOver'));
+      expect(stops.length).toBeLessThan(60);
+    }
+    const keys = { hp: keyOf(stops[0], 'hp'), turn: keyOf(stops[0], 'turn') };
+    const gone: string[] = [];
+    let initialized = 0;
+    let changedHp = 0;
+    stops.forEach((s, i) => {
+      unique(s);
+      expect([keyOf(s, 'hp'), keyOf(s, 'turn')]).toEqual([keys.hp, keys.turn]);
+      expect(new Set(vars(s).map((v) => v.name)).size).toBe(vars(s).length);
+      if (!i) return;
+      const diff = diffSnapshots(stops[i - 1], s).variables!;
+      expect(diff.leftUnknown).toBe(false);
+      gone.push(...diff.left.map((v) => v.name));
+      initialized += diff.initialized.size;
+      if (diff.changed.has(keys.hp)) changedHp++;
+    });
+    expect(new Set(gone)).toEqual(new Set(['i', 'damage']));
+    // damage sai ao fim de cada uma das quatro voltas; i, uma vez, ao sair do laço.
+    expect(gone.filter((n) => n === 'damage')).toHaveLength(4);
+    expect(gone.filter((n) => n === 'i')).toHaveLength(1);
+    expect(leftNames(stops.at(-2)!, stops.at(-1)!)).toEqual(['i']);
+    expect(changedHp).toBe(4);
+    expect(initialized).toBeGreaterThan(4);
+  });
+
+  it('shadowing, irmãos na mesma linha, static, parâmetro, expansão e saída de cada bloco', async () => {
+    const c = await begin(SCOPES);
+    let s = await c.step('start');
+    const outer = keyOf(s, 'value');
+    const point = keyOf(s, 'point');
+    await expand(c, [point]);
+    const history = [s];
+    const to = async (text: string) => {
+      const line = lineOf(SCOPES, text);
+      for (let i = 0; s.stop.location.line !== line; i++) {
+        expect(i).toBeLessThan(30);
+        s = await c.step('stepOver');
+        history.push(s);
+      }
+      unique(s);
+      // A variável externa e o objeto expandido atravessam todos os blocos.
+      expect(vars(s).some((v) => v.key === outer)).toBe(true);
+      expect(vars(s).find((v) => v.key === point)!.children!.map((m) => m.name)).toEqual(['x', 'y']);
+      return s;
+    };
+    const exits = () => leftNames(history.at(-2)!, history.at(-1)!);
+
+    await to('point.x = value;');
+    const both = named(s, 'value');
+    expect(both).toHaveLength(2);
+    expect(both.filter((v) => v.shadowed).map((v) => v.key)).toEqual([outer]);
+    const inner = both.find((v) => !v.shadowed)!;
+    expect(inner.value).toBe('10');
+    for (let i = 1; i < history.length; i++) expect(leftNames(history[i - 1], history[i])).toEqual([]);
+
+    // A linha com dois blocos irmãos é percorrida instrução a instrução.
+    await to('int twin = 4;');
+    expect(diffSnapshots(history.at(-2)!, s).variables!.left.map((v) => v.key)).toEqual([inner.key]);
+    expect(named(s, 'value').map((v) => [v.key, v.shadowed ?? false])).toEqual([[outer, false]]);
+    const line = s.stop.location.line;
+    const twins = new Set<string>();
+    const dropped: string[] = [];
+    for (let i = 0; s.stop.location.line === line; i++) {
+      expect(i).toBeLessThan(80);
+      for (const t of named(s, 'twin')) twins.add(t.key);
+      const next = await c.step('stepInstruction');
+      dropped.push(...diffSnapshots(s, next).variables!.left.filter((v) => v.name === 'twin').map((v) => v.key));
+      s = next;
+      history.push(s);
+      unique(s);
+    }
+    expect(twins.size).toBe(2);
+    expect(new Set(dropped)).toEqual(twins);
+
+    await to('kept += 1;');
+    const kept = variable(s, 'kept');
+    expect(kept.role).toBe('static');
+    await to('int later = value;');
+    const afterStatic = history.findIndex((h, i) => i > 0 && diffSnapshots(history[i - 1], h).variables!.left.some((v) => v.key === kept.key));
+    if (toolchain === 'gcc') {
+      expect(afterStatic).toBeGreaterThan(0);
+      expect(diffSnapshots(history[afterStatic - 1], history[afterStatic]).variables!.left.find((v) => v.key === kept.key)!.role).toBe('static');
+    } else {
+      // O clang registra a static de bloco no escopo da função: o GDB a vê em main inteira.
+      expect(afterStatic).toBe(-1);
+      expect(variable(s, 'kept')).toMatchObject({ key: kept.key, role: 'static', value: '8' });
+    }
+
+    // later ainda não declarada; depois, inicializada (não "mudou", não "saiu").
+    expect(variable(s, 'later').state).toBe('pending');
+    const later = keyOf(s, 'later');
+    await to('value = later + probe(value);');
+    expect([...diffSnapshots(history.at(-2)!, s).variables!.initialized]).toContain(later);
+    expect(exits()).toEqual([]);
+
+    s = await c.step('stepInto');
+    expect(s.stop.location.func).toMatch(/^probe/);
+    const seed = keyOf(s, 'seed');
+    for (let i = 0; s.stop.location.line !== lineOf(SCOPES, 'return seed;'); i++) {
+      expect(i).toBeLessThan(10);
+      const next = await c.step('stepOver');
+      expect(keyOf(next, 'seed')).toBe(seed);
+      expect(leftNames(s, next).filter((n) => n !== 'inner')).toEqual([]);
+      s = next;
+    }
+  });
+
+  it('chamadas e recursão: cada frame é comparado só consigo mesmo', async () => {
+    const c = await begin(CALLS, ['int result = n * 2;', 'if (n == 0) return mine;']);
+    let history: Snapshot[] = [];
+    const see = (s: Snapshot) => {
+      history = remember(history, s);
+      return s;
+    };
+    see(await c.step('start'));
+    const first = see(await c.step('stepOver'));
+    see(await c.step('stepOut'));
+    const second = see(await c.step('continue'));
+    expect(second.stop.location.line).toBe(lineOf(CALLS, 'int result = n * 2;'));
+    expect(keyOf(second, 'result')).toBe(keyOf(first, 'result'));
+    // A primeira chamada foi vista terminar: a segunda não herda a comparação dela.
+    expect(baselineFor(history, second, 0)).toBeNull();
+
+    const top = see(await c.step('continue'));
+    const below = see(await c.step('continue'));
+    expect(below.depth).toBe(top.depth + 1);
+    expect(keyOf(below, 'mine')).toBe(keyOf(top, 'mine'));
+    expect(baselineFor(history, below, 0)).toBeNull();
+    expect(diffSnapshots(top, below).variables).toBeNull();
+  });
+
+  it('lista cortada: o que ficou de fora não é dado como fora de escopo', async () => {
+    const c = await begin(CROWD, ['tail += a[0]']);
+    const s = await c.step('start');
+    expect(named(s, 'tail')).toHaveLength(1);
+    const view = (await expand(c, ['a', 'b', 'c', 'd', 'e', 'f'].map((n) => keyOf(s, n)))).view;
+    expect(view.variables.truncated).toBe(true);
+    expect(view.variables.omitted).toBe(true);
+    expect(view.variables.variables.some((v) => v.name === 'tail')).toBe(false);
+    const next = { ...s, view };
+    expect(diffSnapshots(s, next).variables!.left).toEqual([]);
+    expect(diffSnapshots(s, next).variables!.leftUnknown).toBe(true);
   });
 });
 

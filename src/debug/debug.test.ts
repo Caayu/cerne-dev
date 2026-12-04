@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { InvalidDocument } from '@/runtime/validate';
 import { ALLOWED, canRun, DEBUG_LIMITS, DEBUG_PROTOCOL, isLive, OPERATIONS, SESSION_STATES, STATE_LABEL, type Frame, type Snapshot, type StopInfo, type VariableNode } from './contract';
 import { baselineFor, diffMemory, diffRegisters, diffSnapshots, diffVariables, frameIdentity, HISTORY_LIMIT, remember } from './diff';
-import { regionText, STATE_TEXT, stopText } from './explain';
+import { leftText, regionText, STATE_TEXT, stopText } from './explain';
 import { interpret, interpretationFor, statusFlags } from './interpret';
 import { parseCommand, parseLaunch } from './validate';
 
@@ -103,6 +103,46 @@ describe('comparação entre paradas', () => {
     expect([...d.changed]).toEqual([['a@1.0', { before: '1' }]]);
     expect([...d.initialized]).toEqual(['b@1.0']);
     expect(d.left.map((n) => n.name)).toEqual(['c']);
+  });
+
+  it('listagem incompleta não vira saída de escopo: não se sabe o que ficou de fora', () => {
+    const before = [node({ name: 'a', value: '1' }), node({ name: 'tail' })];
+    const d = diffVariables(before, [node({ name: 'a', value: '2' })], true);
+    expect(d.left).toEqual([]);
+    expect(d.leftUnknown).toBe(true);
+    expect([...d.changed.keys()]).toEqual(['a@1.0']);
+    expect(diffVariables(before, [node({ name: 'a', value: '2' })]).leftUnknown).toBe(false);
+  });
+
+  it('frame sem informação de debug ou lista cortada não declara nada fora de escopo', () => {
+    const view = (variables: VariableNode[], extra: object = {}) => ({ level: 0, variables: { available: true, variables, truncated: false, ...extra }, disassembly: null });
+    const full = snap(1, { view: view([node({ name: 'a' })]) });
+    expect(diffSnapshots(full, snap(2, { view: view([], { truncated: true, omitted: true }) })).variables!.left).toEqual([]);
+    expect(diffSnapshots(full, snap(2, { view: view([], { available: false }) })).variables!.left).toEqual([]);
+    // Só filhos cortados: a lista de variáveis está completa.
+    expect(diffSnapshots(full, snap(2, { view: view([], { truncated: true }) })).variables!.left.map((v) => v.name)).toEqual(['a']);
+  });
+
+  it('não compara duas chamadas quando o frame foi visto sair da pilha entre elas', () => {
+    const inF = (n: number) => snap(n, { depth: 2, frames: [frame(0, 'f', '0x9'), frame(1, 'main', '0x5')] });
+    const inMain = snap(2, { depth: 1, frames: [frame(0, 'main', '0x6')] });
+    const inG = snap(2, { depth: 2, frames: [frame(0, 'g', '0x2'), frame(1, 'main', '0x6')] });
+    expect(baselineFor([inF(1), inMain, inF(3)], inF(3), 0)).toBeNull();
+    expect(baselineFor([inF(1), inG, inF(3)], inF(3), 0)).toBeNull();
+    // Mais fundo na mesma chamada, o frame continua na pilha: a comparação vale.
+    const deeper = snap(2, { depth: 3, frames: [frame(0, 'g', '0x2'), frame(1, 'f', '0x8'), frame(2, 'main', '0x5')] });
+    expect(baselineFor([inF(1), deeper, inF(3)], inF(3), 0)?.stop.n).toBe(1);
+  });
+
+  it('sair do escopo não é o mesmo que deixar de existir', () => {
+    expect(leftText(node({ name: 'a' }))).toMatch(/não existe mais/);
+    expect(leftText(node({ name: 'k', role: 'static' }))).toMatch(/continua existindo/);
+    expect(leftText(node({ name: 'k', role: 'static' }))).not.toMatch(/não existe mais/);
+    expect(leftText(node({ name: 'r', kind: 'reference' }))).toMatch(/pode continuar existindo/);
+  });
+
+  it('aceita a chave que identifica o bloco de declaração', () => {
+    expect(parseCommand({ op: 'expand', keys: ['hp@4.0.0', 'damage@10.2.23/0/1'] })).toEqual({ op: 'expand', keys: ['hp@4.0.0', 'damage@10.2.23/0/1'] });
   });
 
   it('nota mudança de bytes mesmo com o texto igual, e em filhos expandidos', () => {

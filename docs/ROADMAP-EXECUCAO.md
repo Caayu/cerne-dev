@@ -109,9 +109,18 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 - `cerne-intro-functions`, `-scope`, `-objects`, `-addresses` e `-files` revisadas: 79 → 100 nas cinco (rubrica estrutural).
 - Oito correções de texto na integração; prática multiarquivo com MSVC e clang; preservação e navegador real aprovados.
-- Observado no Debugger e não investigado: depois do `for` de `condicoes-loops`, `hp` e `turn` aparecem também como "fora de
-  escopo".
+- Observado no Debugger: depois do `for` de `condicoes-loops`, `hp` e `turn` apareciam também como "fora de escopo"
+  (corrigido em seguida; seção abaixo).
 - Relatório e pendências em `docs/editorial/lote-02/`.
+
+## Debugger: identidade e escopo das variáveis — corrigido no Windows (2026-12-04)
+
+- Causa: a chave de cada variável usava a distância até o bloco atual; passou a identificar o bloco da declaração.
+- Também corrigidos: lista incompleta não declara saída de escopo; a comparação não atravessa uma chamada vista terminar;
+  o texto de "fora de escopo" distingue `static` e referência.
+- `typecheck`, `npm test`, `verify:debugger` (319, 2 pulados), `build` e interface real aprovados.
+- A imagem do debugger mudou: rodar `node cli/cerne.mjs debug build` e reiniciar o `npm run workbench`.
+- Limitações (static de bloco no clang, entre outras) em `docs/debugger-identidade/RELATORIO.md`.
 
 ## Próxima ação exata
 
@@ -139,6 +148,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
   (Sandbox linux/arm64).
 - Auditoria: `verify:debugger` no Mac exercita de novo os casos de SIGINT/SIGTERM com `kill()` (pulados no Windows desde `54f71d5`).
 - Fase 6: `npm test` no Mac (os testes de `cli/unreal` são puros e devem passar; os comandos reais recusam fora do Windows).
+- Identidade das variáveis: `debug build` e `verify:debugger` em linux/arm64.
 
 ## Decisões
 

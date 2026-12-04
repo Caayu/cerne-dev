@@ -91,7 +91,13 @@ export interface BreakpointRequest {
   line: number;
 }
 
-/** Nó da árvore de variáveis: chave da raiz (`nome@linha.profundidade`) e índices de filhos. */
+/**
+ * Nó da árvore de variáveis: chave da raiz e índices de filhos. A raiz é
+ * `nome@linha.nível.deslocamento`, onde os dois últimos identificam o bloco léxico da
+ * declaração (nível a partir da função e início em hexadecimal, relativo ao dela). A chave
+ * não muda enquanto a declaração está em escopo; não identifica o objeto, cuja duração
+ * pode acabar e recomeçar (uma volta de laço) sob a mesma chave.
+ */
 export type NodeKey = string;
 
 export type CommandRequest =
@@ -190,7 +196,10 @@ export interface VariableSet {
   /** false em funções sem informação de debug. */
   available: boolean;
   variables: VariableNode[];
+  /** Alguma parte da árvore foi cortada pelos limites. */
   truncated: boolean;
+  /** Há variáveis em escopo que ficaram fora da lista: ausência não significa saída de escopo. */
+  omitted?: boolean;
 }
 
 export interface Register {
@@ -358,4 +367,4 @@ export interface ServiceStatus {
 /** Endereço aceito nas leituras: hexadecimal de até 64 bits. */
 export const ADDRESS = /^0x[0-9a-f]{1,16}$/;
 /** Chave de nó; a parte do nome aceita identificadores com acento. */
-export const NODE_KEY = /^[\p{L}_$<][\p{L}\p{N}_$<>]*@\d{1,7}\.\d{1,3}(?:\/\d{1,4}){0,12}$/u;
+export const NODE_KEY = /^[\p{L}_$<][\p{L}\p{N}_$<>]*@\d{1,7}\.\d{1,3}(?:\.[0-9a-f]{1,16})?(?:\/\d{1,4}){0,12}$/u;

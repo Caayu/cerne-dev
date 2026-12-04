@@ -18,6 +18,15 @@ export const DOUBT_TEXT: Record<VariableDoubt, string> = {
   destroying: 'O destrutor está executando: membros podem já ter sido destruídos.',
 };
 
+/** O que "fora de escopo" quer dizer para esta variável: o nome sumiu; o objeto, depende. */
+export function leftText(node: Pick<VariableNode, 'role' | 'kind'>): string {
+  if (node.role === 'static') return 'O bloco que dá acesso a este nome terminou. O objeto tem duração estática: continua existindo, com o mesmo valor.';
+  if (node.kind === 'reference') return 'O bloco em que o nome foi declarado terminou. O objeto a que a referência se refere pode continuar existindo.';
+  return 'O bloco em que foi declarada terminou: o objeto não existe mais, mesmo que os bytes ainda estejam lá.';
+}
+
+export const LEFT_UNKNOWN_TEXT = 'A lista de variáveis está incompleta: não dá para dizer o que saiu de escopo.';
+
 export const ROLE_TEXT: Record<VariableNode['role'], string> = {
   argument: 'parâmetro',
   local: 'local',

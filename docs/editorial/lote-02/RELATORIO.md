@@ -79,5 +79,6 @@ O comando `g++` da aula não foi executado no Windows.
   marcado c1/c3) e `ex-2` (ocultação, marcado c2/c3); em objetos, a compreensão `q2` (criar instância, marcada c2).
 - Alternativas erradas de várias questões antigas têm o mesmo `why` genérico ("Esta alternativa não corresponde…").
 - Debugger Workbench (fora do lote, não alterado): na primeira parada depois do `for` de `condicoes-loops`, o painel
-  mostrou `hp` e `turn` também como "fora de escopo", embora continuem visíveis com valor. Causa não investigada.
+  mostrou `hp` e `turn` também como "fora de escopo", embora continuem visíveis com valor. Corrigido depois:
+  `docs/debugger-identidade/RELATORIO.md`.
 - Validação no Mac, junto das pendências acumuladas do roadmap.

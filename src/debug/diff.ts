@@ -4,7 +4,7 @@
  * Nada aqui volta a execução no tempo: um snapshot anterior é uma fotografia, e o
  * processo real continua onde parou por último.
  */
-import type { Frame, Location, MemoryRead, Register, Snapshot, VariableNode } from './contract.ts';
+import type { Frame, Location, MemoryRead, Register, Snapshot, VariableNode, VariableSet } from './contract.ts';
 
 export const HISTORY_LIMIT = 40;
 
@@ -28,14 +28,27 @@ export function frameIdentity(snapshot: Pick<Snapshot, 'depth' | 'frames'>, leve
 
 const identities = (s: Snapshot): Map<string, Frame> => new Map(s.frames.map((f) => [frameIdentity(s, f.level)!, f]));
 
-/** A parada mais recente, do mesmo início do programa, em que este frame era o do topo. */
+/** A pilha observada mostra que o frame desta identidade não existia naquela parada. */
+function frameWasGone(s: Snapshot, identity: string): boolean {
+  const level = s.depth - Number(identity.slice(0, identity.indexOf('|')));
+  if (level < 0) return true;
+  // Acima do limite de frames lidos não há como saber.
+  return level < s.frames.length && frameIdentity(s, level) !== identity;
+}
+
+/**
+ * A parada mais recente, do mesmo início do programa, em que este frame era o do topo.
+ * Se alguma parada posterior a ela mostra a pilha sem o frame, aquela era outra chamada.
+ */
 export function baselineFor(history: readonly Snapshot[], snapshot: Snapshot, level: number): Snapshot | null {
   const identity = frameIdentity(snapshot, level);
   for (let i = history.length - 1; i >= 0; i--) {
     const s = history[i];
     if (s.stop.n >= snapshot.stop.n) continue;
     if (s.stop.run !== snapshot.stop.run) return null;
-    if (s.view.level === 0 && identity !== null && frameIdentity(s, 0) === identity) return s;
+    if (identity === null) return null;
+    if (s.view.level === 0 && frameIdentity(s, 0) === identity) return s;
+    if (frameWasGone(s, identity)) return null;
   }
   return null;
 }
@@ -55,13 +68,18 @@ export interface VariableDiff {
   changed: ReadonlyMap<string, { before: string | null }>;
   /** Variáveis cuja declaração executou entre as duas paradas. */
   initialized: ReadonlySet<string>;
-  /** Estavam no frame na parada de referência e não estão mais. */
+  /** Estavam em escopo no frame na parada de referência e não estão mais. */
   left: VariableNode[];
+  /** A lista atual está incompleta ou indisponível: não há como saber o que saiu de escopo. */
+  leftUnknown: boolean;
 }
 
-export const NO_VARIABLE_DIFF: VariableDiff = { changed: new Map(), initialized: new Set(), left: [] };
+export const NO_VARIABLE_DIFF: VariableDiff = { changed: new Map(), initialized: new Set(), left: [], leftUnknown: false };
 
-export function diffVariables(before: readonly VariableNode[], after: readonly VariableNode[]): VariableDiff {
+/** A lista não traz tudo o que está em escopo: a ausência de uma variável nada diz. */
+export const isPartial = (set: VariableSet): boolean => !set.available || set.omitted === true;
+
+export function diffVariables(before: readonly VariableNode[], after: readonly VariableNode[], partial = false): VariableDiff {
   const old = index(before);
   const changed = new Map<string, { before: string | null }>();
   const initialized = new Set<string>();
@@ -73,7 +91,7 @@ export function diffVariables(before: readonly VariableNode[], after: readonly V
     else if (node.state !== previous.state && node.state !== 'pending') changed.set(key, { before: previous.value });
   }
   const present = new Set(after.map((n) => n.key));
-  return { changed, initialized, left: before.filter((n) => !present.has(n.key) && n.role !== 'synthetic') };
+  return { changed, initialized, left: partial ? [] : before.filter((n) => !present.has(n.key) && n.role !== 'synthetic'), leftUnknown: partial };
 }
 
 export function diffRegisters(before: readonly Register[], after: readonly Register[]): ReadonlyMap<string, string> {
@@ -123,6 +141,6 @@ export function diffSnapshots(before: Snapshot, after: Snapshot): SnapshotDiff {
     removed: comparable ? [...a].filter(([id]) => !b.has(id)).map(([, f]) => f) : [],
     registers: comparable ? diffRegisters(before.registers, after.registers) : new Map(),
     memory: comparable ? diffMemory(before.memory, after.memory) : new Map(),
-    variables: sameFrame ? diffVariables(before.view.variables.variables, after.view.variables.variables) : null,
+    variables: sameFrame ? diffVariables(before.view.variables.variables, after.view.variables.variables, isPartial(after.view.variables)) : null,
   };
 }

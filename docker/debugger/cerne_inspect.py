@@ -437,6 +437,26 @@ def special_member(frame):
     return None
 
 
+def declaring_blocks(block):
+    """Os blocos léxicos visíveis, do atual ao da função, cada um com o que o identifica.
+
+    A identidade de um bloco é o nível dele contado a partir da função e o deslocamento do seu
+    início em relação ao dela. Nenhum dos dois depende de onde a execução está (a distância até o
+    bloco atual depende) nem do endereço de carga do programa, que muda a cada reinício. O
+    deslocamento separa blocos irmãos, mesmo escritos na mesma linha; o nível separa um bloco do
+    que o contém quando os dois começam na mesma instrução.
+    """
+    chain = []
+    while block is not None:
+        chain.append(block)
+        if block.function is not None:
+            break
+        block = block.superblock
+    origin = chain[-1].start if chain else 0
+    top = len(chain) - 1
+    return [("%d.%x" % (top - i, (b.start - origin) & 0xFFFFFFFFFFFFFFFF), b) for i, b in enumerate(chain)]
+
+
 class Variables(gdb.MICommand):
     def invoke(self, argv):
         ask = request(argv)
@@ -452,27 +472,24 @@ class Variables(gdb.MICommand):
         special = special_member(frame)
         found = []
         order = 0
-        depth = 0
         visible = set()
-        while block is not None:
+        for where, block in declaring_blocks(block):
             for symbol in block:
                 if not (symbol.is_argument or symbol.is_variable):
                     continue
-                found.append((not symbol.is_argument, symbol.line, order, depth, symbol, symbol.name in visible))
+                found.append((not symbol.is_argument, symbol.line, order, where, symbol, symbol.name in visible))
                 order += 1
             visible.update(s.name for s in block)
-            if block.function is not None:
-                break
-            block = block.superblock
-            depth += 1
         found.sort(key=lambda item: item[:3])
 
         out = []
-        for _, line, _, depth, symbol, shadowed in found:
+        omitted = False  # variáveis em escopo que não couberam na lista
+        for _, line, _, where, symbol, shadowed in found:
             if walker.full():
+                omitted = True
                 break
             role = "argument" if symbol.is_argument else "static" if symbol.addr_class == gdb.SYMBOL_LOC_STATIC else "local"
-            key = "%s@%d.%d" % (symbol.name, line, depth)
+            key = "%s@%d.%s" % (symbol.name, line, where)
             declared = position.declaration(symbol) if role == "local" else None
             doubt = None
             if role == "argument" and position.prologue:
@@ -505,7 +522,7 @@ class Variables(gdb.MICommand):
                 node["role"] = "synthetic"
             node["line"] = line
             out.append(node)
-        return {"json": json.dumps({"available": True, "variables": out, "truncated": walker.truncated})}
+        return {"json": json.dumps({"available": True, "variables": out, "truncated": walker.truncated, "omitted": omitted})}
 
 
 class Target(gdb.MICommand):
