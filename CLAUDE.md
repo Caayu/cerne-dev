@@ -184,6 +184,14 @@ se falharem. Nada sai por omissão (`removals` com motivo). Não edite `installe
 `content verify` confere. Aulas, conceitos, laboratórios e perguntas de entrevista instalados entram nos registros normais
 (`lessons`, `concepts`, `labs`, `interviewQuestions`, fim da `recommendedPath`) e passam pelos mesmos testes.
 
+`cli/unreal/` é a Unreal Bridge (`node cli/cerne.mjs unreal detect|doctor|probe|build|test|trace`; só Windows x64). Só lê o que
+está instalado: nada é instalado, baixado nem reparado. Os projetos de `unreal/` (`CerneBridge`, com módulo e testes
+`Cerne.Bridge.*`; `CerneProbe`, só conteúdo) são copiados para `%LOCALAPPDATA%\Cerne\unreal\<versão>\` com marcador; pasta sem
+marcador nunca é tocada. `probe`, `build`, `test` e `trace` exigem `--trust-host-code`. A engine lê a linha de comando crua: os
+argumentos são citados pela ponte (`option`/`quoteArg`, que recusam aspas de fora). Falta de ambiente (o UBT sem Visual
+Studio) é BLOQUEADO, nunca reprovação nem aprovação. Evidência gravada passa por `sanitize` (sem caminhos pessoais nem o bloco
+`devices` da automação), e evidência de outra versão da engine diz a versão: a baseline continua sendo a de `baseline.ts`.
+
 Bloco `activity` (`{ type: 'activity', kind, id, text }`): leva a uma atividade de `content/activities.ts`; a página aberta mostra
 "Voltar à aula" (`?voltar=/aula/<id>#<seção>`, só endereços de aula existentes).
 

@@ -1,0 +1,13 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "{{ENGINE}}",
+	"Category": "",
+	"Description": "Projeto educacional isolado da Cerne (Unreal Bridge). Gerado pelo CLI; não é um projeto pessoal.",
+	"Modules": [
+		{
+			"Name": "CerneBridge",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

@@ -1,0 +1,86 @@
+{
+  "format": "cerne-unreal-evidence",
+  "version": 1,
+  "engine": {
+    "version": "5.4.4",
+    "changelist": 35576357,
+    "branch": "++UE5+Release-5.4",
+    "matchesBaseline": false
+  },
+  "host": {
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "kind": "probe",
+  "ok": true,
+  "exitCode": 0,
+  "durationMs": 28693,
+  "filter": "System.Core.Math.Evaluate",
+  "expected": [
+    "System.Core.Math.Evaluate.Valid Expressions",
+    "System.Core.Math.Evaluate.Valid Expressions With Whitespaces",
+    "System.Core.Math.Evaluate.Valid Grouped Expressions",
+    "System.Core.Math.Evaluate.Invalid Expressions"
+  ],
+  "summary": {
+    "succeeded": 4,
+    "succeededWithWarnings": 0,
+    "failed": 0,
+    "notRun": 0,
+    "tests": [
+      {
+        "name": "Invalid Expressions",
+        "path": "System.Core.Math.Evaluate.Invalid Expressions",
+        "state": "Success",
+        "warnings": 0,
+        "errors": 0,
+        "messages": []
+      },
+      {
+        "name": "Valid Expressions",
+        "path": "System.Core.Math.Evaluate.Valid Expressions",
+        "state": "Success",
+        "warnings": 0,
+        "errors": 0,
+        "messages": []
+      },
+      {
+        "name": "Valid Expressions With Whitespaces",
+        "path": "System.Core.Math.Evaluate.Valid Expressions With Whitespaces",
+        "state": "Success",
+        "warnings": 0,
+        "errors": 0,
+        "messages": []
+      },
+      {
+        "name": "Valid Grouped Expressions",
+        "path": "System.Core.Math.Evaluate.Valid Grouped Expressions",
+        "state": "Success",
+        "warnings": 0,
+        "errors": 0,
+        "messages": []
+      }
+    ]
+  },
+  "problems": [],
+  "traceWritten": true,
+  "insights": {
+    "exit": 0,
+    "columns": [
+      "Name",
+      "Count",
+      "Incl",
+      "I.Min",
+      "I.Max",
+      "I.Avg",
+      "I.Med",
+      "Excl",
+      "E.Min",
+      "E.Max",
+      "E.Avg",
+      "E.Med"
+    ],
+    "timers": 3863
+  },
+  "note": "Testes da engine num projeto sem módulo: verifica a cadeia de ferramentas, não o código da Cerne."
+}

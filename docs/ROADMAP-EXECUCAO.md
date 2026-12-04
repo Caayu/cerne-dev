@@ -6,10 +6,10 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | 5 — integração na main (aprovação provisória) |
-| Branch atual | `feat/cerne-content-manager` |
-| main antes da integração | `40d21fb` |
-| Atualizado em | 2026-12-04 06:20 (horário local do Windows; o registro anterior dizia 06:05, mas foi feito por volta de 05:45) |
+| Fase atual | 6 — integração na main (aprovação provisória, com bloqueios) |
+| Branch atual | `feat/cerne-unreal-bridge` |
+| main antes da integração | `20a2004` |
+| Atualizado em | 2026-12-04 06:32 (horário local do Windows) |
 
 ## Fases
 
@@ -18,8 +18,8 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 | 1A, 1B, 1C, 2 | — | integradas na main |
 | 3 Performance Lab | `feat/cerne-performance` | integrada na main (`c95ea4f`); aprovação provisória (pendências do Mac) |
 | 4 Adaptive Learning 2.0 | `feat/cerne-adaptive-learning` | integrada na main (`40d21fb`); aprovação provisória (pendências do Mac) |
-| 5 Content Manager | `feat/cerne-content-manager` | aprovada no Windows x64; integração provisória (repetição no Mac pendente) |
-| 6 Unreal Bridge | `feat/cerne-unreal-bridge` | não iniciada |
+| 5 Content Manager | `feat/cerne-content-manager` | integrada na main (`2d6ac9f`, correção de fim de linha em `20a2004`); aprovação provisória |
+| 6 Unreal Bridge | `feat/cerne-unreal-bridge` | detecção, doctor e sonda PASS na UE 5.4.4; compilação/testes/trace do módulo BLOCKED (API de Setup do VS vazia); 5.8 BLOCKED |
 | 7 Revisão pedagógica | `feat/cerne-pedagogical-revision` | não iniciada |
 | Auditoria 1.0 | `audit/cerne-1.0` | não iniciada |
 
@@ -50,11 +50,28 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - typecheck, `npm test` (1901 aprovados), build, `verify:runtime` (146/0) e `verify:browser` (185/0) aprovados; `content verify`
   coerente.
 
+- Defeito achado depois da integração: `core.autocrlf=true` reescrevia `installed.ts` com CRLF e `content verify` reprovava;
+  `.gitattributes` com `-text` para os arquivos conferidos byte a byte, teste com `git check-attr` (`20a2004`).
+
+## Fase 6 — concluído no Windows, com bloqueios
+
+- `cli/unreal` (detect, doctor, probe, build, test, trace) e os projetos `unreal/CerneBridge` e `unreal/CerneProbe`
+  (`docs/fase-6/RELATORIO.md`).
+- Sonda real aprovada: testes da engine no editor sem janela, trace, Insights sem janela (3863 timers exportados).
+- Compilação BLOQUEADA: o UBT 5.4 só acha o Visual Studio pela API de Setup, e o registro de instâncias desta máquina não existe;
+  reparar é ação do Visual Studio Installer (administrador, global), fora da autorização.
+
 ## Próxima ação exata
 
-1. Commit da Fase 5; push da branch; merge `--ff-only` na `main`; push da `main`; conferir o hash remoto.
-2. Criar `feat/cerne-unreal-bridge` a partir da `main` atualizada; aplicar o rascunho da ponte (detecção, toolchain, projeto
-   isolado, build, automação, trace) e rodar de verdade na UE 5.4.4 instalada (a baseline 5.8 não está instalada).
+1. Commit da Fase 6; push da branch; merge `--ff-only` na `main`; push da `main`; conferir o hash remoto.
+2. Criar `feat/cerne-pedagogical-revision` a partir da `main` atualizada; aplicar a rubrica estrutural de 100 pontos
+   (`src/content/audit/`), gerar a auditoria das aulas produzidas e a matriz de conceitos.
+
+## Pendências Unreal
+
+- Reparar o registro do Visual Studio (Visual Studio Installer) e rodar `unreal build`, `test` e `trace` com `--out`.
+- Instalar a UE 5.8 (baseline) e repetir com `--engine`.
+- macOS: a ponte não foi implementada para o Mac.
 
 ## Pendências no Mac (acumuladas)
 
@@ -65,6 +82,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Fase 4: `npm test`, build e `verify:browser` no Mac; backup v2 Windows → Mac e Mac → Windows.
 - Fase 5: `npm test`, build, `verify:runtime` e `verify:browser` no Mac; `content import --dry-run --sandbox` do pacote de
   demonstração (Sandbox linux/arm64).
+- Fase 6: `npm test` no Mac (os testes de `cli/unreal` são puros e devem passar; os comandos reais recusam fora do Windows).
 
 ## Decisões
 

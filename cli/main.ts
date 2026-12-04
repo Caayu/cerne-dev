@@ -16,6 +16,8 @@ import { createSandboxExecutor, type SandboxFamily } from './sandbox/sandboxExec
 import { findToolchains, type LocalToolchain } from './toolchains.ts';
 import { ContentError, contentCoverage, contentImport, contentInspect, contentInventory, contentValidate, contentVerify, defaultDeps } from './content/command.ts';
 import { StoreError } from './content/store.ts';
+import { defaultUnrealDeps, unrealBuild, unrealDetect, unrealDoctor, UnrealError, unrealProbe, unrealTest, unrealTrace } from './unreal/command.ts';
+import { baseline } from '../src/content/baseline.ts';
 
 export const EXIT = { ok: 0, failed: 1, invalid: 2, unsupported: 3, untrusted: 4, infrastructure: 5, isolation: 6, cancelled: 130 } as const;
 
@@ -49,6 +51,17 @@ const USAGE = `Cerne Runtime — compila e executa C++ de verdade, na sua máqui
   node cli/cerne.mjs content verify             lock, arquivos instalados e módulo gerado coerentes; pacotes revalidados
   node cli/cerne.mjs content inventory [--out <arquivo.json>]   inventário de aulas, conceitos e pacotes
   node cli/cerne.mjs content coverage [--out <arquivo.json>]    cobertura por área, camada e conceito
+
+  node cli/cerne.mjs unreal detect [--engine <pasta>]   instalações da Unreal Engine nesta máquina (só lê)
+  node cli/cerne.mjs unreal doctor [--engine <pasta>]   toolchain pelas regras da engine e o que a ponte consegue fazer aqui
+  node cli/cerne.mjs unreal probe --trust-host-code [--engine <pasta>] [--out <evidência.json>]
+                                               sem compilar: testes da própria engine com trace, lido pelo Insights
+  node cli/cerne.mjs unreal build --trust-host-code [--engine <pasta>] [--out <evidência.json>]
+                                               copia o projeto educacional para uma pasta só da Cerne e compila o módulo
+  node cli/cerne.mjs unreal test --trust-host-code [--engine <pasta>] [--out <evidência.json>]
+                                               testes de automação Cerne.Bridge no editor sem janela (-nullrhi)
+  node cli/cerne.mjs unreal trace --trust-host-code [--engine <pasta>] [--out <evidência.json>]
+                                               os mesmos testes com trace (cpu, frame), lido pelo Unreal Insights sem janela
 
 Opções de run:
   --sandbox               compila e executa em um container Docker local, sem rede e sem privilégios
@@ -258,6 +271,33 @@ async function debugCommand(action: string, options: Record<string, unknown>, io
   return EXIT.ok;
 }
 
+async function unrealCommand(action: string | undefined, rest: string[], options: Record<string, unknown>, io: Io, signal: AbortSignal): Promise<number> {
+  const safe: Io = { out: (l) => io.out(printable(l)), err: (l) => io.err(printable(l)) };
+  const engine = typeof options.engine === 'string' ? options.engine : undefined;
+  const deps = defaultUnrealDeps(process.cwd(), engine, baseline.unreal.version);
+  const run = { engine, trusted: options['trust-host-code'] === true, out: typeof options.out === 'string' ? options.out : undefined };
+  if (rest.length) throw new UsageError('Comando de unreal não recebe argumentos posicionais.');
+  if (process.platform !== 'win32' && action !== 'detect') {
+    safe.err('BLOQUEADO: a ponte com a Unreal só foi implementada e verificada no Windows x64.');
+    return 3;
+  }
+  try {
+    if (action === 'detect') return unrealDetect(deps, safe);
+    if (action === 'doctor') return unrealDoctor(deps, engine, safe);
+    if (action === 'build') return await unrealBuild(deps, run, safe, signal);
+    if (action === 'test') return await unrealTest(deps, run, safe, signal);
+    if (action === 'trace') return await unrealTrace(deps, run, safe, signal);
+    if (action === 'probe') return await unrealProbe(deps, run, safe, signal);
+  } catch (err) {
+    if (err instanceof UnrealError) {
+      safe.err(err.message);
+      return err.exit;
+    }
+    throw err;
+  }
+  throw new UsageError('Comando de unreal não reconhecido (detect, doctor, probe, build, test, trace).');
+}
+
 async function contentCommand(action: string | undefined, rest: string[], options: Record<string, unknown>, io: Io, signal: AbortSignal): Promise<number> {
   const safe: Io = { out: (l) => io.out(printable(l)), err: (l) => io.err(printable(l)) };
   const sandbox = options.sandbox === true;
@@ -313,6 +353,7 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
         out: { type: 'string' },
         port: { type: 'string' },
         origin: { type: 'string', multiple: true },
+        engine: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
       },
     });
@@ -333,6 +374,7 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
       throw new UsageError('Comando de bench não reconhecido (capabilities, list, run, show).');
     }
     if (command === 'content') return await contentCommand(target, rest, values, io, signal);
+    if (command === 'unreal') return await unrealCommand(target, rest, values, io, signal);
     if ((command === 'validate' || command === 'run') && target !== undefined && !rest.length) {
       if (command === 'run') return await run(target, values, io, signal);
       const { subject, request } = await loadProject(target);

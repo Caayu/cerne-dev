@@ -1,0 +1,17 @@
+Engine: UE 5.4.4 (CL 35576357) · C:\Program Files\Epic Games\UE_5.4 · fonte: pasta · Insights: sim
+  Diferente da baseline 5.8: o que for verificado aqui vale para 5.4.
+  Regras da engine: MSVC mínimo 14.34.31933; banidas 14.39.33519–14.39.99999; Windows SDK mínimo 10.0.18362.0
+  MSVC 14.50.35717 (Visual Studio 18 Community): suportada · não registrada na API de Setup
+  MSVC 14.52.37025 (Visual Studio 18 Community): suportada · não registrada na API de Setup
+  MSVC 14.44.35207 (Visual Studio 2022 BuildTools): suportada · não registrada na API de Setup
+  (Classificação pelas faixas de Windows_SDK.json; qual instalação usar quem decide é o UnrealBuildTool, e o log da compilação diz qual foi.)
+  Windows SDK aceitos: 10.0.22621.0, 10.0.26100.0
+  Nenhuma dessas instalações está registrada na API de Setup do Visual Studio (o vswhere não lista nenhuma). O UnrealBuildTool só procura por essa API: sem o registro, ele responde "No Visual C++ installation was found". Reparar o registro é feito pelo Visual Studio Installer, fora da Cerne.
+Projeto da ponte: <LOCALAPPDATA>\Cerne\unreal\5.4\CerneBridge
+Capacidades:
+  compilar módulo C++ ............ BLOQUEADO (nenhum MSVC aceito pela engine e visível ao UnrealBuildTool, ou sem Windows SDK)
+  testes do módulo (Cerne.Bridge)  BLOQUEADO (dependem da compilação)
+  trace do módulo + Insights ..... BLOQUEADO (dependem da compilação)
+  sonda sem compilação ........... disponível: `unreal probe` (automação da engine, trace e Insights num projeto só de conteúdo)
+  GPU, memória, rede, Mass ....... não cobertos pela ponte (editor sem RHI)
+código de saída: 3

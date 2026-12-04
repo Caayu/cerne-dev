@@ -1,0 +1,20 @@
+{
+  "format": "cerne-unreal-evidence",
+  "version": 1,
+  "engine": {
+    "version": "5.4.4",
+    "changelist": 35576357,
+    "branch": "++UE5+Release-5.4",
+    "matchesBaseline": false
+  },
+  "host": {
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "kind": "build",
+  "ok": false,
+  "blocked": "No Visual C++ installation was found. Please download and install Visual Studio 2022 with C++ components. Visual Studio 2022 x64 must be installed in order to build this target.",
+  "exitCode": 6,
+  "durationMs": 828,
+  "errors": []
+}

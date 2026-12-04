@@ -1,0 +1,5 @@
+[ok] UE 5.4.4 (CL 35576357) · C:\Program Files\Epic Games\UE_5.4 · fonte: pasta · Insights: sim
+[--] pasta inexistente · C:\Program Files\Epic Games\4.0 · fonte: registro
+[--] pasta inexistente · C:\Program Files\Epic Games\UE_5.3 · fonte: registro
+A baseline da Cerne é a 5.8, que não está instalada: evidências daqui valem para a versão usada, não para a baseline.
+código de saída: 0

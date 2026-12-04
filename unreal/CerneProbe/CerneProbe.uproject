@@ -1,0 +1,6 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "{{ENGINE}}",
+	"Category": "",
+	"Description": "Sonda da Cerne (Unreal Bridge): projeto só de conteúdo, sem módulo C++, para verificar automação, trace e Unreal Insights sem depender do compilador."
+}
