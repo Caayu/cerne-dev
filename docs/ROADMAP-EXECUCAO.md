@@ -9,7 +9,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 | Fase atual | auditoria final concluída; sem tag `v1.0` (bloqueios abaixo) |
 | Branch atual | `audit/cerne-1.0` |
 | main | integrada com `audit/cerne-1.0` (Unreal Bridge na 5.8 e evidências, a partir de `a221f5a`) |
-| Atualizado em | 2026-12-04 12:10 (horário local do Windows) |
+| Atualizado em | 2026-12-04 13:05 (horário local do Windows) |
 
 ## Fases
 
@@ -86,13 +86,17 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
   pulados, 0 reprovados.
 - Evidência: `docs/auditoria-final/validacao-win32-x64-7f230a0.json`.
 
+## Performance Lab no Windows com o VS 2026 (2026-12-04)
+
+- `npm run verify:performance` sobre `fb6393f`, máquina ociosa: 84 de 84 PASS, nenhum pulado, 54,6 min. Cerne Native com
+  MSVC 19.52 (toolset 14.52.37025) e clang 22.1.3; Sandbox com GCC e Clang.
+
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` (`54f71d5` ou posterior) e `npm run validate:platform` completo; a lista está em "Pendências no
    Mac".
-2. No Windows, com o editor da Unreal fechado e a máquina ociosa: `npm run verify:performance`.
-3. Reescrita editorial das 30 aulas na ordem dos achados de `docs/fase-7/RELATORIO.md`.
-4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
+2. Reescrita editorial das 30 aulas na ordem dos achados de `docs/fase-7/RELATORIO.md`.
+3. Só com 1 e 2 resolvidos: tag `v1.0` sobre a `main`.
 
 ## Pendências Unreal
 
