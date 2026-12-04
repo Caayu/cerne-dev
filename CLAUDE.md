@@ -193,6 +193,9 @@ marcador nunca é tocada. `probe`, `build`, `test` e `trace` exigem `--trust-hos
 argumentos são citados pela ponte (`option`/`quoteArg`, que recusam aspas de fora). Falta de ambiente (o UBT sem Visual
 Studio) é BLOQUEADO, nunca reprovação nem aprovação. Evidência gravada passa por `sanitize` (sem caminhos pessoais nem o bloco
 `devices` da automação), e evidência de outra versão da engine diz a versão: a baseline continua sendo a de `baseline.ts`.
+`CerneBridge` precisa compilar na 5.4 e na 5.8 (o que muda entre elas, como a pasta do .NET embutido e o tipo das flags de
+teste, não pode ser fixado em uma versão). A classificação do MSVC no `doctor` segue o UnrealBuildTool: banimento e mínimo
+pela versão do `cl.exe`, preferência pelo nome da pasta.
 
 Bloco `activity` (`{ type: 'activity', kind, id, text }`): leva a uma atividade de `content/activities.ts`; a página aberta mostra
 "Voltar à aula" (`?voltar=/aula/<id>#<seção>`, só endereços de aula existentes).

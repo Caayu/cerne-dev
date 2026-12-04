@@ -1,11 +1,11 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { detectEngines, ENGINE_FILES, minorLabel, systemDetectDeps, versionLabel, type DetectDeps, type EngineCandidate, type EngineVersion } from './detect.ts';
 import { automationPassed, option, parseAutomationIndex, parseTimerStatistics, quoteArg, sanitize, summarizeBuild } from './report.ts';
 import { runTool, type ToolRequest, type ToolResult } from './run.ts';
-import { inspectToolchain, systemToolchainDeps, type ToolchainDeps } from './toolchain.ts';
+import { findBundledDotnet, inspectToolchain, systemToolchainDeps, type ToolchainDeps } from './toolchain.ts';
 import { prepareWorkspace, PROBE, PROJECT, uprojectPath, workspaceDir, WorkspaceError } from './workspace.ts';
 
 /**
@@ -61,15 +61,19 @@ export function defaultUnrealDeps(root: string, explicit: string | undefined, ba
 }
 
 /** A engine pedida (`--engine`), ou a da baseline, ou a mais nova completa. Uma versão diferente da baseline é dita. */
-export function chooseEngine(candidates: EngineCandidate[], baselineMinor: string, explicit?: string): { engine: EngineCandidate & { version: EngineVersion }; matchesBaseline: boolean } {
+export function chooseEngine(candidates: EngineCandidate[], baselineMinor: string, explicit?: string): { engine: EngineCandidate & { version: EngineVersion }; matchesBaseline: boolean; baselineInstalled: boolean } {
   const usable = candidates.filter((c): c is EngineCandidate & { version: EngineVersion } => c.status === 'ok' && c.version !== undefined);
   const pick = explicit ? usable.find((c) => c.sources.includes('explicita')) : (usable.find((c) => minorLabel(c.version) === baselineMinor) ?? usable[0]);
   if (!pick) {
     const why = explicit ? `--engine ${explicit} não é uma instalação completa da Unreal Engine.` : 'Nenhuma instalação completa da Unreal Engine foi encontrada.';
     throw new UnrealError(`BLOQUEADO: ${why} A Cerne não instala nem baixa a engine.`, UNREAL_EXIT.blocked);
   }
-  return { engine: pick, matchesBaseline: minorLabel(pick.version) === baselineMinor };
+  return { engine: pick, matchesBaseline: minorLabel(pick.version) === baselineMinor, baselineInstalled: usable.some((c) => minorLabel(c.version) === baselineMinor) };
 }
+
+/** O aviso de que se usa uma versão fora da baseline; só diz que a baseline falta quando ela falta mesmo. */
+export const otherVersionNotice = (version: EngineVersion, baselineMinor: string, baselineInstalled: boolean) =>
+  `Usando UE ${versionLabel(version)}; a baseline da Cerne é a ${baselineMinor}${baselineInstalled ? '' : ' (não instalada)'}. O resultado vale para ${minorLabel(version)}.`;
 
 const describe = (c: EngineCandidate) =>
   `${c.status === 'ok' && c.version ? `UE ${versionLabel(c.version)} (CL ${c.version.changelist})` : c.status === 'ausente' ? 'pasta inexistente' : `incompleta: falta ${c.missing.join(', ')}`} · ${c.root} · fonte: ${c.sources.join(', ')}${c.status === 'ok' ? ` · Insights: ${c.insights ? 'sim' : 'não'}` : ''}`;
@@ -93,8 +97,8 @@ export function unrealDoctor(deps: UnrealDeps, explicit: string | undefined, io:
   const tc = inspectToolchain(engine.root, deps.toolchain);
   if (!tc.rules) io.out(`  ${ENGINE_FILES.sdkConfig} ausente ou ilegível: sem as regras da engine para o toolchain.`);
   else io.out(`  Regras da engine: MSVC mínimo ${tc.rules.minimumMsvc}; banidas ${tc.rules.bannedMsvc.map((r) => r.join('–')).join(', ') || 'nenhuma'}; Windows SDK mínimo ${tc.rules.minimumWindowsSdk}`);
-  for (const m of tc.msvc) io.out(`  MSVC ${m.version} (${m.product}): ${m.verdict}${m.registered ? '' : ' · não registrada na API de Setup'}`);
-  if (tc.msvc.length) io.out('  (Classificação pelas faixas de Windows_SDK.json; qual instalação usar quem decide é o UnrealBuildTool, e o log da compilação diz qual foi.)');
+  for (const m of tc.msvc) io.out(`  MSVC ${m.version}${m.compiler ? ` · cl ${m.compiler}` : ''} (${m.product}): ${m.verdict}${m.registered ? '' : ' · não registrada na API de Setup'}`);
+  if (tc.msvc.length) io.out('  (Faixas de Windows_SDK.json: banimento e mínimo pela versão do cl.exe, preferência pela pasta. Qual instalação usar quem decide é o UnrealBuildTool, e o log da compilação diz qual foi.)');
   if (!tc.msvc.length) io.out('  Nenhum MSVC encontrado (vswhere).');
   const sdks = tc.windowsSdks.filter((s) => s.ok);
   io.out(`  Windows SDK aceitos: ${sdks.map((s) => s.version).join(', ') || 'nenhum'}`);
@@ -123,8 +127,8 @@ interface Prepared {
 }
 
 async function prepare(deps: UnrealDeps, explicit: string | undefined, label: string, io: Io, project = PROJECT, template = deps.template): Promise<Prepared> {
-  const { engine, matchesBaseline } = chooseEngine(detectEngines(deps.detect), deps.baselineMinor, explicit);
-  if (!matchesBaseline) io.out(`Usando UE ${versionLabel(engine.version)}; a baseline da Cerne é a ${deps.baselineMinor} (não instalada). O resultado vale para ${minorLabel(engine.version)}.`);
+  const { engine, matchesBaseline, baselineInstalled } = chooseEngine(detectEngines(deps.detect), deps.baselineMinor, explicit);
+  if (!matchesBaseline) io.out(otherVersionNotice(engine.version, deps.baselineMinor, baselineInstalled));
   let ws: Awaited<ReturnType<typeof prepareWorkspace>>;
   try {
     ws = await prepareWorkspace(template, deps.workspaceBase, engine.version, project);
@@ -140,11 +144,9 @@ async function prepare(deps: UnrealDeps, explicit: string | undefined, label: st
 }
 
 /** O UnrealBuildTool roda como o `Build.bat` da engine o roda: pelo .NET que vem com ela, sem o do sistema. */
-function ubtCommand(engineRoot: string): { command: string; prefix: string[]; env: NodeJS.ProcessEnv; cwd: string } {
-  const dotnetBase = join(engineRoot, 'Engine', 'Binaries', 'ThirdParty', 'DotNet');
-  const version = existsSync(dotnetBase) ? readdirSync(dotnetBase).find((d) => /^\d+\.\d+\.\d+$/.test(d)) : undefined;
-  if (!version) throw new UnrealError(`BLOQUEADO: o .NET da engine não está em ${dotnetBase}.`, UNREAL_EXIT.blocked);
-  const dotnetDir = join(dotnetBase, version, process.arch === 'arm64' ? 'win-arm64' : 'windows');
+function ubtCommand(engineRoot: string, deps: ToolchainDeps): { command: string; prefix: string[]; env: NodeJS.ProcessEnv; cwd: string } {
+  const { base, dir: dotnetDir } = findBundledDotnet(engineRoot, process.arch, deps);
+  if (!dotnetDir) throw new UnrealError(`BLOQUEADO: o .NET da engine não está em ${base}.`, UNREAL_EXIT.blocked);
   const ubtDll = join(engineRoot, 'Engine', 'Binaries', 'DotNET', 'UnrealBuildTool', 'UnrealBuildTool.dll');
   return {
     command: join(dotnetDir, 'dotnet.exe'),
@@ -175,7 +177,7 @@ async function writeEvidence(file: string | undefined, prepared: Prepared, data:
 }
 
 async function build(prepared: Prepared, deps: UnrealDeps, io: Io, signal?: AbortSignal) {
-  const ubt = ubtCommand(prepared.engine.root);
+  const ubt = ubtCommand(prepared.engine.root, deps.toolchain);
   io.out('Compilando CerneBridgeEditor Win64 Development com o UnrealBuildTool…');
   const result = await deps.run({
     command: ubt.command,

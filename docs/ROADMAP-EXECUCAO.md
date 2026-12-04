@@ -19,7 +19,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 | 3 Performance Lab | `feat/cerne-performance` | integrada na main (`c95ea4f`); aprovação provisória (pendências do Mac) |
 | 4 Adaptive Learning 2.0 | `feat/cerne-adaptive-learning` | integrada na main (`40d21fb`); aprovação provisória (pendências do Mac) |
 | 5 Content Manager | `feat/cerne-content-manager` | integrada na main (`2d6ac9f`, correção de fim de linha em `20a2004`); aprovação provisória |
-| 6 Unreal Bridge | `feat/cerne-unreal-bridge` | integrada na main (`a2666e6`); detecção, doctor e sonda PASS na UE 5.4.4; compilação/testes/trace do módulo BLOCKED; 5.8 BLOCKED |
+| 6 Unreal Bridge | `feat/cerne-unreal-bridge` | integrada na main (`a2666e6`); detecção, doctor, sonda, compilação, testes e trace PASS na UE 5.4.4 e 5.8.4 (ver "Fase 6 — bloqueios resolvidos") |
 | 7 Revisão pedagógica | `feat/cerne-pedagogical-revision` | auditoria estrutural concluída (média 82,6/100); revisão de mérito e reescrita das 30 aulas pendentes |
 | Correção | `fix/debugger-ctrl-c-windows` | integrada na main (`54f71d5`): Ctrl+C real no teste de encerramento do Debugger |
 | Auditoria 1.0 | `audit/cerne-1.0` | concluída (`docs/auditoria-final/RELATORIO.md`); veredito: sem tag `v1.0` |
@@ -62,6 +62,15 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Compilação BLOQUEADA: o UBT 5.4 só acha o Visual Studio pela API de Setup, e o registro de instâncias desta máquina não existe;
   reparar é ação do Visual Studio Installer (administrador, global), fora da autorização.
 
+## Fase 6 — bloqueios resolvidos (2026-12-04)
+
+- Registro do Visual Studio reparado e UE 5.8.4 instalada (`ambiente-windows/README.md`).
+- Três defeitos da ponte achados com a 5.8 e corrigidos: pasta do .NET embutido (`DotNet/10.0/win-x64`), `uint32` nas flags de
+  teste do `CerneBridge` e MSVC classificado pelo nome da pasta (o UBT usa a versão do `cl.exe`); mais o aviso que dizia a
+  baseline "não instalada" com `--engine`.
+- `unreal build`, `test` (5/5) e `trace` (6404 de 6404 eventos) PASS na 5.4.4 (MSVC 14.38) e na 5.8.4 (MSVC 14.50), sem
+  `--out`: nenhuma evidência versionada foi gravada.
+
 ## Fase 7 — auditoria concluída no Windows
 
 - Rubrica estrutural de 100 pontos (`src/content/audit/rubric.ts`), `content audit`, auditoria e matriz de conceitos em
@@ -82,15 +91,13 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 1. No Mac: `git pull` na `main` (`54f71d5` ou posterior) e `npm run validate:platform` completo; a lista está em "Pendências no
    Mac".
 2. No Windows, com o editor da Unreal fechado e a máquina ociosa: `npm run verify:performance`.
-3. Reparar o registro do Visual Studio (Visual Studio Installer, ação do usuário) e rodar `node cli/cerne.mjs unreal build`,
-   `test` e `trace` com `--trust-host-code --out`.
+3. Gravar a evidência versionada: `node cli/cerne.mjs unreal build`, `test` e `trace` com `--trust-host-code --out`.
 4. Reescrita editorial das 30 aulas na ordem dos achados de `docs/fase-7/RELATORIO.md`.
 5. Só com 1 a 4 resolvidos: tag `v1.0` sobre a `main`.
 
 ## Pendências Unreal
 
-- Reparar o registro do Visual Studio (Visual Studio Installer) e rodar `unreal build`, `test` e `trace` com `--out`.
-- Instalar a UE 5.8 (baseline) e repetir com `--engine`.
+- Gravar evidência versionada (`unreal build`, `test` e `trace` com `--out`) na 5.8.
 - macOS: a ponte não foi implementada para o Mac.
 
 ## Pendências no Mac (acumuladas)

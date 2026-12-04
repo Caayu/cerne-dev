@@ -10,7 +10,8 @@
 
 namespace
 {
-	constexpr uint32 CerneFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+	// `auto`: o tipo das flags muda entre as versões (na 5.8 é um enum class, que não converte para uint32; na 5.4, não).
+	constexpr auto CerneFlags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
 
 	/** Mundo de jogo mínimo, criado e destruído pelo teste: nenhum mapa do projeto é aberto ou salvo. */
 	struct FTestWorld

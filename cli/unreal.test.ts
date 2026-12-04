@@ -3,10 +3,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { chooseEngine, UnrealError } from './unreal/command.ts';
+import { chooseEngine, otherVersionNotice, UnrealError } from './unreal/command.ts';
 import { detectEngines, parseBuildVersion, parseLauncherInstalled, parseRegQuery, type DetectDeps } from './unreal/detect.ts';
 import { automationPassed, option, parseAutomationIndex, parseTimerStatistics, quoteArg, sanitize, summarizeBuild } from './unreal/report.ts';
-import { classifyMsvc, compareVersions, parseSdkRules, stripJsonComments } from './unreal/toolchain.ts';
+import { classifyMsvc, compareVersions, findBundledDotnet, inspectToolchain, parsePeProductVersion, parseSdkRules, stripJsonComments } from './unreal/toolchain.ts';
 import { MARKER, prepareWorkspace, templateFiles } from './unreal/workspace.ts';
 
 /** A ponte com a Unreal sem a Unreal: as partes puras, com entradas no formato que a engine produz. */
@@ -63,6 +63,33 @@ describe('escolha da engine', () => {
     expect(() => chooseEngine([ok(8)], '5.8', 'C:\\outra')).toThrow(UnrealError);
     expect(() => chooseEngine([], '5.8')).toThrow(/BLOQUEADO/);
   });
+  it('só diz que a baseline não está instalada quando ela falta mesmo', () => {
+    const forced = chooseEngine([ok(8), ok(4, ['explicita'])], '5.8', 'C:\\UE_5.4');
+    expect(forced).toMatchObject({ matchesBaseline: false, baselineInstalled: true });
+    expect(otherVersionNotice(forced.engine.version, '5.8', forced.baselineInstalled)).not.toMatch(/não instalada/);
+    const missing = chooseEngine([ok(4)], '5.8');
+    expect(missing.baselineInstalled).toBe(false);
+    expect(otherVersionNotice(missing.engine.version, '5.8', missing.baselineInstalled)).toMatch(/5\.8 \(não instalada\)/);
+  });
+});
+
+describe('.NET que vem com a engine', () => {
+  const root = join('C:', 'UE');
+  const base = join(root, 'Engine', 'Binaries', 'ThirdParty', 'DotNet');
+  const layout = (...hosts: [string, string][]) => {
+    const files = new Set([base, ...hosts.map(([version, host]) => join(base, version, host, 'dotnet.exe'))]);
+    return { exists: (p: string) => files.has(p), list: () => ['NET SDK.tps', ...hosts.map(([version]) => version)] };
+  };
+
+  it('acha o formato da 5.4 e o da 5.8', () => {
+    expect(findBundledDotnet(root, 'x64', layout(['6.0.302', 'windows'])).dir).toBe(join(base, '6.0.302', 'windows'));
+    expect(findBundledDotnet(root, 'x64', layout(['10.0', 'win-x64'])).dir).toBe(join(base, '10.0', 'win-x64'));
+  });
+  it('com mais de uma versão usa a maior que serve à arquitetura; sem nenhuma, não inventa caminho', () => {
+    expect(findBundledDotnet(root, 'x64', layout(['8.0.300', 'win-x64'], ['10.0', 'win-x64'])).dir).toBe(join(base, '10.0', 'win-x64'));
+    expect(findBundledDotnet(root, 'arm64', layout(['10.0', 'win-x64'])).dir).toBeUndefined();
+    expect(findBundledDotnet(root, 'x64', { exists: () => false, list: () => [] })).toEqual({ base, dir: undefined });
+  });
 });
 
 describe('toolchain', () => {
@@ -90,6 +117,49 @@ describe('toolchain', () => {
     expect(classifyMsvc('14.39.33523', rules)).toBe('banida');
     expect(classifyMsvc('14.29.30133', rules)).toBe('abaixo-do-minimo');
     expect(compareVersions('10.0.22621.0', '10.0.18362.0')).toBeGreaterThan(0);
+  });
+
+  /** Um executável de mentira só com o bloco `VS_FIXEDFILEINFO`; arquivo e produto diferentes, como no `cl.exe`. */
+  const peWithVersion = (major: number, minor: number, build: number) => {
+    const info = Buffer.alloc(24);
+    [0xfeef04bd, 0x00010000, (19 << 16) | minor, (build << 16) | 0, (major << 16) | minor, (build << 16) | 0].forEach((v, i) => info.writeUInt32LE(v >>> 0, i * 4));
+    return Buffer.concat([Buffer.from('MZ outros bytes'), info]);
+  };
+
+  it('lê a ProductVersion do executável, não a versão do arquivo', () => {
+    expect(parsePeProductVersion(peWithVersion(14, 44, 35230))).toBe('14.44.35230');
+    expect(parsePeProductVersion(Buffer.from('sem bloco de versão'))).toBeNull();
+    expect(parsePeProductVersion(peWithVersion(0, 0, 0))).toBeNull();
+  });
+
+  it('bane pela versão do cl.exe e prefere pela pasta, como o UnrealBuildTool (valores reais da 5.8)', () => {
+    const root = join('C:', 'VS');
+    const dir = join(root, 'VC', 'Tools', 'MSVC');
+    const compilers: Record<string, string | null | undefined> = {
+      '14.44.35207': '14.44.35230', // pasta dentro da faixa banida, compilador já fora dela
+      '14.50.35717': '14.50.35740',
+      '14.43.34808': null, // ilegível: vale a pasta
+      '14.30.0': undefined, // sem cl.exe: o UnrealBuildTool não vê
+    };
+    const sdk = `{
+      "MinVersion": "10.0.19041.0",
+      "MinimumVisualCppVersion": "14.38.33130",
+      "PreferredVisualCppVersions": ["14.50.35717-14.50.99999", "14.44.35207-14.44.99999"],
+      "BannedVisualCppVersions": ["14.50.0-14.50.35722", "14.44.0-14.44.35210", "14.40.0-14.43.99999"]
+    }`;
+    const report = inspectToolchain(join('C:', 'UE'), {
+      vsInstalls: () => [{ path: root, product: 'VS', registered: true }],
+      exists: (p) => p === dir || p.endsWith('Windows_SDK.json'),
+      list: () => Object.keys(compilers),
+      read: () => sdk,
+      compilerVersion: (toolset) => compilers[Object.keys(compilers).find((v) => toolset === join(dir, v))!],
+      windowsKitsInclude: join('C:', 'Kits'),
+    });
+    expect(report.msvc.map((m) => [m.version, m.compiler, m.verdict])).toEqual([
+      ['14.44.35207', '14.44.35230', 'preferida'],
+      ['14.50.35717', '14.50.35740', 'preferida'],
+      ['14.43.34808', null, 'banida'],
+    ]);
   });
 });
 
