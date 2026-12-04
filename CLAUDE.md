@@ -122,6 +122,7 @@ src/
     registry.ts     registro com carregamento sob demanda      shared/  LabHost, StepControls, parts
   workbenches/    Fase 2: contrato de experimento (types.ts), catálogo, moldura (host/), um model.ts puro por experimento e os
                   programas C++ que levam o estado à execução real (programs/)
+  performance/    Fase 3: contrato, estatística, análise, moldura de medição (C++), validação e os 31 experimentos — puro, usado pelo CLI
   learning/       lógica pura e testada: grading, srs (SM-2), mastery (evidências), recommend
   storage/        db.ts (IndexedDB) · store.ts (zustand, gravação com debounce) · backup.ts (exportar/importar)
   features/       debugger/ (Workbench: conexão, estado efêmero da sessão, editor e painéis) · lesson/ (página e blocos) · assessment/ (questões, avaliação de domínio) · editor/ (CodeMirror,
@@ -151,6 +152,16 @@ A/B). Todo valor na tela leva uma das quatro origens de `provenance.ts`. O estad
 gravado, em rascunhos `workbench/…`, e nada altera progresso. Um experimento novo entra no catálogo, em
 `contract.test.ts` (o estado que resolve cada investigação) e em `scripts/browser/experiments.mjs`; um programa novo é
 verificado por `cli/workbenches.verify.test.ts`.
+
+`src/performance` (puro) e `cli/bench` (motor) formam o Performance Lab; a interface fica em `src/features/performance`. Os
+benchmarks usam o mesmo serviço, chave e origem do Debugger, uma medição por vez e nunca junto de uma sessão. O Cerne Native
+exige `--trust-host-code` no serviço e a autorização daquelas fontes (digest) na página. Regras: toda variante é conferida
+com a referência antes de ser medida, e a incorreta não tem tempo; nenhuma amostra é removida; superioridade só se o
+intervalo a sustenta; ambientes ou entradas diferentes não têm razão calculada; nenhum contador é estimado; nada é elevado nem
+instalado; nenhum código comum depende de um sistema (adaptadores em `cli/bench/{host,machine,capabilities,profiler}.ts`).
+O resultado é versionado (`validate.ts` recalcula e recusa o incoerente) e fica em um banco próprio, limitado, separado do
+progresso; só textos e código do aluno são rascunhos `performance/…`. Um experimento novo entra em `experiments/` e é coberto
+por `experiments.test.ts` e por `cli/performance.verify.test.ts`; nenhum teste exige tempo absoluto ou speedup.
 
 Regras de dependência: `content` não importa `features`/`pages`/`storage`; `learning` é puro (sem React, sem
 IndexedDB); componentes leem o estado persistido só pelo `useStore`.
@@ -182,7 +193,8 @@ npm run verify:cpp    # compila DE VERDADE todas as soluções de C++ (rede; Com
 npm run verify:runtime # executa o Cerne Runtime com os compiladores desta máquina (ao mexer em cli/ ou src/runtime)
 npm run verify:sandbox  # isolamento real em Docker (ao mexer em cli/sandbox ou docker/sandbox)
 npm run verify:debugger # GDB e Docker reais (ao mexer em src/debug, cli/debugger, docker/debugger ou nas demonstrações)
-npm run verify:browser  # Chrome, Docker e GDB reais (ao mexer em src/workbenches ou na página do Debugger que os recebe)
+npm run verify:performance # benchmarks reais, nativo e Docker (ao mexer em src/performance ou cli/bench); máquina ociosa
+npm run verify:browser  # Chrome, Docker e GDB reais (ao mexer em src/workbenches, na Performance ou na página do Debugger)
 npm run build         # typecheck + build de produção
 ```
 

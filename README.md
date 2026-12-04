@@ -4,7 +4,7 @@ Plataforma local de estudo para uma formação em **Gameplay Engineering com C++
 à memória, da memória à engine, com foco em RPGs 3D e no trabalho de um Gameplay Engineer em estúdio AAA.
 
 Roda inteiramente no navegador. Não há backend remoto, conta, telemetria nem dependência de serviço pago ou de API de IA.
-O Debugger Workbench é a única parte que usa um serviço, opcional, que você inicia na própria máquina.
+O Debugger Workbench e o Performance Lab usam um serviço opcional, que você inicia na própria máquina.
 
 ## Rodar
 
@@ -33,7 +33,9 @@ Abra http://localhost:5173. Build de produção: `npm run build` e depois `npm r
 | `npm run verify:runtime` | Compila e executa **na sua máquina**, com cada compilador instalado, os cenários do Cerne Runtime e todas as soluções |
 | `npm run verify:sandbox` | Executa de verdade, em containers Docker locais, a suíte do Cerne Sandbox (isolamento, limites, ciclo de vida, sanitizers). Sem Docker, termina bloqueada (código 3), nunca "aprovada" |
 | `npm run verify:debugger` | Depura de verdade, com GDB em containers Docker locais, as demonstrações, os exercícios e os cenários do Debugger Workbench. Sem Docker ou sem a imagem, termina bloqueada (código 3) |
+| `npm run verify:performance` | Compila, mede e confere **de verdade** o Performance Lab: cada compilador desta máquina e o Cerne Sandbox, as falhas, os limites, o cancelamento e os 31 experimentos. Nenhum tempo absoluto nem speedup é exigido. Sem Docker, verifica só o nativo e termina bloqueada (código 3) |
 | `npm run verify:browser` | Abre os Workbenches em um Chrome real: todo controle com efeito, uma investigação completa por experimento, ida e volta pelo Debugger com GDB, larguras, desempenho e memória. Sem Chrome ou sem Docker, termina bloqueada (código 3). `-- --shots <pasta>` guarda capturas; `-- --remote` inclui o Compiler Explorer (rede) |
+| `npm run validate:platform` | Todos os portões acima (menos `verify:cpp`), em sequência, com a evidência gravada em `docs/fase-3`: PASS, FAIL ou BLOCKED por portão. Igual no macOS e no Windows |
 | `npm run build` | Typecheck + build de produção |
 
 Para verificar uma aula só: `npm run verify:cpp -- -t "cpp-build-pipeline"`.
@@ -54,6 +56,9 @@ Para verificar uma aula só: `npm run verify:cpp -- -t "cpp-build-pipeline"`.
   Runtime ou ao Compiler Explorer e trazem a saída de volta, comparada com o modelo. Não contam como estudo nem domínio.
 - **Debugger** — depurador C++ interativo e real (GDB): breakpoints, passos, variáveis, call stack, memória, registradores,
   Assembly e histórico de paradas, sobre dez demonstrações e todos os exercícios de C++.
+- **Performance** — 31 experimentos de benchmark real (metodologia, memória, paralelismo e compilador): prever, medir,
+  analisar, otimizar, medir de novo e explicar. Amostras individuais preservadas, intervalos por bootstrap, Assembly de
+  cada variante e histórico exportável entre máquinas. Não altera aulas nem domínio.
 - **Revisão** — flashcards com repetição espaçada (variante do SM-2) e prática cumulativa ponderada pelos erros.
 - **Mapa de conceitos** — o grafo de pré-requisitos colorido pelas suas respostas.
 - **Glossário** — vocabulário técnico em inglês com frase de uso.
@@ -175,6 +180,39 @@ A avaliação de domínio feita antes de estudar funciona como diagnóstico: pas
   histórico são fotografias: não há execução reversa. stdout e stderr são pseudoterminais (com buffer por linha) e a
   entrada é definida antes de iniciar. Sanitizers não se combinam com o debugger: use o Sandbox. Não rode
   `verify:sandbox` com uma sessão aberta: a suíte exige que não haja container da Cerne em execução.
+- **Performance Lab (opcional)**: benchmarks de C++ pelo mesmo serviço local do Debugger (`npm run workbench`). Há dois
+  lugares onde medir, e eles não se comparam:
+
+  | | Cerne Native | Cerne Sandbox |
+  | --- | --- | --- |
+  | Onde roda | direto no sistema, com as suas permissões | no container restrito, sem rede nem disco do host |
+  | Compiladores | os instalados: Apple clang, MSVC, Clang, GCC | GCC e Clang da imagem, na arquitetura do Docker |
+  | Consentimento | o serviço precisa ser iniciado com `--trust-host-code`, **e** você autoriza na página aquelas fontes exatas | nenhum além do clique em Medir |
+  | Números | sujeitos a escalonador, frequência, temperatura e núcleos diferentes | os mesmos fatores, mais a máquina virtual do Docker (macOS e Windows) |
+
+  ```bash
+  npm run workbench -- --trust-host-code
+  ```
+
+  Pelo terminal, com o mesmo motor:
+
+  ```bash
+  node cli/cerne.mjs bench list
+  node cli/cerne.mjs bench capabilities                             # o que esta máquina consegue medir, métrica por métrica
+  node cli/cerne.mjs bench run colisoes --trust-host-code           # ou --sandbox
+  node cli/cerne.mjs bench show memoria-colisoes.cerne-benchmark.json
+  ```
+
+  Cada variante é uma unidade de tradução separada, dentro da mesma moldura; compilação, início do processo e preparação
+  ficam fora da região medida. Antes de medir, o resultado de cada variante é conferido com a referência: uma variante
+  incorreta nunca recebe tempo. Um processo novo por rodada, ordem alternada ou sorteada com seed registrada, aquecimento
+  descartado e mostrado à parte, nenhum outlier removido. Contadores só existem onde o sistema os entrega sem privilégio
+  (Apple Silicon: instruções e ciclos do processo); nada é estimado, e cache misses não são medidos. O fluxo de profiling
+  integrado é a amostragem de pilha por `sample`, no macOS. Nada é instalado e nenhum privilégio é pedido.
+
+  Um resultado (`.cerne-benchmark.json`) guarda fontes, hashes, flags, ambiente e amostras, sem caminhos absolutos, e pode
+  ser aberto em outra máquina: aparece como *importado*, e execuções de ambientes diferentes são mostradas lado a lado sem
+  razão calculada. Validação no Windows x64: [docs/fase-3/VALIDACAO-WINDOWS.md](docs/fase-3/VALIDACAO-WINDOWS.md).
 - **Unreal Engine**: não é executada nem simulada. Práticas que dependem dela são feitas na sua instalação e
   registradas por evidência.
 

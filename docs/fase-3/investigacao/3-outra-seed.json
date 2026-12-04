@@ -1,0 +1,134 @@
+{
+  "format": "cerne-benchmark-request",
+  "version": 1,
+  "kind": "measure",
+  "subject": {
+    "id": "performance/colisoes",
+    "title": "Colisões: todos contra todos × grade espacial"
+  },
+  "modality": "native",
+  "toolchain": "clang",
+  "shared": [
+    {
+      "path": "world.hpp",
+      "content": "#pragma once\n#include \"bench.hpp\"\n\nstruct Sphere {\n    float x, y, z, radius;\n};\n\ninline bool touching(const Sphere& a, const Sphere& b) {\n    const float dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z, r = a.radius + b.radius;\n    return dx * dx + dy * dy + dz * dz <= r * r;\n}\n\n// O lado do mundo cresce com a raiz cúbica de n: a densidade, e portanto os vizinhos por esfera, não muda.\nstruct World {\n    static constexpr float cell = 2.0f;  // diâmetro máximo: vizinhos estão na mesma célula ou nas adjacentes\n    std::vector<Sphere> spheres;\n    int side = 1;  // células por eixo\n    std::uint64_t pairs = 0;\n    // Memória de trabalho das variantes, alocada antes da medição.\n    std::vector<std::uint32_t> cell_start, cell_item, cell_of, order;\n\n    explicit World(const cerne::Params& p) : spheres(p.n) {\n        while (static_cast<std::size_t>(side) * static_cast<std::size_t>(side) * static_cast<std::size_t>(side) < p.n / 2 + 1) ++side;\n        cerne::Random random(p.seed);\n        const float extent = static_cast<float>(side) * cell;\n        for (Sphere& s : spheres) s = {random.uniform(0.0f, extent), random.uniform(0.0f, extent), random.uniform(0.0f, extent), random.uniform(0.3f, 1.0f)};\n        const std::size_t cells = static_cast<std::size_t>(side) * static_cast<std::size_t>(side) * static_cast<std::size_t>(side);\n        cell_start.resize(cells + 1);\n        cell_item.resize(p.n);\n        cell_of.resize(p.n);\n        order.resize(p.n);\n    }\n    int axis_cell(float v) const { return std::min(side - 1, std::max(0, static_cast<int>(v / cell))); }\n    std::size_t index(int cx, int cy, int cz) const { return (static_cast<std::size_t>(cz) * static_cast<std::size_t>(side) + static_cast<std::size_t>(cy)) * static_cast<std::size_t>(side) + static_cast<std::size_t>(cx); }\n\n    void check(cerne::Check& out) const { out.add(pairs); }\n    static void expect(const cerne::Params& p, int, cerne::Check& out) {\n        const World world(p);\n        std::uint64_t pairs = 0;\n        for (std::size_t i = 0; i < p.n; ++i)\n            for (std::size_t j = 0; j < i; ++j) pairs += touching(world.spheres[j], world.spheres[i]) ? 1u : 0u;\n        out.add(pairs);\n    }\n    std::uint64_t items() const { return spheres.size(); }\n    std::uint64_t bytes() const { return spheres.size() * sizeof(Sphere); }\n};\n"
+    }
+  ],
+  "variants": [
+    {
+      "id": "grade",
+      "label": "Grade uniforme",
+      "files": [
+        {
+          "path": "variant.cpp",
+          "content": "#include \"world.hpp\"\n\nvoid kernel(World& world) {\n    const std::size_t n = world.spheres.size();\n    // Ordenação por contagem: quantas esferas por célula, onde cada célula começa, e quem está nela.\n    std::fill(world.cell_start.begin(), world.cell_start.end(), 0u);\n    for (std::size_t i = 0; i < n; ++i) {\n        const Sphere& s = world.spheres[i];\n        const std::size_t c = world.index(world.axis_cell(s.x), world.axis_cell(s.y), world.axis_cell(s.z));\n        world.cell_of[i] = static_cast<std::uint32_t>(c);\n        ++world.cell_start[c + 1];\n    }\n    for (std::size_t c = 1; c < world.cell_start.size(); ++c) world.cell_start[c] += world.cell_start[c - 1];\n    for (std::size_t i = n; i-- > 0;) {\n        // Do fim para o começo da célula: ao terminar, cell_start volta a ser o início deslocado de um.\n        const std::uint32_t c = world.cell_of[i];\n        world.cell_item[--world.cell_start[c + 1]] = static_cast<std::uint32_t>(i);\n    }\n\n    std::uint64_t pairs = 0;\n    const std::size_t cells = world.cell_start.size() - 1;\n    auto begin_of = [&](std::size_t c) { return static_cast<std::size_t>(world.cell_start[c + 1]); };\n    auto end_of = [&](std::size_t c) { return c + 1 < cells ? static_cast<std::size_t>(world.cell_start[c + 2]) : n; };\n    for (std::size_t i = 0; i < n; ++i) {\n        const Sphere& a = world.spheres[i];\n        const int cx = world.axis_cell(a.x), cy = world.axis_cell(a.y), cz = world.axis_cell(a.z);\n        for (int z = std::max(0, cz - 1); z <= std::min(world.side - 1, cz + 1); ++z)\n            for (int y = std::max(0, cy - 1); y <= std::min(world.side - 1, cy + 1); ++y)\n                for (int x = std::max(0, cx - 1); x <= std::min(world.side - 1, cx + 1); ++x) {\n                    const std::size_t c = world.index(x, y, z);\n                    for (std::size_t k = begin_of(c); k < end_of(c); ++k) {\n                        const std::size_t j = world.cell_item[k];\n                        // Cada par uma vez só.\n                        if (j > i && touching(a, world.spheres[j])) ++pairs;\n                    }\n                }\n    }\n    world.pairs = pairs;\n}\n"
+        }
+      ],
+      "build": {
+        "optimization": "O2",
+        "isa": "baseline",
+        "vectorize": true
+      },
+      "requires": [],
+      "control": false
+    },
+    {
+      "id": "grade-meia",
+      "label": "Grade, meia vizinhança",
+      "files": [
+        {
+          "path": "variant.cpp",
+          "content": "#include \"world.hpp\"\n\nvoid kernel(World& world) {\n    const std::size_t n = world.spheres.size();\n    // Ordenação por contagem: quantas esferas por célula, onde cada célula começa, e quem está nela.\n    std::fill(world.cell_start.begin(), world.cell_start.end(), 0u);\n    for (std::size_t i = 0; i < n; ++i) {\n        const Sphere& s = world.spheres[i];\n        const std::size_t c = world.index(world.axis_cell(s.x), world.axis_cell(s.y), world.axis_cell(s.z));\n        world.cell_of[i] = static_cast<std::uint32_t>(c);\n        ++world.cell_start[c + 1];\n    }\n    for (std::size_t c = 1; c < world.cell_start.size(); ++c) world.cell_start[c] += world.cell_start[c - 1];\n    for (std::size_t i = n; i-- > 0;) {\n        // Do fim para o começo da célula: ao terminar, cell_start volta a ser o início deslocado de um.\n        const std::uint32_t c = world.cell_of[i];\n        world.cell_item[--world.cell_start[c + 1]] = static_cast<std::uint32_t>(i);\n    }\n\n    std::uint64_t pairs = 0;\n    const std::size_t cells = world.cell_start.size() - 1;\n    auto begin_of = [&](std::size_t c) { return static_cast<std::size_t>(world.cell_start[c + 1]); };\n    auto end_of = [&](std::size_t c) { return c + 1 < cells ? static_cast<std::size_t>(world.cell_start[c + 2]) : n; };\n    // Meia vizinhança: 13 células à frente; o par é contado pela célula de menor índice.\n    for (std::size_t i = 0; i < n; ++i) {\n        const Sphere& a = world.spheres[i];\n        const int cx = world.axis_cell(a.x), cy = world.axis_cell(a.y), cz = world.axis_cell(a.z);\n        const std::size_t own = world.index(cx, cy, cz);\n        for (std::size_t k = begin_of(own); k < end_of(own); ++k) {\n            const std::size_t j = world.cell_item[k];\n            if (j > i && touching(a, world.spheres[j])) ++pairs;\n        }\n        for (int z = cz; z <= std::min(world.side - 1, cz + 1); ++z)\n            for (int y = std::max(0, cy - (z > cz ? 1 : 0)); y <= std::min(world.side - 1, cy + 1); ++y)\n                for (int x = std::max(0, cx - 1); x <= std::min(world.side - 1, cx + 1); ++x) {\n                    const std::size_t c = world.index(x, y, z);\n                    if (c <= own) continue;\n                    for (std::size_t k = begin_of(c); k < end_of(c); ++k) pairs += touching(a, world.spheres[world.cell_item[k]]) ? 1u : 0u;\n                }\n    }\n    world.pairs = pairs;\n}\n"
+        }
+      ],
+      "build": {
+        "optimization": "O2",
+        "isa": "baseline",
+        "vectorize": true
+      },
+      "requires": [],
+      "control": false
+    },
+    {
+      "id": "grade-meia-copia",
+      "label": "Grade, meia vizinhança e cópia por célula",
+      "files": [
+        {
+          "path": "variant.cpp",
+          "content": "#include \"world.hpp\"\n\n// Memória de trabalho desta variante: cresce uma vez, na conferência, e fica.\nstatic std::vector<Sphere> packed;\n\nvoid kernel(World& world) {\n    const std::size_t n = world.spheres.size();\n    // Ordenação por contagem: quantas esferas por célula, onde cada célula começa, e quem está nela.\n    std::fill(world.cell_start.begin(), world.cell_start.end(), 0u);\n    for (std::size_t i = 0; i < n; ++i) {\n        const Sphere& s = world.spheres[i];\n        const std::size_t c = world.index(world.axis_cell(s.x), world.axis_cell(s.y), world.axis_cell(s.z));\n        world.cell_of[i] = static_cast<std::uint32_t>(c);\n        ++world.cell_start[c + 1];\n    }\n    for (std::size_t c = 1; c < world.cell_start.size(); ++c) world.cell_start[c] += world.cell_start[c - 1];\n    for (std::size_t i = n; i-- > 0;) {\n        // Do fim para o começo da célula: ao terminar, cell_start volta a ser o início deslocado de um.\n        const std::uint32_t c = world.cell_of[i];\n        world.cell_item[--world.cell_start[c + 1]] = static_cast<std::uint32_t>(i);\n    }\n\n    std::uint64_t pairs = 0;\n    const std::size_t cells = world.cell_start.size() - 1;\n    auto begin_of = [&](std::size_t c) { return static_cast<std::size_t>(world.cell_start[c + 1]); };\n    auto end_of = [&](std::size_t c) { return c + 1 < cells ? static_cast<std::size_t>(world.cell_start[c + 2]) : n; };\n    packed.resize(n);\n    for (std::size_t k = 0; k < n; ++k) packed[k] = world.spheres[world.cell_item[k]];\n    // Meia vizinhança: 13 células à frente; o par é contado pela célula de menor índice.\n    for (std::size_t i = 0; i < n; ++i) {\n        const Sphere& a = packed[i];\n        const int cx = world.axis_cell(a.x), cy = world.axis_cell(a.y), cz = world.axis_cell(a.z);\n        const std::size_t own = world.index(cx, cy, cz);\n        for (std::size_t k = i + 1; k < end_of(own); ++k) pairs += touching(a, packed[k]) ? 1u : 0u;\n        for (int z = cz; z <= std::min(world.side - 1, cz + 1); ++z)\n            for (int y = std::max(0, cy - (z > cz ? 1 : 0)); y <= std::min(world.side - 1, cy + 1); ++y)\n                for (int x = std::max(0, cx - 1); x <= std::min(world.side - 1, cx + 1); ++x) {\n                    const std::size_t c = world.index(x, y, z);\n                    if (c <= own) continue;\n                    for (std::size_t k = begin_of(c); k < end_of(c); ++k) pairs += touching(a, packed[k]) ? 1u : 0u;\n                }\n    }\n    world.pairs = pairs;\n}\n"
+        }
+      ],
+      "build": {
+        "optimization": "O2",
+        "isa": "baseline",
+        "vectorize": true
+      },
+      "requires": [],
+      "control": false
+    },
+    {
+      "id": "varredura",
+      "label": "Ordenar e varrer (sweep and prune)",
+      "files": [
+        {
+          "path": "variant.cpp",
+          "content": "#include \"world.hpp\"\n\nvoid kernel(World& world) {\n    const std::size_t n = world.spheres.size();\n    for (std::size_t i = 0; i < n; ++i) world.order[i] = static_cast<std::uint32_t>(i);\n    std::sort(world.order.begin(), world.order.end(), [&](std::uint32_t a, std::uint32_t b) {\n        return world.spheres[a].x - world.spheres[a].radius < world.spheres[b].x - world.spheres[b].radius;\n    });\n    std::uint64_t pairs = 0;\n    for (std::size_t i = 0; i < n; ++i) {\n        const Sphere& a = world.spheres[world.order[i]];\n        const float end = a.x + a.radius;\n        for (std::size_t j = i + 1; j < n; ++j) {\n            const Sphere& b = world.spheres[world.order[j]];\n            if (b.x - b.radius > end) break;\n            pairs += touching(a, b) ? 1u : 0u;\n        }\n    }\n    world.pairs = pairs;\n}\n"
+        }
+      ],
+      "build": {
+        "optimization": "O2",
+        "isa": "baseline",
+        "vectorize": true
+      },
+      "requires": [],
+      "control": false
+    }
+  ],
+  "baseline": "grade",
+  "points": [
+    {
+      "n": 64,
+      "threads": 1,
+      "arg": 0
+    },
+    {
+      "n": 256,
+      "threads": 1,
+      "arg": 0
+    },
+    {
+      "n": 512,
+      "threads": 1,
+      "arg": 0
+    },
+    {
+      "n": 1024,
+      "threads": 1,
+      "arg": 0
+    },
+    {
+      "n": 4096,
+      "threads": 1,
+      "arg": 0
+    }
+  ],
+  "axis": "n",
+  "seed": 2007,
+  "plan": {
+    "rounds": 10,
+    "samples": 5,
+    "iterations": 0,
+    "warmupMs": 120,
+    "minRegionMs": 5,
+    "order": "random",
+    "orderSeed": 2
+  },
+  "tolerance": 0,
+  "inspect": true,
+  "limits": {
+    "buildTimeoutMs": 60000,
+    "processTimeoutMs": 10000,
+    "totalTimeoutMs": 240000,
+    "memoryBytes": 536870912
+  }
+}
