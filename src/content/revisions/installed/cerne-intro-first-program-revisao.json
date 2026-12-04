@@ -1,0 +1,578 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cerne-intro-first-program-revisao",
+  "release": "1.0.0",
+  "title": "Seu primeiro programa C++: leia antes de compilar — revisão editorial",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cerne-intro-first-program",
+      "reason": "Revisão de fundamentos com verificações de compreensão, investigação real, exemplos de gameplay e precisão técnica.",
+      "expects": {
+        "duration": "811786ad1ae74adf",
+        "references": "e391252d989a3c9f",
+        "sections/problem": "4f53decda0ebfd37",
+        "sections/intuition": "4a25c287163d31a6",
+        "sections/model": "f785202b2600b116",
+        "sections/lab": "f0c4aff77337eba4",
+        "sections/cpp": "a7ba44d89d3ebe84",
+        "sections/stdin": "198a0e1d43a33e84",
+        "sections/unreal": "dd11bd176b9e163f",
+        "exercises/e-health": "568f921fd131ae7d",
+        "exercises/e-stamina": "b4f488280d8dc1c0"
+      },
+      "duration": 65,
+      "references": [
+        {
+          "title": "Main function",
+          "url": "https://en.cppreference.com/cpp/language/main_function",
+          "source": "cppreference"
+        },
+        {
+          "title": "Fundamental types",
+          "url": "https://en.cppreference.com/cpp/language/types",
+          "source": "cppreference"
+        },
+        {
+          "title": "std::cout",
+          "url": "https://en.cppreference.com/cpp/io/cout",
+          "source": "cppreference"
+        },
+        {
+          "title": "Namespaces",
+          "url": "https://en.cppreference.com/cpp/language/namespace",
+          "source": "cppreference"
+        },
+        {
+          "title": "Statements",
+          "url": "https://en.cppreference.com/cpp/language/statements",
+          "source": "cppreference"
+        },
+        {
+          "title": "Console C++",
+          "url": "https://learn.microsoft.com/en-us/cpp/build/vscpp-step-1-create?view=msvc-170",
+          "source": "Compilador"
+        },
+        {
+          "title": "Blueprint Variables (5.8)",
+          "url": "https://dev.epicgames.com/documentation/pt-br/unreal-engine/blueprint-variables-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Blueprint Foundations",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-foundations?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Entrada padrão std::cin",
+          "url": "https://en.cppreference.com/cpp/io/cin",
+          "source": "cppreference"
+        },
+        {
+          "title": "Logging / Output Log na Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/unreal-engine/logging-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "problem",
+          "title": "O menor experimento de gameplay",
+          "kind": "problem",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Imagine testar a vida de um personagem sem abrir um mapa, criar uma classe ou carregar a Unreal. Queremos começar com 100 pontos, perder 25 e observar 75. A linguagem permite testar essa regra sozinha, em um programa que escreve no terminal."
+            },
+            {
+              "type": "p",
+              "text": "Nesta aula você aprenderá a ler o programa antes de tentar entender como ele vira um executável. Os conceitos de memória, classes, ponteiros e compilação detalhada ficam para aulas posteriores."
+            },
+            {
+              "type": "p",
+              "text": "O arquivo-fonte é o texto que você edita (normalmente .cpp). Compilar e ligar são etapas que produzem um executável; executar é iniciar esse programa. Por enquanto o botão da Cerne coordena essas etapas. Um erro de compilação impede produzir um novo executável válido; um erro de lógica pode existir mesmo quando a compilação e a execução terminam normalmente."
+            }
+          ]
+        },
+        {
+          "id": "intuition",
+          "title": "Comece por main, não pelos detalhes da máquina",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma função é uma unidade de código com nome. Pode receber informações e devolver um resultado. Em um programa C++ convencional executado sob um sistema operacional, main é a função de entrada designada: antes dela ainda pode haver inicialização do ambiente. O console é uma interface textual; a saída padrão também pode ser capturada pela Cerne sem uma janela de terminal."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "main.cpp",
+              "code": "#include <iostream>\n\nint main() {\n    std::cout << \"Ready\\n\";\n    return 0;\n}\n",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "`#include <iostream>` disponibiliza os recursos de entrada e saída da biblioteca padrão. Um header é um arquivo que disponibiliza declarações e outros elementos; entenderemos a inclusão em detalhe posteriormente."
+                },
+                {
+                  "line": 3,
+                  "text": "`int` é o tipo de número inteiro usado para o resultado de main. `main` é o nome; os parênteses indicam a lista de parâmetros (aqui vazia). A chave abre o corpo da função."
+                },
+                {
+                  "line": 4,
+                  "text": "`std` é um namespace, isto é, um agrupamento de nomes. `::` qualifica o nome `cout`, que representa a saída padrão. Neste contexto, `<<` envia o conteúdo à saída. As aspas delimitam texto, `\\n` significa nova linha e `;` termina a instrução."
+                },
+                {
+                  "line": 5,
+                  "text": "`return 0;` encerra main com status de sucesso; não imprime o número zero."
+                },
+                {
+                  "line": 6,
+                  "text": "A chave fecha o corpo da função."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "O resultado visível é `Ready` seguido de uma quebra de linha. Os elementos acima são os únicos necessários para ler este primeiro exemplo. Você não precisa saber como `cout` funciona internamente."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Ponte com TypeScript",
+              "text": "`std::cout << \"Ready\\n\";` tem objetivo semelhante a `console.log(\"Ready\")`, mas não é a mesma API. C++ utiliza a biblioteca padrão e um fluxo de saída; `<<` não significa imprimir em todos os contextos."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-main-status",
+                "kind": "choice",
+                "concepts": [
+                  "intro-program-structure"
+                ],
+                "skill": "explain",
+                "prompt": "Um programa imprime Ready e executa return 0. Qual é a distinção?",
+                "options": [
+                  {
+                    "text": "Ready é a saída; zero é o status de término.",
+                    "correct": true,
+                    "why": "São canais diferentes."
+                  },
+                  {
+                    "text": "O terminal imprime Ready0.",
+                    "correct": false,
+                    "why": "return não é impressão."
+                  },
+                  {
+                    "text": "O zero apaga o texto Ready.",
+                    "correct": false,
+                    "why": "O retorno não apaga o fluxo."
+                  }
+                ],
+                "explanation": "O texto vem de cout; o valor retornado por main indica sucesso ao ambiente."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Valor, nome e atualização",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um tipo determina que valores e operações fazem sentido. `int` representa inteiros; nesta aula usamos apenas valores pequenos, como 100 e 25, para não depender do tamanho exato de int na plataforma."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Regra de dano",
+              "code": "#include <iostream>\n\nint main() {\n    int health = 100;\n    health = health - 25;\n    std::cout << health << \"\\n\";\n    return 0;\n}\n",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "`int health = 100;` introduz a variável health com valor inicial 100. Uma variável é um nome pelo qual acessamos um valor armazenado."
+                },
+                {
+                  "line": 5,
+                  "text": "O lado direito `health - 25` calcula 75 usando o valor atual. A atribuição `=` atualiza health para esse resultado."
+                },
+                {
+                  "line": 6,
+                  "text": "Aqui enviamos um número a cout, seguido de uma quebra de linha. A saída textual será 75."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "A inicialização fornece o primeiro valor. A atribuição altera uma variável que já existe. Em `int health = 100;` o sinal `=` faz parte da inicialização; em `health = health - 25;` ele é o operador de atribuição."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Instrução concluída",
+                "Valor de health",
+                "Texto enviado"
+              ],
+              "rows": [
+                [
+                  "Declaração",
+                  "100",
+                  "nenhum"
+                ],
+                [
+                  "Atribuição",
+                  "75",
+                  "nenhum"
+                ],
+                [
+                  "cout",
+                  "75",
+                  "75 e nova linha"
+                ]
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-update-twice",
+                "kind": "predict",
+                "concepts": [
+                  "intro-integer-variable"
+                ],
+                "skill": "trace",
+                "prompt": "Após `int gold = 18; gold = gold - 5; gold = gold + 2;`, qual é o valor final?",
+                "accept": [
+                  "15"
+                ],
+                "explanation": "A segunda atribuição usa 13, não 18. Cada instrução atualiza o estado para a próxima."
+              }
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "O valor muda de 100 para 75; o nome health permanece o mesmo.",
+              "simplified": "O diagrama acompanha valores no modelo da linguagem, não endereços de memória nem registradores físicos."
+            },
+            {
+              "type": "p",
+              "text": "Um bloco é um conjunto de instruções delimitado por chaves. No corpo de main deste exemplo, as instruções acontecem em sequência. Não precisamos analisar ainda os detalhes de como a máquina executa essa sequência."
+            },
+            {
+              "type": "callout",
+              "tone": "simplification",
+              "title": "Modelo da linguagem, não desenho do hardware",
+              "text": "A tabela representa valores observáveis. Não garante que cada variável ocupe uma posição fixa na RAM nem que cada linha vire uma instrução da CPU. Compiladores podem reorganizar o trabalho preservando o comportamento exigido."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "No code review",
+              "text": "“The program builds, but the output is wrong.” = o programa compila, mas a saída está errada. “Initialize the variable before reading it.” = inicialize a variável antes de ler seu valor. Build, run, output e exit status descrevem coisas distintas."
+            }
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Laboratório: acompanhe o valor",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Escolha a vida inicial e o dano. Antes de avançar para a segunda instrução, preveja o novo valor; depois avance até a saída. O laboratório é uma simulação restrita a este exemplo, não um compilador."
+            },
+            {
+              "type": "lab",
+              "labId": "cerne-intro-trace"
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "variaveis",
+              "text": "Abra a demonstração de variáveis. O debugger é uma ferramenta que pausa a execução de um programa real; um breakpoint é um ponto de pausa. Antes de avançar uma instrução de atribuição, anote o valor atual e preveja o próximo. Use Step Over (avançar sobre a instrução-fonte) e confira em variáveis locais. Observe a diferença entre linha destacada e instrução já executada. Ignore endereços e registradores por enquanto; volte à aula e explique uma divergência entre sua previsão e o valor observado."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Escreva, altere e confira",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Recuperação de stamina",
+              "code": "#include <iostream>\n\nint main() {\n    int stamina = 40;\n    stamina = stamina + 10;\n    std::cout << stamina << \"\\n\";\n    return 0;\n}\n",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "O nome e o tipo aparecem na declaração com inicialização."
+                },
+                {
+                  "line": 5,
+                  "text": "A soma usa a stamina anterior, e o resultado substitui seu valor."
+                },
+                {
+                  "line": 6,
+                  "text": "O número exibido agora é 50."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Experimente mudar 40 para 60 e 10 para 5. Preveja 65 antes de executar. A cada alteração, reconstrua o programa usando o editor; a execução anterior não muda automaticamente."
+            },
+            {
+              "type": "p",
+              "text": "Erros de escrita como esquecer o ponto e vírgula são diagnosticados pelas ferramentas de compilação. Um programa que executa mas produz um valor errado contém um erro de lógica. Saber distinguir ambos já é útil mesmo antes de aprender a cadeia de build."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-output-before-update",
+                "kind": "predict",
+                "concepts": [
+                  "intro-output-flow"
+                ],
+                "skill": "trace",
+                "prompt": "Se `int hp = 20; std::cout << hp; hp = hp - 3;` for executado, qual número é enviado à saída?",
+                "accept": [
+                  "20"
+                ],
+                "explanation": "O cálculo posterior não muda retroativamente o texto já enviado. O valor final de hp é 17, mas a saída é 20."
+              }
+            }
+          ]
+        },
+        {
+          "id": "stdin",
+          "title": "Entrada e saída: um programa que aceita outros valores",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Até agora os dados estavam escritos no código. A entrada padrão (stdin) permite repetir o mesmo executável com valores diferentes. `std::cin >> hp >> damage` tenta ler dois inteiros separados por espaço ou nova linha. O operador >> aqui faz leitura; não é o operador de saída <<. A linha de proteção `if (!(std::cin >> hp >> damage)) return 1;` é uma antecipação da aula de condições: se a leitura não tiver sucesso, encerra sem usar os dados como se fossem válidos. Mantenha essa linha. O 1 é status de falha, não vida do personagem."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Entrada variável",
+              "code": "#include <iostream>\n\nint main() {\n    int hp = 0;\n    int damage = 0;\n    if (!(std::cin >> hp >> damage)) return 1;\n    hp = hp - damage;\n    std::cout << hp << \"\\n\";\n    return 0;\n}\n",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "Inicialize cada variável separadamente para reconhecer o estado anterior à leitura."
+                },
+                {
+                  "line": 6,
+                  "text": "A proteção fornecida interrompe o programa se a leitura não tiver sucesso."
+                },
+                {
+                  "line": 7,
+                  "text": "O cálculo usa os dados desta execução, não os do exemplo anterior."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Entrada 100 25 produz 75; entrada 50 5 produz 45. O programa é o mesmo: o estado muda conforme os dados. Nesta aula não há limite mínimo de vida; a política de clamping será aprendida depois."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Entrada",
+                "Saída esperada",
+                "O que verifica"
+              ],
+              "rows": [
+                [
+                  "100 25",
+                  "75",
+                  "Dano normal"
+                ],
+                [
+                  "20 0",
+                  "20",
+                  "Identidade: sem dano"
+                ],
+                [
+                  "5 10",
+                  "-5",
+                  "Ainda não limitamos o mínimo"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Não confunda sucesso com valor positivo",
+              "text": "Uma saída -5 pode ser correta para a regra atual, mesmo com status de sucesso. O limite de vida a zero é uma regra adicional de gameplay, não uma propriedade automática de int."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "A mesma ideia no Blueprint",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Unreal Engine é a ferramenta que coordena os sistemas de um jogo. Blueprint é sua forma de programação visual por nós (blocos conectados). Um nó recebe ou produz informações e pode executar uma ação. Não precisamos criar C++ da Unreal ainda."
+            },
+            {
+              "type": "p",
+              "text": "No seu curso externo, observe uma variável Integer, um nó de soma ou subtração e uma ação de exibir texto (Print String). A variável representa um valor, o nó de subtração calcula um resultado, e Set atualiza o valor. Print String ajuda a observar o estado durante o desenvolvimento."
+            },
+            {
+              "type": "callout",
+              "tone": "simplification",
+              "text": "A equivalência é conceitual: o programa de console começa em main, enquanto a engine chama seu código e seus eventos. Não há equivalência literal entre cout e Print String nem promessa de que a engine usa os mesmos tipos e mecanismos. Criação de projeto, eventos e macros ficam para depois."
+            },
+            {
+              "type": "p",
+              "text": "Quando você vir um nó de Blueprint que ainda não conhece, pode anotá-lo sem memorizar. Nesta aula basta reconhecer valor, operação e resultado observável."
+            },
+            {
+              "type": "p",
+              "text": "Antecipação opcional: o fragmento abaixo ficaria dentro de uma função já existente de um projeto Unreal, com os headers usuais da engine. Não é um programa completo, não adicione main. UE_LOG é uma macro da engine para enviar mensagens ao log; LogTemp é uma categoria de diagnóstico temporária, Display indica o nível, TEXT prepara o texto no tipo de caractere esperado pela engine e %d indica onde formatar o inteiro. Aprenderemos macros e categorias mais adiante."
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "int health = 100;\nhealth = health - 25;\nUE_LOG(LogTemp, Display, TEXT(\"Health: %d\"), health);",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "C++ comum estabelece o estado inicial."
+                },
+                {
+                  "line": 2,
+                  "text": "A regra de dano não depende da interface visual."
+                },
+                {
+                  "line": 3,
+                  "text": "O log observa o valor; não atualiza uma barra de vida."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "A regra isolada pode ser testada sem abrir um mapa. No projeto real, procure a mensagem no Output Log depois de executar a função que contém o trecho. Não coloque logging em todo update de NPC: registrar mensagens também realiza trabalho."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "e-health",
+          "title": "Aplique dano",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "intro-integer-variable",
+            "intro-output-flow"
+          ],
+          "prompt": "Comece com 80 pontos, subtraia 15 e mostre apenas o resultado.",
+          "requirements": [
+            "Preserve main e a inicialização do valor.",
+            "Calcule por atribuições, sem escrever diretamente o número final; a saída deve corresponder ao cálculo."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int health = 80;\n    // Retire da vida o dano descrito no enunciado e guarde o resultado\n    // na própria variável, antes de mostrá-la.\n\n    std::cout << health << \"\\n\";\n    return 0;\n}\n",
+          "expectedStdout": "65\n",
+          "hints": [
+            "Faça a atualização antes da instrução de saída.",
+            "Escreva uma atribuição no formato `nome = nome + valor;` ou `nome = nome - valor;`, conforme a operação."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Cria a variável que guarda a vida e coloca nela o valor inicial, 80.\n    int health = 80;\n    // Lê o valor atual, subtrai 15 e grava o resultado de volta na mesma\n    // variável. O valor anterior (80) é substituído.\n    health = health - 15;\n    // Mostra o valor que a variável tem agora. A ordem importa: esta linha vem\n    // depois da atualização.\n    std::cout << health << \"\\n\";\n    // Encerra main informando que o programa terminou sem erro.\n    return 0;\n}\n",
+            "explanation": "A variável health já começa em 80; o evento de dano usa esse valor como operando e grava 65 na mesma variável. Só depois o programa observa o estado. O cálculo permanece válido se o dano fornecido no código mudar."
+          }
+        },
+        {
+          "id": "e-stamina",
+          "title": "Recupere stamina",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "intro-integer-variable",
+            "intro-output-flow"
+          ],
+          "prompt": "Comece com 30, recupere 12, depois gaste 5. Mostre apenas o resultado.",
+          "requirements": [
+            "Preserve main e a inicialização do valor.",
+            "Calcule por atribuições, sem escrever diretamente o número final; a saída deve corresponder ao cálculo."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int stamina = 30;\n    // Primeiro evento: o personagem recupera stamina. Atualize a variável.\n\n    // Segundo evento: ele gasta stamina. Parta do valor já recuperado.\n\n    std::cout << stamina << \"\\n\";\n    return 0;\n}\n",
+          "expectedStdout": "37\n",
+          "hints": [
+            "Faça a atualização antes da instrução de saída.",
+            "Escreva uma atribuição no formato `nome = nome + valor;` ou `nome = nome - valor;`, conforme a operação."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Estado inicial da stamina.\n    int stamina = 30;\n    // Recuperação: o novo valor é o anterior mais 12.\n    stamina = stamina + 12;\n    // Gasto: usa o valor deixado pela linha de cima, porque as instruções são\n    // executadas uma após a outra.\n    stamina = stamina - 5;\n    // Só o estado final é exibido; os valores intermediários não são mostrados.\n    std::cout << stamina << \"\\n\";\n    // Informa término normal do programa.\n    return 0;\n}\n",
+            "explanation": "O primeiro evento leva stamina de 30 a 42. O segundo usa 42 e leva a 37. A saída não deve incluir os valores intermediários, pois o contrato pede apenas o estado final. As duas atribuições preservam as responsabilidades dos eventos."
+          }
+        },
+        {
+          "id": "e-order-debug",
+          "title": "O valor observado não é o valor final",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "intro-integer-variable",
+            "intro-output-flow"
+          ],
+          "prompt": "O personagem começa com 20 de mana, gasta 6 e o programa deve exibir apenas o estado depois do gasto. Corrija o programa mantendo a regra de atualização.",
+          "requirements": [
+            "Não substitua a expressão por um número fixo.",
+            "Preserve a inicialização e a atualização; emita a saída uma única vez."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int mana = 20;\n    std::cout << mana << \"\\n\";\n    mana = mana - 6;\n    return 0;\n}\n",
+          "expectedStdout": "14\n",
+          "hints": [
+            "Faça uma tabela com o valor após cada linha.",
+            "Identifique em que momento cout lê a variável."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    // O estado inicial pertence ao personagem, não à saída.\n    int mana = 20;\n    // Atualiza a mana antes de observá-la.\n    mana = mana - 6;\n    // A leitura do valor agora corresponde ao evento já aplicado.\n    std::cout << mana << \"\\n\";\n    return 0;\n}\n",
+            "explanation": "O defeito não estava na aritmética. O programa imprimia o estado anterior à atualização. A ordem correta separa mudar o estado de observá-lo; o valor esperado é 14."
+          }
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cerne-intro-first-program",
+      "title": "main.cpp",
+      "code": "#include <iostream>\n\nint main() {\n    std::cout << \"Ready\\n\";\n    return 0;\n}\n",
+      "stdin": "",
+      "stdout": "Ready\n"
+    },
+    {
+      "lessonId": "cerne-intro-first-program",
+      "title": "Regra de dano",
+      "code": "#include <iostream>\n\nint main() {\n    int health = 100;\n    health = health - 25;\n    std::cout << health << \"\\n\";\n    return 0;\n}\n",
+      "stdin": "",
+      "stdout": "75\n"
+    },
+    {
+      "lessonId": "cerne-intro-first-program",
+      "title": "Recuperação de stamina",
+      "code": "#include <iostream>\n\nint main() {\n    int stamina = 40;\n    stamina = stamina + 10;\n    std::cout << stamina << \"\\n\";\n    return 0;\n}\n",
+      "stdin": "",
+      "stdout": "50\n"
+    },
+    {
+      "lessonId": "cerne-intro-first-program",
+      "title": "Entrada variável",
+      "code": "#include <iostream>\n\nint main() {\n    int hp = 0;\n    int damage = 0;\n    if (!(std::cin >> hp >> damage)) return 1;\n    hp = hp - damage;\n    std::cout << hp << \"\\n\";\n    return 0;\n}\n",
+      "stdin": "100 25\n",
+      "stdout": "75\n"
+    }
+  ]
+}

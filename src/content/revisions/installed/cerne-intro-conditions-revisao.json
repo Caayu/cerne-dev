@@ -1,0 +1,780 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cerne-intro-conditions-revisao",
+  "release": "1.0.0",
+  "title": "Condições e comparações: decidir sem ambiguidades — revisão editorial",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cerne-intro-conditions",
+      "reason": "Revisão de fundamentos com verificações de compreensão, investigação real, exemplos de gameplay e precisão técnica.",
+      "expects": {
+        "duration": "811786ad1ae74adf",
+        "references": "050d9268fa370ad5",
+        "sections/intuition": "364e83b7d9eb42f7",
+        "sections/model": "1255b7fce32f6598",
+        "sections/lab": "7b735fbe1a3b9c6b",
+        "sections/deep": "fac1bc18bfbbeb95",
+        "sections/cpp": "30e12e7f711310bb",
+        "sections/unreal": "55829943b933d50f",
+        "mastery/m-order": "276a8a0789e0baf5",
+        "mastery/m-multi": "d950666208da9387",
+        "comprehension/q4": "00213b1f3c63761e",
+        "comprehension/q5": "9f6b4f2b19a298e2",
+        "mastery/m-choice": "343bc6b3d7dea8cd",
+        "mastery/m-predict-1": "4cef9889fd02b8e9",
+        "mastery/m-predict-2": "7febc52acb84f006",
+        "mastery/m-predict-3": "f1721d1b1cd94952",
+        "mastery/m-lines": "93c373409f27d063",
+        "mastery/m-open": "48b59c3d735baab0",
+        "exercises/ex-2": "49e539ca6cc92e7f",
+        "exercises/ex-1": "b2aafd3a8c97cc94"
+      },
+      "duration": 65,
+      "references": [
+        {
+          "title": "If statement",
+          "url": "https://en.cppreference.com/w/cpp/language/if",
+          "source": "cppreference"
+        },
+        {
+          "title": "Comparações",
+          "url": "https://en.cppreference.com/w/cpp/language/operator_comparison",
+          "source": "cppreference"
+        },
+        {
+          "title": "Operadores lógicos",
+          "url": "https://en.cppreference.com/w/cpp/language/operator_logical",
+          "source": "cppreference"
+        },
+        {
+          "title": "Atribuição",
+          "url": "https://en.cppreference.com/w/cpp/language/operator_assignment",
+          "source": "cppreference"
+        },
+        {
+          "title": "Blueprint Variables",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-variables-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Flow Control na Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/flow-control-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Logging / Output Log na Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/unreal-engine/logging-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Operadores lógicos em JavaScript",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators",
+          "source": "Outro"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma condição é uma expressão usada para escolher o próximo caminho. == compara; = atribui. >, <, >= e <= comparam ordem; != testa diferença. O resultado lógico é true ou false. if avalia a condição e executa seu corpo quando verdadeiro; else executa o caminho alternativo."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Condition",
+                  "Expressão que determina a escolha de um caminho de execução."
+                ],
+                [
+                  "Comparison",
+                  "Operação que relaciona dois valores e produz um resultado lógico."
+                ],
+                [
+                  "Equality",
+                  "Comparação de igualdade, escrita com == em C++."
+                ],
+                [
+                  "Branch",
+                  "Caminho escolhido conforme o resultado de uma condição."
+                ],
+                [
+                  "Conjunction",
+                  "Operação lógica AND, verdadeira apenas quando ambas são verdadeiras."
+                ],
+                [
+                  "Disjunction",
+                  "Operação lógica OR, verdadeira quando pelo menos uma condição é verdadeira."
+                ],
+                [
+                  "Negation",
+                  "Inversão de um valor booleano com o operador !."
+                ],
+                [
+                  "Short circuit",
+                  "O segundo operando pode não ser avaliado se o primeiro já determina o resultado."
+                ]
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Regra",
+                "Expressão",
+                "Em hp = 0"
+              ],
+              "rows": [
+                [
+                  "Vida positiva",
+                  "hp > 0",
+                  "false"
+                ],
+                [
+                  "Vida não negativa",
+                  "hp >= 0",
+                  "true"
+                ],
+                [
+                  "Vida exatamente zero",
+                  "hp == 0",
+                  "true"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "A condição não é o valor retornado pelo JavaScript",
+              "text": "Em JavaScript, && e || podem devolver um dos operandos, e valores como strings podem ser usados por truthiness. Com os operadores lógicos embutidos de C++ usados aqui, o resultado é bool; uma comparação torna a intenção explícita. Não copie diretamente as regras de conversão de JavaScript."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-comparison-boundary",
+                "kind": "predict",
+                "concepts": [
+                  "cerne-intro-conditions-c1"
+                ],
+                "skill": "trace",
+                "prompt": "Com `int hp{0};`, qual é o resultado lógico de `hp < 0`? Responda true ou false.",
+                "accept": [
+                  "false"
+                ],
+                "explanation": "Zero não é menor do que zero. Comparações estritas excluem a igualdade."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Para dois valores booleanos, && exige ambos verdadeiros; || exige ao menos um; ! nega. && e || embutidos avaliam da esquerda para a direita e podem não avaliar o lado direito quando o resultado já está determinado. Escreva chaves mesmo para corpos curtos para evitar que uma instrução futura fique fora do bloco."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Condições e comparações: decidir sem ambiguidades.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Vida positiva",
+              "code": "#include <iostream>\n\nint main() {\n    int hp{10};\n    if (hp > 0) { std::cout << \"Alive\\n\"; }\n    else { std::cout << \"Dead\\n\"; }\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "O else não executa neste caso."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "Alive"
+            },
+            {
+              "type": "table",
+              "head": [
+                "key",
+                "combat",
+                "!combat",
+                "key && !combat"
+              ],
+              "rows": [
+                [
+                  "false",
+                  "false",
+                  "true",
+                  "false"
+                ],
+                [
+                  "false",
+                  "true",
+                  "false",
+                  "false"
+                ],
+                [
+                  "true",
+                  "false",
+                  "true",
+                  "true"
+                ],
+                [
+                  "true",
+                  "true",
+                  "false",
+                  "false"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "A tabela descreve todas as combinações dos dois estados. Só uma permite abrir. O valor lógico de !combat na tabela não significa que o operando é sempre avaliado: no código, && embutido pode parar antes dele."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-exclusive-branch",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-conditions-c2"
+                ],
+                "skill": "explain",
+                "prompt": "Uma condição é falsa e existe else. O que acontece com o corpo de if?",
+                "options": [
+                  {
+                    "text": "Ele não é executado.",
+                    "correct": true,
+                    "why": "A execução segue para o else."
+                  },
+                  {
+                    "text": "Executa depois do else.",
+                    "correct": false,
+                    "why": "Não há segunda execução automática."
+                  },
+                  {
+                    "text": "Executa parcialmente.",
+                    "correct": false,
+                    "why": "Não há execução parcial por a condição ser falsa."
+                  }
+                ],
+                "explanation": "O if escolhe um corpo conforme a condição; a próxima instrução após a estrutura acontece normalmente se não houve retorno."
+              }
+            }
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Laboratório: preveja e avance",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "lab",
+              "labId": "cerne-intro-conditions-trace"
+            },
+            {
+              "type": "p",
+              "text": "Antes de avançar, liste o valor de cada comparação e a próxima linha que deverá executar. A bancada de rastreamento é uma simulação do caso, não um compilador."
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "condicoes-loops",
+              "text": "Na demonstração real, pause antes de uma condição. Leia os valores das variáveis, calcule a expressão no papel e preveja qual ramo será visitado. Avance com Step Over, verificando as linhas e a saída. Ignore a parte de laços até a próxima aula; explique o que fez o ramo não escolhido ficar de fora."
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "C++ permite algumas conversões para bool, como inteiro zero para falso e diferente de zero para verdadeiro. Prefira comparações explícitas quando elas comunicam a regra. if (hp = 0) pode compilar: atribui zero e testa falso; warnings ajudam, mas não substituem leitura cuidadosa. Não dependa de efeitos colaterais dentro de uma condição até dominar a ordem de avaliação."
+            },
+            {
+              "type": "p",
+              "text": "Uma razão prática para o curto-circuito: `capacity > 0 && ammo / capacity >= 2` só calcula a divisão quando a capacidade é positiva. O teste da esquerda é avaliado primeiro; se for falso, o da direita não é avaliado. Inverter as partes perde essa proteção. Os parênteses podem tornar uma regra composta legível; não os use como justificativa de uma ordem arbitrária de execução."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-guard-zero",
+                "kind": "predict",
+                "concepts": [
+                  "cerne-intro-conditions-c3"
+                ],
+                "skill": "trace",
+                "prompt": "Com capacity igual a zero, qual é o resultado lógico de `capacity > 0 && ammo / capacity >= 2`?",
+                "accept": [
+                  "false"
+                ],
+                "explanation": "A primeira comparação já é falsa; o && embutido não avalia a divisão por zero."
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Review de regras de gameplay",
+              "text": "“Check the boundary case.” = teste o caso de fronteira. “The right-hand side is not evaluated.” = o lado direito não é avaliado. “The condition is inverted.” = a condição está invertida."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Porta com chave",
+              "code": "#include <iostream>\n\nint main() {\n    bool key{true};\n    bool combat{true};\n    if (key && !combat) { std::cout << \"Open\\n\"; }\n    else { std::cout << \"Closed\\n\"; }\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "A chave sozinha não basta."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "Closed"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Escolha alternativa",
+              "code": "#include <iostream>\n\nint main() {\n    bool gold{false};\n    bool quest{true};\n    if (gold || quest) { std::cout << \"Enter\\n\"; }\n    else { std::cout << \"Wait\\n\"; }\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "OR não exige as duas condições verdadeiras."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "Enter"
+            },
+            {
+              "type": "code",
+              "title": "Proteção antes do cálculo",
+              "context": "cpp-standard",
+              "code": "#include <iostream>\n\nint main() {\n    int ammo{12};\n    int capacity{0};\n    if (capacity > 0 && ammo / capacity >= 2) {\n        std::cout << \"Ready\\n\";\n    } else {\n        std::cout << \"Not ready\\n\";\n    }\n    return 0;\n}\n",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "A ordem dos testes é necessária para não dividir por zero."
+                },
+                {
+                  "line": 9,
+                  "text": "A condição falsa leva a uma única mensagem alternativa."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "title": "Saída esperada",
+              "context": "output",
+              "code": "Not ready",
+              "notes": []
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "O nó Branch de Blueprint escolhe True ou False a partir de um bool. AND e OR visuais expressam regras lógicas, mas não assuma que os nós pure do Blueprint implementem o curto-circuito de C++: organize explicitamente a execução quando depender de não avaliar outra operação."
+            },
+            {
+              "type": "p",
+              "text": "Fragmento para o corpo de uma função C++ existente na Unreal. Os bool e o if são C++ padrão; apenas a observação usa a macro UE_LOG. Compare a regra com Branch, mas não confunda a escolha de fluxo visual com a garantia de avaliação de && embutido em C++."
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "bool hasKey{true};\nbool inCombat{true};\nif (hasKey && !inCombat) {\n    UE_LOG(LogTemp, Display, TEXT(\"Open\"));\n} else {\n    UE_LOG(LogTemp, Display, TEXT(\"Closed\"));\n}",
+              "notes": [
+                {
+                  "line": 3,
+                  "text": "Os dois requisitos devem valer no momento da decisão."
+                },
+                {
+                  "line": 6,
+                  "text": "Apenas a mensagem alternativa é esperada neste caso."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "O log não abre fisicamente a porta. Em um sistema real, uma ação separada faria isso somente no ramo autorizado. Teste as quatro combinações no Blueprint e compare com a tabela."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-order",
+          "concepts": [
+            "cerne-intro-conditions-c2"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Ordene o caminho de `if (hp > 0) ... else ...` quando hp é zero.",
+          "explanation": "O teste é feito antes de escolher o ramo. A comparação não altera hp.",
+          "items": [
+            "Ler o valor zero de hp",
+            "Avaliar hp > 0 como false",
+            "Executar o corpo de else"
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cerne-intro-conditions-c1",
+            "cerne-intro-conditions-c2",
+            "cerne-intro-conditions-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Condições e comparações: decidir sem ambiguidades.",
+          "explanation": "Corretas: else é o ramo alternativo. false && expressão não avalia o lado direito para o operador embutido. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "else é o ramo alternativo.",
+              "correct": true,
+              "why": "Com if/else simples, o else recebe a execução quando a condição é falsa."
+            },
+            {
+              "text": "= e == são equivalentes.",
+              "why": "Atribuição altera um valor; comparação produz um resultado lógico."
+            },
+            {
+              "text": "false && expressão não avalia o lado direito para o operador embutido.",
+              "correct": true,
+              "why": "O resultado do && já é conhecido como false."
+            },
+            {
+              "text": "OR exige os dois lados verdadeiros.",
+              "why": "Basta um operando verdadeiro para || ser verdadeiro."
+            }
+          ]
+        },
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cerne-intro-conditions-c3"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual regra impede abrir uma porta bloqueada?",
+          "explanation": "Exija chave e ausência de bloqueio.",
+          "options": [
+            {
+              "text": "key || locked",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Exija chave e ausência de bloqueio."
+            },
+            {
+              "text": "!key && locked",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Exija chave e ausência de bloqueio."
+            },
+            {
+              "text": "key && !locked",
+              "correct": true,
+              "why": "Exija chave e ausência de bloqueio."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cerne-intro-conditions-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Preveja o valor lógico de 4 >= 4.",
+          "explanation": "O operador >= inclui a igualdade; quatro é igual a quatro e, portanto, a comparação é verdadeira.",
+          "accept": [
+            "true"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cerne-intro-conditions-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Preveja o valor lógico de 9 != 9.",
+          "explanation": "!= só é verdadeiro para valores diferentes. Como os dois operandos valem nove, o resultado é falso.",
+          "accept": [
+            "false"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cerne-intro-conditions-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Preveja o valor lógico de !(true || false).",
+          "explanation": "true || false é true; a negação aplicada ao grupo inteiro produz false.",
+          "accept": [
+            "false"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cerne-intro-conditions-c1",
+            "cerne-intro-conditions-c2"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "O código pretende testar se a vida chegou a zero, sem alterá-la. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha 2 atribui zero a hp, depois testa esse valor como falso. Use == para comparar sem modificar hp.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "int hp{5};\nif (hp = 0) { std::cout << \"Dead\"; }"
+          },
+          "correctLines": [
+            2
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cerne-intro-conditions-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Defina a regra para usar uma poção: há poções e a vida está abaixo do máximo. Inclua teste de fronteira.",
+          "explanation": "A regra exige dois fatos simultaneamente. Quando hp é exatamente maxHp, o segundo teste precisa ser falso; quando não há poções, o primeiro teste precisa ser falso.",
+          "rubric": [
+            "Testar quantidade positiva.",
+            "Comparar vida estritamente abaixo do máximo.",
+            "Testar vida exatamente no máximo."
+          ],
+          "modelAnswer": "Use potions > 0 && hp < maxHp. Teste quantidade zero, vida cheia e um personagem ferido com poções; só o último caso deve permitir uso."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-door-matrix",
+          "title": "Teste todas as combinações da porta",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-conditions-c1",
+            "cerne-intro-conditions-c2",
+            "cerne-intro-conditions-c3"
+          ],
+          "prompt": "Leia dois inteiros, chave e combate (cada um 0 ou 1). Imprima Open apenas quando chave vale 1 e combate vale 0. Nos demais casos, Closed.",
+          "requirements": [
+            "Use uma condição composta com os dois valores da entrada.",
+            "Exiba exatamente uma linha, Open ou Closed; não use respostas fixas por teste."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int key{0};\n    int combat{0};\n    if (!(std::cin >> key >> combat)) return 1;\n    // Identifique a combinação que autoriza abrir e escolha o ramo correspondente.\n\n    // O caminho alternativo deve comunicar que a porta permanece fechada.\n\n    return 0;\n}\n",
+          "expectedStdout": "Open\n",
+          "hints": [
+            "Liste a tabela de quatro combinações antes de escrever.",
+            "Combine comparações explícitas com o operador lógico que exige ambas."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    // Os inteiros de entrada codificam dois fatos independentes (0 ou 1).\n    int key{0};\n    int combat{0};\n    if (!(std::cin >> key >> combat)) return 1;\n    // Cada comparação explicita o valor exigido; && exige as duas.\n    if (key == 1 && combat == 0) {\n        std::cout << \"Open\\n\";\n    } else {\n        // Todas as demais combinações negam a autorização.\n        std::cout << \"Closed\\n\";\n    }\n    return 0;\n}\n",
+            "explanation": "A regra tem quatro combinações possíveis e somente uma autorizada. O teste de cada combinação evita que um único caso feliz esconda o uso incorreto de OU, ou a inversão da condição de combate."
+          },
+          "testCases": [
+            {
+              "label": "Autorizado",
+              "stdin": "1 0\n",
+              "expectedStdout": "Open\n"
+            },
+            {
+              "label": "Sem chave",
+              "stdin": "0 0\n",
+              "expectedStdout": "Closed\n"
+            },
+            {
+              "label": "Em combate",
+              "stdin": "1 1\n",
+              "expectedStdout": "Closed\n"
+            },
+            {
+              "label": "Dois bloqueios",
+              "stdin": "0 1\n",
+              "expectedStdout": "Closed\n"
+            }
+          ]
+        },
+        {
+          "id": "ex-2",
+          "title": "Limite de vida",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-conditions-c2",
+            "cerne-intro-conditions-c3"
+          ],
+          "prompt": "Classifique exatamente zero como Dead.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente 'Dead\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int hp{0};\n    if (hp >= 0) { std::cout << \"Alive\\n\"; } else { std::cout << \"Dead\\n\"; }\n    return 0;\n}\n",
+          "expectedStdout": "Dead\n",
+          "hints": [
+            "Pense no caso de fronteira.",
+            "Use > em vez de >=."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // O caso de teste é justamente o valor da fronteira.\n    int hp{0};\n    // Só vida estritamente positiva é Alive. Com >=, o zero era aceito como vivo.\n    // Zero e negativos seguem para o else.\n    if (hp > 0) { std::cout << \"Alive\\n\"; } else { std::cout << \"Dead\\n\"; }\n    return 0;\n}",
+            "explanation": "A condição estrita representa vida positiva. Testar a fronteira zero evita aceitar erroneamente um personagem sem vida como vivo."
+          }
+        },
+        {
+          "id": "ex-1",
+          "title": "Regra de porta",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-conditions-c1",
+            "cerne-intro-conditions-c3"
+          ],
+          "prompt": "A porta exige chave e ausência de combate. Para chave true e combate true, imprima Closed.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente 'Closed\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    bool key{true};\n    bool combat{true};\n    // Escreva o teste que exige a chave e o estado de combate permitido.\n\n    // Emita uma única mensagem correspondente ao ramo escolhido.\n\n    return 0;\n}\n",
+          "expectedStdout": "Closed\n",
+          "hints": [
+            "Exija as duas condições.",
+            "Use key && !combat."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Dois fatos independentes sobre a situação, cada um verdadeiro ou falso.\n    bool key{true}; bool combat{true};\n    // && só é verdadeiro se os dois lados forem; ! inverte combat. Assim a porta\n    // abre apenas com chave e fora de combate. Se key fosse falso, o lado direito\n    // nem seria avaliado (curto-circuito). Só um dos dois blocos é executado.\n    if (key && !combat) { std::cout << \"Open\\n\"; } else { std::cout << \"Closed\\n\"; }\n    return 0;\n}",
+            "explanation": "A conjunção exige que a chave exista e que o combate seja falso. O ramo alternativo comunica por que a porta permanece fechada."
+          }
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q4",
+          "concepts": [
+            "cerne-intro-conditions-c3"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "false || true resulta em quê?",
+          "explanation": "OR exige pelo menos uma condição verdadeira.",
+          "options": [
+            {
+              "text": "true",
+              "correct": true,
+              "why": "OR exige pelo menos uma condição verdadeira."
+            },
+            {
+              "text": "false",
+              "why": "Esta alternativa não corresponde à regra demonstrada. OR exige pelo menos uma condição verdadeira."
+            },
+            {
+              "text": "Erro de tipo",
+              "why": "Esta alternativa não corresponde à regra demonstrada. OR exige pelo menos uma condição verdadeira."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cerne-intro-conditions-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Qual o resultado de !true?",
+          "explanation": "A negação inverte o valor.",
+          "options": [
+            {
+              "text": "true",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A negação inverte o valor."
+            },
+            {
+              "text": "0.5",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A negação inverte o valor."
+            },
+            {
+              "text": "false",
+              "correct": true,
+              "why": "A negação inverte o valor."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cerne-intro-conditions",
+      "title": "Vida positiva",
+      "code": "#include <iostream>\n\nint main() {\n    int hp{10};\n    if (hp > 0) { std::cout << \"Alive\\n\"; }\n    else { std::cout << \"Dead\\n\"; }\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "Alive\n"
+    },
+    {
+      "lessonId": "cerne-intro-conditions",
+      "title": "Porta com chave",
+      "code": "#include <iostream>\n\nint main() {\n    bool key{true};\n    bool combat{true};\n    if (key && !combat) { std::cout << \"Open\\n\"; }\n    else { std::cout << \"Closed\\n\"; }\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "Closed\n"
+    },
+    {
+      "lessonId": "cerne-intro-conditions",
+      "title": "Escolha alternativa",
+      "code": "#include <iostream>\n\nint main() {\n    bool gold{false};\n    bool quest{true};\n    if (gold || quest) { std::cout << \"Enter\\n\"; }\n    else { std::cout << \"Wait\\n\"; }\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "Enter\n"
+    },
+    {
+      "lessonId": "cerne-intro-conditions",
+      "title": "Proteção antes do cálculo",
+      "code": "#include <iostream>\n\nint main() {\n    int ammo{12};\n    int capacity{0};\n    if (capacity > 0 && ammo / capacity >= 2) {\n        std::cout << \"Ready\\n\";\n    } else {\n        std::cout << \"Not ready\\n\";\n    }\n    return 0;\n}\n",
+      "stdin": "",
+      "stdout": "Not ready\n"
+    }
+  ]
+}

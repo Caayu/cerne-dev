@@ -1,0 +1,38 @@
+[
+  {
+    "at": "2026-12-04T17:30:03.005Z",
+    "revisionId": "cerne-intro-first-program-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "b5a3b788add47f658946e9fe51f5f5ab51bbeef022af3d074919f46890267235",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 10 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T17-30-03-005Z-revisao"
+  },
+  {
+    "at": "2026-12-04T17:30:33.569Z",
+    "revisionId": "cerne-intro-types-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "cf773ddaef70533b07e346f22f804f8395afb4535ad439f304744d6370634834",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 10 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T17-30-33-569Z-revisao"
+  },
+  {
+    "at": "2026-12-04T17:31:09.629Z",
+    "revisionId": "cerne-intro-conditions-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "1d368492b57e3dd27fa7e482db5212f061bad655f6c7e4d2fa40c94abe32499b",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 10 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T17-31-09-629Z-revisao"
+  },
+  {
+    "at": "2026-12-04T17:31:47.337Z",
+    "revisionId": "cerne-intro-loops-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "f20c4cc55b22650cf7f1bf16b1a070a235e90d2b2e35443c33b942a96121ee85",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 10 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T17-31-47-337Z-revisao"
+  }
+]

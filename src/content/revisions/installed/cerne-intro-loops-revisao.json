@@ -1,0 +1,800 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cerne-intro-loops-revisao",
+  "release": "1.0.0",
+  "title": "Laços, contadores e limites — revisão editorial",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cerne-intro-loops",
+      "reason": "Revisão de fundamentos com verificações de compreensão, investigação real, exemplos de gameplay e precisão técnica.",
+      "expects": {
+        "duration": "811786ad1ae74adf",
+        "references": "fd8decff4123c665",
+        "sections/intuition": "aa0811c6e261ac58",
+        "sections/model": "7e8a7345a8d7af14",
+        "sections/lab": "2faf8dbb7f2af40e",
+        "sections/deep": "bac0c15afdeeb9be",
+        "sections/cpp": "da041ce40e9d68d5",
+        "sections/unreal": "e8367bcc62e85bf0",
+        "mastery/m-order": "439cfbaad4131a9e",
+        "mastery/m-multi": "9b6eb5ad8d0a2060",
+        "comprehension/q2": "14d1716bc2f6eacd",
+        "comprehension/q4": "ad0f5f377deaa69e",
+        "comprehension/q5": "4b4474881b78e78f",
+        "mastery/m-choice": "cee4ae6dabfb9aca",
+        "mastery/m-predict-1": "9cdb7f03426223c3",
+        "mastery/m-predict-2": "8f305dc873e6fe08",
+        "mastery/m-predict-3": "70d53377623952a7",
+        "mastery/m-lines": "b1a6c0aabb81bfe5",
+        "mastery/m-open": "28a8ec4c96ba2652",
+        "exercises/ex-2": "81f7fe5efb38c147",
+        "exercises/ex-1": "3bcc52882f7151c5"
+      },
+      "duration": 65,
+      "references": [
+        {
+          "title": "For statement",
+          "url": "https://en.cppreference.com/w/cpp/language/for",
+          "source": "cppreference"
+        },
+        {
+          "title": "While statement",
+          "url": "https://en.cppreference.com/w/cpp/language/while",
+          "source": "cppreference"
+        },
+        {
+          "title": "Break",
+          "url": "https://en.cppreference.com/w/cpp/language/break",
+          "source": "cppreference"
+        },
+        {
+          "title": "Continue",
+          "url": "https://en.cppreference.com/w/cpp/language/continue",
+          "source": "cppreference"
+        },
+        {
+          "title": "Flow Control",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/flow-control-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Logging / Output Log na Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/unreal-engine/logging-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Operadores aritméticos e incremento",
+          "url": "https://en.cppreference.com/cpp/language/operator_arithmetic",
+          "source": "cppreference"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "for (int i = 0; i < 5; ++i) repete o corpo com i igual a 0, 1, 2, 3 e 4. A primeira parte inicializa uma vez; a condição é testada antes de cada iteração; ++i incrementa o contador ao final de cada iteração. while testa uma condição antes de cada execução. ++i incrementa i antes de produzir o valor da expressão; como descartamos esse resultado no for, aqui basta pensar em i=i+1. --i decrementa. xp += 10 equivale a somar dez e guardar o resultado em xp neste caso simples."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Loop",
+                  "Estrutura de controle que repete um conjunto de instruções."
+                ],
+                [
+                  "Iteration",
+                  "Uma execução individual do corpo de um laço."
+                ],
+                [
+                  "Counter",
+                  "Variável que acompanha o número ou índice da repetição."
+                ],
+                [
+                  "Increment",
+                  "Operação que aumenta o valor de uma variável."
+                ],
+                [
+                  "Accumulator",
+                  "Variável que agrega resultados ao longo das iterações."
+                ],
+                [
+                  "Exclusive bound",
+                  "Limite que não faz parte do intervalo percorrido."
+                ],
+                [
+                  "Off-by-one",
+                  "Erro de limite que executa uma iteração a mais ou a menos."
+                ],
+                [
+                  "Termination",
+                  "Propriedade de que a repetição eventualmente chega ao fim."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "O for parece familiar, mas os tipos importam",
+              "text": "O formato de for também existe em TypeScript. Em C++, int possui limites de representação; um contador não cresce indefinidamente como um inteiro matemático. Neste exercício usamos limites pequenos. Não conclua que trocar i++ por ++i torna todo laço mais rápido: para o inteiro simples com resultado descartado, ambos incrementam o contador uma vez."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-for-init",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-loops-c1"
+                ],
+                "skill": "explain",
+                "prompt": "Quantas vezes a inicialização `int i = 0` do for acontece numa única entrada nesse laço?",
+                "options": [
+                  {
+                    "text": "Uma vez, antes do primeiro teste.",
+                    "correct": true,
+                    "why": "A atualização ocorre na terceira parte."
+                  },
+                  {
+                    "text": "Uma vez por iteração.",
+                    "correct": false,
+                    "why": "Isso reiniciaria a contagem."
+                  },
+                  {
+                    "text": "Somente depois do corpo.",
+                    "correct": false,
+                    "why": "O primeiro teste precisa do contador inicializado."
+                  }
+                ],
+                "explanation": "O cabeçalho separa inicialização, condição e atualização. A inicialização não é o passo repetido."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Rastreie o estado numa tabela: contador no início, resultado do teste, alteração no corpo, incremento. Um acumulador começa em valor definido, como zero; a cada iteração acrescentamos a contribuição. O padrão [0,n) inclui zero e exclui n; ele se alinha com índices de sequências, que veremos posteriormente."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Laços, contadores e limites.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Cinco recompensas",
+              "code": "#include <iostream>\n\nint main() {\n    int xp{0};\n    for (int i = 0; i < 5; ++i) { xp += 10; }\n    std::cout << xp << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "Começa em zero uma única vez, fora do laço."
+                },
+                {
+                  "line": 5,
+                  "text": "A condição exclui 5; a atualização ocorre após cada volta."
+                },
+                {
+                  "line": 6,
+                  "text": "Imprime depois do último teste falso."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "50"
+            },
+            {
+              "type": "table",
+              "head": [
+                "i antes do teste",
+                "i < 5",
+                "xp após o corpo"
+              ],
+              "rows": [
+                [
+                  "0",
+                  "true",
+                  "10"
+                ],
+                [
+                  "1",
+                  "true",
+                  "20"
+                ],
+                [
+                  "2",
+                  "true",
+                  "30"
+                ],
+                [
+                  "3",
+                  "true",
+                  "40"
+                ],
+                [
+                  "4",
+                  "true",
+                  "50"
+                ],
+                [
+                  "5",
+                  "false",
+                  "50 (sem corpo)"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Observe uma propriedade do algoritmo: antes de cada teste, xp é dez vezes a quantidade de voltas já concluídas. Essa relação que permanece verdadeira durante o laço é chamada invariante. Ao chegar ao teste falso com i igual a 5, ela permite justificar xp igual a 50 sem depender de decorar a saída."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-accumulated-three",
+                "kind": "predict",
+                "concepts": [
+                  "cerne-intro-loops-c2"
+                ],
+                "skill": "trace",
+                "prompt": "Num laço que adiciona 7 ao total inicial de zero, qual é o total após três execuções do corpo?",
+                "accept": [
+                  "21"
+                ],
+                "explanation": "Cada volta usa o total deixado pela anterior: 7, 14, 21."
+              }
+            }
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Laboratório: preveja e avance",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "lab",
+              "labId": "cerne-intro-loops-trace"
+            },
+            {
+              "type": "p",
+              "text": "Na bancada simulada, preveja o último índice executado e o primeiro teste falso. Compare os estados registrados com a tabela; não use o número de passos da animação como tempo de execução."
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "condicoes-loops",
+              "text": "Abra a demonstração real e concentre-se agora no trecho com laço. Registre o contador e o acumulador antes e depois de uma volta. Avance até o teste que encerra a repetição; diferencie o último valor que entrou no corpo do valor que fez a condição ficar falsa. Volte à aula e explique por que a quantidade de testes pode ser maior do que a quantidade de execuções do corpo."
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Off-by-one é executar uma volta a mais ou a menos. Para o while de contagem regressiva, prove progresso: cada volta diminui um contador positivo até zero, e zero torna a condição falsa. Em outros laços, terminar pode depender de uma entrada ou evento externo; nem todo laço deve terminar por si só. `break` sai do laço mais interno; `continue` pula o restante da volta e, em for, passa pela expressão de atualização antes do próximo teste; em while volta ao teste. Se um continue pula a diminuição necessária do contador em while, pode causar repetição infinita. Não execute laços potencialmente infinitos sem controle de tempo."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-while-zero",
+                "kind": "predict",
+                "concepts": [
+                  "cerne-intro-loops-c3"
+                ],
+                "skill": "trace",
+                "prompt": "Se count começa em 2, quantas vezes `while (count > 0) { --count; }` testa a condição até sair?",
+                "accept": [
+                  "3"
+                ],
+                "explanation": "Há dois testes verdadeiros (count 2 e 1), seguidos do teste falso em zero. Testes e execuções do corpo não são a mesma contagem."
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "cost",
+              "title": "Trabalho, não milissegundos",
+              "text": "Cinco voltas que somam um inteiro não têm o mesmo custo de cinco voltas que atualizam NPCs e consultam navegação. Contar iterações ajuda a prever crescimento de trabalho, mas não mede tempo. A CPU, o código compilado, os dados e a memória afetam o custo real. Mediremos depois no Performance Lab."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Discussão de um bug",
+              "text": "“The upper bound is exclusive.” = o limite superior é exclusivo. “The loop never terminates.” = o laço nunca termina. “The accumulator is reset every iteration.” = o acumulador é reiniciado a cada volta."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Consumir poções",
+              "code": "#include <iostream>\n\nint main() {\n    int potions{3};\n    while (potions > 0) { --potions; }\n    std::cout << potions << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "Testa antes do corpo e decrementa até zero."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "0"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Nenhum inimigo",
+              "code": "#include <iostream>\n\nint main() {\n    int xp{0};\n    for (int i = 0; i < 0; ++i) { xp += 10; }\n    std::cout << xp << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "O primeiro teste é falso; nenhuma recompensa é aplicada."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "0"
+            },
+            {
+              "type": "p",
+              "text": "Troque o limite mentalmente para 1 e 4 antes de executar. A variável enemies é a quantidade de inimigos, não o último índice. Com 0, o corpo não roda; com 1, roda com i igual a 0."
+            },
+            {
+              "type": "code",
+              "title": "Recompensa com quantidade variável",
+              "context": "cpp-standard",
+              "code": "#include <iostream>\n\nint main() {\n    int enemies{0};\n    if (!(std::cin >> enemies)) return 1;\n    int xp{0};\n    for (int i = 0; i < enemies; ++i) {\n        xp += 7;\n    }\n    std::cout << xp << \"\\n\";\n    return 0;\n}\n",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "O total precisa sobreviver às voltas."
+                },
+                {
+                  "line": 7,
+                  "text": "Para entradas de 0 a 1000, o corpo roda enemies vezes."
+                },
+                {
+                  "line": 8,
+                  "text": "Uma contribuição por inimigo."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Para entrada 4, a saída esperada é 28. Os casos 0 e 1 são úteis para encontrar erros de fronteira antes de testar quantidades maiores."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Compare o nó For Loop do Blueprint com o for de C++: confira a inclusão do último índice no nó da versão instalada. Para cinco repetições partindo de zero, use índices 0 a 4. Não confunda o limite exclusivo de i < 5 com um parâmetro de último índice."
+            },
+            {
+              "type": "p",
+              "text": "A documentação de Flow Control descreve First Index e Last Index no ForLoop de Blueprint. Para este caso não negativo, o intervalo visual 0 a 4 corresponde ao for de C++ com i < 5. O fragmento abaixo pode ser lido dentro de uma função já existente em um projeto Unreal; o log não representa um sistema de XP completo."
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "int xp{0};\nfor (int i = 0; i < 5; ++i) {\n    xp += 10;\n}\nUE_LOG(LogTemp, Display, TEXT(\"XP: %d\"), xp);",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "Cinco voltas, índices 0 a 4."
+                },
+                {
+                  "line": 3,
+                  "text": "Acumula, em vez de reiniciar o total."
+                },
+                {
+                  "line": 5,
+                  "text": "Observa apenas o resultado final."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Um laço dentro da atualização de um jogo normalmente termina antes que a função retorne; não espere que cada volta seja um frame. Se quiser distribuir trabalho entre frames, será necessário um mecanismo de agendamento estudado depois. Não adicione pausas artificiais a este exercício."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-order",
+          "concepts": [
+            "cerne-intro-loops-c1"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Ordene a primeira volta de `for (int i = 0; i < 5; ++i) { xp += 10; }`, com xp já inicializado.",
+          "explanation": "O corpo acontece entre o teste e a atualização. A condição é testada novamente antes da segunda volta.",
+          "items": [
+            "Inicializar i em zero",
+            "Testar i < 5 e obter true",
+            "Somar 10 ao xp",
+            "Incrementar i antes do próximo teste"
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cerne-intro-loops-c1",
+            "cerne-intro-loops-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Laços, contadores e limites.",
+          "explanation": "Corretas: Um while pode executar zero vezes. O custo depende do trabalho do corpo. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "Um while pode executar zero vezes.",
+              "correct": true,
+              "why": "A primeira condição pode ser falsa."
+            },
+            {
+              "text": "Todo for executa ao menos uma vez.",
+              "why": "A condição de for também pode ser falsa logo na entrada."
+            },
+            {
+              "text": "O custo depende do trabalho do corpo.",
+              "correct": true,
+              "why": "O número de voltas não informa sozinho o custo de cada uma."
+            },
+            {
+              "text": "i <= n sempre executa n vezes partindo de zero.",
+              "why": "Com n não negativo pequeno, i <= n inclui n e executa n+1 voltas."
+            }
+          ]
+        },
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cerne-intro-loops-c3"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual teste revela erro de limite com maior facilidade?",
+          "explanation": "Casos pequenos tornam contagem esperada explícita.",
+          "options": [
+            {
+              "text": "Apenas n=1000",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Casos pequenos tornam contagem esperada explícita."
+            },
+            {
+              "text": "Só medir FPS",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Casos pequenos tornam contagem esperada explícita."
+            },
+            {
+              "text": "n=0 e n=1",
+              "correct": true,
+              "why": "Casos pequenos tornam contagem esperada explícita."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cerne-intro-loops-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Quantas iterações para i=1; i<=4; ++i?",
+          "explanation": "Os valores de i que entram no corpo são 1, 2, 3 e 4. O próximo teste, com i igual a 5, é falso.",
+          "accept": [
+            "4"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cerne-intro-loops-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Qual soma ao adicionar 3 em 4 iterações iniciando em 0?",
+          "explanation": "O acumulador passa de 0 para 3, 6, 9 e 12; o valor de cada volta inclui as anteriores.",
+          "accept": [
+            "12"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cerne-intro-loops-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Quantas iterações se o primeiro teste é falso?",
+          "explanation": "For e while testam a condição antes de executar o corpo. Se o primeiro teste é falso, não há contribuição.",
+          "accept": [
+            "0"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cerne-intro-loops-c3"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "O jogo deve conceder exatamente três recompensas de cinco pontos. Marque a linha que precisa ser corrigida.",
+          "explanation": "O limite i <= 3 inclui 0, 1, 2 e 3. Com i < 3, apenas 0, 1 e 2 entram no corpo, produzindo três recompensas.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "int total{0};\nfor(int i=0;i<=3;++i) { total += 5; }\nstd::cout << total;"
+          },
+          "correctLines": [
+            2
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cerne-intro-loops-c2",
+            "cerne-intro-loops-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Planeje um laço que aplique 7 XP por inimigo, com n inteiro não negativo. Descreva testes.",
+          "explanation": "O total cresce por sete a cada inimigo. O limite precisa aceitar n índices e rejeitar o seguinte. Os casos vazio e unitário distinguem uma contagem correta de uma volta a mais.",
+          "rubric": [
+            "Inicializar soma em zero.",
+            "Executar exatamente n iterações.",
+            "Testar n=0, n=1 e n=4."
+          ],
+          "modelAnswer": "Use for com i=0 e i<n; acumule sete. Os testes esperam 0, 7 e 28. Não execute n+1 iterações."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-patrol-rewards",
+          "title": "Acumule recompensas individuais",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-loops-c1",
+            "cerne-intro-loops-c2",
+            "cerne-intro-loops-c3"
+          ],
+          "prompt": "Leia n (0 a 100) e, em seguida, n recompensas inteiras não negativas (cada uma até 100). Some exatamente as n recompensas e imprima o total uma única vez. Se n for zero, imprima 0.",
+          "requirements": [
+            "Use um laço e um acumulador inicializado antes dele.",
+            "Leia uma recompensa por iteração e acumule o valor recebido; não use uma recompensa fixa."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int n{0};\n    if (!(std::cin >> n)) return 1;\n    // Estabeleça o total inicial antes de repetir a leitura.\n\n    // Controle exatamente n voltas. Em cada uma, leia uma recompensa inteira.\n\n    // Some a recompensa lida ao total anterior dentro do corpo do laço.\n\n    // Depois da repetição, mostre somente o total.\n\n    return 0;\n}\n",
+          "expectedStdout": "22\n",
+          "hints": [
+            "Comece pelo caso vazio: qual total deve existir sem nenhuma leitura?",
+            "O contador e o total têm responsabilidades diferentes; leia e some dentro do corpo."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    // n é a quantidade de contribuições, não o último índice.\n    int n{0};\n    if (!(std::cin >> n)) return 1;\n    // Zero é o total correto quando não há nenhuma contribuição.\n    int total{0};\n    // Cada índice de 0 a n-1 corresponde a uma leitura.\n    for (int i = 0; i < n; ++i) {\n        // A recompensa pertence a esta volta; não reaproveite dados de outra.\n        int reward{0};\n        if (!(std::cin >> reward)) return 1;\n        // O acumulador fica fora do corpo para conservar as contribuições.\n        total += reward;\n    }\n    // O resultado só é completo quando todas as leituras terminaram.\n    std::cout << total << \"\\n\";\n    return 0;\n}\n",
+            "explanation": "A soma não depende de todas as recompensas serem iguais. Antes de cada teste, total contém as contribuições das voltas anteriores. O limite exclusivo faz ler exatamente n valores; n igual a zero conserva a soma inicial. Os limites mantêm os valores representáveis em int."
+          },
+          "testCases": [
+            {
+              "label": "Variáveis",
+              "stdin": "4 3 10 2 7\n",
+              "expectedStdout": "22\n"
+            },
+            {
+              "label": "Nenhuma",
+              "stdin": "0\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "label": "Uma",
+              "stdin": "1 9\n",
+              "expectedStdout": "9\n"
+            },
+            {
+              "label": "Zeros",
+              "stdin": "3 0 5 0\n",
+              "expectedStdout": "5\n"
+            }
+          ]
+        },
+        {
+          "id": "ex-2",
+          "title": "Contagem regressiva",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-loops-c2",
+            "cerne-intro-loops-c3"
+          ],
+          "prompt": "Desconte quatro unidades até zero, usando while.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '0\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int count{4};\n    while(count > 1) { --count; }\n    std::cout << count << \"\\n\";\n    return 0;\n}\n",
+          "expectedStdout": "0\n",
+          "hints": [
+            "Observe o último valor antes de parar.",
+            "Mantenha a condição count > 0."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Quantidade de unidades que ainda faltam descontar.\n    int count{4};\n    // A condição é testada antes de cada volta. Enquanto houver ao menos uma\n    // unidade, --count retira 1; quando count chega a 0 a condição fica falsa.\n    // O decremento é o que garante que o laço termina.\n    while(count > 0) { --count; }\n    // Confirma o estado deixado pelo laço.\n    std::cout << count << \"\\n\";\n    return 0;\n}",
+            "explanation": "O teste deve permanecer verdadeiro para count igual a 1, permitindo o último decremento. Quando chega a zero, o próximo teste encerra o laço."
+          }
+        },
+        {
+          "id": "ex-1",
+          "title": "Cinco inimigos",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-loops-c1",
+            "cerne-intro-loops-c3"
+          ],
+          "prompt": "Escreva um laço que conceda exatamente cinco recompensas de 10 e mostre o total.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '50\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int xp{0};\n    // Defina um contador e um limite que produzam exatamente cinco execuções.\n\n    // Dentro da repetição, acrescente a recompensa ao total existente.\n\n    // Mostre o total somente depois da última volta.\n\n    return 0;\n}\n",
+          "expectedStdout": "50\n",
+          "hints": [
+            "Liste os valores de i.",
+            "Partindo de zero, o teste precisa deixar o 5 de fora do intervalo."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Acumulador criado fora do laço, para sobreviver de uma volta à outra.\n    int xp{0};\n    // i começa em 0 e o corpo roda enquanto i < 5: valores 0 a 4, cinco voltas,\n    // 10 de xp em cada. Com <= haveria uma sexta volta.\n    for(int i=0;i<5;++i) { xp+=10; }\n    // O total é mostrado uma única vez, depois que o laço termina.\n    std::cout << xp << \"\\n\";\n    return 0;\n}",
+            "explanation": "O limite exclusivo permite índices 0 até 4, portanto são cinco iterações. Com <=, i igual a 5 também executaria o corpo."
+          }
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q2",
+          "concepts": [
+            "cerne-intro-loops-c1"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "O que ++i faz?",
+          "explanation": "O incremento modifica o contador.",
+          "options": [
+            {
+              "text": "Compara i",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O incremento modifica o contador."
+            },
+            {
+              "text": "Cria outra variável",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O incremento modifica o contador."
+            },
+            {
+              "text": "Incrementa i",
+              "correct": true,
+              "why": "O incremento modifica o contador."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cerne-intro-loops-c2"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Um acumulador de soma deve começar em quê?",
+          "explanation": "Zero é o elemento neutro da soma.",
+          "options": [
+            {
+              "text": "0",
+              "correct": true,
+              "why": "Zero é o elemento neutro da soma."
+            },
+            {
+              "text": "Valor indeterminado",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Zero é o elemento neutro da soma."
+            },
+            {
+              "text": "Sempre 1",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Zero é o elemento neutro da soma."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cerne-intro-loops-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Qual o efeito de break dentro de um laço?",
+          "explanation": "break sai do laço que o contém.",
+          "options": [
+            {
+              "text": "Encerra qualquer programa",
+              "why": "Esta alternativa não corresponde à regra demonstrada. break sai do laço que o contém."
+            },
+            {
+              "text": "Incrementa automaticamente",
+              "why": "Esta alternativa não corresponde à regra demonstrada. break sai do laço que o contém."
+            },
+            {
+              "text": "Encerra o laço mais interno",
+              "correct": true,
+              "why": "break sai do laço que o contém."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cerne-intro-loops",
+      "title": "Cinco recompensas",
+      "code": "#include <iostream>\n\nint main() {\n    int xp{0};\n    for (int i = 0; i < 5; ++i) { xp += 10; }\n    std::cout << xp << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "50\n"
+    },
+    {
+      "lessonId": "cerne-intro-loops",
+      "title": "Consumir poções",
+      "code": "#include <iostream>\n\nint main() {\n    int potions{3};\n    while (potions > 0) { --potions; }\n    std::cout << potions << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "0\n"
+    },
+    {
+      "lessonId": "cerne-intro-loops",
+      "title": "Nenhum inimigo",
+      "code": "#include <iostream>\n\nint main() {\n    int xp{0};\n    for (int i = 0; i < 0; ++i) { xp += 10; }\n    std::cout << xp << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "0\n"
+    },
+    {
+      "lessonId": "cerne-intro-loops",
+      "title": "Recompensa com quantidade variável",
+      "code": "#include <iostream>\n\nint main() {\n    int enemies{0};\n    if (!(std::cin >> enemies)) return 1;\n    int xp{0};\n    for (int i = 0; i < enemies; ++i) {\n        xp += 7;\n    }\n    std::cout << xp << \"\\n\";\n    return 0;\n}\n",
+      "stdin": "4\n",
+      "stdout": "28\n"
+    }
+  ]
+}

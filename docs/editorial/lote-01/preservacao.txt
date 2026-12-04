@@ -1,0 +1,62 @@
+SEMEADO (rascunho de laços via editor); esperando go.flag
+ok    histórico de tentativas idêntico (36 → 36)
+ok    fatia drafts idêntica
+ok    fatia notes idêntica
+ok    fatia cards idêntica
+ok    fatia milestones idêntica
+ok    fatia interview idêntica
+ok    fatia favorites idêntica
+ok    cerne-intro-first-program: sectionsSeen preservado
+ok    cerne-intro-first-program: answers preservado
+ok    cerne-intro-first-program: exercises preservado
+ok    cerne-intro-first-program: tasks preservado
+ok    cerne-intro-first-program: masteryAttempts preservado
+      studied    true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      understood true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      practiced  true · 3/3 exercícios de programação · 2/2 práticas de campo  =>  false · 3/4 exercícios de programação · 2/2 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+ok    cerne-intro-types: sectionsSeen preservado
+ok    cerne-intro-types: answers preservado
+ok    cerne-intro-types: exercises preservado
+ok    cerne-intro-types: tasks preservado
+ok    cerne-intro-types: masteryAttempts preservado
+      studied    true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      understood true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      practiced  true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+ok    cerne-intro-conditions: sectionsSeen preservado
+ok    cerne-intro-conditions: answers preservado
+ok    cerne-intro-conditions: exercises preservado
+ok    cerne-intro-conditions: tasks preservado
+ok    cerne-intro-conditions: masteryAttempts preservado
+      studied    true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      understood true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      practiced  true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+ok    cerne-intro-loops: sectionsSeen preservado
+ok    cerne-intro-loops: answers preservado
+ok    cerne-intro-loops: exercises preservado
+ok    cerne-intro-loops: tasks preservado
+ok    cerne-intro-loops: masteryAttempts preservado
+      studied    true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      understood true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      practiced  true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+ok    cerne-intro-first-program/e-health: editor mostra o rascunho salvo
+ok    cerne-intro-first-program/e-stamina: editor mostra o starter da revisão
+ok    cerne-intro-first-program/e-health-input: editor mostra o starter da revisão
+ok    cerne-intro-first-program/e-order-debug: editor mostra o starter da revisão
+ok    cerne-intro-types/ex-1: editor mostra o rascunho salvo
+ok    cerne-intro-types/ex-2: editor mostra o starter da revisão
+ok    cerne-intro-types/ex-ammo-packs: editor mostra o starter da revisão
+ok    cerne-intro-conditions/ex-1: editor mostra o rascunho salvo
+ok    cerne-intro-conditions/ex-2: editor mostra o starter da revisão
+ok    cerne-intro-conditions/ex-door-matrix: editor mostra o starter da revisão
+ok    cerne-intro-loops/ex-1: editor mostra o rascunho salvo
+ok    cerne-intro-loops/ex-2: editor mostra o starter da revisão
+ok    cerne-intro-loops/ex-patrol-rewards: editor mostra o starter da revisão
+erros de página: 0 []

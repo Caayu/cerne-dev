@@ -1,0 +1,44 @@
+Verificação local auxiliar: g++ (Debian 14.2.0-19) 14.2.0
+C++20 -O1 -Wall -Wextra -Werror
+Vida positiva: 1 casos PASS
+Porta com chave: 1 casos PASS
+Escolha alternativa: 1 casos PASS
+Proteção antes do cálculo: 1 casos PASS
+Teste todas as combinações da porta: 4 casos PASS
+Teste todas as combinações da porta: starter não resolve todos os casos
+Limite de vida: 1 casos PASS
+Limite de vida: starter não resolve todos os casos
+Regra de porta: 1 casos PASS
+Regra de porta: starter não compila (esperado)
+main.cpp: 1 casos PASS
+Regra de dano: 1 casos PASS
+Recuperação de stamina: 1 casos PASS
+Entrada variável: 1 casos PASS
+Aplique dano: 1 casos PASS
+Aplique dano: starter não resolve todos os casos
+Recupere stamina: 1 casos PASS
+Recupere stamina: starter não resolve todos os casos
+O valor observado não é o valor final: 1 casos PASS
+O valor observado não é o valor final: starter não resolve todos os casos
+Cinco recompensas: 1 casos PASS
+Consumir poções: 1 casos PASS
+Nenhum inimigo: 1 casos PASS
+Recompensa com quantidade variável: 1 casos PASS
+Acumule recompensas individuais: 4 casos PASS
+Acumule recompensas individuais: starter não resolve todos os casos
+Contagem regressiva: 1 casos PASS
+Contagem regressiva: starter não resolve todos os casos
+Cinco inimigos: 1 casos PASS
+Cinco inimigos: starter não compila (esperado)
+Divisão inteira: 1 casos PASS
+Divisão fracionária: 1 casos PASS
+Resto de munição: 1 casos PASS
+Conversão antes e depois: 1 casos PASS
+Organize a munição em carregadores: 4 casos PASS
+Organize a munição em carregadores: starter não resolve todos os casos
+Packs de munição: 1 casos PASS
+Packs de munição: starter não resolve todos os casos
+Barra de vida: 1 casos PASS
+Barra de vida: starter não compila (esperado)
+Total: 37 execuções de exemplos/soluções; falhas: 0
+Não substitui content validate/import nem valida Unreal.

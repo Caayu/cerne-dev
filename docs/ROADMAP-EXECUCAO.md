@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Etapa 8C concluída; próximo é o conteúdo (30 aulas); sem tag `v1.0` |
+| Fase atual | Lote editorial 01 integrado (4 de 30 aulas revisadas); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | `audit/cerne-1.0` e `feat/cerne-content-revisions` integradas por fast-forward |
+| main | `feat/cerne-editorial-lote-01` integrada por fast-forward |
 | Atualizado em | 2026-12-04 (horário local do Windows) |
 
 ## Fases
@@ -99,10 +99,16 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Demonstração isolada com `cpp-copy-move`; nenhuma aula do repositório foi revisada.
 - Realce de sintaxe nas bancadas de rastreamento (`f769eb3`).
 
+## Lote editorial 01 — integrado no Windows (2026-12-04)
+
+- `cerne-intro-first-program`, `-types`, `-conditions` e `-loops` revisadas: 79 → 99, 98, 100 e 100.
+- Três textos corrigidos na integração; preservação de progresso e passada em Chrome real aprovadas.
+- Relatório e pendências em `docs/editorial/lote-01/`.
+
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
-2. Revisão editorial das 30 aulas por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem
+2. Revisão editorial das 26 aulas restantes (o próximo lote só começa quando os JSONs chegarem) por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem
    dos achados de `docs/fase-7/RELATORIO.md`, com revisão de mérito contra as fontes.
 3. `npm run verify:cpp` inteiro, em lotes.
 4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.

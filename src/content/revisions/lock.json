@@ -1,0 +1,42 @@
+{
+  "format": "cerne-revision-lock",
+  "version": 1,
+  "revisions": [
+    {
+      "id": "cerne-intro-first-program-revisao",
+      "release": "1.0.0",
+      "sha256": "b5a3b788add47f658946e9fe51f5f5ab51bbeef022af3d074919f46890267235",
+      "lessons": [
+        "cerne-intro-first-program"
+      ],
+      "importedAt": "2026-12-04T17:30:03.005Z"
+    },
+    {
+      "id": "cerne-intro-types-revisao",
+      "release": "1.0.0",
+      "sha256": "cf773ddaef70533b07e346f22f804f8395afb4535ad439f304744d6370634834",
+      "lessons": [
+        "cerne-intro-types"
+      ],
+      "importedAt": "2026-12-04T17:30:33.569Z"
+    },
+    {
+      "id": "cerne-intro-conditions-revisao",
+      "release": "1.0.0",
+      "sha256": "1d368492b57e3dd27fa7e482db5212f061bad655f6c7e4d2fa40c94abe32499b",
+      "lessons": [
+        "cerne-intro-conditions"
+      ],
+      "importedAt": "2026-12-04T17:31:09.629Z"
+    },
+    {
+      "id": "cerne-intro-loops-revisao",
+      "release": "1.0.0",
+      "sha256": "f20c4cc55b22650cf7f1bf16b1a070a235e90d2b2e35443c33b942a96121ee85",
+      "lessons": [
+        "cerne-intro-loops"
+      ],
+      "importedAt": "2026-12-04T17:31:47.337Z"
+    }
+  ]
+}

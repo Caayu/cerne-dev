@@ -1,0 +1,833 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cerne-intro-types-revisao",
+  "release": "1.0.0",
+  "title": "Tipos, valores e operações: o que cada símbolo quer dizer — revisão editorial",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cerne-intro-types",
+      "reason": "Revisão de fundamentos com verificações de compreensão, investigação real, exemplos de gameplay e precisão técnica.",
+      "expects": {
+        "duration": "811786ad1ae74adf",
+        "references": "73f5eae3ea2f021b",
+        "sections/intuition": "9251902feeecba08",
+        "sections/model": "9ca0263365d1db75",
+        "sections/lab": "ff88614beab05919",
+        "sections/deep": "8ae7f44629ecf70d",
+        "sections/cpp": "20d5cc0bb5dea9f2",
+        "sections/unreal": "6961b3bd519b8e6c",
+        "mastery/m-order": "20aa6b7973bb3bcb",
+        "mastery/m-multi": "a6794a2ebed37e12",
+        "comprehension/q3": "461947434d29a2ba",
+        "comprehension/q4": "2a8aa2631200d004",
+        "comprehension/q5": "f9f4b2de631d0933",
+        "comprehension/q6": "5dae62f4aecd052a",
+        "mastery/m-choice": "1e97d1d5f6d80d9b",
+        "mastery/m-predict-1": "0eb589ae202ed104",
+        "mastery/m-predict-2": "1e95480c7b1fb881",
+        "mastery/m-predict-3": "6f1d3b82ed888cb6",
+        "mastery/m-lines": "9d1fefd863f51e3d",
+        "mastery/m-open": "591ae13b599921f7",
+        "exercises/ex-2": "16bf39f6d45787f9",
+        "exercises/ex-1": "c9ecc519dc90c924"
+      },
+      "duration": 65,
+      "references": [
+        {
+          "title": "Tipos fundamentais",
+          "url": "https://en.cppreference.com/w/cpp/language/types",
+          "source": "cppreference"
+        },
+        {
+          "title": "Operadores aritméticos",
+          "url": "https://en.cppreference.com/w/cpp/language/operator_arithmetic",
+          "source": "cppreference"
+        },
+        {
+          "title": "Inicialização por lista",
+          "url": "https://en.cppreference.com/w/cpp/language/list_initialization",
+          "source": "cppreference"
+        },
+        {
+          "title": "Conversões implícitas",
+          "url": "https://en.cppreference.com/w/cpp/language/implicit_conversion",
+          "source": "cppreference"
+        },
+        {
+          "title": "Blueprint Variables",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/blueprint-variables-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Precedência de operadores",
+          "url": "https://en.cppreference.com/cpp/language/operator_precedence",
+          "source": "cppreference"
+        },
+        {
+          "title": "Ordem de avaliação",
+          "url": "https://en.cppreference.com/cpp/language/eval_order",
+          "source": "cppreference"
+        },
+        {
+          "title": "Logging / Output Log na Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/unreal-engine/logging-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "TypeScript: tipos do JavaScript",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
+          "source": "Outro"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um tipo informa quais valores e operações fazem sentido. int guarda inteiros com limites dependentes da implementação; double representa números de ponto flutuante, com aproximações; bool guarda true ou false. Em C++, o tipo dos operandos importa antes de atribuir o resultado."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Integer",
+                  "Número inteiro sem parte fracionária, como 75 ou -10."
+                ],
+                [
+                  "Floating point",
+                  "Representação numérica aproximada que permite frações."
+                ],
+                [
+                  "Boolean",
+                  "Tipo lógico com dois valores, true e false."
+                ],
+                [
+                  "Operand",
+                  "Valor utilizado por um operador em uma expressão."
+                ],
+                [
+                  "Integer division",
+                  "Divisão entre inteiros que descarta a parte fracionária."
+                ],
+                [
+                  "Remainder",
+                  "Resto de uma divisão entre valores inteiros."
+                ],
+                [
+                  "Narrowing",
+                  "Conversão que pode perder valores e que certas inicializações rejeitam."
+                ],
+                [
+                  "Precedence",
+                  "Regras que determinam como operadores se agrupam."
+                ]
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "Tipo",
+                "Exemplo",
+                "Uso"
+              ],
+              "rows": [
+                [
+                  "int",
+                  "75",
+                  "munição ou nível discreto"
+                ],
+                [
+                  "double",
+                  "0.75",
+                  "razão numérica"
+                ],
+                [
+                  "bool",
+                  "true",
+                  "estado lógico"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Number não é int",
+              "text": "Em TypeScript, number representa números de ponto flutuante da linguagem JavaScript. O tipo int de C++ tem domínio inteiro; a divisão inteira não preserva uma fração. TypeScript number não garante que toda contagem seja um inteiro. Em C++, escolher o tipo muda também quais operações são realizadas."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-type-count",
+                "kind": "choice",
+                "concepts": [
+                  "cerne-intro-types-c1"
+                ],
+                "skill": "explain",
+                "prompt": "Qual tipo expressa melhor se uma porta está trancada, sem usar números como códigos?",
+                "options": [
+                  {
+                    "text": "bool",
+                    "correct": true,
+                    "why": "Há dois estados lógicos."
+                  },
+                  {
+                    "text": "double",
+                    "correct": false,
+                    "why": "Frações não representam melhor esse estado."
+                  },
+                  {
+                    "text": "int",
+                    "correct": false,
+                    "why": "É possível codificar 0/1, mas bool expressa diretamente a intenção."
+                  }
+                ],
+                "explanation": "Escolha o tipo pelo significado do dado e pelas operações que fazem sentido."
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma expressão combina valores e operadores para produzir um resultado. Precedência determina o agrupamento: `2 + 3 * 4` equivale a `2 + (3 * 4)`, não a `(2 + 3) * 4`. Isso não é uma regra geral de ordem de avaliação em tempo de execução. Para estas expressões aritméticas simples, calcule os grupos primeiro. Com dois inteiros, / descarta a parte fracionária em direção a zero; % fornece o resto. Com um int pequeno e um double, a aritmética converte o int para double antes da operação. Converter o resultado inteiro depois não recupera a fração."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Tipos, valores e operações: o que cada símbolo quer dizer.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Divisão inteira",
+              "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    int maxHp{100};\n    std::cout << hp / maxHp << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "75/100 não chega a 1 como inteiro."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "0"
+            },
+            {
+              "type": "table",
+              "head": [
+                "Expressão",
+                "Tipo do resultado",
+                "Valor"
+              ],
+              "rows": [
+                [
+                  "75 / 100",
+                  "int",
+                  "0"
+                ],
+                [
+                  "75 / 100.0",
+                  "double",
+                  "0.75"
+                ],
+                [
+                  "-9 / 4",
+                  "int",
+                  "-2"
+                ],
+                [
+                  "-9 % 4",
+                  "int",
+                  "-1"
+                ]
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-negative-quotient",
+                "kind": "predict",
+                "concepts": [
+                  "cerne-intro-types-c2"
+                ],
+                "skill": "trace",
+                "prompt": "Qual é o resultado inteiro de `-11 / 4`?",
+                "accept": [
+                  "-2"
+                ],
+                "explanation": "Truncar em direção a zero descarta -0.75; não é arredondar para baixo até -3."
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Domínio da operação",
+              "text": "Em C++20, divisão e resto de inteiros por zero não têm comportamento definido. Não execute esse caso para tentar descobrir um resultado. Também há limites de representação dos inteiros; nesta aula os valores são pequenos. A proteção contra entrada fora do domínio será ensinada na aula de condições."
+            }
+          ]
+        },
+        {
+          "id": "lab",
+          "title": "Laboratório: preveja e avance",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "lab",
+              "labId": "cerne-intro-types-trace"
+            },
+            {
+              "type": "p",
+              "text": "No rastreamento, anote o tipo dos dois operandos antes de avançar; compare o resultado com a previsão. A bancada é um modelo limitado, não executa todo C++."
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "variaveis",
+              "text": "Na demonstração real, observe os valores locais e a atualização aritmética. Identifique o tipo que o debugger informa para cada variável disponível. Não conclua que toda variável tem o mesmo tamanho; aqui queremos separar tipo, valor e operação. Volte ao editor, execute os dois exemplos de razão da aula e compare o resultado inteiro com o fracionário."
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`int hp{100};` inicializa por chaves. A forma `int hp{2.5};` é inválida por conversão estreitante (narrowing): o tipo de destino não conserva a fração. `double ratio{75 / 100};` não muda o cálculo inteiro anterior: o zero é convertido para double. `float` e `double` são tipos de ponto flutuante; 30.0f é um literal float, enquanto 30.0 é double. Muitas frações não são exatamente representáveis; não presuma igualdade exata de resultados calculados. `char` representa uma unidade de caractere (não necessariamente um caractere Unicode completo); `std::string` é um tipo de texto da biblioteca padrão, declarado em <string>. Esses tipos são antecipações, não serão exigidos na implementação desta aula."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-late-convert",
+                "kind": "predict",
+                "concepts": [
+                  "cerne-intro-types-c3"
+                ],
+                "skill": "trace",
+                "prompt": "Que valor numérico recebe `double ratio{9 / 4};`?",
+                "accept": [
+                  "2"
+                ],
+                "explanation": "A divisão de dois int produz 2. O destino double recebe esse valor, não 2.25."
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Code review de aritmética",
+              "text": "“This is integer division, not floating-point division.” = é divisão inteira, não de ponto flutuante. “The conversion happens too late.” = a conversão acontece tarde demais. “Remainder” é resto, não percentual."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Divisão fracionária",
+              "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    std::cout << hp / 100.0 << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "A conversão ocorre antes de dividir."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "0.75"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Resto de munição",
+              "code": "#include <iostream>\n\nint main() {\n    int rounds{17};\n    std::cout << rounds % 5 << \"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "O operador % não calcula percentual."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "2"
+            },
+            {
+              "type": "p",
+              "text": "Experimento controlado: manter a mesma entrada e mudar apenas o tipo de um operando. A diferença na saída evidencia a semântica da divisão, não uma vantagem de velocidade."
+            },
+            {
+              "type": "code",
+              "title": "Conversão antes e depois",
+              "context": "cpp-standard",
+              "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    double late = hp / 100;\n    double early{hp / 100.0};\n    std::cout << late << \"\\n\";\n    std::cout << early << \"\\n\";\n    return 0;\n}\n",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "Primeiro calcula o quociente inteiro."
+                },
+                {
+                  "line": 6,
+                  "text": "O literal double muda os operandos antes do cálculo."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "title": "Saída esperada",
+              "context": "output",
+              "code": "0\n0.75",
+              "notes": []
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "No Blueprint, crie variáveis Integer e uma de ponto flutuante; conecte os pinos e compare a divisão inteira com a divisão em ponto flutuante. Não suponha que os tipos numéricos expostos no editor sejam idênticos em todas as versões. O princípio é escolher o tipo antes da operação."
+            },
+            {
+              "type": "p",
+              "text": "Este fragmento pode ficar dentro de uma função C++ existente na Unreal. Não depende da UI: a razão será usada mais tarde por uma barra. UE_LOG, LogTemp, Display e TEXT foram introduzidos como antecipação na primeira aula. %f pede a formatação do número de ponto flutuante; %.2f limita a exibição a duas casas, sem alterar o valor armazenado."
+            },
+            {
+              "type": "code",
+              "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
+              "context": "unreal",
+              "code": "int hp{75};\ndouble ratio{hp / 100.0};\nUE_LOG(LogTemp, Display, TEXT(\"Health ratio: %.2f\"), ratio);",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "A fração é calculada antes de qualquer formatação."
+                },
+                {
+                  "line": 3,
+                  "text": "O log arredonda a representação textual; ratio não é reatribuído."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Em Blueprint, confira os tipos dos pinos antes de comparar as operações. Um nó de conversão conectado depois da divisão inteira não recupera a fração."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-order",
+          "concepts": [
+            "cerne-intro-types-c2"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Ordene a análise de `double ratio{75 / 100};` sem alterar o código.",
+          "explanation": "O tipo do destino não retroage sobre a expressão. O quociente inteiro já perdeu a fração antes da inicialização de ratio.",
+          "items": [
+            "Identificar os dois operandos como int",
+            "Calcular o quociente inteiro igual a zero",
+            "Converter zero para o tipo double de ratio"
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cerne-intro-types-c1",
+            "cerne-intro-types-c2"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Tipos, valores e operações: o que cada símbolo quer dizer.",
+          "explanation": "Corretas: Um literal 2.0 tem tipo double. 7 % 4 vale 3. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "Um literal 2.0 tem tipo double.",
+              "correct": true,
+              "why": "Sem sufixo f, 2.0 é double."
+            },
+            {
+              "text": "5 / 2 vale 2.5 em C++.",
+              "why": "Dois int produzem quociente inteiro 2."
+            },
+            {
+              "text": "7 % 4 vale 3.",
+              "correct": true,
+              "why": "4 cabe uma vez em 7 e sobram 3."
+            },
+            {
+              "text": "Todo double representa qualquer fração exatamente.",
+              "why": "A representação de ponto flutuante é finita."
+            }
+          ]
+        },
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cerne-intro-types-c2",
+            "cerne-intro-types-c3"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Atribuir 1/2 a double corrige o cálculo?",
+          "explanation": "O tipo da variável de destino não muda retroativamente a expressão.",
+          "options": [
+            {
+              "text": "Sim, sempre",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O tipo da variável de destino não muda retroativamente a expressão."
+            },
+            {
+              "text": "Só no Blueprint",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O tipo da variável de destino não muda retroativamente a expressão."
+            },
+            {
+              "text": "Não, a divisão já ocorreu como int",
+              "correct": true,
+              "why": "O tipo da variável de destino não muda retroativamente a expressão."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cerne-intro-types-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Preveja a saída de 17 / 5.",
+          "explanation": "17 contém três grupos completos de 5 e sobram 2. A divisão de int devolve somente 3.",
+          "accept": [
+            "3"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cerne-intro-types-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Preveja a saída de (2 + 3) * 4.",
+          "explanation": "Os parênteses agrupam 2 + 3 como 5; a multiplicação por 4 dá 20.",
+          "accept": [
+            "20"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cerne-intro-types-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Preveja a saída de 7 % 3.",
+          "explanation": "Dois grupos de 3 usam 6 unidades de 7. Resta uma unidade.",
+          "accept": [
+            "1"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cerne-intro-types-c3"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "A barra de vida de 75/100 precisa representar 0.75, mas o valor calculado é zero. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha 2 calcula hp / 100 com dois int. Trocar o divisor por 100.0 muda a operação antes de inicializar ratio.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "int hp{75};\ndouble ratio = hp / 100;\nstd::cout << ratio;"
+          },
+          "correctLines": [
+            2
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cerne-intro-types-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Projete os tipos de vida, porcentagem e estado de uma porta. Justifique a divisão.",
+          "explanation": "Separe a contagem discreta do valor usado pela interface. Uma razão de 0 a 1 não é uma contagem inteira; o tipo do operando precisa preservar a fração.",
+          "rubric": [
+            "Vida inteira para pontos discretos.",
+            "Razão de ponto flutuante e divisor não inteiro.",
+            "bool para porta aberta."
+          ],
+          "modelAnswer": "Use int para pontos, double para razão calculada com pelo menos um operando double e bool para a porta. Explique o que aconteceria se dividisse dois inteiros."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-ammo-packs",
+          "title": "Organize a munição em carregadores",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-types-c1",
+            "cerne-intro-types-c2"
+          ],
+          "prompt": "Leia a quantidade de munição (0 a 1000) e o tamanho de um carregador (1 a 100). Imprima, em linhas separadas, o número de carregadores completos e a quantidade de balas restantes.",
+          "requirements": [
+            "Use os dados recebidos e operações inteiras; não codifique os resultados.",
+            "A primeira linha é o quociente e a segunda é o resto. A entrada respeita os limites indicados."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int ammo{0};\n    int capacity{0};\n    if (!(std::cin >> ammo >> capacity)) return 1;\n    // Calcule quantos grupos de capacidade inteira cabem na munição.\n\n    // Calcule a quantidade que não ocupa um carregador completo.\n\n    // Exiba primeiro os grupos completos e depois a sobra, em linhas separadas.\n\n    return 0;\n}\n",
+          "expectedStdout": "3\n5\n",
+          "hints": [
+            "Teste mentalmente 23 e 6: quantos grupos completos existem?",
+            "Use operações inteiras diferentes para o quociente e a sobra."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    // Ambos são contagens discretas. A capacidade é positiva pelo contrato.\n    int ammo{0};\n    int capacity{0};\n    if (!(std::cin >> ammo >> capacity)) return 1;\n    // Divisão inteira conta apenas grupos completos.\n    int full{ammo / capacity};\n    // Resto conserva exatamente a quantidade não agrupada.\n    int remaining{ammo % capacity};\n    // A ordem e as duas linhas fazem parte do contrato de saída.\n    std::cout << full << \"\\n\";\n    std::cout << remaining << \"\\n\";\n    return 0;\n}\n",
+            "explanation": "Quociente e resto descrevem a mesma divisão. Para entradas não negativas, full vezes capacity mais remaining recompõe ammo, com remaining menor que capacity. A capacidade positiva é pré-condição; validar entradas arbitrárias será tratado depois."
+          },
+          "testCases": [
+            {
+              "label": "Sobra",
+              "stdin": "23 6\n",
+              "expectedStdout": "3\n5\n"
+            },
+            {
+              "label": "Exato",
+              "stdin": "24 6\n",
+              "expectedStdout": "4\n0\n"
+            },
+            {
+              "label": "Vazio",
+              "stdin": "0 6\n",
+              "expectedStdout": "0\n0\n"
+            },
+            {
+              "label": "Menor que a capacidade",
+              "stdin": "4 6\n",
+              "expectedStdout": "0\n4\n"
+            }
+          ]
+        },
+        {
+          "id": "ex-2",
+          "title": "Packs de munição",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-types-c2",
+            "cerne-intro-types-c3"
+          ],
+          "prompt": "Com 23 munições e pacotes de 6, imprima quantas sobram.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '5\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int ammo{23};\n    std::cout << ammo / 6 << \"\\n\";\n    return 0;\n}\n",
+          "expectedStdout": "5\n",
+          "hints": [
+            "O quociente não é a sobra.",
+            "Use o operador de resto %."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Total de munições, inteiro porque não existe meia munição.\n    int ammo{23};\n    // O operador % devolve o resto da divisão inteira: 23 são 3 pacotes de 6 e\n    // sobram 5. O operador / daria a outra metade da resposta, os 3 pacotes.\n    std::cout << ammo % 6 << \"\\n\";\n    return 0;\n}",
+            "explanation": "O quociente inteiro é 3; três pacotes consomem 18 unidades e restam 5. O operador % calcula diretamente esse resto."
+          }
+        },
+        {
+          "id": "ex-1",
+          "title": "Barra de vida",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cerne-intro-types-c1",
+            "cerne-intro-types-c3"
+          ],
+          "prompt": "Calcule uma razão fracionária de 50 para 100.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '0.5\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int hp{50};\n    // Calcule a razão em relação ao máximo, preservando a parte fracionária.\n    // Escolha o tipo de cada operando antes de escrever a divisão.\n\n    // Envie apenas o resultado ao fluxo de saída, seguido de nova linha.\n\n    return 0;\n}\n",
+          "expectedStdout": "0.5\n",
+          "hints": [
+            "Verifique os tipos antes da divisão.",
+            "Faça ao menos um operando ser double; o máximo pode ser escrito como 100.0."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // A vida atual é um número inteiro; as chaves dão o valor inicial.\n    int hp{50};\n    // 100.0 é um double. Com um operando double, hp é convertido só para este\n    // cálculo e a divisão mantém a fração. Entre dois int, 50 / 100 daria 0.\n    // A variável hp continua sendo int.\n    std::cout << hp / 100.0 << \"\\n\";\n    return 0;\n}",
+            "explanation": "A expressão com double conserva a parte fracionária; alterar apenas o tipo de uma variável que recebe a divisão inteira não corrigiria a operação."
+          }
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q3",
+          "concepts": [
+            "cerne-intro-types-c2",
+            "cerne-intro-types-c3"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Qual expressão conserva a fração de 3 dividido por 4?",
+          "explanation": "O divisor double promove a operação a ponto flutuante.",
+          "options": [
+            {
+              "text": "3 % 4",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O divisor double promove a operação a ponto flutuante."
+            },
+            {
+              "text": "3 / 4.0",
+              "correct": true,
+              "why": "O divisor double promove a operação a ponto flutuante."
+            },
+            {
+              "text": "3 / 4",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O divisor double promove a operação a ponto flutuante."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cerne-intro-types-c2"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "O que 11 % 4 representa?",
+          "explanation": "Dois grupos de quatro deixam três unidades.",
+          "options": [
+            {
+              "text": "Resto 3",
+              "correct": true,
+              "why": "Dois grupos de quatro deixam três unidades."
+            },
+            {
+              "text": "Percentual 44",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Dois grupos de quatro deixam três unidades."
+            },
+            {
+              "text": "Quociente 2",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Dois grupos de quatro deixam três unidades."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cerne-intro-types-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Por que int v{2.5}; é rejeitado?",
+          "explanation": "A inicialização por lista impede essa conversão de double para int.",
+          "options": [
+            {
+              "text": "Falta de main",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A inicialização por lista impede essa conversão de double para int."
+            },
+            {
+              "text": "Resto inválido",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A inicialização por lista impede essa conversão de double para int."
+            },
+            {
+              "text": "Conversão estreitante",
+              "correct": true,
+              "why": "A inicialização por lista impede essa conversão de double para int."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cerne-intro-types-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Qual operação é agrupada primeiro em 2 + 3 * 4?",
+          "explanation": "Multiplicação tem precedência sobre adição.",
+          "options": [
+            {
+              "text": "Nenhuma",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Multiplicação tem precedência sobre adição."
+            },
+            {
+              "text": "3 * 4",
+              "correct": true,
+              "why": "Multiplicação tem precedência sobre adição."
+            },
+            {
+              "text": "2 + 3",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Multiplicação tem precedência sobre adição."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cerne-intro-types",
+      "title": "Divisão inteira",
+      "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    int maxHp{100};\n    std::cout << hp / maxHp << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "0\n"
+    },
+    {
+      "lessonId": "cerne-intro-types",
+      "title": "Divisão fracionária",
+      "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    std::cout << hp / 100.0 << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "0.75\n"
+    },
+    {
+      "lessonId": "cerne-intro-types",
+      "title": "Resto de munição",
+      "code": "#include <iostream>\n\nint main() {\n    int rounds{17};\n    std::cout << rounds % 5 << \"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "2\n"
+    },
+    {
+      "lessonId": "cerne-intro-types",
+      "title": "Conversão antes e depois",
+      "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    double late = hp / 100;\n    double early{hp / 100.0};\n    std::cout << late << \"\\n\";\n    std::cout << early << \"\\n\";\n    return 0;\n}\n",
+      "stdin": "",
+      "stdout": "0\n0.75\n"
+    }
+  ]
+}
