@@ -96,6 +96,9 @@ for (const gate of GATES.filter((g) => !only || only.includes(g))) {
   writeFileSync(evidence, `${JSON.stringify(record, null, 2)}\n`);
 }
 if (!only || only.includes('portabilidade')) record.gates.push(portability());
+// O código pode mudar enquanto os portões rodam: a evidência só vale para o commit se o fim é igual ao começo.
+const after = { commit: ask('git', ['rev-parse', 'HEAD']), dirty: ask('git', ['status', '--porcelain', '--', '.', ':(exclude)docs']) };
+if (after.commit !== record.commit || after.dirty !== dirty) record.workingTree = `alterado durante a execução (fim em ${after.commit}):\n${after.dirty || '(limpo no fim)'}`;
 writeFileSync(evidence, `${JSON.stringify(record, null, 2)}\n`);
 
 console.log(`\n===== ${id} · ${record.commit.slice(0, 7)} (${record.workingTree.split(':')[0]}) =====\n`);
