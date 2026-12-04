@@ -1,7 +1,10 @@
-// Plataforma + serviço local de debugging em um comando: npm run workbench
+// Plataforma + serviço local (debugging e benchmarks) em um comando: npm run workbench
 //
-// Sobe o Vite em uma porta fixa e o serviço de debugging em loopback, aceitando só a origem
+// Sobe o Vite em uma porta fixa e o serviço em loopback, aceitando só a origem
 // do próprio Vite, e imprime o link que conecta os dois. Ctrl+C encerra ambos.
+//
+// Benchmarks no Cerne Native (sem isolamento) só com permissão explícita:
+//   npm run workbench -- --trust-host-code
 import { createServer } from 'vite';
 import { parseArgs } from 'node:util';
 
@@ -11,7 +14,7 @@ if (major < 22 || (major === 22 && minor < 18)) {
   process.exit(3);
 }
 
-const { values } = parseArgs({ options: { port: { type: 'string', default: '5173' }, 'debug-port': { type: 'string', default: '5190' } } });
+const { values } = parseArgs({ options: { port: { type: 'string', default: '5173' }, 'debug-port': { type: 'string', default: '5190' }, 'trust-host-code': { type: 'boolean', default: false } } });
 const { main } = await import('../cli/main.ts');
 
 const vite = await createServer({ server: { port: Number(values.port), strictPort: true, host: 'localhost' } });
@@ -31,5 +34,5 @@ const stop = () => {
 for (const name of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(name, stop);
 
 const origin = `http://localhost:${values.port}`;
-process.exitCode = await main(['debug', 'serve', '--port', values['debug-port'], '--origin', origin, '--origin', `http://127.0.0.1:${values.port}`], { out: (l) => console.log(l), err: (l) => console.error(l) }, controller.signal);
+process.exitCode = await main(['debug', 'serve', '--port', values['debug-port'], '--origin', origin, '--origin', `http://127.0.0.1:${values.port}`, ...(values['trust-host-code'] ? ['--trust-host-code'] : [])], { out: (l) => console.log(l), err: (l) => console.error(l) }, controller.signal);
 await vite.close();

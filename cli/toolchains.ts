@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { delimiter, dirname, isAbsolute, join } from 'node:path';
-import type { BuildConfig, Sanitizer, Toolchain } from '../src/runtime/contract.ts';
+import { UnsupportedError, type BuildConfig, type Optimization, type Sanitizer, type Toolchain } from '../src/runtime/contract.ts';
 import { runProcess } from './process.ts';
 
 export interface LocalToolchain extends Toolchain {
@@ -177,14 +177,20 @@ export async function findToolchains(signal?: AbortSignal): Promise<LocalToolcha
 /* Linhas de comando                                                   */
 /* ------------------------------------------------------------------ */
 
-const MSVC_OPT = { O0: '/Od', O1: '/O1', O2: '/O2' } as const;
+const MSVC_OPT = { O0: '/Od', O1: '/O1', O2: '/O2', O3: null } as const;
+
+/** Níveis que a família realmente oferece. `/O1` do MSVC minimiza tamanho: o nome é parecido, o significado não é o do `-O1`. */
+export const supportsOptimization = (family: Toolchain['family'], level: Optimization): boolean => family !== 'msvc' || MSVC_OPT[level] !== null;
+export const noSuchOptimization = (name: string, level: Optimization): UnsupportedError => new UnsupportedError(`${name} não tem o nível ${level}: no MSVC os níveis são /Od, /O1 e /O2, sem equivalente exato ao -O3 de GCC e Clang. Nada foi executado.`);
 
 /** As únicas flags usadas. Derivam só dos campos enumerados de `BuildConfig`. */
 export function flagsFor(t: Pick<LocalToolchain, 'family'>, build: BuildConfig, windows = WINDOWS): { compile: string[]; link: string[] } {
   const instrumented = build.sanitizers.length > 0;
   if (t.family === 'msvc') {
+    const level = MSVC_OPT[build.optimization];
+    if (level === null) throw noSuchOptimization('O MSVC', build.optimization);
     return {
-      compile: ['/nologo', '/std:c++20', MSVC_OPT[build.optimization], '/W4', '/permissive-', '/EHsc', '/MD', '/utf-8', '/Zc:__cplusplus', '/diagnostics:column', ...(instrumented ? ['/Z7', '/fsanitize=address'] : [])],
+      compile: ['/nologo', '/std:c++20', level, '/W4', '/permissive-', '/EHsc', '/MD', '/utf-8', '/Zc:__cplusplus', '/diagnostics:column', ...(instrumented ? ['/Z7', '/fsanitize=address'] : [])],
       link: ['/NOLOGO', '/INCREMENTAL:NO', ...(instrumented ? ['/DEBUG'] : [])],
     };
   }

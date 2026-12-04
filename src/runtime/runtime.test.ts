@@ -34,6 +34,11 @@ describe('manifesto', () => {
     expect(m.limits).toEqual(DEFAULT_LIMITS);
   });
 
+  it('O3 entrou sem mudar o padrão nem a versão: manifestos anteriores continuam iguais', () => {
+    expect(DEFAULT_BUILD.optimization).toBe(parseManifest(JSON.stringify(base())).build.optimization);
+    for (const optimization of ['O0', 'O1', 'O2', 'O3']) expect(parseManifest(JSON.stringify({ ...base(), version: 1, build: { optimization } })).build.optimization).toBe(optimization);
+  });
+
   it('todo exercício C++ do currículo exporta um manifesto válido', () => {
     const exercises = lessons.flatMap((l) => l.exercises.filter((e) => e.target === 'cpp').map((e) => exerciseManifest(l.id, e, e.starter)));
     expect(exercises.length).toBeGreaterThan(0);

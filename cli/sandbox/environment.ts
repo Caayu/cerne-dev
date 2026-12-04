@@ -42,7 +42,7 @@ export interface Owned {
   pid: number;
 }
 
-const OWNED_NAME = /^cerne-sbx-[0-9a-f]{8}-(?:build|case|debug)(?:-\d+)?-[0-9a-f]{4}$/;
+const OWNED_NAME = /^cerne-sbx-[0-9a-f]{8}-(?:build|case|debug|bench)(?:-\d+)?-[0-9a-f]{4}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /**

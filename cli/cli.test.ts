@@ -624,4 +624,10 @@ describe('executor local', () => {
     expect(compileArgs(fake(), ['/W4'], 'a.cpp', 'o')).toEqual(['/W4', '/c', 'a.cpp', '/Foo']);
     expect(linkArgs(fake({ family: 'gcc' }), ['-g'], ['0.o', '1.o'], 'x')).toEqual(['0.o', '1.o', '-o', 'x', '-g']);
   });
+
+  it('O3 é a flag do próprio compilador onde existe, e recusa onde não existe: o MSVC não recebe outro nível no lugar', () => {
+    const build = { ...DEFAULT_BUILD, optimization: 'O3' as const };
+    for (const family of ['gcc', 'clang'] as const) expect(flagsFor(fake({ family }), build).compile).toContain('-O3');
+    expect(() => flagsFor(fake(), build)).toThrow(/MSVC não tem o nível O3/);
+  });
 });

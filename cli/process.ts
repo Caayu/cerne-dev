@@ -19,6 +19,8 @@ export interface ProcessRequest {
    * para compiladores, que podem compartilhar um serviço com outras ferramentas.
    */
   ownsDescendants?: boolean;
+  /** Avisa assim que o processo existe (para uma ferramenta que o observe de fora). */
+  onSpawn?: (pid: number) => void;
 }
 
 export interface ProcessResult {
@@ -95,6 +97,7 @@ export function runProcess(request: ProcessRequest): Promise<ProcessResult> {
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     active.add(child);
+    if (child.pid !== undefined) request.onSpawn?.(child.pid);
 
     let finished = false;
     let endedAt: number | undefined;

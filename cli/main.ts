@@ -7,6 +7,7 @@ import { InvalidDocument } from '../src/runtime/validate.ts';
 import { createLocalExecutor } from './localExecutor.ts';
 import { openOutput, OutputError } from './output.ts';
 import { loadProject } from './project.ts';
+import { benchCapabilities, benchList, benchRun, benchShow } from './bench/command.ts';
 import { debugBuild, debugDoctor, debugServe } from './debugger/command.ts';
 import { diagnose, listOwned, prepareEnvironment, removeOwned, selectOrphans } from './sandbox/environment.ts';
 import { Docker, findDocker, inspectEngine } from './sandbox/docker.ts';
@@ -28,9 +29,15 @@ const USAGE = `Cerne Runtime — compila e executa C++ de verdade, na sua máqui
   node cli/cerne.mjs sandbox list              lista os containers criados pelo Runtime
   node cli/cerne.mjs sandbox clean [--all]     remove os containers órfãos do Runtime (e só eles)
 
-  node cli/cerne.mjs debug serve [--port <n>] [--origin <url>]     serviço local do Debugger Workbench (loopback)
+  node cli/cerne.mjs debug serve [--port <n>] [--origin <url>]     serviço local dos Workbenches (loopback)
+      --trust-host-code   permite benchmarks do Cerne Native, sem isolamento, autorizados um a um na interface
   node cli/cerne.mjs debug build               constrói a imagem de debugging sobre a do Sandbox (baixa o GDB)
   node cli/cerne.mjs debug doctor              verifica a imagem e o perfil de debugging em um container real
+
+  node cli/cerne.mjs bench capabilities        o que dá para medir nesta máquina
+  node cli/cerne.mjs bench list                experimentos do Performance Lab
+  node cli/cerne.mjs bench run <experimento|pedido.json> --sandbox|--trust-host-code [--toolchain <f>] [--quick] [--out <arquivo>]
+  node cli/cerne.mjs bench show <resultado.json>   confere e resume um resultado
 
 Opções de run:
   --sandbox               compila e executa em um container Docker local, sem rede e sem privilégios
@@ -224,9 +231,10 @@ async function sandboxCommand(action: string | undefined, options: Record<string
 
 async function debugCommand(action: string, options: Record<string, unknown>, io: Io, signal: AbortSignal): Promise<number> {
   const path = findDocker();
-  if (!path) throw new UnsupportedError('O comando `docker` não está no PATH. Instale o Docker Desktop ou o Docker Engine; a Cerne não instala nada por conta própria.');
-  const docker = new Docker(path);
-  if (action === 'build') await debugBuild(docker, options['proxy-from-env'] === true, io, signal);
+  // O serviço abre sem Docker: os benchmarks nativos não dependem dele.
+  if (!path && action !== 'serve') throw new UnsupportedError('O comando `docker` não está no PATH. Instale o Docker Desktop ou o Docker Engine; a Cerne não instala nada por conta própria.');
+  const docker = path ? new Docker(path) : null;
+  if (action === 'build') await debugBuild(docker!, options['proxy-from-env'] === true, io, signal);
   else if (action === 'doctor') await debugDoctor(io, signal);
   else if (action === 'serve') {
     const port = options.port === undefined ? undefined : Number(options.port);
@@ -234,7 +242,7 @@ async function debugCommand(action: string, options: Record<string, unknown>, io
     const origins = (options.origin as string[] | undefined) ?? [];
     const bad = origins.find((o) => !/^http:\/\/(?:localhost|127\.0\.0\.1):\d{2,5}$/.test(o));
     if (bad !== undefined) throw new UsageError(`--origin precisa ser um endereço local, como http://localhost:5173 (recebido: ${bad}).`);
-    await debugServe(docker, { port, origins }, io, signal);
+    await debugServe(docker, { port, origins, allowNative: options['trust-host-code'] === true }, io, signal);
   } else throw new UsageError('Comando de debug não reconhecido (serve, build, doctor).');
   return EXIT.ok;
 }
@@ -254,6 +262,7 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
         toolchain: { type: 'string' },
         sanitize: { type: 'string' },
         assembly: { type: 'boolean' },
+        quick: { type: 'boolean' },
         out: { type: 'string' },
         port: { type: 'string' },
         origin: { type: 'string', multiple: true },
@@ -268,6 +277,14 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
     if (command === 'doctor' && target === undefined) return await doctor(io);
     if (command === 'sandbox' && target !== undefined && !rest.length) return await sandboxCommand(target, values, io, signal);
     if (command === 'debug' && target !== undefined && !rest.length) return await debugCommand(target, values, io, signal);
+    if (command === 'bench') {
+      const safe: Io = { out: (l) => io.out(printable(l)), err: (l) => io.err(printable(l)) };
+      if (target === 'capabilities' && !rest.length) return await benchCapabilities(safe), EXIT.ok;
+      if (target === 'list' && !rest.length) return benchList(safe), EXIT.ok;
+      if (target === 'show' && rest.length === 1) return await benchShow(rest[0], safe), EXIT.ok;
+      if (target === 'run' && rest.length === 1) return await benchRun(rest[0], { sandbox: values.sandbox === true, native: values['trust-host-code'] === true, toolchain: values.toolchain, quick: values.quick === true, out: values.out }, safe, signal);
+      throw new UsageError('Comando de bench não reconhecido (capabilities, list, run, show).');
+    }
     if ((command === 'validate' || command === 'run') && target !== undefined && !rest.length) {
       if (command === 'run') return await run(target, values, io, signal);
       const { subject, request } = await loadProject(target);

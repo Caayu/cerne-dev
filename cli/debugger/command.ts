@@ -41,10 +41,10 @@ export async function debugDoctor(io: Io, signal: AbortSignal): Promise<void> {
   });
 }
 
-/** Containers de debugging de um serviço que já morreu (os de um serviço vivo ficam). */
+/** Containers de debugging ou de benchmark de um serviço que já morreu (os de um serviço vivo ficam). */
 async function removeAbandoned(docker: Docker): Promise<number> {
   const owned = await listOwned(docker);
-  const abandoned = owned.filter((c) => /-debug-/.test(c.name) && !processAlive(c.pid));
+  const abandoned = owned.filter((c) => /-(?:debug|bench)-/.test(c.name) && !processAlive(c.pid));
   return (await removeOwned(docker, abandoned)).removed;
 }
 
@@ -53,19 +53,25 @@ export function connectionLink(origin: string, service: Pick<DebugService, 'port
   return `${origin}/debugger#cerne-debug=${service.port}.${service.token}`;
 }
 
-export async function debugServe(docker: Docker, options: { port?: number; origins?: string[] }, io: Io, signal: AbortSignal): Promise<void> {
+export async function debugServe(docker: Docker | null, options: { port?: number; origins?: string[]; allowNative?: boolean }, io: Io, signal: AbortSignal): Promise<void> {
   const origins = options.origins?.length ? options.origins : DEFAULT_ORIGINS;
   // Docker parado não impede o serviço de abrir: a interface mostra o motivo e se recupera quando ele voltar.
-  const removed = await removeAbandoned(docker).catch(() => 0);
-  if (removed) io.err(`${removed} container(s) de debugging abandonado(s) por um serviço anterior foram removidos.`);
-  const service = await startService({ port: options.port ?? DEFAULT_DEBUG_PORT, origins, log: (line) => io.err(line) });
-  io.out(`Serviço de debugging da Cerne em http://127.0.0.1:${service.port} (só nesta máquina).`);
+  const removed = docker ? await removeAbandoned(docker).catch(() => 0) : 0;
+  if (removed) io.err(`${removed} container(s) abandonado(s) por um serviço anterior foram removidos.`);
+  const service = await startService({ port: options.port ?? DEFAULT_DEBUG_PORT, origins, bench: { allowNative: options.allowNative === true }, log: (line) => io.err(line) });
+  io.out(`Serviço local da Cerne (debugging e benchmarks) em http://127.0.0.1:${service.port} (só nesta máquina).`);
   io.out(`Abra a plataforma por este link para conectá-la:\n\n  ${connectionLink(origins[0], service)}\n`);
-  io.out('Ctrl+C encerra o serviço e todas as sessões.');
+  if (!docker) io.err('AVISO: o comando docker não está no PATH. Debugging e Cerne Sandbox ficam indisponíveis.');
+  io.out(
+    options.allowNative
+      ? 'ATENÇÃO: Cerne Native permitido (--trust-host-code). Benchmarks autorizados na interface rodam sem isolamento, com as suas permissões.'
+      : 'Cerne Native desligado: benchmarks só no Sandbox. Para permitir código em que você confia, reinicie com --trust-host-code.',
+  );
+  io.out('Ctrl+C encerra o serviço e tudo o que ele executa.');
   await new Promise<void>((resolve) => {
     if (signal.aborted) resolve();
     else signal.addEventListener('abort', () => resolve(), { once: true });
   });
-  io.err('Encerrando as sessões de debugging…');
+  io.err('Encerrando sessões e benchmarks…');
   await service.close();
 }

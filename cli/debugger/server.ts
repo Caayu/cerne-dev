@@ -5,6 +5,9 @@ import { InfrastructureError, IsolationError, UnsupportedError } from '../../src
 import { InvalidDocument } from '../../src/runtime/validate.ts';
 import { DEBUG_LIMITS, DEBUG_PROTOCOL, type ServiceStatus, type SessionEvent } from '../../src/debug/contract.ts';
 import { parseCommand, parseLaunch } from '../../src/debug/validate.ts';
+import { BENCH_LIMITS } from '../../src/performance/contract.ts';
+import { parseRequest } from '../../src/performance/validate.ts';
+import { BenchService, type BenchRun, type BenchServiceOptions } from '../bench/service.ts';
 import type { SandboxEnv } from '../sandbox/container.ts';
 import { describeEngine } from '../sandbox/docker.ts';
 import { prepareEnvironment } from '../sandbox/environment.ts';
@@ -18,6 +21,8 @@ export interface ServiceOptions {
   /** Verificação do ambiente; substituível nos testes do protocolo. */
   prepare?: () => Promise<SandboxEnv>;
   limits?: Partial<SessionLimits> & { disconnectedMs?: number };
+  /** Performance Lab: o Cerne Native fica desligado se não for permitido aqui. */
+  bench?: Partial<BenchServiceOptions>;
   token?: string;
   log?: (line: string) => void;
 }
@@ -26,6 +31,7 @@ export interface DebugService {
   port: number;
   token: string;
   sessions: () => DebugSession[];
+  bench: BenchService;
   close: () => Promise<void>;
 }
 
@@ -48,13 +54,17 @@ const HEARTBEAT_MS = 10_000;
 const MAX_BACKLOG = 8 << 20;
 
 /**
- * Serviço local do Debugger Workbench: HTTP em loopback, sem dependências.
+ * Serviço local dos Workbenches (Debugger e Performance): HTTP em loopback, sem dependências.
  *
  *   GET  /v1/status                  ambiente pronto ou não
  *   POST /v1/sessions                cria uma sessão (compila e abre o GDB)
  *   GET  /v1/sessions/<id>/events    eventos, um JSON por linha, enquanto a conexão durar
  *   POST /v1/sessions/<id>/commands  uma operação enumerada em src/debug/contract.ts
  *   DELETE /v1/sessions/<id>         encerra
+ *   GET  /v1/bench/status            máquina, compiladores e capacidades
+ *   POST /v1/bench/runs              começa um benchmark (um por vez, sem sessões de debugging abertas)
+ *   GET  /v1/bench/runs/<id>/events  eventos, como acima
+ *   DELETE /v1/bench/runs/<id>       cancela
  *
  * Toda requisição precisa do Host de loopback, de uma origem permitida e da chave da
  * sessão local (impressa no terminal que iniciou o serviço).
@@ -66,6 +76,7 @@ export function startService(options: ServiceOptions): Promise<DebugService> {
   const disconnectedMs = options.limits?.disconnectedMs ?? DEBUG_LIMITS.disconnectedMs;
   const attached = new Map<string, Attached>();
   const log = options.log ?? (() => {});
+  const bench = new BenchService({ allowNative: false, log, ...options.bench });
   let port = options.port;
   let closing = false;
 
@@ -75,13 +86,13 @@ export function startService(options: ServiceOptions): Promise<DebugService> {
     return given.length === wanted.length && timingSafeEqual(given, wanted);
   };
 
-  const readBody = async (req: IncomingMessage): Promise<unknown> => {
+  const readBody = async (req: IncomingMessage, maxBytes: number = DEBUG_LIMITS.requestBytes): Promise<unknown> => {
     if (!/^application\/json\b/.test(req.headers['content-type'] ?? '')) throw new HttpError(415, 'Envie application/json.');
     const chunks: Buffer[] = [];
     let size = 0;
     for await (const chunk of req as AsyncIterable<Buffer>) {
       size += chunk.length;
-      if (size > DEBUG_LIMITS.requestBytes) throw new HttpError(413, 'Pedido grande demais.');
+      if (size > maxBytes) throw new HttpError(413, 'Pedido grande demais.');
       chunks.push(chunk);
     }
     try {
@@ -97,9 +108,16 @@ export function startService(options: ServiceOptions): Promise<DebugService> {
     res.end(data);
   };
 
+  /** Um debugger parado em breakpoint ou uma compilação ao lado disputariam a máquina com a medição. */
+  const requireIdle = () => {
+    if (bench.busy) throw new HttpError(409, 'Há um benchmark em andamento: outra execução ao mesmo tempo mudaria o que ele mede. Espere terminar ou cancele.');
+  };
+
   const live = () => [...attached.values()].filter((a) => !a.session.dead).length;
 
   const status = async (): Promise<ServiceStatus> => {
+    // Perguntar ao Docker agora entraria na medição.
+    if (bench.busy) return { protocol: DEBUG_PROTOCOL, ready: false, problem: 'Há um benchmark em andamento; o debugger volta quando ele terminar.', sessions: live() };
     try {
       const env = await prepare();
       return { protocol: DEBUG_PROTOCOL, ready: true, image: env.image.reference, engine: describeEngine(env.engine), sessions: live() };
@@ -129,8 +147,10 @@ export function startService(options: ServiceOptions): Promise<DebugService> {
   const create = async (req: IncomingMessage, res: ServerResponse) => {
     const launch = parseLaunch(await readBody(req));
     if (closing) throw new HttpError(503, 'O serviço está encerrando.');
+    requireIdle();
     if (live() >= DEBUG_LIMITS.sessions) throw new HttpError(429, `Já há ${DEBUG_LIMITS.sessions} sessões abertas neste serviço. Encerre uma antes.`);
     const env = await prepare();
+    requireIdle();
     // Sessões mortas ficam só até a próxima criação: servem para quem ainda vai ler o estado final.
     for (const [id, a] of attached) if (a.session.dead && !a.listeners.size) attached.delete(id);
     if (live() >= DEBUG_LIMITS.sessions) throw new HttpError(429, `Já há ${DEBUG_LIMITS.sessions} sessões abertas neste serviço. Encerre uma antes.`);
@@ -157,6 +177,43 @@ export function startService(options: ServiceOptions): Promise<DebugService> {
     });
   };
 
+  const startBench = async (req: IncomingMessage, res: ServerResponse) => {
+    const request = parseRequest(await readBody(req, BENCH_LIMITS.requestBytes));
+    if (closing) throw new HttpError(503, 'O serviço está encerrando.');
+    requireIdle();
+    if (live()) throw new HttpError(409, `Há ${live()} sessão(ões) de debugging aberta(s). Encerre-as antes de medir.`);
+    send(res, 201, { id: bench.start(request).id });
+  };
+
+  const streamBench = (run: BenchRun, res: ServerResponse) => {
+    res.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store' });
+    res.socket?.setNoDelay(true);
+    res.write(`${JSON.stringify({ type: 'sync', sync: run.sync() })}\n`);
+    run.listeners.add(res);
+    clearTimeout(run.orphan);
+    const heartbeat = setInterval(() => res.write('{"type":"ping"}\n'), HEARTBEAT_MS);
+    res.on('close', () => {
+      clearInterval(heartbeat);
+      run.listeners.delete(res);
+      bench.arm(run);
+    });
+  };
+
+  const handleBench = async (req: IncomingMessage, res: ServerResponse, path: string) => {
+    if (path === '/v1/bench/status' && req.method === 'GET') return send(res, 200, await bench.status(live()));
+    if (path === '/v1/bench/runs' && req.method === 'POST') return await startBench(req, res);
+    const match = /^\/v1\/bench\/runs\/([0-9a-f-]{36})(\/events)?$/.exec(path);
+    if (!match) throw new HttpError(404, 'Recurso desconhecido.');
+    const run = bench.get(match[1]);
+    if (!run) throw new HttpError(404, 'A execução não existe mais.');
+    if (match[2] && req.method === 'GET') return streamBench(run, res);
+    if (!match[2] && req.method === 'DELETE') {
+      await bench.cancel(run);
+      return send(res, 200, { ok: true });
+    }
+    throw new HttpError(405, 'Método não permitido.');
+  };
+
   const handle = async (req: IncomingMessage, res: ServerResponse) => {
     const origin = req.headers.origin;
     // Host: um nome externo apontado para 127.0.0.1 (DNS rebinding) não é aceito.
@@ -172,6 +229,7 @@ export function startService(options: ServiceOptions): Promise<DebugService> {
     if (!authorized(req.headers.authorization)) throw new HttpError(401, 'Chave de conexão ausente ou inválida.');
 
     const path = (req.url ?? '').split('?')[0];
+    if (path.startsWith('/v1/bench/')) return await handleBench(req, res, path);
     if (path === '/v1/status' && req.method === 'GET') return send(res, 200, await status());
     if (path === '/v1/sessions' && req.method === 'POST') return await create(req, res);
     const match = /^\/v1\/sessions\/([0-9a-f-]{36})(?:\/(events|commands))?$/.exec(path);
@@ -205,6 +263,7 @@ export function startService(options: ServiceOptions): Promise<DebugService> {
 
   const close = async () => {
     closing = true;
+    await bench.close();
     await Promise.all([...attached.values()].map((a) => a.session.close('cancelled', 'O serviço local foi encerrado.')));
     for (const a of attached.values()) {
       clearTimeout(a.orphanTimer);
@@ -218,7 +277,7 @@ export function startService(options: ServiceOptions): Promise<DebugService> {
     server.once('error', (err: NodeJS.ErrnoException) => reject(new InfrastructureError(err.code === 'EADDRINUSE' ? `A porta ${options.port} já está em uso (outro serviço de debugging aberto?). Use --port.` : err.message)));
     server.listen(options.port, '127.0.0.1', () => {
       port = (server.address() as AddressInfo).port;
-      resolve({ port, token, sessions: () => [...attached.values()].map((a) => a.session), close });
+      resolve({ port, token, sessions: () => [...attached.values()].map((a) => a.session), bench, close });
     });
   });
 }

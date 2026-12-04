@@ -22,7 +22,8 @@ export interface SourceFile {
   content: string;
 }
 
-export const OPTIMIZATIONS = ['O0', 'O1', 'O2'] as const;
+/** O3 entrou na Fase 3: documentos anteriores continuam válidos, e o MSVC, que não tem esse nível, recusa em vez de trocá-lo. */
+export const OPTIMIZATIONS = ['O0', 'O1', 'O2', 'O3'] as const;
 export type Optimization = (typeof OPTIMIZATIONS)[number];
 
 export const SANITIZERS = ['address', 'undefined'] as const;
