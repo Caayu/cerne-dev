@@ -1,0 +1,23 @@
+{
+  "format": "cerne-unreal-evidence",
+  "version": 1,
+  "engine": {
+    "version": "5.8.4",
+    "changelist": 58902052,
+    "branch": "++UE5+Release-5.8",
+    "matchesBaseline": true
+  },
+  "host": {
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "kind": "build",
+  "ok": true,
+  "exitCode": 0,
+  "durationMs": 56519,
+  "toolchain": "Using Visual Studio 14.50.35740 toolchain (C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.50.35717) and Windows 10.0.22621.0 SDK (C:\\Program Files (x86)\\Windows Kits\\10).",
+  "upToDate": false,
+  "warnings": [],
+  "errors": [],
+  "log": "Saved/Cerne/<execução>/build.log (fica na máquina)"
+}

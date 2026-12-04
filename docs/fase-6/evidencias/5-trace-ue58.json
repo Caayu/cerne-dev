@@ -1,0 +1,53 @@
+{
+  "format": "cerne-unreal-evidence",
+  "version": 1,
+  "engine": {
+    "version": "5.8.4",
+    "changelist": 58902052,
+    "branch": "++UE5+Release-5.8",
+    "matchesBaseline": true
+  },
+  "host": {
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "kind": "trace",
+  "ok": true,
+  "channels": [
+    "cpu",
+    "frame"
+  ],
+  "insightsExit": 0,
+  "expectedEvents": 6404,
+  "columns": [
+    "Name",
+    "Count",
+    "C.Avg",
+    "Incl",
+    "I.Min",
+    "I.Max",
+    "I.Avg",
+    "I.Med",
+    "Excl",
+    "E.Min",
+    "E.Max",
+    "E.Avg",
+    "E.Med"
+  ],
+  "row": {
+    "Name": "CerneGuard_Think",
+    "Count": "6404",
+    "C.Avg": "6404.000000",
+    "Incl": "0.000325",
+    "I.Min": "0.000000",
+    "I.Max": "0.000001",
+    "I.Avg": "0.000000",
+    "I.Med": "0.000000",
+    "Excl": "0.000325",
+    "E.Min": "0.000000",
+    "E.Max": "0.000001",
+    "E.Avg": "0.000000",
+    "E.Med": "0.000000"
+  },
+  "note": "Uma execução no editor sem RHI; os tempos da linha são desta máquina, não um benchmark."
+}

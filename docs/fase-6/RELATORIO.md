@@ -106,3 +106,15 @@ do trace são critérios declarados, não resultados.
 3. `node cli/cerne.mjs unreal build --trust-host-code --out docs/fase-6/evidencias/3-build.json`, depois `unreal test` e
    `unreal trace` com `--out` (o trace precisa contar 6404 eventos `CerneGuard_Think`).
 4. Com a UE 5.8 instalada pelo Launcher, repetir com `--engine` apontando para ela.
+
+## Atualização de 2026-12-04: bloqueios resolvidos
+
+O texto acima registra o estado da época. Depois disso o Visual Studio foi registrado, a UE 5.8.4 foi instalada e três
+defeitos da ponte com a 5.8 foram corrigidos (`a221f5a`). Evidências em `evidencias/`, todas com compilação do zero:
+
+| Engine | `build` | `test` | `trace` |
+| --- | --- | --- | --- |
+| 5.8.4 (baseline, MSVC 14.50) | PASS, `3-build-ue58.json` | PASS 5/5, `4-testes-ue58.json` | PASS, `5-trace-ue58.json` |
+| 5.4.4 (MSVC 14.38) | PASS, `6-build-ue54.json` | PASS 5/5, `7-testes-ue54.json` | PASS, `8-trace-ue54.json` |
+
+Continuam fora do alcance: GPU, memória, rede e Mass Entity (editor sem RHI) e o macOS.

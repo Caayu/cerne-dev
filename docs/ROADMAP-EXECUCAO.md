@@ -8,8 +8,8 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 | --- | --- |
 | Fase atual | auditoria final concluída; sem tag `v1.0` (bloqueios abaixo) |
 | Branch atual | `audit/cerne-1.0` |
-| main | `54f71d5` (Fase 7 + correção do teste de encerramento do Debugger) |
-| Atualizado em | 2026-12-04 08:25 (horário local do Windows) |
+| main | integrada com `audit/cerne-1.0` (Unreal Bridge na 5.8 e evidências, a partir de `a221f5a`) |
+| Atualizado em | 2026-12-04 12:10 (horário local do Windows) |
 
 ## Fases
 
@@ -68,8 +68,8 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Três defeitos da ponte achados com a 5.8 e corrigidos: pasta do .NET embutido (`DotNet/10.0/win-x64`), `uint32` nas flags de
   teste do `CerneBridge` e MSVC classificado pelo nome da pasta (o UBT usa a versão do `cl.exe`); mais o aviso que dizia a
   baseline "não instalada" com `--engine`.
-- `unreal build`, `test` (5/5) e `trace` (6404 de 6404 eventos) PASS na 5.4.4 (MSVC 14.38) e na 5.8.4 (MSVC 14.50), sem
-  `--out`: nenhuma evidência versionada foi gravada.
+- `unreal build`, `test` (5/5) e `trace` (6404 de 6404 eventos) PASS na 5.4.4 (MSVC 14.38) e na 5.8.4 (MSVC 14.50), com
+  evidência em `docs/fase-6/evidencias/` (3 a 8).
 
 ## Fase 7 — auditoria concluída no Windows
 
@@ -91,13 +91,11 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 1. No Mac: `git pull` na `main` (`54f71d5` ou posterior) e `npm run validate:platform` completo; a lista está em "Pendências no
    Mac".
 2. No Windows, com o editor da Unreal fechado e a máquina ociosa: `npm run verify:performance`.
-3. Gravar a evidência versionada: `node cli/cerne.mjs unreal build`, `test` e `trace` com `--trust-host-code --out`.
-4. Reescrita editorial das 30 aulas na ordem dos achados de `docs/fase-7/RELATORIO.md`.
-5. Só com 1 a 4 resolvidos: tag `v1.0` sobre a `main`.
+3. Reescrita editorial das 30 aulas na ordem dos achados de `docs/fase-7/RELATORIO.md`.
+4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
 
 ## Pendências Unreal
 
-- Gravar evidência versionada (`unreal build`, `test` e `trace` com `--out`) na 5.8.
 - macOS: a ponte não foi implementada para o Mac.
 
 ## Pendências no Mac (acumuladas)

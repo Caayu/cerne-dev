@@ -1,0 +1,23 @@
+{
+  "format": "cerne-unreal-evidence",
+  "version": 1,
+  "engine": {
+    "version": "5.4.4",
+    "changelist": 35576357,
+    "branch": "++UE5+Release-5.4",
+    "matchesBaseline": false
+  },
+  "host": {
+    "platform": "win32",
+    "arch": "x64"
+  },
+  "kind": "build",
+  "ok": true,
+  "exitCode": 0,
+  "durationMs": 39541,
+  "toolchain": "Using Visual Studio 2022 14.38.33145 toolchain (C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Tools\\MSVC\\14.38.33130) and Windows 10.0.26100.0 SDK (C:\\Program Files (x86)\\Windows Kits\\10).",
+  "upToDate": false,
+  "warnings": [],
+  "errors": [],
+  "log": "Saved/Cerne/<execução>/build.log (fica na máquina)"
+}

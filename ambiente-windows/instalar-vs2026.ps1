@@ -18,6 +18,9 @@ $bootstrapper = Join-Path $here 'vs_Community-18.12.1.exe'
 $vs26 = 'C:\Program Files\Microsoft Visual Studio\18\Community'
 $old = "$vs26.sem-registro"
 
+# Com o VS 2026 ja registrado nao ha o que restaurar; sem esta saida, a instalacao boa seria renomeada.
+$registered = & "$installerDir\vswhere.exe" -all -prerelease -products * -property installationPath
+if ($registered -contains $vs26) { Write-Host "O Visual Studio 2026 ja esta registrado em $vs26. Nada foi alterado."; return }
 if (Get-Process setup, devenv -ErrorAction SilentlyContinue) { Write-Host 'Feche o Visual Studio e o Visual Studio Installer e rode de novo.'; return }
 if (-not (Test-Path $bootstrapper)) { Write-Host "Instalador ausente: $bootstrapper (baixe com winget show Microsoft.VisualStudio.Community)."; return }
 if ((Get-AuthenticodeSignature $bootstrapper).Status -ne 'Valid') { Write-Host 'Assinatura do instalador invalida. Nada foi executado.'; return }
