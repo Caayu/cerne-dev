@@ -97,6 +97,14 @@ Em um worktree temporário (a árvore do aluno não foi tocada), com o Cerne San
 aulas produzidas; 127 conceitos, 105 com alguma lacuna que o portão não pega — 101 sem verificação rápida dentro das seções,
 4 sem exercício de programação, 1 com menos de duas questões de domínio. É a entrada quantitativa da revisão pedagógica (Fase 7).
 
+### Defeito achado depois da integração
+
+Ao voltar para a `main` integrada, `content verify` passou a reprovar: com `core.autocrlf=true` (padrão do Git no Windows), o
+checkout reescreveu `installed.ts` com CRLF, e o módulo deixou de ser igual ao que o lock gera. O mesmo aconteceria com um
+pacote instalado, conferido byte a byte pelo SHA-256. Corrigido em `fix/content-eol`: `.gitattributes` desliga a conversão de
+fim de linha para o módulo gerado, o lock, o histórico, `installed/**` e `*.cerne-package.json`, e um teste confere os atributos
+com `git check-attr`. O comando estava certo em reprovar; a falta era do repositório.
+
 ## Limitações
 
 - O pacote não traz laboratórios interativos com modelo próprio nem figuras com lógica: só o que pode ser dado sem código.

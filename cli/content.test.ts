@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -147,6 +148,14 @@ describe('content import', () => {
     const before = await snapshot();
     await expect(contentImport(join(root, 'pacote.json'), { dryRun: false }, deps(), io)).rejects.toThrow('Outro import está em andamento');
     expect(await snapshot()).toEqual(before);
+  });
+});
+
+describe('fim de linha', () => {
+  it('o git não converte o que o lock confere byte a byte (core.autocrlf=true quebraria o SHA-256 e o módulo gerado)', () => {
+    const paths = [INDEX, LOCK, HISTORY, installedFile('qualquer-pacote'), 'examples/content/math-vectors-demo.cerne-package.json'];
+    const out = execFileSync('git', ['check-attr', 'text', '--', ...paths], { encoding: 'utf8' });
+    for (const path of paths) expect(out).toContain(`${path}: text: unset`);
   });
 });
 

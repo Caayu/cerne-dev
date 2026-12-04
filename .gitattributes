@@ -1,0 +1,8 @@
+# O Content Manager confere estes arquivos byte a byte (SHA-256 no lock.json; módulo gerado igual ao que o lock produz).
+# Nenhuma conversão de fim de linha: um checkout com core.autocrlf=true trocaria LF por CRLF e `content verify` acusaria
+# alteração que não houve. Os bytes ficam como o import os escreveu, em qualquer sistema.
+src/content/packages/installed.ts -text
+src/content/packages/lock.json -text
+src/content/packages/history.json -text
+src/content/packages/installed/** -text
+*.cerne-package.json -text
