@@ -14,8 +14,11 @@ import { Docker, findDocker, inspectEngine } from './sandbox/docker.ts';
 import { buildImage, locateImage } from './sandbox/image.ts';
 import { createSandboxExecutor, type SandboxFamily } from './sandbox/sandboxExecutor.ts';
 import { findToolchains, type LocalToolchain } from './toolchains.ts';
-import { ContentError, contentAudit, contentCoverage, contentImport, contentInspect, contentInventory, contentValidate, contentVerify, defaultDeps } from './content/command.ts';
+import { ContentError, contentAudit, contentCoverage, contentImport, contentInspect, contentInventory, contentValidate, contentVerify, defaultDeps, readPackage } from './content/command.ts';
 import { StoreError } from './content/store.ts';
+import { revisionExport, revisionImport, revisionInspect, revisionRevert, revisionValidate } from './content/revision.ts';
+import { contentSchema } from './content/schema.ts';
+import { REVISION_FORMAT } from '../src/content/revisions/format.ts';
 import { defaultUnrealDeps, unrealBuild, unrealDetect, unrealDoctor, UnrealError, unrealProbe, unrealTest, unrealTrace } from './unreal/command.ts';
 import { baseline } from '../src/content/baseline.ts';
 
@@ -52,6 +55,10 @@ const USAGE = `Cerne Runtime — compila e executa C++ de verdade, na sua máqui
   node cli/cerne.mjs content inventory [--out <arquivo.json>]   inventário de aulas, conceitos e pacotes
   node cli/cerne.mjs content coverage [--out <arquivo.json>]    cobertura por área, camada e conceito
   node cli/cerne.mjs content audit [--out <arquivo.json>]       rubrica estrutural de 100 pontos por aula (e um .md ao lado)
+  node cli/cerne.mjs content export <aula…> [--out <pasta>] [--without <revisão>]  dossiê da aula para escrever uma revisão
+  node cli/cerne.mjs content revert <revisão> [--dry-run]       retira uma revisão instalada (nada do aluno é apagado)
+  node cli/cerne.mjs content schema [--out <pasta>]             JSON Schema dos formatos editoriais
+                  (validate, inspect e import aceitam também uma revisão de aula: docs/editorial/REVISOES.md)
 
   node cli/cerne.mjs unreal detect [--engine <pasta>]   instalações da Unreal Engine nesta máquina (só lê)
   node cli/cerne.mjs unreal doctor [--engine <pasta>]   toolchain pelas regras da engine e o que a ponte consegue fazer aqui
@@ -299,6 +306,15 @@ async function unrealCommand(action: string | undefined, rest: string[], options
   throw new UsageError('Comando de unreal não reconhecido (detect, doctor, probe, build, test, trace).');
 }
 
+/** Só para escolher o comando; quem lê e valida de verdade é o próprio comando, que também relata o erro de leitura. */
+async function formatOf(path: string): Promise<unknown> {
+  try {
+    return ((await readPackage(path)).raw as { format?: unknown } | null)?.format;
+  } catch {
+    return undefined;
+  }
+}
+
 async function contentCommand(action: string | undefined, rest: string[], options: Record<string, unknown>, io: Io, signal: AbortSignal): Promise<number> {
   const safe: Io = { out: (l) => io.out(printable(l)), err: (l) => io.err(printable(l)) };
   const sandbox = options.sandbox === true;
@@ -313,10 +329,20 @@ async function contentCommand(action: string | undefined, rest: string[], option
       : undefined;
   const deps = defaultDeps(process.cwd(), executor);
   const out = typeof options.out === 'string' ? options.out : undefined;
+  const without = typeof options.without === 'string' ? options.without : undefined;
+  const dryRun = options['dry-run'] === true;
   try {
+    // O campo `format` do arquivo diz se é um pacote (aula nova) ou uma revisão (aula escrita em TypeScript).
+    const revision = (action === 'validate' || action === 'inspect' || action === 'import') && rest.length === 1 && (await formatOf(rest[0])) === REVISION_FORMAT;
+    if (revision && action === 'validate') return await revisionValidate(rest[0], deps, safe);
+    if (revision && action === 'inspect') return await revisionInspect(rest[0], deps, safe);
+    if (revision && action === 'import') return await revisionImport(rest[0], { dryRun }, deps, safe, signal);
+    if (action === 'export' && rest.length) return await revisionExport(rest, { out, without }, deps, safe);
+    if (action === 'revert' && rest.length === 1) return await revisionRevert(rest[0], { dryRun }, deps, safe, signal);
+    if (action === 'schema' && !rest.length) return await contentSchema(out, deps.root, safe);
     if (action === 'validate' && rest.length === 1) return await contentValidate(rest[0], deps, safe);
     if (action === 'inspect' && rest.length === 1) return await contentInspect(rest[0], deps, safe);
-    if (action === 'import' && rest.length === 1) return await contentImport(rest[0], { dryRun: options['dry-run'] === true }, deps, safe, signal);
+    if (action === 'import' && rest.length === 1) return await contentImport(rest[0], { dryRun }, deps, safe, signal);
     if (action === 'verify' && !rest.length) return await contentVerify(deps, safe);
     if (action === 'inventory' && !rest.length) return await contentInventory(out, deps, safe);
     if (action === 'coverage' && !rest.length) return await contentCoverage(out, deps, safe);
@@ -332,7 +358,7 @@ async function contentCommand(action: string | undefined, rest: string[], option
     }
     throw err;
   }
-  throw new UsageError('Comando de content não reconhecido (validate, inspect, import, verify, inventory, coverage, audit).');
+  throw new UsageError('Comando de content não reconhecido (validate, inspect, import, verify, inventory, coverage, audit, export, revert, schema).');
 }
 
 export async function main(argv: string[], io: Io, signal: AbortSignal): Promise<number> {
@@ -355,6 +381,7 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
         out: { type: 'string' },
         port: { type: 'string' },
         origin: { type: 'string', multiple: true },
+        without: { type: 'string' },
         engine: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
       },

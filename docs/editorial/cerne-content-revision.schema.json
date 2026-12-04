@@ -1,0 +1,4143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cerne — revisão de aula (cerne-content-revision 1)",
+  "$comment": "GERADO por `node cli/cerne.mjs content schema`. Só descreve a forma; o importador confere o resto.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "cerne-content-revision"
+    },
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "summary": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "expects": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[A-Za-z]+(\\/[A-Za-z0-9_-]+)?$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            }
+          },
+          "subtitle": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "duration": {
+            "type": "number"
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "fundamentos",
+                "algoritmos",
+                "cpp-padrao",
+                "unreal",
+                "internals",
+                "tradeoffs",
+                "custos",
+                "diagnostico",
+                "producao",
+                "qualidade"
+              ]
+            }
+          },
+          "objectives": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "prerequisites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lessonId": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "text": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "mistakes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "symptom": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "cause": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "fix": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "code": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "lang": {
+                      "enum": [
+                        "cpp",
+                        "ts",
+                        "csharp",
+                        "json",
+                        "ini",
+                        "asm",
+                        "text"
+                      ]
+                    },
+                    "title": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "context": {
+                      "enum": [
+                        "cpp-standard",
+                        "unreal",
+                        "typescript",
+                        "pseudo",
+                        "output",
+                        "build",
+                        "config"
+                      ]
+                    },
+                    "highlight": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "number"
+                              }
+                            ],
+                            "minItems": 2,
+                            "maxItems": 2
+                          }
+                        ]
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "line": {
+                            "type": "number"
+                          },
+                          "text": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "line",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "title",
+                "symptom",
+                "cause",
+                "fix"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "summary": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "url": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "source": {
+                  "enum": [
+                    "Epic",
+                    "cppreference",
+                    "Core Guidelines",
+                    "ISO C++",
+                    "Compilador",
+                    "Palestra",
+                    "Livro",
+                    "Outro"
+                  ]
+                },
+                "note": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "title",
+                "url",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "title": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "kind": {
+                  "enum": [
+                    "problem",
+                    "intuition",
+                    "model",
+                    "lab",
+                    "deep",
+                    "cpp",
+                    "unreal",
+                    "blueprint",
+                    "cost",
+                    "debug",
+                    "industry"
+                  ]
+                },
+                "blocks": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "const": "figure"
+                          },
+                          "keep": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]+#[1-9]\\d*$"
+                          },
+                          "caption": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "simplified": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "wide": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "keep"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "const": "figure"
+                              },
+                              "figure": {
+                                "oneOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "const": "diagram"
+                                      },
+                                      "width": {
+                                        "type": "number"
+                                      },
+                                      "height": {
+                                        "type": "number"
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "pattern": "\\S"
+                                      },
+                                      "boxes": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "x": {
+                                              "type": "number"
+                                            },
+                                            "y": {
+                                              "type": "number"
+                                            },
+                                            "w": {
+                                              "type": "number"
+                                            },
+                                            "h": {
+                                              "type": "number"
+                                            },
+                                            "title": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            },
+                                            "sub": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            },
+                                            "tone": {
+                                              "enum": [
+                                                "neutral",
+                                                "accent",
+                                                "info",
+                                                "violet",
+                                                "teal",
+                                                "ok",
+                                                "danger",
+                                                "ghost"
+                                              ]
+                                            },
+                                            "mono": {
+                                              "type": "boolean"
+                                            },
+                                            "dashed": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "x",
+                                            "y",
+                                            "w",
+                                            "h"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "arrows": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "from": {
+                                              "type": "array",
+                                              "prefixItems": [
+                                                {
+                                                  "type": "number"
+                                                },
+                                                {
+                                                  "type": "number"
+                                                }
+                                              ],
+                                              "minItems": 2,
+                                              "maxItems": 2
+                                            },
+                                            "to": {
+                                              "type": "array",
+                                              "prefixItems": [
+                                                {
+                                                  "type": "number"
+                                                },
+                                                {
+                                                  "type": "number"
+                                                }
+                                              ],
+                                              "minItems": 2,
+                                              "maxItems": 2
+                                            },
+                                            "tone": {
+                                              "enum": [
+                                                "neutral",
+                                                "accent",
+                                                "info",
+                                                "violet",
+                                                "teal",
+                                                "ok",
+                                                "danger",
+                                                "ghost"
+                                              ]
+                                            },
+                                            "label": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            },
+                                            "dashed": {
+                                              "type": "boolean"
+                                            },
+                                            "curve": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "from",
+                                            "to"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "labels": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "x": {
+                                              "type": "number"
+                                            },
+                                            "y": {
+                                              "type": "number"
+                                            },
+                                            "text": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            },
+                                            "size": {
+                                              "type": "number"
+                                            },
+                                            "anchor": {
+                                              "enum": [
+                                                "start",
+                                                "middle",
+                                                "end"
+                                              ]
+                                            },
+                                            "mono": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "x",
+                                            "y",
+                                            "text"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "width",
+                                      "height",
+                                      "label"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "kind": {
+                                        "const": "trace"
+                                      },
+                                      "title": {
+                                        "type": "string",
+                                        "pattern": "\\S"
+                                      },
+                                      "steps": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "array",
+                                          "prefixItems": [
+                                            {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            },
+                                            {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            }
+                                          ],
+                                          "minItems": 2,
+                                          "maxItems": 2
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "title",
+                                      "steps"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              },
+                              "caption": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              },
+                              "simplified": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              },
+                              "wide": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "type",
+                              "figure",
+                              "caption"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "p"
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "h"
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "list"
+                                  },
+                                  "ordered": {
+                                    "type": "boolean"
+                                  },
+                                  "items": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "pattern": "\\S"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "items"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "code"
+                                  },
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "lang": {
+                                    "enum": [
+                                      "cpp",
+                                      "ts",
+                                      "csharp",
+                                      "json",
+                                      "ini",
+                                      "asm",
+                                      "text"
+                                    ]
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  },
+                                  "context": {
+                                    "enum": [
+                                      "cpp-standard",
+                                      "unreal",
+                                      "typescript",
+                                      "pseudo",
+                                      "output",
+                                      "build",
+                                      "config"
+                                    ]
+                                  },
+                                  "highlight": {
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        {
+                                          "type": "number"
+                                        },
+                                        {
+                                          "type": "array",
+                                          "prefixItems": [
+                                            {
+                                              "type": "number"
+                                            },
+                                            {
+                                              "type": "number"
+                                            }
+                                          ],
+                                          "minItems": 2,
+                                          "maxItems": 2
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "notes": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "line": {
+                                          "type": "number"
+                                        },
+                                        "text": {
+                                          "type": "string",
+                                          "pattern": "\\S"
+                                        }
+                                      },
+                                      "required": [
+                                        "line",
+                                        "text"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "code"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "compare"
+                                  },
+                                  "left": {
+                                    "type": "object",
+                                    "properties": {
+                                      "code": {
+                                        "type": "string"
+                                      },
+                                      "lang": {
+                                        "enum": [
+                                          "cpp",
+                                          "ts",
+                                          "csharp",
+                                          "json",
+                                          "ini",
+                                          "asm",
+                                          "text"
+                                        ]
+                                      },
+                                      "title": {
+                                        "type": "string",
+                                        "pattern": "\\S"
+                                      },
+                                      "context": {
+                                        "enum": [
+                                          "cpp-standard",
+                                          "unreal",
+                                          "typescript",
+                                          "pseudo",
+                                          "output",
+                                          "build",
+                                          "config"
+                                        ]
+                                      },
+                                      "highlight": {
+                                        "type": "array",
+                                        "items": {
+                                          "anyOf": [
+                                            {
+                                              "type": "number"
+                                            },
+                                            {
+                                              "type": "array",
+                                              "prefixItems": [
+                                                {
+                                                  "type": "number"
+                                                },
+                                                {
+                                                  "type": "number"
+                                                }
+                                              ],
+                                              "minItems": 2,
+                                              "maxItems": 2
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "notes": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "line": {
+                                              "type": "number"
+                                            },
+                                            "text": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            }
+                                          },
+                                          "required": [
+                                            "line",
+                                            "text"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "pattern": "\\S"
+                                      }
+                                    },
+                                    "required": [
+                                      "code",
+                                      "label"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "right": {
+                                    "type": "object",
+                                    "properties": {
+                                      "code": {
+                                        "type": "string"
+                                      },
+                                      "lang": {
+                                        "enum": [
+                                          "cpp",
+                                          "ts",
+                                          "csharp",
+                                          "json",
+                                          "ini",
+                                          "asm",
+                                          "text"
+                                        ]
+                                      },
+                                      "title": {
+                                        "type": "string",
+                                        "pattern": "\\S"
+                                      },
+                                      "context": {
+                                        "enum": [
+                                          "cpp-standard",
+                                          "unreal",
+                                          "typescript",
+                                          "pseudo",
+                                          "output",
+                                          "build",
+                                          "config"
+                                        ]
+                                      },
+                                      "highlight": {
+                                        "type": "array",
+                                        "items": {
+                                          "anyOf": [
+                                            {
+                                              "type": "number"
+                                            },
+                                            {
+                                              "type": "array",
+                                              "prefixItems": [
+                                                {
+                                                  "type": "number"
+                                                },
+                                                {
+                                                  "type": "number"
+                                                }
+                                              ],
+                                              "minItems": 2,
+                                              "maxItems": 2
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "notes": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "line": {
+                                              "type": "number"
+                                            },
+                                            "text": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            }
+                                          },
+                                          "required": [
+                                            "line",
+                                            "text"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "label": {
+                                        "type": "string",
+                                        "pattern": "\\S"
+                                      }
+                                    },
+                                    "required": [
+                                      "code",
+                                      "label"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "note": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "left",
+                                  "right"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "callout"
+                                  },
+                                  "tone": {
+                                    "enum": [
+                                      "note",
+                                      "insight",
+                                      "pitfall",
+                                      "warning",
+                                      "bridge",
+                                      "unreal",
+                                      "cost",
+                                      "industry",
+                                      "english",
+                                      "simplification"
+                                    ]
+                                  },
+                                  "title": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  },
+                                  "items": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "pattern": "\\S"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "tone",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "lab"
+                                  },
+                                  "labId": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "labId"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "check"
+                                  },
+                                  "question": {
+                                    "oneOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "const": "choice"
+                                          },
+                                          "id": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "concepts": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            }
+                                          },
+                                          "skill": {
+                                            "enum": [
+                                              "explain",
+                                              "trace",
+                                              "read",
+                                              "debug",
+                                              "review",
+                                              "design",
+                                              "investigate"
+                                            ]
+                                          },
+                                          "prompt": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "code": {
+                                            "type": "object",
+                                            "properties": {
+                                              "code": {
+                                                "type": "string"
+                                              },
+                                              "lang": {
+                                                "enum": [
+                                                  "cpp",
+                                                  "ts",
+                                                  "csharp",
+                                                  "json",
+                                                  "ini",
+                                                  "asm",
+                                                  "text"
+                                                ]
+                                              },
+                                              "title": {
+                                                "type": "string",
+                                                "pattern": "\\S"
+                                              },
+                                              "context": {
+                                                "enum": [
+                                                  "cpp-standard",
+                                                  "unreal",
+                                                  "typescript",
+                                                  "pseudo",
+                                                  "output",
+                                                  "build",
+                                                  "config"
+                                                ]
+                                              },
+                                              "highlight": {
+                                                "type": "array",
+                                                "items": {
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "number"
+                                                    },
+                                                    {
+                                                      "type": "array",
+                                                      "prefixItems": [
+                                                        {
+                                                          "type": "number"
+                                                        },
+                                                        {
+                                                          "type": "number"
+                                                        }
+                                                      ],
+                                                      "minItems": 2,
+                                                      "maxItems": 2
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "notes": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "line": {
+                                                      "type": "number"
+                                                    },
+                                                    "text": {
+                                                      "type": "string",
+                                                      "pattern": "\\S"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "line",
+                                                    "text"
+                                                  ],
+                                                  "additionalProperties": false
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "code"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "explanation": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "options": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "text": {
+                                                  "type": "string",
+                                                  "pattern": "\\S"
+                                                },
+                                                "correct": {
+                                                  "type": "boolean"
+                                                },
+                                                "why": {
+                                                  "type": "string",
+                                                  "pattern": "\\S"
+                                                }
+                                              },
+                                              "required": [
+                                                "text"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "id",
+                                          "concepts",
+                                          "skill",
+                                          "prompt",
+                                          "explanation",
+                                          "options"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "const": "multi"
+                                          },
+                                          "id": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "concepts": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            }
+                                          },
+                                          "skill": {
+                                            "enum": [
+                                              "explain",
+                                              "trace",
+                                              "read",
+                                              "debug",
+                                              "review",
+                                              "design",
+                                              "investigate"
+                                            ]
+                                          },
+                                          "prompt": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "code": {
+                                            "type": "object",
+                                            "properties": {
+                                              "code": {
+                                                "type": "string"
+                                              },
+                                              "lang": {
+                                                "enum": [
+                                                  "cpp",
+                                                  "ts",
+                                                  "csharp",
+                                                  "json",
+                                                  "ini",
+                                                  "asm",
+                                                  "text"
+                                                ]
+                                              },
+                                              "title": {
+                                                "type": "string",
+                                                "pattern": "\\S"
+                                              },
+                                              "context": {
+                                                "enum": [
+                                                  "cpp-standard",
+                                                  "unreal",
+                                                  "typescript",
+                                                  "pseudo",
+                                                  "output",
+                                                  "build",
+                                                  "config"
+                                                ]
+                                              },
+                                              "highlight": {
+                                                "type": "array",
+                                                "items": {
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "number"
+                                                    },
+                                                    {
+                                                      "type": "array",
+                                                      "prefixItems": [
+                                                        {
+                                                          "type": "number"
+                                                        },
+                                                        {
+                                                          "type": "number"
+                                                        }
+                                                      ],
+                                                      "minItems": 2,
+                                                      "maxItems": 2
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "notes": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "line": {
+                                                      "type": "number"
+                                                    },
+                                                    "text": {
+                                                      "type": "string",
+                                                      "pattern": "\\S"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "line",
+                                                    "text"
+                                                  ],
+                                                  "additionalProperties": false
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "code"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "explanation": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "options": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "text": {
+                                                  "type": "string",
+                                                  "pattern": "\\S"
+                                                },
+                                                "correct": {
+                                                  "type": "boolean"
+                                                },
+                                                "why": {
+                                                  "type": "string",
+                                                  "pattern": "\\S"
+                                                }
+                                              },
+                                              "required": [
+                                                "text"
+                                              ],
+                                              "additionalProperties": false
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "id",
+                                          "concepts",
+                                          "skill",
+                                          "prompt",
+                                          "explanation",
+                                          "options"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "const": "predict"
+                                          },
+                                          "id": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "concepts": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            }
+                                          },
+                                          "skill": {
+                                            "enum": [
+                                              "explain",
+                                              "trace",
+                                              "read",
+                                              "debug",
+                                              "review",
+                                              "design",
+                                              "investigate"
+                                            ]
+                                          },
+                                          "prompt": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "code": {
+                                            "type": "object",
+                                            "properties": {
+                                              "code": {
+                                                "type": "string"
+                                              },
+                                              "lang": {
+                                                "enum": [
+                                                  "cpp",
+                                                  "ts",
+                                                  "csharp",
+                                                  "json",
+                                                  "ini",
+                                                  "asm",
+                                                  "text"
+                                                ]
+                                              },
+                                              "title": {
+                                                "type": "string",
+                                                "pattern": "\\S"
+                                              },
+                                              "context": {
+                                                "enum": [
+                                                  "cpp-standard",
+                                                  "unreal",
+                                                  "typescript",
+                                                  "pseudo",
+                                                  "output",
+                                                  "build",
+                                                  "config"
+                                                ]
+                                              },
+                                              "highlight": {
+                                                "type": "array",
+                                                "items": {
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "number"
+                                                    },
+                                                    {
+                                                      "type": "array",
+                                                      "prefixItems": [
+                                                        {
+                                                          "type": "number"
+                                                        },
+                                                        {
+                                                          "type": "number"
+                                                        }
+                                                      ],
+                                                      "minItems": 2,
+                                                      "maxItems": 2
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "notes": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "line": {
+                                                      "type": "number"
+                                                    },
+                                                    "text": {
+                                                      "type": "string",
+                                                      "pattern": "\\S"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "line",
+                                                    "text"
+                                                  ],
+                                                  "additionalProperties": false
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "code"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "explanation": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "accept": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string"
+                                            }
+                                          },
+                                          "placeholder": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "id",
+                                          "concepts",
+                                          "skill",
+                                          "prompt",
+                                          "explanation",
+                                          "accept"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "const": "order"
+                                          },
+                                          "id": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "concepts": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            }
+                                          },
+                                          "skill": {
+                                            "enum": [
+                                              "explain",
+                                              "trace",
+                                              "read",
+                                              "debug",
+                                              "review",
+                                              "design",
+                                              "investigate"
+                                            ]
+                                          },
+                                          "prompt": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "code": {
+                                            "type": "object",
+                                            "properties": {
+                                              "code": {
+                                                "type": "string"
+                                              },
+                                              "lang": {
+                                                "enum": [
+                                                  "cpp",
+                                                  "ts",
+                                                  "csharp",
+                                                  "json",
+                                                  "ini",
+                                                  "asm",
+                                                  "text"
+                                                ]
+                                              },
+                                              "title": {
+                                                "type": "string",
+                                                "pattern": "\\S"
+                                              },
+                                              "context": {
+                                                "enum": [
+                                                  "cpp-standard",
+                                                  "unreal",
+                                                  "typescript",
+                                                  "pseudo",
+                                                  "output",
+                                                  "build",
+                                                  "config"
+                                                ]
+                                              },
+                                              "highlight": {
+                                                "type": "array",
+                                                "items": {
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "number"
+                                                    },
+                                                    {
+                                                      "type": "array",
+                                                      "prefixItems": [
+                                                        {
+                                                          "type": "number"
+                                                        },
+                                                        {
+                                                          "type": "number"
+                                                        }
+                                                      ],
+                                                      "minItems": 2,
+                                                      "maxItems": 2
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "notes": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "line": {
+                                                      "type": "number"
+                                                    },
+                                                    "text": {
+                                                      "type": "string",
+                                                      "pattern": "\\S"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "line",
+                                                    "text"
+                                                  ],
+                                                  "additionalProperties": false
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "code"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "explanation": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "items": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "id",
+                                          "concepts",
+                                          "skill",
+                                          "prompt",
+                                          "explanation",
+                                          "items"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "const": "lines"
+                                          },
+                                          "id": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "concepts": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            }
+                                          },
+                                          "skill": {
+                                            "enum": [
+                                              "explain",
+                                              "trace",
+                                              "read",
+                                              "debug",
+                                              "review",
+                                              "design",
+                                              "investigate"
+                                            ]
+                                          },
+                                          "prompt": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "code": {
+                                            "type": "object",
+                                            "properties": {
+                                              "code": {
+                                                "type": "string"
+                                              },
+                                              "lang": {
+                                                "enum": [
+                                                  "cpp",
+                                                  "ts",
+                                                  "csharp",
+                                                  "json",
+                                                  "ini",
+                                                  "asm",
+                                                  "text"
+                                                ]
+                                              },
+                                              "title": {
+                                                "type": "string",
+                                                "pattern": "\\S"
+                                              },
+                                              "context": {
+                                                "enum": [
+                                                  "cpp-standard",
+                                                  "unreal",
+                                                  "typescript",
+                                                  "pseudo",
+                                                  "output",
+                                                  "build",
+                                                  "config"
+                                                ]
+                                              },
+                                              "highlight": {
+                                                "type": "array",
+                                                "items": {
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "number"
+                                                    },
+                                                    {
+                                                      "type": "array",
+                                                      "prefixItems": [
+                                                        {
+                                                          "type": "number"
+                                                        },
+                                                        {
+                                                          "type": "number"
+                                                        }
+                                                      ],
+                                                      "minItems": 2,
+                                                      "maxItems": 2
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "notes": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "line": {
+                                                      "type": "number"
+                                                    },
+                                                    "text": {
+                                                      "type": "string",
+                                                      "pattern": "\\S"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "line",
+                                                    "text"
+                                                  ],
+                                                  "additionalProperties": false
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "code"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "explanation": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "correctLines": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "number"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "id",
+                                          "concepts",
+                                          "skill",
+                                          "prompt",
+                                          "code",
+                                          "explanation",
+                                          "correctLines"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "const": "open"
+                                          },
+                                          "id": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "concepts": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            }
+                                          },
+                                          "skill": {
+                                            "enum": [
+                                              "explain",
+                                              "trace",
+                                              "read",
+                                              "debug",
+                                              "review",
+                                              "design",
+                                              "investigate"
+                                            ]
+                                          },
+                                          "prompt": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "code": {
+                                            "type": "object",
+                                            "properties": {
+                                              "code": {
+                                                "type": "string"
+                                              },
+                                              "lang": {
+                                                "enum": [
+                                                  "cpp",
+                                                  "ts",
+                                                  "csharp",
+                                                  "json",
+                                                  "ini",
+                                                  "asm",
+                                                  "text"
+                                                ]
+                                              },
+                                              "title": {
+                                                "type": "string",
+                                                "pattern": "\\S"
+                                              },
+                                              "context": {
+                                                "enum": [
+                                                  "cpp-standard",
+                                                  "unreal",
+                                                  "typescript",
+                                                  "pseudo",
+                                                  "output",
+                                                  "build",
+                                                  "config"
+                                                ]
+                                              },
+                                              "highlight": {
+                                                "type": "array",
+                                                "items": {
+                                                  "anyOf": [
+                                                    {
+                                                      "type": "number"
+                                                    },
+                                                    {
+                                                      "type": "array",
+                                                      "prefixItems": [
+                                                        {
+                                                          "type": "number"
+                                                        },
+                                                        {
+                                                          "type": "number"
+                                                        }
+                                                      ],
+                                                      "minItems": 2,
+                                                      "maxItems": 2
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "notes": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "line": {
+                                                      "type": "number"
+                                                    },
+                                                    "text": {
+                                                      "type": "string",
+                                                      "pattern": "\\S"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "line",
+                                                    "text"
+                                                  ],
+                                                  "additionalProperties": false
+                                                }
+                                              }
+                                            },
+                                            "required": [
+                                              "code"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "explanation": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          },
+                                          "rubric": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "string",
+                                              "pattern": "\\S"
+                                            }
+                                          },
+                                          "modelAnswer": {
+                                            "type": "string",
+                                            "pattern": "\\S"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "id",
+                                          "concepts",
+                                          "skill",
+                                          "prompt",
+                                          "explanation",
+                                          "rubric",
+                                          "modelAnswer"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "question"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "table"
+                                  },
+                                  "head": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "rows": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "caption": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "head",
+                                  "rows"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "steps"
+                                  },
+                                  "items": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "title": {
+                                          "type": "string",
+                                          "pattern": "\\S"
+                                        },
+                                        "text": {
+                                          "type": "string",
+                                          "pattern": "\\S"
+                                        }
+                                      },
+                                      "required": [
+                                        "title",
+                                        "text"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "items"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "define"
+                                  },
+                                  "termId": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "termId"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "const": "activity"
+                                  },
+                                  "kind": {
+                                    "enum": [
+                                      "workbench",
+                                      "debugger",
+                                      "performance"
+                                    ]
+                                  },
+                                  "id": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "kind",
+                                  "id",
+                                  "text"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "after": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "kind",
+                "blocks"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sectionOrder": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "comprehension": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "choice"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "correct": {
+                            "type": "boolean"
+                          },
+                          "why": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "explanation",
+                    "options"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "multi"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "correct": {
+                            "type": "boolean"
+                          },
+                          "why": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "explanation",
+                    "options"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "predict"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "accept": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "placeholder": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "explanation",
+                    "accept"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "order"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "explanation",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "lines"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "correctLines": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "code",
+                    "explanation",
+                    "correctLines"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "open"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "rubric": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "modelAnswer": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "explanation",
+                    "rubric",
+                    "modelAnswer"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "mastery": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "choice"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "correct": {
+                            "type": "boolean"
+                          },
+                          "why": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "explanation",
+                    "options"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "multi"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "correct": {
+                            "type": "boolean"
+                          },
+                          "why": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "explanation",
+                    "options"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "predict"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "accept": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "placeholder": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "explanation",
+                    "accept"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "order"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "explanation",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "lines"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "correctLines": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "code",
+                    "explanation",
+                    "correctLines"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "open"
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "concepts": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "skill": {
+                      "enum": [
+                        "explain",
+                        "trace",
+                        "read",
+                        "debug",
+                        "review",
+                        "design",
+                        "investigate"
+                      ]
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "code": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "lang": {
+                          "enum": [
+                            "cpp",
+                            "ts",
+                            "csharp",
+                            "json",
+                            "ini",
+                            "asm",
+                            "text"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        "context": {
+                          "enum": [
+                            "cpp-standard",
+                            "unreal",
+                            "typescript",
+                            "pseudo",
+                            "output",
+                            "build",
+                            "config"
+                          ]
+                        },
+                        "highlight": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "array",
+                                "prefixItems": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ],
+                                "minItems": 2,
+                                "maxItems": 2
+                              }
+                            ]
+                          }
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "line": {
+                                "type": "number"
+                              },
+                              "text": {
+                                "type": "string",
+                                "pattern": "\\S"
+                              }
+                            },
+                            "required": [
+                              "line",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "code"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "rubric": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "modelAnswer": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "concepts",
+                    "skill",
+                    "prompt",
+                    "explanation",
+                    "rubric",
+                    "modelAnswer"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "exercises": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "title": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "kind": {
+                  "enum": [
+                    "implement",
+                    "debug",
+                    "review",
+                    "read",
+                    "refactor",
+                    "design"
+                  ]
+                },
+                "target": {
+                  "enum": [
+                    "cpp",
+                    "unreal"
+                  ]
+                },
+                "concepts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                },
+                "prompt": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "requirements": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                },
+                "starter": {
+                  "type": "string"
+                },
+                "expectedStdout": {
+                  "type": "string"
+                },
+                "testCases": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      "stdin": {
+                        "type": "string"
+                      },
+                      "expectedStdout": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "stdin",
+                      "expectedStdout"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "hints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                },
+                "solution": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "explanation": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "line": {
+                            "type": "number"
+                          },
+                          "text": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          }
+                        },
+                        "required": [
+                          "line",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "explanation"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "kind",
+                "target",
+                "concepts",
+                "prompt",
+                "requirements",
+                "starter",
+                "hints",
+                "solution"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unrealTasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "title": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "env": {
+                  "enum": [
+                    "unreal",
+                    "toolchain"
+                  ]
+                },
+                "goal": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                },
+                "code": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "lang": {
+                        "enum": [
+                          "cpp",
+                          "ts",
+                          "csharp",
+                          "json",
+                          "ini",
+                          "asm",
+                          "text"
+                        ]
+                      },
+                      "title": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      "context": {
+                        "enum": [
+                          "cpp-standard",
+                          "unreal",
+                          "typescript",
+                          "pseudo",
+                          "output",
+                          "build",
+                          "config"
+                        ]
+                      },
+                      "highlight": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "number"
+                                }
+                              ],
+                              "minItems": 2,
+                              "maxItems": 2
+                            }
+                          ]
+                        }
+                      },
+                      "notes": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "line": {
+                              "type": "number"
+                            },
+                            "text": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            }
+                          },
+                          "required": [
+                            "line",
+                            "text"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                },
+                "optional": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "goal",
+                "steps",
+                "evidence"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "challenges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "title": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "text": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "open": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "flashcards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "front": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "back": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "concepts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "front",
+                "back",
+                "concepts"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "glossary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "term": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "pt": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "definition": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "usage": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "aliases": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                },
+                "see": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "term",
+                "definition"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "lessonId",
+          "reason",
+          "expects"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lessonId": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "title": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "stdin": {
+            "type": "string"
+          },
+          "stdout": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lessonId",
+          "title",
+          "code",
+          "stdout"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "id",
+    "release",
+    "title",
+    "summary",
+    "authors",
+    "lessons"
+  ],
+  "additionalProperties": false
+}

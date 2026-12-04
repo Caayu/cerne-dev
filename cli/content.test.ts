@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { allStubs, areas, recommendedPath } from '@/content/curriculum';
 import { concepts } from '@/content/concepts';
-import { lessons } from '@/content/lessons';
+import { authoredLessons, lessons } from '@/content/lessons';
 import { activities } from '@/content/activities';
 import { baseline } from '@/content/baseline';
 import { labs } from '@/labs/registry';
@@ -17,6 +17,7 @@ import type { ContentPackage } from '@/content/packages/format';
 import type { ExecutionReport, Executor } from '../src/runtime/contract.ts';
 import { contentImport, contentVerify, type ContentDeps, type Verifier } from './content/command.ts';
 import type { Platform } from './content/platform.ts';
+import { generateRevisionIndex, REVISION_INDEX } from './content/revisionStore.ts';
 import { generateIndex, HISTORY, INDEX, installedFile, LOCK, readLock } from './content/store.ts';
 
 /**
@@ -42,7 +43,7 @@ async function platformAt(dir: string): Promise<Platform> {
   const lock = await readLock(dir);
   const packages: ContentPackage[] = await Promise.all(lock.packages.map(async (p) => JSON.parse(await readFile(join(dir, installedFile(p.id)), 'utf8'))));
   const r = { stubs: allStubs, lessons: [...base.lessons, ...packages.flatMap((p) => p.lessons)] as never, concepts: [...base.concepts, ...packages.flatMap((p) => p.concepts)], labs: [...base.labs, ...packages.flatMap((p) => p.labs)], activities, interview: [...base.interview, ...packages.flatMap((p) => p.interview)], packages, unrealVersion: baseline.unreal.version };
-  return { ...r, areas, recommendedPath, ctx: contextFrom(r) } as unknown as Platform;
+  return { ...r, areas, recommendedPath, authored: authoredLessons, revisions: [], ctx: contextFrom(r) } as unknown as Platform;
 }
 
 const report = (status: ExecutionReport['status']): ExecutionReport => ({ status, build: { status: 'ok', warnings: 0, diagnostics: [], output: '', durationMs: 1 }, cases: [], toolchain: { family: 'gcc', name: 'gcc de teste' } }) as unknown as ExecutionReport;
@@ -65,6 +66,9 @@ beforeEach(async () => {
   lines = [];
   await mkdir(join(root, 'src/content/packages'), { recursive: true });
   await writeFile(join(root, INDEX), generateIndex({ format: 'cerne-content-lock', version: 1, packages: [] }));
+  // `content verify` confere também as revisões: a pasta temporária começa com o módulo gerado vazio delas.
+  await mkdir(join(root, 'src/content/revisions'), { recursive: true });
+  await writeFile(join(root, REVISION_INDEX), generateRevisionIndex({ format: 'cerne-revision-lock', version: 1, revisions: [] }));
   await writeFile(join(root, 'pacote.json'), DEMO);
 });
 afterEach(() => rm(root, { recursive: true, force: true }));

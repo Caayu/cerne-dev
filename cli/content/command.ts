@@ -20,8 +20,9 @@ import { coverage, inventory } from '../../src/content/packages/report.ts';
 import { auditLessons, auditMarkdown } from '../../src/content/audit/rubric.ts';
 import { validatePackage, type Issue } from '../../src/content/packages/validate.ts';
 import { AUTHORED } from '../../src/content/packages/context.ts';
-import { checkCode, type CodeCheck } from './compile.ts';
+import { checkCode, packageJobs, type CodeCheck, type CodeJob } from './compile.ts';
 import { loadPlatform, type Platform, type PlatformLoader } from './platform.ts';
+import { verifyRevisions } from './revision.ts';
 import { acquire, generateIndex, HISTORY, INDEX, installedFile, LOCK, readHistory, readLock, sha256, write, type HistoryEntry } from './store.ts';
 
 export interface ContentIo {
@@ -49,9 +50,9 @@ export class ContentError extends Error {
   }
 }
 
-const EXIT = { ok: 0, failed: 1, invalid: 2, untrusted: 4 } as const;
+export const EXIT = { ok: 0, failed: 1, invalid: 2, untrusted: 4 } as const;
 
-async function readPackage(path: string): Promise<{ raw: unknown; bytes: Buffer }> {
+export async function readPackage(path: string): Promise<{ raw: unknown; bytes: Buffer }> {
   const bytes = await readFile(resolve(path));
   if (bytes.length > 8 * 1024 * 1024) throw new ContentError('Pacote maior que 8 MiB: recusado.', EXIT.invalid);
   try {
@@ -61,7 +62,7 @@ async function readPackage(path: string): Promise<{ raw: unknown; bytes: Buffer 
   }
 }
 
-function printIssues(issues: Issue[], io: ContentIo) {
+export function printIssues(issues: Issue[], io: ContentIo) {
   const errors = issues.filter((i) => i.severity === 'error');
   const warnings = issues.filter((i) => i.severity === 'warning');
   for (const i of errors) io.err(`ERRO   ${i.path}: ${i.message}`);
@@ -90,9 +91,9 @@ async function prepare(path: string, deps: ContentDeps, io: ContentIo) {
   return { pkg: result.pkg, sha: sha256(bytes), bytes, platform };
 }
 
-async function compileAll(pkg: ContentPackage, deps: ContentDeps, io: ContentIo, signal?: AbortSignal): Promise<CodeCheck[]> {
+export async function compileAll(jobs: CodeJob[], deps: ContentDeps, io: ContentIo, signal?: AbortSignal): Promise<CodeCheck[]> {
   const executor = await deps.executor!();
-  const checks = await checkCode(pkg, executor, (l) => io.err(l), signal);
+  const checks = await checkCode(jobs, executor, (l) => io.err(l), signal);
   printChecks(checks, io);
   return checks;
 }
@@ -146,7 +147,7 @@ export async function contentImport(path: string, options: { dryRun: boolean }, 
     io.err('O import compila o código do pacote antes de instalar. Escolha: --sandbox (container restrito; recomendado para conteúdo de terceiros) ou --trust-host-code (sem isolamento).');
     return EXIT.untrusted;
   }
-  const checks = await compileAll(pkg, deps, io, signal);
+  const checks = await compileAll(packageJobs(pkg), deps, io, signal);
   if (signal?.aborted) {
     io.err('Cancelado: nada foi escrito.');
     return 130;
@@ -208,8 +209,10 @@ export async function contentVerify(deps: ContentDeps, io: ContentIo): Promise<n
   }
   const notRegistered = platform.packages.flatMap((p) => p.lessons.map((l) => l.id)).filter((id) => !platform.lessons.some((l) => l.id === id));
   for (const id of notRegistered) problems.push(`a aula ${id} está instalada, mas não aparece no registro de aulas.`);
+  const revisions = await verifyRevisions(deps.root, platform);
+  problems.push(...revisions.problems);
   for (const line of problems) io.err(`ERRO   ${line}`);
-  io.out(`${lock.packages.length} pacote(s) instalado(s); ${problems.length ? `${problems.length} problema(s)` : 'lock, arquivos, módulo gerado e conteúdo coerentes'}.`);
+  io.out(`${lock.packages.length} pacote(s) e ${revisions.count} revisão(ões) instalados; ${problems.length ? `${problems.length} problema(s)` : 'lock, arquivos, módulo gerado e conteúdo coerentes'}.`);
   return problems.length ? EXIT.failed : EXIT.ok;
 }
 

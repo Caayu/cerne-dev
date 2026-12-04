@@ -6,3 +6,9 @@ src/content/packages/lock.json -text
 src/content/packages/history.json -text
 src/content/packages/installed/** -text
 *.cerne-package.json -text
+src/content/revisions/revised.ts -text
+src/content/revisions/lock.json -text
+src/content/revisions/history.json -text
+src/content/revisions/installed/** -text
+*.cerne-revision.json -text
+docs/editorial/*.schema.json -text

@@ -2,10 +2,12 @@
  * Validação do código de um pacote por compilação REAL (Cerne Sandbox ou Cerne Native), nunca simulada:
  *  - a solução de todo exercício `cpp` compila sem warnings e passa em todos os casos;
  *  - o código inicial NÃO passa em todos os casos (um starter que já resolve o exercício é recusado);
- *  - cada caso de rastreamento guiado imprime exatamente a saída que o laboratório mostra como "verificada".
+ *  - cada caso de rastreamento guiado imprime exatamente a saída que o laboratório mostra como "verificada";
+ *  - numa revisão de aula, os exercícios que ela acrescenta ou substitui e os exemplos que declara.
  */
 import { DEFAULT_BUILD, DEFAULT_LIMITS, type ExecutionReport, type Executor } from '../../src/runtime/contract.ts';
 import type { ContentPackage } from '../../src/content/packages/format.ts';
+import type { ContentRevision } from '../../src/content/revisions/format.ts';
 import type { CodeExercise } from '../../src/content/schema.ts';
 
 export interface CodeCheck {
@@ -28,17 +30,39 @@ function describe(r: ExecutionReport): string {
   return bad.length ? bad.map((c) => `${c.label}: ${c.outcome}${c.outcome === 'wrong-output' ? ` (obtido ${JSON.stringify(c.stdout.slice(0, 80))})` : ''}`).join('; ') : 'todos os casos passaram';
 }
 
-export async function checkCode(pkg: ContentPackage, executor: Executor, onProgress: (line: string) => void, signal?: AbortSignal): Promise<CodeCheck[]> {
-  const jobs: { subject: string; title: string; source: string; cases: { label: string; stdin: string; expectedStdout: string }[]; expectation: CodeCheck['expectation'] }[] = [];
-  for (const lesson of pkg.lessons)
-    for (const ex of lesson.exercises.filter((e) => e.target === 'cpp')) {
-      const cases = casesOf(ex);
-      jobs.push({ subject: `${lesson.id}/${ex.id}-solucao`, title: ex.title, source: ex.solution.code, cases, expectation: 'passes' });
-      jobs.push({ subject: `${lesson.id}/${ex.id}-inicial`, title: ex.title, source: ex.starter, cases, expectation: 'does-not-pass' });
-    }
-  for (const lab of pkg.labs)
-    lab.cases.forEach((c, i) => jobs.push({ subject: `${lab.id}/caso-${i + 1}`, title: c.title, source: c.code, cases: [{ label: c.title, stdin: '', expectedStdout: c.output }], expectation: 'passes' }));
+export interface CodeJob {
+  subject: string;
+  title: string;
+  source: string;
+  cases: { label: string; stdin: string; expectedStdout: string }[];
+  expectation: CodeCheck['expectation'];
+}
 
+function exerciseJobs(lessonId: string, exercises: CodeExercise[]): CodeJob[] {
+  return exercises.filter((e) => e.target === 'cpp').flatMap((ex) => {
+    const cases = casesOf(ex);
+    return [
+      { subject: `${lessonId}/${ex.id}-solucao`, title: ex.title, source: ex.solution.code, cases, expectation: 'passes' as const },
+      { subject: `${lessonId}/${ex.id}-inicial`, title: ex.title, source: ex.starter, cases, expectation: 'does-not-pass' as const },
+    ];
+  });
+}
+
+export function packageJobs(pkg: ContentPackage): CodeJob[] {
+  return [
+    ...pkg.lessons.flatMap((l) => exerciseJobs(l.id, l.exercises)),
+    ...pkg.labs.flatMap((lab) => lab.cases.map((c, i) => ({ subject: `${lab.id}/caso-${i + 1}`, title: c.title, source: c.code, cases: [{ label: c.title, stdin: '', expectedStdout: c.output }], expectation: 'passes' as const }))),
+  ];
+}
+
+export function revisionJobs(revision: ContentRevision): CodeJob[] {
+  return [
+    ...revision.lessons.flatMap((l) => exerciseJobs(l.lessonId, l.exercises ?? [])),
+    ...(revision.examples ?? []).map((x, i) => ({ subject: `${x.lessonId}/exemplo-${i + 1}`, title: x.title, source: x.code, cases: [{ label: x.title, stdin: x.stdin ?? '', expectedStdout: x.stdout }], expectation: 'passes' as const })),
+  ];
+}
+
+export async function checkCode(jobs: CodeJob[], executor: Executor, onProgress: (line: string) => void, signal?: AbortSignal): Promise<CodeCheck[]> {
   const out: CodeCheck[] = [];
   for (const job of jobs) {
     if (signal?.aborted) break;

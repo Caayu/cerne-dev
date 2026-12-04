@@ -31,7 +31,9 @@ import { lesson as cernePackLesson18 } from './perf-methodology/lesson';
 import { lesson as cerneIntroFirstProgram } from './cerne-intro-first-program/lesson';
 import { recommendedPath } from '../curriculum';
 import { installedPackages } from '../packages/installed';
-import { materializeLesson } from '../packages/materialize';
+import { figureComponent, materializeLesson } from '../packages/materialize';
+import { composeRevisions } from '../revisions/apply';
+import { installedRevisions } from '../revisions/revised';
 import { lesson as cppBuildPipeline } from './cpp-build-pipeline/lesson';
 import { lesson as cppTypesMemory } from './cpp-types-memory/lesson';
 import { lesson as cppStackHeapLifetime } from './cpp-stack-heap-lifetime/lesson';
@@ -48,7 +50,7 @@ import { lesson as ueBlueprintCppBridge } from './ue-blueprint-cpp-bridge/lesson
  * Para registrar uma aula nova: crie src/content/lessons/<id>/lesson.ts
  * exportando `lesson`, importe-a acima e acrescente-a à lista.
  */
-const registered: Lesson[] = [
+export const authoredLessons: Lesson[] = [
   cerneModernLesson0,
   cerneModernLesson1,
   cerneModernLesson2,
@@ -87,6 +89,11 @@ const registered: Lesson[] = [
   ueProjectAnatomy,
   ueActorsComponents,
   ueBlueprintCppBridge,
+];
+
+const registered: Lesson[] = [
+  // Aulas escritas em TypeScript, com as revisões editoriais instaladas por cima (src/content/revisions).
+  ...composeRevisions(authoredLessons, installedRevisions, figureComponent).lessons,
   // Aulas instaladas por pacotes editoriais (src/content/packages): dados validados, figuras declarativas.
   ...installedPackages.flatMap((p) => p.lessons.map(materializeLesson)),
 ];

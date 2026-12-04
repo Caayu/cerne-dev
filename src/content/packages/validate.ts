@@ -13,13 +13,10 @@
  */
 import type { Concept, Question, Tier } from '../schema.ts';
 import { termRefs } from '../../ui/inline.ts';
-import { DIAGRAM_TONES, KEBAB, PACKAGE_FORMAT, PACKAGE_VERSION, SEMVER, type ContentPackage, type PackageBlock, type PackageLesson } from './format.ts';
+import { PACKAGE_FORMAT, PACKAGE_VERSION, type ContentPackage, type PackageBlock, type PackageLesson } from './format.ts';
+import { anyStr, arr, block, challenge, err, exercise, flashcard, glossaryTerm, isObj, kebab, LAYERS, literal, mistake, num, obj, oneOf, prerequisite, question, reference, SECTION_KINDS, semver, str, TIERS, tuple, unrealTask, warn, type Issue } from './shape.ts';
 
-export interface Issue {
-  severity: 'error' | 'warning';
-  path: string;
-  message: string;
-}
+export type { Issue };
 
 export interface ValidationContext {
   stubs: Map<string, { areaId: string; title: string; tier: Tier; requires: string[] }>;
@@ -47,123 +44,9 @@ export interface ValidationResult {
 }
 
 /* ------------------------------------------------------------------ */
-/* Forma                                                               */
+/* Forma (os combinadores estão em shape.ts)                          */
 /* ------------------------------------------------------------------ */
 
-type Shape = Record<string, Check>;
-type Check = (v: unknown, path: string, out: Issue[]) => void;
-
-const err = (out: Issue[], path: string, message: string) => out.push({ severity: 'error', path, message });
-const warn = (out: Issue[], path: string, message: string) => out.push({ severity: 'warning', path, message });
-
-const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-
-const str: Check = (v, p, o) => {
-  if (typeof v !== 'string') err(o, p, 'deveria ser texto');
-  else if (!v.trim()) err(o, p, 'texto vazio');
-};
-const anyStr: Check = (v, p, o) => {
-  if (typeof v !== 'string') err(o, p, 'deveria ser texto');
-};
-const num: Check = (v, p, o) => {
-  if (typeof v !== 'number' || !Number.isFinite(v)) err(o, p, 'deveria ser um número finito');
-};
-const bool: Check = (v, p, o) => {
-  if (typeof v !== 'boolean') err(o, p, 'deveria ser verdadeiro ou falso');
-};
-const oneOf = (...values: string[]): Check => (v, p, o) => {
-  if (typeof v !== 'string' || !values.includes(v)) err(o, p, `deveria ser um de: ${values.join(', ')}`);
-};
-const literal = (value: unknown): Check => (v, p, o) => {
-  if (v !== value) err(o, p, `deveria ser ${JSON.stringify(value)}`);
-};
-const pattern = (re: RegExp, what: string): Check => (v, p, o) => {
-  if (typeof v !== 'string' || !re.test(v)) err(o, p, `deveria ser ${what}`);
-};
-const arr = (item: Check): Check => (v, p, o) => {
-  if (!Array.isArray(v)) return err(o, p, 'deveria ser uma lista');
-  v.forEach((x, i) => item(x, `${p}[${i}]`, o));
-};
-const tuple = (...items: Check[]): Check => (v, p, o) => {
-  if (!Array.isArray(v) || v.length !== items.length) return err(o, p, `deveria ser uma lista de ${items.length} itens`);
-  items.forEach((c, i) => c(v[i], `${p}[${i}]`, o));
-};
-const opt = (c: Check): Check & { optional: true } => Object.assign((v: unknown, p: string, o: Issue[]) => c(v, p, o), { optional: true as const });
-
-/** Exatamente as chaves do formato: obrigatórias presentes, nenhuma desconhecida. */
-const obj = (shape: Shape): Check => (v, p, o) => {
-  if (!isObj(v)) return err(o, p, 'deveria ser um objeto');
-  for (const key of Object.keys(v)) if (!(key in shape)) err(o, `${p}.${key}`, 'chave desconhecida no formato 1');
-  for (const [key, check] of Object.entries(shape)) {
-    if (v[key] === undefined) {
-      if (!('optional' in check)) err(o, `${p}.${key}`, 'campo obrigatório ausente');
-    } else check(v[key], `${p}.${key}`, o);
-  }
-};
-/** União discriminada por um campo. */
-const union = (field: string, variants: Record<string, Shape>): Check => (v, p, o) => {
-  if (!isObj(v)) return err(o, p, 'deveria ser um objeto');
-  const tag = v[field];
-  if (typeof tag !== 'string' || !(tag in variants)) return err(o, `${p}.${field}`, `deveria ser um de: ${Object.keys(variants).join(', ')}`);
-  obj({ [field]: literal(tag), ...variants[tag] })(v, p, o);
-};
-
-const LANGS = ['cpp', 'ts', 'csharp', 'json', 'ini', 'asm', 'text'];
-const CONTEXTS = ['cpp-standard', 'unreal', 'typescript', 'pseudo', 'output', 'build', 'config'];
-const codeSample: Shape = {
-  code: anyStr,
-  lang: opt(oneOf(...LANGS)),
-  title: opt(str),
-  context: opt(oneOf(...CONTEXTS)),
-  highlight: opt(arr((v, p, o) => (Array.isArray(v) ? tuple(num, num)(v, p, o) : num(v, p, o)))),
-  notes: opt(arr(obj({ line: num, text: str }))),
-};
-const SKILLS = ['explain', 'trace', 'read', 'debug', 'review', 'design', 'investigate'];
-const option = obj({ text: str, correct: opt(bool), why: opt(str) });
-const qBase: Shape = { id: str, concepts: arr(str), skill: oneOf(...SKILLS), prompt: str, code: opt(obj(codeSample)), explanation: str };
-const question = union('kind', {
-  choice: { ...qBase, options: arr(option) },
-  multi: { ...qBase, options: arr(option) },
-  predict: { ...qBase, accept: arr(anyStr), placeholder: opt(str) },
-  order: { ...qBase, items: arr(str) },
-  lines: { ...qBase, code: obj(codeSample), correctLines: arr(num) },
-  open: { ...qBase, rubric: arr(str), modelAnswer: str },
-});
-const TONES = ['note', 'insight', 'pitfall', 'warning', 'bridge', 'unreal', 'cost', 'industry', 'english', 'simplification'];
-const tone = opt(oneOf(...DIAGRAM_TONES));
-const point = tuple(num, num);
-const figure = union('kind', {
-  diagram: {
-    width: num,
-    height: num,
-    label: str,
-    boxes: opt(arr(obj({ x: num, y: num, w: num, h: num, title: opt(str), sub: opt(str), tone, mono: opt(bool), dashed: opt(bool) }))),
-    arrows: opt(arr(obj({ from: point, to: point, tone, label: opt(str), dashed: opt(bool), curve: opt(num) }))),
-    labels: opt(arr(obj({ x: num, y: num, text: str, size: opt(num), anchor: opt(oneOf('start', 'middle', 'end')), mono: opt(bool) }))),
-  },
-  trace: { title: str, steps: arr(tuple(str, str)) },
-});
-const labelled = obj({ ...codeSample, label: str });
-const block = union('type', {
-  p: { text: str },
-  h: { text: str },
-  list: { ordered: opt(bool), items: arr(str) },
-  code: codeSample,
-  compare: { left: labelled, right: labelled, note: opt(str) },
-  callout: { tone: oneOf(...TONES), title: opt(str), text: str, items: opt(arr(str)) },
-  figure: { figure, caption: str, simplified: opt(str), wide: opt(bool) },
-  lab: { labId: str },
-  check: { question },
-  table: { head: arr(str), rows: arr(arr(anyStr)), caption: opt(str) },
-  steps: { items: arr(obj({ title: str, text: str })) },
-  define: { termId: str },
-  activity: { kind: oneOf('workbench', 'debugger', 'performance'), id: str, text: str },
-});
-const SECTION_KINDS = ['problem', 'intuition', 'model', 'lab', 'deep', 'cpp', 'unreal', 'blueprint', 'cost', 'debug', 'industry'];
-const TIERS = ['fundamental', 'intermediario', 'avancado', 'profissional', 'especialista'];
-const LAYERS = ['fundamentos', 'algoritmos', 'cpp-padrao', 'unreal', 'internals', 'tradeoffs', 'custos', 'diagnostico', 'producao', 'qualidade'];
-const SOURCES = ['Epic', 'cppreference', 'Core Guidelines', 'ISO C++', 'Compilador', 'Palestra', 'Livro', 'Outro'];
-const KINDS = ['implement', 'debug', 'review', 'read', 'refactor', 'design'];
 const lessonShape = obj({
   id: str,
   areaId: str,
@@ -173,49 +56,34 @@ const lessonShape = obj({
   layers: arr(oneOf(...LAYERS)),
   duration: num,
   objectives: arr(str),
-  prerequisites: arr(obj({ lessonId: opt(str), text: str })),
+  prerequisites: arr(prerequisite),
   concepts: arr(str),
   sections: arr(obj({ id: str, title: str, kind: oneOf(...SECTION_KINDS), blocks: arr(block) })),
-  mistakes: arr(obj({ title: str, symptom: str, cause: str, fix: str, code: opt(obj(codeSample)) })),
+  mistakes: arr(mistake),
   comprehension: arr(question),
-  exercises: arr(
-    obj({
-      id: str,
-      title: str,
-      kind: oneOf(...KINDS),
-      target: oneOf('cpp', 'unreal'),
-      concepts: arr(str),
-      prompt: str,
-      requirements: arr(str),
-      starter: anyStr,
-      expectedStdout: opt(anyStr),
-      testCases: opt(arr(obj({ label: str, stdin: anyStr, expectedStdout: anyStr }))),
-      hints: arr(str),
-      solution: obj({ code: str, explanation: str, notes: opt(arr(obj({ line: num, text: str }))) }),
-    }),
-  ),
-  unrealTasks: arr(obj({ id: str, title: str, env: opt(oneOf('unreal', 'toolchain')), goal: str, steps: arr(str), code: opt(arr(obj(codeSample))), evidence: arr(str), optional: opt(bool) })),
-  challenges: arr(obj({ id: str, title: str, text: str, open: opt(bool) })),
+  exercises: arr(exercise),
+  unrealTasks: arr(unrealTask),
+  challenges: arr(challenge),
   mastery: arr(question),
   summary: arr(str),
-  flashcards: arr(obj({ id: str, front: str, back: str, concepts: arr(str) })),
-  glossary: arr(obj({ id: str, term: str, pt: opt(str), definition: str, usage: opt(str), aliases: opt(arr(str)), see: opt(arr(str)) })),
-  references: arr(obj({ title: str, url: str, source: oneOf(...SOURCES), note: opt(str) })),
+  flashcards: arr(flashcard),
+  glossary: arr(glossaryTerm),
+  references: arr(reference),
 });
-const packageShape = obj({
+export const packageShape = obj({
   format: literal(PACKAGE_FORMAT),
   version: literal(PACKAGE_VERSION),
-  id: pattern(KEBAB, 'kebab-case'),
-  release: pattern(SEMVER, 'uma versão X.Y.Z'),
+  id: kebab,
+  release: semver,
   title: str,
   summary: str,
   authors: arr(str),
-  concepts: arr(obj({ id: pattern(KEBAB, 'kebab-case'), name: str, summary: str, lessonId: str, requires: arr(str) })),
+  concepts: arr(obj({ id: kebab, name: str, summary: str, lessonId: str, requires: arr(str) })),
   lessons: arr(lessonShape),
   labs: arr(
     obj({
       kind: literal('guided-trace'),
-      id: pattern(KEBAB, 'kebab-case'),
+      id: kebab,
       title: str,
       lessonId: str,
       objective: str,
@@ -226,7 +94,7 @@ const packageShape = obj({
   ),
   interview: arr(
     obj({
-      id: pattern(KEBAB, 'kebab-case'),
+      id: kebab,
       category: oneOf('build', 'memory', 'lifetime', 'oop', 'ue-project', 'ue-framework', 'performance', 'math'),
       question: str,
       concepts: arr(str),
@@ -244,7 +112,7 @@ const packageShape = obj({
 /* Sentido                                                             */
 /* ------------------------------------------------------------------ */
 
-const NON_PROSE = new Set(['code', 'starter', 'expectedStdout', 'id', 'url', 'labId', 'termId', 'accept', 'kind', 'type', 'figure']);
+const NON_PROSE = new Set(['code', 'starter', 'expectedStdout', 'id', 'url', 'labId', 'termId', 'accept', 'kind', 'type', 'figure', 'keep']);
 function prose(value: unknown, out: string[] = []): string[] {
   if (typeof value === 'string') out.push(value);
   else if (Array.isArray(value)) value.forEach((v) => prose(v, out));
@@ -305,8 +173,22 @@ const AT_LEAST: [keyof PackageLesson, number, string][] = [
   ['references', 5, 'referências'],
 ];
 
-/** O portão estrutural de `content.test.ts`, aplicado a uma aula do pacote. */
-function lessonIssues(l: PackageLesson, path: string, env: { conceptExists: (id: string) => boolean; conceptOwnerLesson: (id: string) => string | undefined; ownedConcepts: string[]; labExists: (id: string) => boolean; activityExists: (key: string) => boolean; termExists: (id: string) => boolean; stubExists: (id: string) => boolean; unrealVersion: string }, out: Issue[]) {
+export interface LessonGate {
+  conceptExists: (id: string) => boolean;
+  conceptOwnerLesson: (id: string) => string | undefined;
+  ownedConcepts: string[];
+  labExists: (id: string) => boolean;
+  activityExists: (key: string) => boolean;
+  termExists: (id: string) => boolean;
+  stubExists: (id: string) => boolean;
+  unrealVersion: string;
+}
+
+/**
+ * O portão estrutural de `content.test.ts`, aplicado a uma aula em forma de dados: a de um pacote, ou uma aula escrita em
+ * TypeScript depois de uma revisão (ali uma figura pode ser mantida por referência, sem especificação).
+ */
+export function lessonIssues(l: PackageLesson, path: string, env: LessonGate, out: Issue[]) {
   if (l.duration < 30) err(out, `${path}.duration`, 'ao menos 30 minutos de estudo ativo');
   for (const [key, min, label] of AT_LEAST) {
     const n = (l[key] as unknown[]).length;
@@ -395,8 +277,8 @@ function lessonIssues(l: PackageLesson, path: string, env: { conceptExists: (id:
       if (b.type === 'figure') {
         if (b.caption.length <= 20) err(out, `${p}.caption`, 'legenda curta demais (mais de 20 caracteres)');
         if (!b.simplified) warn(out, p, 'figura sem `simplified`: diga o que ela abstrai, se abstrai algo do funcionamento real');
-        if (b.figure.kind === 'diagram' && (b.figure.width <= 0 || b.figure.height <= 0)) err(out, `${p}.figure`, 'largura e altura positivas');
-        if (b.figure.kind === 'trace' && !b.figure.steps.length) err(out, `${p}.figure.steps`, 'ao menos um estado');
+        if (b.figure?.kind === 'diagram' && (b.figure.width <= 0 || b.figure.height <= 0)) err(out, `${p}.figure`, 'largura e altura positivas');
+        if (b.figure?.kind === 'trace' && !b.figure.steps.length) err(out, `${p}.figure.steps`, 'ao menos um estado');
       }
     }),
   );
