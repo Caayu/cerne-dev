@@ -647,11 +647,18 @@ describe.skipIf(!ready)('robustez e ciclo de vida', () => {
   });
 
   it('inatividade e duração máxima encerram a sessão', async () => {
+    // A inatividade só conta depois de a sessão ficar pronta: a preparação (container, compilação, GDB) pode levar
+    // mais que o prazo curto deste teste, como no Docker Desktop do Windows, e não é inatividade.
     const idle = await open(await serve({ idleMs: 1200 }), CORE, ['int x = 41;']);
     await idle.step('start');
     await idle.gone();
     expect(idle).toMatchObject({ state: 'cancelled', message: expect.stringContaining('inativa') });
-    const long = await open(await serve({ sessionMs: 4000 }), CORE, ['int x = 41;']);
+    // A duração máxima conta desde o pedido, preparação incluída: o prazo é a preparação medida nesta máquina mais
+    // uma folga, para a sessão chegar a pronta e ser encerrada depois.
+    const target = idle.events.find((e) => e.type === 'target');
+    const preparation = target?.type === 'target' ? target.startup.totalMs : 0;
+    expect(preparation).toBeGreaterThan(0);
+    const long = await open(await serve({ sessionMs: preparation * 2 + 4000 }), CORE, ['int x = 41;']);
     await long.step('start');
     await long.gone();
     expect(long.message).toContain('duração máxima');

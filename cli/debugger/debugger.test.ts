@@ -1,5 +1,5 @@
 import { request } from 'node:http';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -129,10 +129,14 @@ describe('imagem do debugger', () => {
     expect(debugImageReference(hash)).toBe(`cerne-debugger:1-${hash.slice(0, 12)}`);
     expect(debugContextHash(DEBUGGER_DIR, 'outra-base')).not.toBe(hash);
     const copy = mkdtempSync(join(tmpdir(), 'cerne-debugger-'));
-    for (const f of ['Dockerfile', 'relay.c', 'cerne_inspect.py']) writeFileSync(join(copy, f), readFileSync(join(DEBUGGER_DIR, f)));
-    expect(debugContextHash(copy)).toBe(hash);
-    writeFileSync(join(copy, 'relay.c'), '/* outro */');
-    expect(debugContextHash(copy)).not.toBe(hash);
+    try {
+      for (const f of ['Dockerfile', 'relay.c', 'cerne_inspect.py']) writeFileSync(join(copy, f), readFileSync(join(DEBUGGER_DIR, f)));
+      expect(debugContextHash(copy)).toBe(hash);
+      writeFileSync(join(copy, 'relay.c'), '/* outro */');
+      expect(debugContextHash(copy)).not.toBe(hash);
+    } finally {
+      rmSync(copy, { recursive: true, force: true });
+    }
   });
 
   it('deriva da imagem do Sandbox e volta para um usuário sem privilégios', () => {

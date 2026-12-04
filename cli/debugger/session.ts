@@ -164,8 +164,9 @@ export class DebugSession {
 
   async prepare(): Promise<void> {
     const started = performance.now();
+    // A duração máxima conta desde o pedido; a inatividade, só depois de a sessão ficar pronta: preparar não é
+    // ficar inativo, e a preparação leva tempos muito diferentes conforme a máquina e o Docker.
     this.lifeTimer = setTimeout(() => void this.close('cancelled', 'A sessão atingiu a duração máxima e foi encerrada.'), this.limits.sessionMs);
-    this.touch();
     try {
       this.creating = Container.create(this.env, { runId: this.id, role: 'debug', maxOutputBytes: DEBUG_LIMITS.outputBytes, lifetimeMs: this.limits.sessionMs, signal: this.abort.signal });
       const container = await this.creating;
@@ -194,6 +195,7 @@ export class DebugSession {
       this.startup = { containerMs: round(containerMs), compileMs: round(compileMs), debuggerMs: round(performance.now() - debuggerStarted), totalMs: round(performance.now() - started) };
       this.emit({ type: 'target', target: this.target!, startup: this.startup });
       this.setState('ready');
+      if (!this.closing) this.touch();
     } catch (err) {
       if (this.closing || this.dead) return;
       await this.close('error', explain(err));
@@ -339,6 +341,8 @@ export class DebugSession {
     this.touch();
     try {
       const extra = await this.dispatch(request);
+      // A inatividade recomeça quando o comando termina, não quando começa: um comando demorado não é inatividade.
+      if (!this.closing) this.touch();
       return { ok: true, ...extra, tookMs: Math.round((performance.now() - started) * 10) / 10 };
     } catch (err) {
       if (err instanceof GdbGone || this.closing || this.dead) return { ok: false, error: { code: 'gone', message: 'A sessão terminou.' } };
