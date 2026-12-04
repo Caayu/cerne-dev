@@ -115,6 +115,32 @@ describe('persistência', () => {
     expect(after.attempts).toEqual(before.attempts);
   });
 
+  it('o backup leva progresso, domínio, notas, revisão e rascunhos (aulas, Workbenches e Performance Lab) a outra máquina', async () => {
+    const s = useStore.getState();
+    lesson.sections.forEach((section) => s.markSectionSeen(lesson.id, section.id));
+    s.recordExercise(lesson.id, lesson.exercises[0].id, { status: 'verified' });
+    s.unlockCards(lesson);
+    s.setNote(`lesson:${lesson.id}`, 'nota com acento, “aspas” e \\ barra invertida');
+    const drafts = { [`${lesson.id}/${lesson.exercises[0].id}`]: 'int main() {}\r\n', 'workbench/cache/explicacao': 'texto', 'performance/colisoes/codigo/variant.cpp': '#include "world.hpp"\n', 'performance/colisoes/explicar': 'o que medi' };
+    for (const [key, text] of Object.entries(drafts)) s.setDraft(key, text);
+    await s.flush();
+    const before = persistedSnapshot(useStore.getState());
+    // O arquivo é texto: o que um editor do Windows faria com ele não muda os dados.
+    const text = `${JSON.stringify(createBackup(before, useStore.getState().attempts), null, 2).replace(/\n/g, '\r\n')}\r\n`;
+    expect(text).not.toMatch(/[A-Z]:\\\\Users|\/Users\//);
+
+    await useStore.getState().replaceEverything(emptyPersisted(), []);
+    const backup = parseBackup(text);
+    await useStore.getState().replaceEverything(backup.data, backup.attempts);
+    await reopen();
+
+    const after = useStore.getState();
+    expect(persistedSnapshot(after)).toEqual(before);
+    expect(after.drafts).toMatchObject(drafts);
+    expect(levelOf(lesson, after.lessons[lesson.id])).toBe(levelOf(lesson, before.lessons[lesson.id]));
+    expect(after.notes[`lesson:${lesson.id}`].text).toContain('barra invertida');
+  });
+
   it('recusa arquivos que não são backups válidos', () => {
     expect(() => parseBackup('não é json')).toThrow(/JSON/);
     expect(() => parseBackup('{"app":"outro"}')).toThrow(/Cerne/);

@@ -34,6 +34,8 @@ export const pages: { title: string; to: string; detail: string }[] = [
   { title: 'Laboratórios', to: '/laboratorios', detail: 'Simulações interativas das aulas' },
   { title: 'Workbenches', to: '/workbenches', detail: 'Experimentos de memória, CPU, concorrência e rendering' },
   { title: 'Debugger Workbench', to: '/debugger', detail: 'Programas C++ reais com GDB: variáveis, pilha, memória, registradores e Assembly' },
+  { title: 'Performance Lab', to: '/performance', detail: 'Benchmarks reais de C++: estatística, memória, paralelismo, compilador e Assembly' },
+  { title: 'Histórico de medições', to: '/performance/historico', detail: 'Resultados de benchmark guardados e importados' },
   { title: 'Glossário', to: '/glossario', detail: 'Vocabulário técnico em inglês, com uso em contexto' },
   { title: 'Projeto', to: '/projeto', detail: 'Vertical slice de RPG 3D — marcos e portfólio' },
   { title: 'Carreira', to: '/carreira', detail: 'Competências de vagas AAA, entrevistas e code review' },
@@ -42,6 +44,14 @@ export const pages: { title: string; to: string; detail: string }[] = [
 ];
 
 let cache: SearchEntry[] | null = null;
+
+const entry = (e: Omit<SearchEntry, 'haystack'>): SearchEntry => ({ ...e, haystack: normalize(`${e.title} ${e.detail ?? ''}`) });
+
+/** Os experimentos de performance trazem programas inteiros: carregam à parte, na primeira busca. */
+async function addPerformance(list: SearchEntry[]): Promise<void> {
+  const { labs: performance } = await import('@/performance/experiments');
+  for (const l of performance) for (const e of l.experiments) list.push(entry({ kind: 'experimento', title: e.title, detail: `${l.title} · ${plainText(e.summary)}`, to: `/performance/${l.id}/${e.id}`, rank: 5 }));
+}
 
 export function searchIndex(): SearchEntry[] {
   if (cache) return cache;
@@ -75,7 +85,8 @@ export function searchIndex(): SearchEntry[] {
     .filter((s) => !producedIds.has(s.id))
     .forEach((s) => entries.push({ kind: 'planejada', title: s.title, detail: s.outcome, to: `/aula/${s.id}`, rank: 1 }));
 
-  cache = entries.map((e) => ({ ...e, haystack: normalize(`${e.title} ${e.detail ?? ''}`) }));
+  cache = entries.map(entry);
+  void addPerformance(cache).catch(() => {});
   return cache;
 }
 

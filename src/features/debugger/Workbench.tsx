@@ -290,6 +290,7 @@ export function Workbench({ subject, back, files, onChange, onRestore, stdins, s
               <option value="O0">-O0</option>
               <option value="O1">-O1</option>
               <option value="O2">-O2</option>
+              <option value="O3">-O3</option>
             </select>
           </label>
           <ServiceDot service={service} />

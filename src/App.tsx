@@ -16,6 +16,10 @@ const Debugger = lazy(() => import('@/pages/DebuggerPage'));
 const DebuggerDemo = lazy(() => import('@/pages/DebuggerDemoPage'));
 const DebuggerExercise = lazy(() => import('@/pages/DebuggerExercisePage'));
 const DebuggerLab = lazy(() => import('@/pages/DebuggerLabPage'));
+const DebuggerPerformance = lazy(() => import('@/pages/DebuggerPerformancePage'));
+const Performance = lazy(() => import('@/pages/PerformancePage'));
+const PerformanceHistory = lazy(() => import('@/pages/PerformanceHistoryPage'));
+const PerformanceExperiment = lazy(() => import('@/pages/PerformanceExperimentPage'));
 const Workbenches = lazy(() => import('@/pages/WorkbenchesPage'));
 const Experiment = lazy(() => import('@/pages/ExperimentPage'));
 const Projects = lazy(() => import('@/pages/ProjectsPage'));
@@ -80,6 +84,10 @@ export function App() {
             ['/debugger/:demoId', <DebuggerDemo />],
             ['/debugger/exercicio/:lessonId/:exerciseId', <DebuggerExercise />],
             ['/debugger/lab/:programId', <DebuggerLab />],
+            ['/debugger/performance/:experimentId/:variantId', <DebuggerPerformance />],
+            ['/performance', <Performance />],
+            ['/performance/historico', <PerformanceHistory />],
+            ['/performance/:labId/:experimentId', <PerformanceExperiment />],
             ['/workbenches', <Workbenches />],
             ['/workbenches/:benchId/:experimentId', <Experiment />],
             ['/projeto', <Projects />],

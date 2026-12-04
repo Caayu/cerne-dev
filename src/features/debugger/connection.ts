@@ -54,7 +54,7 @@ export class ServiceError extends Error {
 
 const url = (link: Link, path: string) => `http://127.0.0.1:${link.port}${path}`;
 
-async function call<T>(link: Link, method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+export async function call<T>(link: Link, method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
     response = await fetch(url(link, path), {
@@ -77,20 +77,23 @@ export const createSession = (link: Link, launch: LaunchRequest) => call<{ id: s
 export const sendCommand = (link: Link, id: string, command: CommandRequest) => call<CommandResult>(link, 'POST', `/v1/sessions/${id}/commands`, command);
 
 /** Encerramento na saída da página: sobrevive ao fechamento da aba. */
-export function abandonSession(link: Link, id: string): void {
-  void fetch(url(link, `/v1/sessions/${id}`), { method: 'DELETE', headers: { authorization: `Bearer ${link.token}` }, keepalive: true }).catch(() => {});
+export const abandonSession = (link: Link, id: string): void => abandon(link, `/v1/sessions/${id}`);
+export function abandon(link: Link, path: string): void {
+  void fetch(url(link, path), { method: 'DELETE', headers: { authorization: `Bearer ${link.token}` }, keepalive: true }).catch(() => {});
 }
 
-/** Lê o fluxo de eventos até ele terminar. Rejeita com `ServiceError` quando a sessão não existe mais. */
-export async function readEvents(link: Link, id: string, onEvent: (event: SessionEvent) => void, signal: AbortSignal): Promise<void> {
+export const readEvents = (link: Link, id: string, onEvent: (event: SessionEvent) => void, signal: AbortSignal): Promise<void> => readStream(link, `/v1/sessions/${id}/events`, onEvent, signal, 'A sessão não existe mais.');
+
+/** Lê um fluxo de eventos até ele terminar. Rejeita com `ServiceError` quando o que ele descreve não existe mais. */
+export async function readStream<T>(link: Link, path: string, onEvent: (event: T) => void, signal: AbortSignal, gone: string): Promise<void> {
   let response: Response;
   try {
-    response = await fetch(url(link, `/v1/sessions/${id}/events`), { headers: { authorization: `Bearer ${link.token}` }, signal });
+    response = await fetch(url(link, path), { headers: { authorization: `Bearer ${link.token}` }, signal });
   } catch (err) {
     if (signal.aborted) return;
     throw new ServiceError(0, (err as Error).message);
   }
-  if (!response.ok || !response.body) throw new ServiceError(response.status, 'A sessão não existe mais.');
+  if (!response.ok || !response.body) throw new ServiceError(response.status, gone);
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let rest = '';
   try {
@@ -102,7 +105,7 @@ export async function readEvents(link: Link, id: string, onEvent: (event: Sessio
       while (end >= 0) {
         const line = rest.slice(0, end);
         rest = rest.slice(end + 1);
-        if (line) onEvent(JSON.parse(line) as SessionEvent);
+        if (line) onEvent(JSON.parse(line) as T);
         end = rest.indexOf('\n');
       }
     }
