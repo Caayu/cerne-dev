@@ -339,7 +339,7 @@ describe('CLI: modalidades e recusas (sem Docker)', () => {
   async function manifest(): Promise<{ path: string; dir: string; marker: string }> {
     const dir = await mkdtemp(join(tmpdir(), 'cerne-cli-'));
     const marker = join(dir, 'rodou');
-    await writeFile(join(dir, 'm.json'), JSON.stringify({ format: 'cerne-runtime-manifest', version: 1, id: 'cli-test', title: 'CLI', files: [{ path: 'main.cpp', content: `#include <cstdio>\nint main() { if (FILE* f = std::fopen("${marker}", "w")) std::fclose(f); }\n` }], cases: [{ label: 'a', stdin: '' }] }));
+    await writeFile(join(dir, 'm.json'), JSON.stringify({ format: 'cerne-runtime-manifest', version: 1, id: 'cli-test', title: 'CLI', files: [{ path: 'main.cpp', content: `#include <cstdio>\nint main() { if (FILE* f = std::fopen(${JSON.stringify(marker)}, "w")) std::fclose(f); }\n` }], cases: [{ label: 'a', stdin: '' }] }));
     return { path: join(dir, 'm.json'), dir, marker };
   }
 

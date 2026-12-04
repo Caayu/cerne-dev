@@ -659,19 +659,68 @@ describe.skipIf(!ready)('ciclo de vida, propriedade e recusa', () => {
     const manifest = join(dir, 'm.json');
     const out = join(dir, 'r.json');
     await writeFile(manifest, JSON.stringify({ format: 'cerne-runtime-manifest', version: 1, id: 'sigint-test', title: 'SIGINT', files: [{ path: 'main.cpp', content: '#include <unistd.h>\nint main() { sleep(120); }\n' }], cases: [{ label: 'a', stdin: '' }], limits: { runTimeoutMs: 30000 } }));
-    const child = spawn(process.execPath, ['cli/cerne.mjs', 'run', manifest, '--sandbox', '--out', out], { stdio: 'ignore' });
-    let seen = false;
-    for (let i = 0; i < 150 && !seen; i++) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      seen = (await owned()).some((c) => c.state === 'running' && c.name.includes('-case-'));
+    const cli = join(process.cwd(), 'cli', 'cerne.mjs');
+    const waitContainer = async () => {
+      let seen = false;
+      for (let i = 0; i < 150 && !seen; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        seen = (await owned()).some((c) => c.state === 'running' && c.name.includes('-case-'));
+      }
+      return seen;
+    };
+    let code: number | null;
+    if (process.platform !== 'win32') {
+      const child = spawn(process.execPath, [cli, 'run', manifest, '--sandbox', '--out', out], { stdio: 'ignore' });
+      expect(await waitContainer()).toBe(true);
+      child.kill('SIGINT');
+      code = await new Promise<number | null>((resolve) => child.on('close', resolve));
+    } else {
+      // No Windows, `kill('SIGINT')` encerra o processo sem avisá-lo (TerminateProcess): não é um Ctrl+C. Para
+      // exercitar o mesmo caminho do terminal, um PowerShell cria o CLI em um console próprio e oculto, anexa-se a
+      // ele e gera um CTRL_C_EVENT real (GenerateConsoleCtrlEvent), que chega ao CLI e aos processos do Docker que
+      // ele criou, como num terminal; o Node o entrega como SIGINT. `detached` não serve: o processo nasce sem console.
+      // O atributo "ignorar Ctrl+C" é herdado; o processo que roda os testes pode tê-lo, e um terminal não o tem:
+      // ele é limpo antes de criar o CLI.
+      const ready = join(dir, 'ready');
+      const result = join(dir, 'code');
+      const script = join(dir, 'ctrl-c.ps1');
+      await writeFile(
+        script,
+        [
+          'param([string]$Node, [string]$Cli, [string]$Manifest, [string]$Out, [string]$Ready, [string]$Result)',
+          "$ErrorActionPreference = 'Stop'",
+          "Add-Type -Namespace Cerne -Name Console -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern bool GenerateConsoleCtrlEvent(uint e, uint g); [DllImport(\"kernel32.dll\")] public static extern bool SetConsoleCtrlHandler(System.IntPtr h, bool add); [DllImport(\"kernel32.dll\")] public static extern bool FreeConsole(); [DllImport(\"kernel32.dll\")] public static extern bool AttachConsole(uint id);'",
+          '[Cerne.Console]::SetConsoleCtrlHandler([IntPtr]::Zero, $false) | Out-Null',
+          "$q = { param($s) '\"' + $s + '\"' }",
+          "$p = Start-Process -FilePath $Node -ArgumentList @((& $q $Cli), 'run', (& $q $Manifest), '--sandbox', '--out', (& $q $Out)) -WindowStyle Hidden -PassThru",
+          '$null = $p.Handle',
+          'while (-not (Test-Path $Ready) -and -not $p.HasExited) { Start-Sleep -Milliseconds 100 }',
+          // Deixa o próprio console, entra no do CLI e passa a ignorar o Ctrl+C que vai gerar ali.
+          '[Cerne.Console]::FreeConsole() | Out-Null',
+          "if (-not [Cerne.Console]::AttachConsole([uint32]$p.Id)) { Set-Content -Path $Result -Value 'sem-console'; exit 1 }",
+          '[Cerne.Console]::SetConsoleCtrlHandler([IntPtr]::Zero, $true) | Out-Null',
+          "if (-not [Cerne.Console]::GenerateConsoleCtrlEvent(0, 0)) { Set-Content -Path $Result -Value 'sem-evento'; exit 1 }",
+          '$p.WaitForExit()',
+          'Set-Content -Path $Result -Value $p.ExitCode',
+        ].join('\r\n'),
+      );
+      const shell = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, process.execPath, cli, manifest, out, ready, result], { windowsHide: true, stdio: 'ignore' });
+      const closed = new Promise<void>((resolve) => shell.on('close', () => resolve()));
+      expect(await waitContainer()).toBe(true);
+      await writeFile(ready, '');
+      await closed;
+      code = Number((await readFile(result, 'utf8')).trim());
     }
-    expect(seen).toBe(true);
-    child.kill('SIGINT');
-    const code = await new Promise<number | null>((resolve) => child.on('close', resolve));
-    expect(code).toBe(EXIT.cancelled);
-    const report = parseReport(await readFile(out, 'utf8'));
-    expect(report.status).toBe('cancelled');
-    await rm(dir, { recursive: true, force: true });
+    try {
+      expect(code).toBe(EXIT.cancelled);
+      const report = parseReport(await readFile(out, 'utf8'));
+      expect(report.status).toBe('cancelled');
+      expect((await owned()).map((c) => c.name)).toEqual([]);
+    } finally {
+      // Se o cancelamento falhar, o container que sobrou não pode reprovar os testes seguintes em cascata.
+      await removeOwned(env!.docker, await owned());
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   /** Daemon que "aplica" outra configuração que a pedida: o Runtime tem de recusar e não deixar nada. */
@@ -764,7 +813,9 @@ describe.skipIf(!enabled)('21. sem fallback nativo silencioso', () => {
   async function manifestWithMarker(): Promise<{ manifest: string; marker: string; dir: string }> {
     const dir = await mkdtemp(join(tmpdir(), 'cerne-fallback-'));
     const marker = join(dir, 'executou-no-host');
-    const source = `#include <cstdio>\nint main() { if (FILE* f = std::fopen("${marker}", "w")) { std::fputs("x", f); std::fclose(f); } std::puts("ok"); }\n`;
+    // JSON.stringify escreve um literal válido também em C++: no Windows o caminho tem barras invertidas, que sem
+    // escape virariam sequências como `\U` e reprovariam a compilação.
+    const source = `#include <cstdio>\nint main() { if (FILE* f = std::fopen(${JSON.stringify(marker)}, "w")) { std::fputs("x", f); std::fclose(f); } std::puts("ok"); }\n`;
     const manifest = join(dir, 'm.json');
     await writeFile(manifest, JSON.stringify({ format: 'cerne-runtime-manifest', version: 1, id: 'fallback-test', title: 'Fallback', files: [{ path: 'main.cpp', content: source }], cases: [{ label: 'a', stdin: '' }] }));
     return { manifest, marker, dir };
