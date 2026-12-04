@@ -1,0 +1,985 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-undefined-behavior-revisao-l05",
+  "release": "1.0.0",
+  "title": "Undefined behavior — revisão pedagógica",
+  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes.",
+  "authors": [
+    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-undefined-behavior",
+      "reason": "Aprofundar a compreensão e a transferência para gameplay, preservar material útil e corrigir verificações, etiquetas e feedbacks.",
+      "expects": {
+        "duration": "f369cb89fc627e66",
+        "references": "e132c4f6b34188df",
+        "sections/intuition": "1b3913b6cf064f5e",
+        "sections/model": "e81d2f55332a70f2",
+        "sections/deep": "824130e3eb78abf4",
+        "sections/cpp": "3aef19e15e8a1074",
+        "sections/unreal": "87252ca84275a396",
+        "comprehension/q1": "b0a76a9fa6a76537",
+        "comprehension/q2": "401ab88740cb3763",
+        "comprehension/q3": "951453443b27a219",
+        "comprehension/q4": "77381c73e05f6923",
+        "comprehension/q5": "79ee332d4c8aab29",
+        "comprehension/q6": "f2f04a6d4bbef070",
+        "mastery/m-choice": "ee6c36967b39a670",
+        "mastery/m-predict-1": "776455c0e826c049",
+        "mastery/m-predict-2": "671a7c8475264e19",
+        "mastery/m-predict-3": "cd2f206730fa52b7",
+        "mastery/m-order": "f9b10bb239ccabb7",
+        "mastery/m-lines": "eebc67b17eabacda",
+        "mastery/m-multi": "3e37fc9aea221e01",
+        "mastery/m-open": "79d864d43cc48793",
+        "exercises/ex-1": "8fd652d3426d93ed",
+        "exercises/ex-2": "4bc50f4037ff6539",
+        "exercises/ex-index-boundaries": "4339c24a97a5926f",
+        "unrealTasks/field-toolchain": "676d2a93303e62db",
+        "flashcards/f-2": "6e60eb948caa6815",
+        "flashcards/f-3": "53438f4fb9577630",
+        "flashcards/f-4": "29496cd9774e096e",
+        "flashcards/f-5": "1b44de4a108726c4",
+        "flashcards/f-6": "fb5dd2802ee21e6f",
+        "flashcards/f-7": "409569fc10a917c0",
+        "flashcards/f-8": "e9289fde3ddccc5f",
+        "glossary/cpp-undefined-behavior-term-4": "fa29b286f6031d50"
+      },
+      "duration": 90,
+      "references": [
+        {
+          "title": "Undefined behavior",
+          "url": "https://en.cppreference.com/w/cpp/language/ub",
+          "source": "cppreference"
+        },
+        {
+          "title": "Arrays",
+          "url": "https://en.cppreference.com/w/cpp/language/array",
+          "source": "cppreference"
+        },
+        {
+          "title": "Pointers",
+          "url": "https://en.cppreference.com/w/cpp/language/pointer",
+          "source": "cppreference"
+        },
+        {
+          "title": "GCC Instrumentation Options",
+          "url": "https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html",
+          "source": "Compilador"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "Build Configurations Reference",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configurations-reference-for-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "UndefinedBehaviorSanitizer",
+          "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+          "source": "Compilador"
+        },
+        {
+          "title": "Arithmetic operators — C++",
+          "url": "https://en.cppreference.com/cpp/language/operator_arithmetic",
+          "source": "cppreference"
+        },
+        {
+          "title": "TArray — Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/TArray?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Undefined behavior (UB) significa que o padrão não impõe requisitos ao comportamento daquela execução. Um acesso fora dos limites de array, uma indireção de ponteiro nulo e overflow de inteiro com sinal são exemplos quando as condições aplicáveis são violadas. Não use o resultado de executar UB para aprender a semântica. Um programa com UB pode parecer funcionar, falhar ou produzir outro resultado."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Undefined behavior",
+                  "Comportamento para o qual o padrão C++ não impõe requisitos quando a regra é violada."
+                ],
+                [
+                  "Precondition",
+                  "Condição que precisa ser satisfeita antes de uma operação."
+                ],
+                [
+                  "Bounds",
+                  "Limites que delimitam posições válidas de uma sequência."
+                ],
+                [
+                  "Signed overflow",
+                  "Em aritmética de inteiro com sinal, resultado que não cabe no tipo: comportamento indefinido em C++20."
+                ],
+                [
+                  "Implementation-defined",
+                  "Escolha permitida que a implementação deve documentar."
+                ],
+                [
+                  "Unspecified behavior",
+                  "Comportamento entre alternativas permitidas sem exigência de documentar escolha."
+                ],
+                [
+                  "Sanitizer",
+                  "Instrumentação para detectar classes específicas de defeitos durante execução."
+                ],
+                [
+                  "False negative",
+                  "Defeito não detectado por uma ferramenta ou teste utilizado."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "Em JavaScript, ler fora de um array comum pode produzir undefined, e a aritmética de number segue regras de ponto flutuante. Isso não modela um array nativo de C++: `a[i]` exige uma posição válida, e overflow aritmético de int com sinal tem comportamento indefinido. Nem todo acesso inválido se manifesta como exceção."
+            },
+            {
+              "type": "p",
+              "text": "Em C++20, ler um int automático não inicializado para usar seu valor viola o contrato. Não é correto prever que ele conterá zero, lixo ou um valor específico. Não confunda com a inicialização de `int hp{};`, que dá valor zero. A ausência de warning não transforma uma leitura inválida em leitura válida."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-ub-contract",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "cpp-undefined-behavior-c1"
+                ],
+                "prompt": "Um acesso fora do array não produz crash em um teste. Qual conclusão é válida?",
+                "explanation": "Não observar crash não demonstra que a pré-condição foi satisfeita.",
+                "options": [
+                  {
+                    "text": "O teste não estabelece um resultado definido pela linguagem.",
+                    "correct": true,
+                    "why": "Não observar crash não demonstra que a pré-condição foi satisfeita."
+                  },
+                  {
+                    "text": "A memória próxima pertence ao array.",
+                    "why": "A extensão do array não muda porque o endereço parece acessível."
+                  },
+                  {
+                    "text": "O compilador documenta qualquer valor lido nesse caso.",
+                    "why": "UB não é uma escolha documentada de comportamento permitido."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Comportamento dependente de implementação é diferente: a implementação documenta uma escolha permitida, como certas propriedades de tipos. Comportamento não especificado oferece possibilidades permitidas sem exigir escolha documentada. Para evitar UB, valide pré-condições antes de acesso e mantenha lifetime correto. int a[3]{10,20,30} cria array de três elementos; índices válidos são 0,1,2. &a[0] é ponteiro ao primeiro; a[3] não é elemento válido."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Undefined behavior.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Índice validado",
+              "code": "#include <iostream>\n\nint main() {\n    int a[3]{10,20,30};\n    int index{3};\n    if(index>=0 && index<3){\n        std::cout<<a[index]<<\"\\n\";\n    }else{\n        std::cout<<\"Invalid\\n\";\n    }\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "A checagem precisa preceder o acesso."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "Invalid"
+            },
+            {
+              "type": "p",
+              "text": "Há diferença entre construir um ponteiro para a posição logo após o fim de um array (permitido dentro das regras de aritmética de ponteiros) e desreferenciá-lo (inválido). Um teste de ponteiro contra `nullptr` também não prova que seu alvo está vivo. Para cada operação, anote tamanho, índice e duração de vida do alvo antes de executá-la."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-index-bounds",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "cpp-undefined-behavior-c2"
+                ],
+                "prompt": "O array tem três elementos. Qual condição permite consultar seu índice inteiro i?",
+                "explanation": "O limite inferior é inclusivo e o superior exclusivo. Os três índices válidos são 0, 1 e 2.",
+                "options": [
+                  {
+                    "text": "i <= 3",
+                    "why": "Aceita o índice 3 e valores negativos."
+                  },
+                  {
+                    "text": "i != 3",
+                    "why": "Rejeita uma fronteira, mas aceita negativos e valores acima."
+                  },
+                  {
+                    "text": "i >= 0 && i < 3",
+                    "correct": true,
+                    "why": "O limite inferior é inclusivo e o superior exclusivo. Os três índices válidos são 0, 1 e 2."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "O otimizador pode assumir que caminhos com UB não ocorrem em execuções definidas; por isso mudanças de otimização podem expor defeitos. AddressSanitizer detecta diversas falhas de memória; UndefinedBehaviorSanitizer detecta certas violações. Eles não detectam todo UB, e sucesso em testes não prova segurança. Para GCC/Clang em ambiente suportado, -fsanitize=address,undefined -g ajuda a instrumentar. Não compile ou execute propositalmente os trechos inválidos desta aula; identifique a correção pelo contrato."
+            },
+            {
+              "type": "p",
+              "text": "Warnings são diagnósticos estáticos; sanitizers acrescentam verificações em execução conforme as opções habilitadas. ASan é voltado a certas falhas de memória, enquanto UBSan instrumenta classes de UB, como overflow de int com sinal. Um teste instrumentado que passa só informa que os caminhos exercitados não dispararam as verificações disponíveis. Não execute exemplos deliberadamente inválidos desta aula; os experimentos usam entradas que a implementação rejeita antes da operação."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“The access is out of bounds” identifica a violação do intervalo. “The sanitizer report is clean” relata somente a execução e as verificações realizadas; não significa que todos os caminhos são seguros."
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "memoria/ponteiros",
+              "text": "Abra o modelo de ponteiros e examine como a ferramenta representa endereço, alvo válido e acesso inválido. O programa é montado instrução por instrução: antes de acrescentar cada acesso por `*p`, diga qual pré-condição precisa valer e se ela vale. Diferencie a rejeição didática do modelo da execução de uma instrução inválida em C++ real. Não tente reproduzir uma leitura inválida no debugger."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-sanitizer-evidence",
+                "kind": "choice",
+                "skill": "investigate",
+                "concepts": [
+                  "cpp-undefined-behavior-c3"
+                ],
+                "prompt": "Um teste com ASan não informa erros. Qual evidência ainda falta para afirmar que todos os índices externos são validados?",
+                "explanation": "Instrumentação e testes são complementares; a ausência de alerta não é prova geral.",
+                "options": [
+                  {
+                    "text": "Revisar o contrato e testar as fronteiras e caminhos relevantes.",
+                    "correct": true,
+                    "why": "Instrumentação e testes são complementares; a ausência de alerta não é prova geral."
+                  },
+                  {
+                    "text": "Executar o programa apenas com outra otimização.",
+                    "why": "Outro build pode revelar defeitos, mas não prova cobertura."
+                  },
+                  {
+                    "text": "Desativar os warnings para confirmar que não há ruído.",
+                    "why": "Remover diagnóstico não adiciona evidência sobre segurança."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Ponteiro nulo",
+              "code": "#include <iostream>\n\nint main() {\n    int* p=nullptr;\n    if(p!=nullptr){std::cout<<*p<<\"\\n\";}else{std::cout<<\"None\\n\";}\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "Não tente observar o resultado de dereference inválido."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "None"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Limite de soma",
+              "code": "#include <iostream>\n\nint main() {\n    int hp{90};\n    int amount{20};\n    if(amount>100-hp){hp=100;}else{hp+=amount;}\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "O domínio pequeno garante que o cálculo mostrado é representável."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "100"
+            },
+            {
+              "type": "p",
+              "text": "No exemplo de cura acima, a comparação usa o espaço restante antes de somar. O domínio é `0 <= hp <= 100` e `amount >= 0`, ambos inteiros representáveis. Primeiro valide o domínio; só então `100 - hp` é representável e a soma só ocorre quando cabe no limite. Evite `if (hp + amount > 100)` com amount arbitrário, pois a soma poderia violar a regra antes de ser comparada. Aritmética do tipo unsigned, quando esse for o tipo efetivo do cálculo, é modular; isso não torna índices ou quantidades válidos automaticamente."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Na Unreal, não presuma que asserts ou check garantem proteção em toda configuração. Consulte regras de build e instrumentação da engine. Teste em projeto descartável com entradas fora do domínio e valide antes de indexar ou acessar objetos; use ferramentas de diagnóstico disponíveis na plataforma."
+            },
+            {
+              "type": "p",
+              "text": "Em uma função de gameplay, valide a entrada independentemente de uma asserção de depuração. O exemplo usa `TArray<int32>` e a consulta `IsValidIndex` da Unreal 5.8, que testa a faixa de posições. O retorno booleano comunica sucesso ou ausência ao chamador; não é uma garantia de thread safety."
+            },
+            {
+              "type": "code",
+              "code": "bool TryReadReward(const TArray<int32>& Rewards,\n                   int32 Index, int32& OutReward)\n{\n    if (!Rewards.IsValidIndex(Index))\n    {\n        return false;\n    }\n    OutReward = Rewards[Index];\n    return true;\n}",
+              "title": "Acesso a TArray — ilustrativo, não compilado na Unreal",
+              "context": "unreal",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "A condição precisa preceder a leitura."
+                },
+                {
+                  "line": 8,
+                  "text": "Escreve a saída apenas no caminho em que o índice é válido."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "O chamador só deve usar OutReward como resultado desta chamada quando ela devolver true. O array precisa permanecer vivo e sem mutação concorrente que invalide a posição entre teste e leitura."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q1",
+          "concepts": [
+            "cpp-undefined-behavior-c1"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Qual descrição de UB é correta?",
+          "explanation": "Não há resultado portátil garantido.",
+          "options": [
+            {
+              "text": "O padrão não impõe requisitos ao comportamento",
+              "correct": true,
+              "why": "O padrão não especifica um resultado para essa violação."
+            },
+            {
+              "text": "O programa sempre lança exceção",
+              "why": "Uma exceção não é garantida por UB."
+            },
+            {
+              "text": "O valor sempre é zero",
+              "why": "Nenhum valor fixo é garantido."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "concepts": [
+            "cpp-undefined-behavior-c2"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Quais índices são válidos em int a[3]?",
+          "explanation": "O índice superior é excluído.",
+          "options": [
+            {
+              "text": "1,2,3",
+              "why": "Índice 0 é válido; índice 3 não é."
+            },
+            {
+              "text": "0,1,2,3",
+              "why": "O limite superior é exclusivo."
+            },
+            {
+              "text": "0,1,2",
+              "correct": true,
+              "why": "Essas três posições existem no array."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "concepts": [
+            "cpp-undefined-behavior-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Quando verificar índice?",
+          "explanation": "A pré-condição deve valer no acesso.",
+          "options": [
+            {
+              "text": "Só se houve crash",
+              "why": "Esperar um crash não protege a operação."
+            },
+            {
+              "text": "Antes de acessar",
+              "correct": true,
+              "why": "O teste de validade deve ocorrer antes do acesso."
+            },
+            {
+              "text": "Depois de acessar",
+              "why": "A violação já teria acontecido."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cpp-undefined-behavior-c3"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Sanitizer sem alertas prova ausência de UB?",
+          "explanation": "Ferramentas e cobertura são limitadas.",
+          "options": [
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "A ferramenta cobre classes de defeitos e caminhos executados."
+            },
+            {
+              "text": "Sim",
+              "why": "Um resultado limpo não prova todos os caminhos."
+            },
+            {
+              "text": "Só com Release",
+              "why": "O modo de build não dá essa garantia."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cpp-undefined-behavior-c1"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "UB e dependente de implementação são sinônimos?",
+          "explanation": "A implementação documenta escolhas definidas como implementation-defined.",
+          "options": [
+            {
+              "text": "Sim",
+              "why": "UB não é uma escolha permitida que deve ser documentada."
+            },
+            {
+              "text": "Somente em C++20",
+              "why": "C++20 também distingue essas categorias."
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "São categorias diferentes."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cpp-undefined-behavior-c1",
+            "cpp-undefined-behavior-c3"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Por que otimização pode mudar manifestação de defeito?",
+          "explanation": "As regras permitem otimizações baseadas em ausência de UB.",
+          "options": [
+            {
+              "text": "Toda UB gera erro de compilação",
+              "why": "UB em execução não exige diagnóstico geral de compilação."
+            },
+            {
+              "text": "Compilador pode assumir execuções definidas",
+              "correct": true,
+              "why": "O otimizador pode assumir que a execução válida respeita as regras."
+            },
+            {
+              "text": "GPU corrige todos os acessos",
+              "why": "GPU não corrige acesso inválido em código C++."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cpp-undefined-behavior-c3"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual estratégia de diagnóstico evita conclusões falsas?",
+          "explanation": "O diagnóstico precisa identificar a violação, não apenas sintomas.",
+          "options": [
+            {
+              "text": "Executar UB e confiar no resultado observado",
+              "why": "O resultado de uma execução inválida não estabelece semântica."
+            },
+            {
+              "text": "Remover toda otimização e declarar corrigido",
+              "why": "Desativar otimização pode mudar o sintoma, sem corrigir a causa."
+            },
+            {
+              "text": "Checar contrato, reproduzir entrada e instrumentar",
+              "correct": true,
+              "why": "Um contrato verificável, reprodução controlada e instrumentação fornecem evidências complementares."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cpp-undefined-behavior-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Array com tamanho 5 tem maior índice válido igual a quanto?",
+          "explanation": "O intervalo válido começa em zero e termina antes de 5; o último índice é 4.",
+          "accept": [
+            "4"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cpp-undefined-behavior-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Quantos elementos válidos tem int a[2]?",
+          "explanation": "O array de tamanho 2 contém dois elementos, nas posições 0 e 1.",
+          "accept": [
+            "2"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cpp-undefined-behavior-c1",
+            "cpp-undefined-behavior-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "hp=90, amount=20 e máximo=100; resultado limitado?",
+          "explanation": "A cura 20 supera o espaço restante de 10. O resultado limitado é 100; não é necessário calcular uma soma potencialmente grande.",
+          "accept": [
+            "100"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "cpp-undefined-behavior-c1",
+            "cpp-undefined-behavior-c2",
+            "cpp-undefined-behavior-c3"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de Undefined behavior no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Identificar a operação e sua pré-condição → Construir teste de entrada limite sem executar acesso inválido → Corrigir validação antes da operação → Rodar testes e ferramentas de diagnóstico.",
+          "items": [
+            "Identificar a operação e sua pré-condição",
+            "Construir teste de entrada limite sem executar acesso inválido",
+            "Corrigir validação antes da operação",
+            "Rodar testes e ferramentas de diagnóstico"
+          ]
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cpp-undefined-behavior-c2"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "O código precisa impedir acesso a um índice fora do limite. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. O acesso viola o limite; não execute este exemplo.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "int a[3]{10,20,30};\nint i=3;\nstd::cout<<a[i];"
+          },
+          "correctLines": [
+            3
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cpp-undefined-behavior-c1",
+            "cpp-undefined-behavior-c2",
+            "cpp-undefined-behavior-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Undefined behavior.",
+          "explanation": "Corretas: Um relatório limpo não prova ausência de UB. Ponteiro nulo não deve ser dereferenciado. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "Um relatório limpo não prova ausência de UB.",
+              "correct": true,
+              "why": "A ausência de relatório não demonstra ausência de defeitos."
+            },
+            {
+              "text": "Toda UB resulta em exceção garantida.",
+              "why": "UB não garante exceção."
+            },
+            {
+              "text": "Ponteiro nulo não deve ser dereferenciado.",
+              "correct": true,
+              "why": "Desreferenciar nulo viola a validade de acesso."
+            },
+            {
+              "text": "Debug e Release precisam mostrar o mesmo sintoma de UB.",
+              "why": "Sintomas podem variar entre builds."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cpp-undefined-behavior-c2",
+            "cpp-undefined-behavior-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Uma função de inventário recebe índice externo. Projete validação e estratégia de testes para impedir acesso inválido.",
+          "explanation": "Compare a solução com cada critério da rubrica; a intenção é defender a decisão, não memorizar uma frase.",
+          "rubric": [
+            "Validar 0<=index e index<size antes de acessar.",
+            "Testar -1, 0, size-1, size e tamanho zero.",
+            "Rodar ferramentas suportadas e registrar limitações."
+          ],
+          "modelAnswer": "Rejeite índices negativos e índices iguais ou maiores que size antes de acesso. Teste fronteiras e coleção vazia. Use warnings, sanitizers e debugger quando suportados, sem tratar resultados limpos como prova formal."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Checagem de índice",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-undefined-behavior-c2"
+          ],
+          "prompt": "Corrija limite superior para aceitar índice 2 no array de três elementos e imprima 30, mantendo rejeição de negativos e de índice 3.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '30\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int a[3]{10,20,30};\n    int index{2};\n    // Liste os índices que existem neste array e compare com os que a condição\n    // aceita hoje.\n    if(index>=0 && index<2){std::cout<<a[index]<<\"\\n\";}else{std::cout<<\"Invalid\\n\";}\n    return 0;\n}",
+          "expectedStdout": "30\n",
+          "hints": [
+            "O limite superior é exclusivo e igual ao tamanho.",
+            "Use index < 3, preserve index >= 0."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Três elementos: índices válidos 0, 1 e 2.\n    int a[3]{10,20,30};\n    int index{2};\n    // Os dois limites são testados antes do acesso. O índice 3 fica fora: ler a[3]\n    // seria comportamento indefinido, não um erro garantido.\n    if(index>=0 && index<3){std::cout<<a[index]<<\"\\n\";}else{std::cout<<\"Invalid\\n\";}\n    return 0;\n}",
+            "explanation": "O starter rejeita um índice válido; a correção preserva a checagem de limite inferior e usa o tamanho real do array como limite superior exclusivo."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Alvo opcional",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-undefined-behavior-c2"
+          ],
+          "prompt": "Implemente read de forma que nullptr produza 0 e ponteiro válido para 9 produza 9. Imprima 0 9.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '0 9\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\n// O caso sem alvo já está tratado. Falta o outro caminho: o que deve ser\n// devolvido quando o ponteiro é válido?\nint read(const int* p){if(p==nullptr){return 0;} return 0;}\n\nint main() {\n    int hp{9};\n    std::cout<<read(nullptr)<<\" \"<<read(&hp)<<\"\\n\";\n    return 0;\n}",
+          "expectedStdout": "0 9\n",
+          "hints": [
+            "Teste ausência antes de usar *p.",
+            "Se p == nullptr, retorne 0; senão retorne *p."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Testa nulo antes de desreferenciar; depois lê o objeto apontado. const impede\n// alterá-lo. O teste não detecta ponteiro dangling: o chamador precisa garantir\n// o lifetime.\nint read(const int* p){if(p==nullptr){return 0;} return *p;}\n\nint main() {\n    // Objeto vivo durante toda a chamada.\n    int hp{9};\n    // Exercita os dois caminhos: sem objeto e com objeto.\n    std::cout<<read(nullptr)<<\" \"<<read(&hp)<<\"\\n\";\n    return 0;\n}",
+            "explanation": "A verificação precede a indireção e não depende de observar UB. A solução distingue ausência e valor existente para estes dois casos; em API real, zero também pode ser um valor válido, portanto documente a convenção ou modele ausência separadamente."
+          }
+        },
+        {
+          "id": "ex-index-boundaries",
+          "title": "Acesso validado em quatro fronteiras",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-undefined-behavior-c2"
+          ],
+          "prompt": "Leia índice de um array de três inteiros 10,20,30. Imprima o elemento ou INVALID. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+          "requirements": [
+            "Valide índice negativo e >=3.",
+            "Nunca faça acesso antes da checagem."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int a[3]{10,20,30},index{};\n    if(!(std::cin>>index))return 1;\n    // (void)a só evita o aviso enquanto o array não é usado.\n    (void)a;\n    // Antes de tocar no array, decida se o índice pertence a ele, olhando os dois\n    // limites.\n\n    // Se pertencer, mostre o elemento correspondente.\n\n    // Caso contrário, use a resposta abaixo, que passa a valer só para esse caso.\n    std::cout<<\"INVALID\\n\";\n}\n",
+          "expectedStdout": "10\n",
+          "testCases": [
+            {
+              "label": "Primeiro",
+              "stdin": "0\n",
+              "expectedStdout": "10\n"
+            },
+            {
+              "label": "Último",
+              "stdin": "2\n",
+              "expectedStdout": "30\n"
+            },
+            {
+              "label": "Negativo",
+              "stdin": "-1\n",
+              "expectedStdout": "INVALID\n"
+            },
+            {
+              "label": "Acima",
+              "stdin": "3\n",
+              "expectedStdout": "INVALID\n"
+            }
+          ],
+          "hints": [
+            "Condição válida: index>=0 && index<3.",
+            "Use else para saída de falha."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    // O array e o índice, que começa em zero até ser lido.\n    int a[3]{10,20,30},index{};\n    // Não prossegue se a entrada não for um inteiro.\n    if(!(std::cin>>index))return 1;\n    // && avalia da esquerda para a direita; o acesso só acontece depois das duas\n    // verificações. [] em array não confere limites sozinho.\n    if(index>=0&&index<3)std::cout<<a[index]<<\"\\n\";\n    // Entrada fora do intervalo é um resultado previsto, sem acesso à memória.\n    else std::cout<<\"INVALID\\n\";\n}\n",
+            "explanation": "O acesso ocorre somente depois das duas comparações. Testar apenas último índice válido não verifica ambos os limites. O starter é seguro mas rejeita todos os casos; a solução implementa a política correta."
+          }
+        },
+        {
+          "id": "ex-saturating-heal",
+          "title": "Validar antes de somar",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-undefined-behavior-c1",
+            "cpp-undefined-behavior-c2"
+          ],
+          "prompt": "Leia hp e amount (inteiros representáveis em int). Se hp estiver fora de 0..100 ou amount for negativo, imprima INVALID. Caso contrário, devolva a vida curada, limitada a 100. Não avalie uma soma que possa causar overflow. Os casos da Cerne pressupõem int de pelo menos 32 bits, como nos ambientes de execução estudados.",
+          "requirements": [
+            "Valide o domínio antes de calcular o espaço restante.",
+            "Compare amount com 100 - hp antes de somar.",
+            "Imprima apenas INVALID ou a vida final."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int hp{}, amount{};\n    if (!(std::cin >> hp >> amount)) return 1;\n    // Rejeite as entradas fora do domínio antes de qualquer cálculo.\n\n    // Descubra o espaço restante até o máximo e compare com a cura.\n\n    // Só faça a soma quando ela for representável e respeitar o limite.\n\n    std::cout << hp << '\\n';\n}\n",
+          "expectedStdout": "55\n",
+          "testCases": [
+            {
+              "label": "Cura comum",
+              "stdin": "30 25\n",
+              "expectedStdout": "55\n"
+            },
+            {
+              "label": "Acima do máximo",
+              "stdin": "90 20\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "label": "Fronteira",
+              "stdin": "90 10\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "label": "Cura grande em int de 32 bits",
+              "stdin": "90 2147483647\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "label": "Vida inválida",
+              "stdin": "-1 5\n",
+              "expectedStdout": "INVALID\n"
+            },
+            {
+              "label": "Cura inválida",
+              "stdin": "50 -1\n",
+              "expectedStdout": "INVALID\n"
+            },
+            {
+              "label": "Já cheio",
+              "stdin": "100 0\n",
+              "expectedStdout": "100\n"
+            }
+          ],
+          "hints": [
+            "Use a condição de validade para retornar cedo em caso de entrada fora do domínio.",
+            "Se a cura supera o espaço restante, escolha o máximo sem fazer a soma."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Os dois valores são lidos como int; não use entrada malformada.\n    int hp{}, amount{};\n    if (!(std::cin >> hp >> amount)) return 1;\n    // A subtração abaixo só será calculada no domínio permitido.\n    if (hp < 0 || hp > 100 || amount < 0) {\n        std::cout << \"INVALID\\n\";\n        return 0;\n    }\n    // Com hp entre 0 e 100, o espaço restante cabe em int.\n    const int remaining = 100 - hp;\n    // Evita somar valores arbitrários: limita antes da soma.\n    if (amount > remaining) {\n        hp = 100;\n    } else {\n        hp += amount;\n    }\n    // A vida final está no domínio válido.\n    std::cout << hp << '\\n';\n}\n",
+            "explanation": "A validação garante que 100 - hp está entre zero e 100. Só se amount for menor ou igual a esse espaço é feita a soma, cujo resultado não ultrapassa 100. A cura enorme continua segura nas plataformas com int de 32 bits."
+          }
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-toolchain",
+          "title": "Reproduzir exemplos no toolchain",
+          "env": "toolchain",
+          "goal": "Confrontar a previsão do rastreamento com execução real de C++20.",
+          "steps": [
+            "Salve o primeiro exemplo completo em main.cpp.",
+            "Em GCC ou Clang, compile com g++ -std=c++20 -Wall -Wextra main.cpp -o demo (ou clang++ com as mesmas opções) e execute ./demo em Linux/macOS. No Windows, use -o demo.exe e execute .\\demo.exe no PowerShell; alternativamente, em Developer PowerShell do Visual Studio, use cl /std:c++20 /EHsc /W4 main.cpp /Fe:demo.exe e execute .\\demo.exe.",
+            "Repita com o segundo exemplo. Compare saídas com suas previsões e registre qualquer diferença, inclusive diagnóstico real."
+          ],
+          "evidence": [
+            "Registrei compilador, versão, comando e código usados.",
+            "As duas saídas foram comparadas com os resultados esperados."
+          ]
+        },
+        {
+          "id": "field-guarded-sanitizer",
+          "title": "Instrumentar a cura sem provocar UB",
+          "env": "toolchain",
+          "goal": "Comparar a previsão de casos extremos com a solução validada e observar as limitações do diagnóstico.",
+          "steps": [
+            "Resolva ex-saturating-heal e copie sua solução para heal.cpp. Não rode a versão que soma antes de validar.",
+            "Em um Clang ou GCC com UBSan disponível, compile com -std=c++20 -O1 -g -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=undefined heal.cpp -o heal; no Windows use -o heal.exe e execute .\\heal.exe. Se a biblioteca de instrumentação estiver indisponível, registre o bloqueio sem simular diagnóstico.",
+            "Execute os casos da atividade, incluindo 90 2147483647 em alvo com int de pelo menos 32 bits. Compare as saídas com a previsão.",
+            "Registre compilador, flags, saída, código de saída e qualquer diagnóstico. Explique que não houve acesso inválido ou overflow nos caminhos exercitados, segundo as verificações disponíveis, sem generalizar para todos os caminhos. Considere também o que foi instrumentado: em -O1, o compilador pode provar que 100 - hp e a soma protegida não estouram e não incluir essas verificações no binário."
+          ],
+          "evidence": [
+            "Registrei toolchain, comando e se UBSan realmente ficou disponível.",
+            "Comparei as saídas nos casos extremos e explicitei o limite da evidência."
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-2",
+          "front": "O que significa Precondition neste contexto?",
+          "back": "Condição que precisa ser satisfeita antes de uma operação.",
+          "concepts": [
+            "cpp-undefined-behavior-c1",
+            "cpp-undefined-behavior-c2"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "O que significa Bounds neste contexto?",
+          "back": "Limites que delimitam posições válidas de uma sequência.",
+          "concepts": [
+            "cpp-undefined-behavior-c2"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "O que significa Signed overflow neste contexto?",
+          "back": "Overflow em aritmética de inteiro com sinal cujo resultado não cabe no tipo efetivo: comportamento indefinido em C++20.",
+          "concepts": [
+            "cpp-undefined-behavior-c1"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "O que significa Implementation-defined neste contexto?",
+          "back": "Escolha permitida que a implementação deve documentar.",
+          "concepts": [
+            "cpp-undefined-behavior-c1"
+          ]
+        },
+        {
+          "id": "f-6",
+          "front": "O que significa Unspecified behavior neste contexto?",
+          "back": "Comportamento entre alternativas permitidas sem exigência de documentar escolha.",
+          "concepts": [
+            "cpp-undefined-behavior-c1"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "O que significa Sanitizer neste contexto?",
+          "back": "Instrumentação para detectar classes específicas de defeitos durante execução.",
+          "concepts": [
+            "cpp-undefined-behavior-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "O que significa False negative neste contexto?",
+          "back": "Defeito não detectado por uma ferramenta ou teste utilizado.",
+          "concepts": [
+            "cpp-undefined-behavior-c3"
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "id": "cpp-undefined-behavior-term-4",
+          "term": "Signed overflow",
+          "definition": "Em aritmética de inteiro com sinal, resultado fora do intervalo representável do tipo efetivo da operação; o comportamento é indefinido em C++20.",
+          "usage": "Avoid signed integer overflow."
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-undefined-behavior",
+      "title": "Índice validado",
+      "code": "#include <iostream>\n\nint main() {\n    int a[3]{10,20,30};\n    int index{3};\n    if(index>=0 && index<3){\n        std::cout<<a[index]<<\"\\n\";\n    }else{\n        std::cout<<\"Invalid\\n\";\n    }\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "Invalid\n"
+    },
+    {
+      "lessonId": "cpp-undefined-behavior",
+      "title": "Ponteiro nulo",
+      "code": "#include <iostream>\n\nint main() {\n    int* p=nullptr;\n    if(p!=nullptr){std::cout<<*p<<\"\\n\";}else{std::cout<<\"None\\n\";}\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "None\n"
+    },
+    {
+      "lessonId": "cpp-undefined-behavior",
+      "title": "Limite de soma",
+      "code": "#include <iostream>\n\nint main() {\n    int hp{90};\n    int amount{20};\n    if(amount>100-hp){hp=100;}else{hp+=amount;}\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "100\n"
+    }
+  ]
+}

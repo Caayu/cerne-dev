@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lotes editoriais 01 a 04 integrados (19 de 30 aulas revisadas); sem tag `v1.0` |
+| Fase atual | Lotes editoriais 01 a 05 integrados (23 de 30 aulas revisadas); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | `feat/cerne-editorial-lote-04` integrada por fast-forward |
+| main | `feat/cerne-editorial-lote-05` integrada por fast-forward |
 | Atualizado em | 2026-12-04 (horário local do Windows) |
 
 ## Fases
@@ -138,10 +138,18 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
   progresso, navegador e Debugger reais aprovados.
 - Relatório e pendências em `docs/editorial/lote-04/`.
 
+## Lote editorial 05 — integrado no Windows (2026-12-04)
+
+- `cpp-polymorphism-deep`, `-stl-containers`, `-undefined-behavior` e `-debugging-native` revisadas: 79 → 100 nas quatro
+  (rubrica estrutural; média das 38 aulas 90,8 → 93,1).
+- Correções técnicas e de coerência na integração, com fontes reabertas; cura com UBSan, regressão com GDB real,
+  preservação de progresso e navegador aprovados. Nenhum benchmark executado.
+- Relatório e pendências em `docs/editorial/lote-05/`.
+
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
-2. Revisão editorial das 11 aulas restantes (o próximo lote só começa quando os JSONs chegarem) por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem
+2. Revisão editorial das 7 aulas restantes (o próximo lote só começa quando os JSONs chegarem) por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem
    dos achados de `docs/fase-7/RELATORIO.md`, com revisão de mérito contra as fontes.
 3. `npm run verify:cpp` inteiro, em lotes.
 4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.

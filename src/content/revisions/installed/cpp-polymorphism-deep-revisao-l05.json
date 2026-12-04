@@ -1,0 +1,910 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-polymorphism-deep-revisao-l05",
+  "release": "1.0.0",
+  "title": "Polimorfismo a fundo — revisão pedagógica",
+  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes.",
+  "authors": [
+    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-polymorphism-deep",
+      "reason": "Aprofundar a compreensão e a transferência para gameplay, preservar material útil e corrigir verificações, etiquetas e feedbacks.",
+      "expects": {
+        "duration": "f369cb89fc627e66",
+        "references": "9ec3b551c5fe2d50",
+        "sections/intuition": "d73c261cae5b6b0b",
+        "sections/model": "bb486e462caba001",
+        "sections/deep": "1fe4077a535e89eb",
+        "sections/cpp": "aecdb8d2e1ab2782",
+        "sections/unreal": "93ce4dbea1485ae8",
+        "comprehension/q1": "941c766938808a78",
+        "comprehension/q2": "4ec56f3c1df47301",
+        "comprehension/q3": "f5b22c554a294726",
+        "comprehension/q4": "03b09807d5a36da5",
+        "comprehension/q5": "671b0c3cbd540269",
+        "comprehension/q6": "5c2ada1c182c7ee7",
+        "mastery/m-choice": "568f3fefae0dae5b",
+        "mastery/m-predict-1": "5d66a3e11a863fee",
+        "mastery/m-predict-2": "5042fb0fbe08f80c",
+        "mastery/m-predict-3": "f6dde646f8a00e03",
+        "mastery/m-order": "1dbbcd5edfd4ed49",
+        "mastery/m-lines": "d4320650b2bd12ad",
+        "mastery/m-multi": "8d0cc063360248d9",
+        "mastery/m-open": "38ca23dfc53aeb17",
+        "exercises/ex-1": "d4e5dc4e1037bde8",
+        "exercises/ex-2": "a36b19e158a0714d",
+        "unrealTasks/field-toolchain": "676d2a93303e62db",
+        "flashcards/f-2": "725375bbf67b3caa",
+        "flashcards/f-3": "ab8aea877a7c1fc7",
+        "flashcards/f-4": "6269081be0398898",
+        "flashcards/f-5": "9820815d92f63d68",
+        "flashcards/f-7": "115ab721f5846d6a",
+        "flashcards/f-8": "dd12a5eb73088048",
+        "glossary/cpp-polymorphism-deep-term-5": "096e9530ff3f2944"
+      },
+      "duration": 95,
+      "references": [
+        {
+          "title": "Virtual functions",
+          "url": "https://en.cppreference.com/w/cpp/language/virtual",
+          "source": "cppreference"
+        },
+        {
+          "title": "Override",
+          "url": "https://en.cppreference.com/w/cpp/language/override",
+          "source": "cppreference"
+        },
+        {
+          "title": "Derived classes",
+          "url": "https://en.cppreference.com/w/cpp/language/derived_class",
+          "source": "cppreference"
+        },
+        {
+          "title": "Destructor",
+          "url": "https://en.cppreference.com/w/cpp/language/destructor",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "Actors",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/actors-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "AActor — Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/AActor?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "struct Enemy { virtual int damage() const { return 10; } }; declara função virtual. struct Boss : Enemy define tipo derivado; : indica herança. int damage() const override declara que a função deve sobrescrever uma virtual de base. override faz o compilador rejeitar assinatura incompatível. Uma chamada por referência ou ponteiro de base para objeto Boss seleciona a implementação final aplicável."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Dynamic dispatch",
+                  "Seleção da implementação virtual conforme o objeto dinâmico."
+                ],
+                [
+                  "Static type",
+                  "Tipo da expressão conhecido pela linguagem durante compilação."
+                ],
+                [
+                  "Dynamic type",
+                  "Tipo do objeto mais derivado em situações aplicáveis."
+                ],
+                [
+                  "Override",
+                  "Implementação de função virtual de uma classe base com assinatura correspondente."
+                ],
+                [
+                  "Object slicing",
+                  "Perda da parte derivada ao criar ou atribuir um objeto de tipo base por valor."
+                ],
+                [
+                  "Virtual destructor",
+                  "Destrutor virtual que permite destruição polimórfica quando o contrato exige."
+                ],
+                [
+                  "Vtable",
+                  "Tabela de despacho usada por implementações comuns, não layout exigido pelo padrão."
+                ],
+                [
+                  "Devirtualization",
+                  "Otimização que pode tornar direta uma chamada originalmente virtual."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "Uma interface TypeScript verifica a forma esperada em compilação e não cria por si uma interface binária em execução. Em C++, o tipo estático limita o acesso aos membros, e uma função virtual pode selecionar outro corpo conforme o objeto real. Passar um objeto JavaScript normalmente compartilha sua identidade; inicializar um objeto C++ de base por valor pode copiá-lo e perder a parte derivada."
+            },
+            {
+              "type": "p",
+              "text": "O tipo estático da expressão `view` usada abaixo é `const Enemy` (a referência é o tipo declarado de `view`); o objeto mais derivado ao qual ela se refere é `Boss`. Na chamada virtual não qualificada, a assinatura escolhida é determinada primeiro pela resolução de sobrecarga; depois o final overrider (a implementação virtual final aplicável) é selecionado. Não é uma pesquisa por todos os métodos com o mesmo nome."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-virtual-target",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "cpp-polymorphism-deep-c1"
+                ],
+                "prompt": "Um `Boss` vivo é observado por `const Enemy&`. O que decide o corpo da chamada virtual `damage()`?",
+                "explanation": "A chamada virtual não qualificada por referência de base preserva o despacho para o objeto derivado.",
+                "options": [
+                  {
+                    "text": "A implementação virtual final aplicável a Boss.",
+                    "correct": true,
+                    "why": "A chamada virtual não qualificada por referência de base preserva o despacho para o objeto derivado."
+                  },
+                  {
+                    "text": "Somente o tipo Enemy da referência.",
+                    "why": "O tipo estático limita a interface, mas não fixa o corpo virtual nesta chamada."
+                  },
+                  {
+                    "text": "O endereço numérico da referência.",
+                    "why": "O endereço localiza um objeto; seu valor numérico não é a regra de seleção da função."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Passar Enemy por valor cria um objeto Enemy independente, perdendo a parte derivada: object slicing. Passar const Enemy& preserva a identidade do objeto e permite despacho virtual. Uma base destinada à destruição por ponteiro de base deve ter destrutor virtual apropriado ou impedir essa destruição. A função virtual não deve ser confundida com overload, que é resolvido por tipos e conversões em compilação."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Polimorfismo a fundo.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Despacho por referência",
+              "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\n\nint main() {\n    Boss b;\n    const Enemy& view=b;\n    std::cout<<view.damage()<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 12,
+                  "text": "O tipo estático da referência não elimina despacho virtual."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "30"
+            },
+            {
+              "type": "p",
+              "text": "A referência é uma forma de observar o objeto existente, não uma forma de prolongar automaticamente sua duração de vida. Se a função apenas consulta o dano, `const Enemy&` evita a cópia e não transfere propriedade."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-slicing",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "cpp-polymorphism-deep-c2"
+                ],
+                "prompt": "Depois de `Enemy copy = b;`, com `b` do tipo `Boss`, qual objeto `copy` representa?",
+                "explanation": "Copiar para um objeto de base por valor cria um objeto distinto. A chamada virtual nesse novo objeto seleciona a versão da base.",
+                "options": [
+                  {
+                    "text": "O mesmo Boss, com nome diferente.",
+                    "why": "Isso descreveria uma referência vinculada a b, não a inicialização de outro objeto."
+                  },
+                  {
+                    "text": "Um Boss que perdeu temporariamente seu override.",
+                    "why": "O objeto original permanece Boss; quem tem tipo Enemy é o novo objeto."
+                  },
+                  {
+                    "text": "Um novo objeto Enemy, sem a parte Boss.",
+                    "correct": true,
+                    "why": "Copiar para um objeto de base por valor cria um objeto distinto. A chamada virtual nesse novo objeto seleciona a versão da base."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Implementações comuns usam vptr (ponteiro para tabela de despacho) e vtable (tabela de entradas de funções) para despacho virtual. O padrão não exige esse layout; ABI, herança múltipla, ajustes de ponteiro e otimizações podem mudar implementação. Devirtualização permite ao compilador transformar chamada virtual em direta quando comprova o alvo. Indireção e localidade podem importar mais que a palavra virtual. Não afirme custo fixo em ns. Em herança múltipla, conversões para bases podem ajustar endereços e chamadas podem exigir adaptação; prefira composição quando a relação não for realmente de substituição."
+            },
+            {
+              "type": "p",
+              "text": "Há dois limites importantes. Uma chamada explicitamente qualificada, como `view.Enemy::damage()`, suprime despacho virtual. Durante a construção e a destruição, uma chamada virtual no próprio objeto seleciona a implementação final da classe cujo construtor ou destrutor está ativo, e não a de uma classe mais derivada. Não chame funções virtuais contando com membros derivados ainda não construídos ou já destruídos."
+            },
+            {
+              "type": "p",
+              "text": "Para uma hierarquia C++ comum destruída por `delete` de um ponteiro de base, forneça destrutor público virtual: sem ele, esse `delete` de um objeto derivado é comportamento indefinido. Uma base que não permite essa operação pode oferecer destrutor protegido não virtual. Isso é uma regra de projeto, não uma instrução para usar delete em objetos Unreal. `override` verifica sobrescrita, mas não torna um destrutor não virtual seguro por si só."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“Avoid object slicing in this API” pede preservar o objeto derivado no contrato. “The compiler devirtualized the call” descreve uma decisão de geração de código observada, não uma alteração da semântica do programa."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-virtual-cost",
+                "kind": "choice",
+                "skill": "investigate",
+                "concepts": [
+                  "cpp-polymorphism-deep-c3"
+                ],
+                "prompt": "Duas variantes produzem a mesma resposta. O que permite concluir que a versão com despacho direto é mais rápida naquele cenário?",
+                "explanation": "O custo depende do compilador, do acesso a dados, do padrão de chamadas e do hardware. Meça o trabalho completo em condições comparáveis.",
+                "options": [
+                  {
+                    "text": "Medições comparáveis e investigação do código gerado.",
+                    "correct": true,
+                    "why": "O custo depende do compilador, do acesso a dados, do padrão de chamadas e do hardware. Meça o trabalho completo em condições comparáveis."
+                  },
+                  {
+                    "text": "O uso de `virtual` por si só.",
+                    "why": "Uma chamada virtual pode ser desvirtualizada e a diferença depender de outros custos."
+                  },
+                  {
+                    "text": "O tamanho presumido de uma vtable.",
+                    "why": "O padrão não determina seu layout, e tamanho não mede latência de atualização."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "benchmark/npcs",
+              "text": "Abra Atualização de NPCs. Identifique as variantes disponíveis, os dados percorridos e o trabalho equivalente que cada uma precisa realizar. Antes de medir, formule hipóteses separadas para indireção, ordem e localidade. Se medir, mantenha entrada, compilador, flags e plano iguais, com a máquina ociosa; compare medianas e incerteza. Não atribua toda diferença à chamada virtual: ordenação e representação dos dados também podem mudar."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Cópia por valor",
+              "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\n\nint main() {\n    Boss b;\n    Enemy e=b;\n    std::cout<<e.damage()<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 11,
+                  "text": "O slicing muda o tipo do novo objeto."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "10"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Interface reutilizável",
+              "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\nint attack(const Enemy& e){return e.damage();}\n\nint main() {\n    Boss b;\n    std::cout<<attack(b)<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "A função não precisa conhecer o tipo concreto."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "30"
+            },
+            {
+              "type": "p",
+              "text": "Compare os programas por referência e por valor. A diferença 30 versus 10 vem da identidade do objeto consultado, não da necessidade de uma tabela de ponteiros em memória. Em uma variante separada do primeiro programa, chame `view.Enemy::damage()`; preveja 10 antes de compilar."
+            },
+            {
+              "type": "p",
+              "text": "No exercício “Uma interface, dois inimigos”, `kind == 0 ? normal : boss` usa o operador condicional: escolhe um dos operandos. Como os operandos são objetos lvalue com relação de herança pública, a expressão pode designar o subobjeto Enemy do objeto escolhido. Inicializar `const Enemy& selected` a partir dessa expressão vincula a referência sem copiar. O aluno não precisa modificar essa seleção."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "AActor e outros tipos C++ da Unreal usam herança e virtual functions; macros de reflexão e eventos Blueprint acrescentam regras específicas. Leia a declaração de um método virtual e um override real. Compare com composição por componentes: não imponha hierarquias profundas para toda variação de comportamento."
+            },
+            {
+              "type": "p",
+              "text": "Em uma classe AActor criada pelo assistente C++ da Unreal, `BeginPlay` é um ponto de extensão nativo. A declaração abaixo fica dentro da classe gerada, e o corpo no .cpp correspondente. `Super` é o alias de classe base disponibilizado pelo código gerado da Unreal; a chamada qualificada executa o comportamento da base explicitamente. O código não é um programa C++ padrão completo nem cria a classe refletida."
+            },
+            {
+              "type": "code",
+              "code": "protected:\n    virtual void BeginPlay() override;",
+              "title": "Declaração dentro da classe gerada — ilustrativo, não compilado na Unreal",
+              "context": "unreal",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "override exige uma função virtual de base compatível."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "code": "void ATrainingEnemy::BeginPlay()\n{\n    Super::BeginPlay();\n    // Inicialize aqui o estado de gameplay próprio.\n}",
+              "title": "Corpo em ATrainingEnemy.cpp — ilustrativo, não compilado na Unreal",
+              "context": "unreal",
+              "notes": [
+                {
+                  "line": 3,
+                  "text": "A chamada qualificada preserva o comportamento definido pela classe base."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Substitua o nome ATrainingEnemy pelo nome real da classe criada pelo editor. Não confunda esse contrato nativo com `BlueprintNativeEvent` ou `BlueprintImplementableEvent`, que têm regras de geração e chamada próprias e serão estudados depois."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q1",
+          "concepts": [
+            "cpp-polymorphism-deep-c1"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Qual especificador permite declarar uma função membro virtual na base?",
+          "explanation": "virtual habilita despacho dinâmico conforme as regras da linguagem.",
+          "options": [
+            {
+              "text": "virtual",
+              "correct": true,
+              "why": "virtual torna possível despacho dinâmico segundo as regras de chamada."
+            },
+            {
+              "text": "constexpr obrigatoriamente",
+              "why": "constexpr diz respeito à avaliação constante; não é condição para despacho virtual."
+            },
+            {
+              "text": "namespace",
+              "why": "namespace organiza nomes e não declara uma função virtual."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "concepts": [
+            "cpp-polymorphism-deep-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Qual especificador verifica sobrescrita?",
+          "explanation": "override exige que a função sobrescreva uma virtual.",
+          "options": [
+            {
+              "text": "inline",
+              "why": "inline tem regras de definição e não verifica sobrescrita."
+            },
+            {
+              "text": "extern",
+              "why": "extern trata declarações e linkage, não a relação de sobrescrita."
+            },
+            {
+              "text": "override",
+              "correct": true,
+              "why": "override faz o compilador conferir a correspondência com uma virtual de base."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "concepts": [
+            "cpp-polymorphism-deep-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "O que causa slicing neste contexto?",
+          "explanation": "O novo objeto tem tipo base.",
+          "options": [
+            {
+              "text": "Chamar método virtual",
+              "why": "Uma chamada virtual por si só não cria objeto de base."
+            },
+            {
+              "text": "Copiar Boss para objeto Enemy por valor",
+              "correct": true,
+              "why": "A inicialização por valor cria um objeto Enemy separado."
+            },
+            {
+              "text": "Usar const Enemy&",
+              "why": "A referência não copia o Boss."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cpp-polymorphism-deep-c3"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "O padrão exige uma vtable específica?",
+          "explanation": "Layout depende da implementação.",
+          "options": [
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "O padrão especifica comportamento, não uma tabela de layout fixo."
+            },
+            {
+              "text": "Sim, exatamente oito bytes",
+              "why": "Não existe tamanho universal de oito bytes para uma vtable."
+            },
+            {
+              "text": "Só no GCC",
+              "why": "Nenhum compilador é exigido pelo padrão para implementar virtual dessa forma."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cpp-polymorphism-deep-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "O que devirtualização pode fazer?",
+          "explanation": "É uma otimização dependente de análise.",
+          "options": [
+            {
+              "text": "Apagar todas as classes",
+              "why": "A otimização não exige apagar classes."
+            },
+            {
+              "text": "Sempre criar cópia",
+              "why": "Desvirtualização não é uma operação de cópia."
+            },
+            {
+              "text": "Transformar chamada virtual em direta quando o alvo é comprovado",
+              "correct": true,
+              "why": "Conhecendo o alvo, o compilador pode emitir chamada direta ou integrar o corpo."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cpp-polymorphism-deep-c3"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Quando base destrói polimorficamente por ponteiro de base?",
+          "explanation": "Destruição por base deve respeitar as regras da linguagem.",
+          "options": [
+            {
+              "text": "Não precisa analisar lifetime",
+              "why": "O contrato de duração de vida é indispensável."
+            },
+            {
+              "text": "Precisa de contrato de destruição apropriado, geralmente destrutor virtual",
+              "correct": true,
+              "why": "Em hierarquia comum destruída por delete através da base, o destrutor público virtual permite a destruição correta."
+            },
+            {
+              "text": "Sempre delete seguro sem virtual",
+              "why": "Sem o contrato apropriado, destruir objeto derivado através da base pode violar as regras de delete."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cpp-polymorphism-deep-c1",
+            "cpp-polymorphism-deep-c2"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual assinatura preserva polimorfismo de leitura?",
+          "explanation": "A referência evita criar objeto base por valor.",
+          "options": [
+            {
+              "text": "int attack(Enemy e)",
+              "why": "Por valor, um objeto Enemy separado pode causar slicing."
+            },
+            {
+              "text": "int attack(int e)",
+              "why": "int não fornece a interface Enemy."
+            },
+            {
+              "text": "int attack(const Enemy& e)",
+              "correct": true,
+              "why": "A referência constante permite consultar o objeto original sem cópia."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cpp-polymorphism-deep-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Base damage=4, Boss damage=9, referência Base ligada a Boss. Qual retorno virtual?",
+          "explanation": "A expressão observa o Boss original. O corpo virtual final retorna 9, sem que a referência precise conhecer os membros específicos de Boss.",
+          "accept": [
+            "9"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cpp-polymorphism-deep-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Cópia de Boss para Base por valor, Base damage=4. Qual retorno?",
+          "explanation": "A cópia cria um objeto Base separado, cuja implementação virtual retorna 4. O Boss original permanece com seu tipo.",
+          "accept": [
+            "4"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cpp-polymorphism-deep-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Dois objetos derivados têm overrides 9 e 12; referência ao segundo. Qual retorno?",
+          "explanation": "A referência está vinculada ao segundo objeto; a seleção virtual usa seu override, que retorna 12.",
+          "accept": [
+            "12"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "cpp-polymorphism-deep-c1",
+            "cpp-polymorphism-deep-c3"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de Polimorfismo a fundo no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Definir interface virtual de base → Sobrescrever com override no derivado → Usar referência de base para objeto existente → Verificar a implementação selecionada.",
+          "items": [
+            "Definir interface virtual de base",
+            "Sobrescrever com override no derivado",
+            "Usar referência de base para objeto existente",
+            "Verificar a implementação selecionada"
+          ]
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cpp-polymorphism-deep-c1",
+            "cpp-polymorphism-deep-c2"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "O ataque deveria preservar o comportamento do objeto derivado. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. O parâmetro por valor causa slicing.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "struct Enemy {virtual int damage() const{return 10;}};\nstruct Boss:Enemy{int damage() const override{return 30;}};\nint attack(Enemy e){return e.damage();}"
+          },
+          "correctLines": [
+            3
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cpp-polymorphism-deep-c1",
+            "cpp-polymorphism-deep-c2",
+            "cpp-polymorphism-deep-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Polimorfismo a fundo.",
+          "explanation": "Corretas: O padrão não exige layout específico de vtable. Uma chamada por referência de base pode selecionar override derivado. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "O padrão não exige layout específico de vtable.",
+              "correct": true,
+              "why": "A linguagem não exige vtable."
+            },
+            {
+              "text": "Qualquer virtual sempre tem o mesmo custo em ns.",
+              "why": "O custo depende de implementação, dados e hardware."
+            },
+            {
+              "text": "Uma chamada por referência de base pode selecionar override derivado.",
+              "correct": true,
+              "why": "A referência de base pode preservar a seleção virtual do derivado."
+            },
+            {
+              "text": "Copiar para base por valor preserva o objeto mais derivado.",
+              "why": "Copiar para um objeto base não preserva a parte derivada."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cpp-polymorphism-deep-c1",
+            "cpp-polymorphism-deep-c2",
+            "cpp-polymorphism-deep-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Projete comportamento de ataque para dois inimigos, sem testes repetidos de tipo. Compare herança e composição.",
+          "explanation": "Compare a solução com cada critério da rubrica; a intenção é defender a decisão, não memorizar uma frase.",
+          "rubric": [
+            "Interface com contrato claro e override.",
+            "Preservar identidade sem slicing.",
+            "Considerar composição se a variação não for uma relação is-a."
+          ],
+          "modelAnswer": "Use uma interface de ataque com método virtual e destruição apropriada, ou componha uma estratégia de ataque. Teste ambos os comportamentos via interface. Meça o custo real se for hot path, sem presumir overhead fixo."
+        },
+        {
+          "id": "m-dispatch-investigation",
+          "kind": "open",
+          "concepts": [
+            "cpp-polymorphism-deep-c3"
+          ],
+          "skill": "investigate",
+          "prompt": "Uma medição mostra atualização por tipo mais rápida que uma lista de ponteiros de base. Quais fatores precisam ser controlados antes de atribuir o ganho ao despacho virtual?",
+          "rubric": [
+            "Confirmar trabalho e entradas equivalentes.",
+            "Investigar layout/localidade e ordem dos acessos.",
+            "Comparar código gerado, flags e repetição/variabilidade."
+          ],
+          "modelAnswer": "Compare a mesma quantidade de NPCs, mesma regra e estado de entrada; mantenha ambiente e plano de medição. Verifique se a variante também muda alocação, representação, ordenação ou localidade. Inspecione assembly para saber se a chamada virtual permaneceu. Conclua apenas sobre as variantes realmente medidas.",
+          "explanation": "Uma medida de tempo isolada não identifica a causa. A investigação deve separar os fatores que mudaram entre variantes."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Evitar slicing",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-polymorphism-deep-c1",
+            "cpp-polymorphism-deep-c2"
+          ],
+          "prompt": "Faça attack preservar tipo dinâmico e retornar 30 para Boss.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '30\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\nstruct Boss:Enemy{int damage() const override{return 30;}};\n// Pense no que chega a e quando um Boss é passado. A forma do parâmetro precisa\n// preservar o objeto original.\nint attack(Enemy e){return e.damage();}\n\nint main() {\n    Boss b; std::cout<<attack(b)<<\"\\n\";\n    return 0;\n}",
+          "expectedStdout": "30\n",
+          "hints": [
+            "Veja o tipo do parâmetro.",
+            "Use const Enemy&."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Base com destrutor e função virtuais.\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\n// override confirma que a função da base está sendo substituída.\nstruct Boss:Enemy{int damage() const override{return 30;}};\n// A referência mantém o objeto Boss inteiro. Por valor, apenas a parte Enemy\n// seria copiada (slicing) e a versão da base seria chamada. Também evita cópia.\nint attack(const Enemy& e){return e.damage();}\n\nint main() {\n    // O tipo dinâmico visto dentro de attack é Boss.\n    Boss b; std::cout<<attack(b)<<\"\\n\";\n    return 0;\n}",
+            "explanation": "A referência não cria um novo objeto Enemy; a chamada virtual observa a implementação de Boss. A passagem por valor cria um objeto base separado."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Dois inimigos",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-polymorphism-deep-c1"
+          ],
+          "prompt": "Vincule a referência de base ao Boss para obter 30 na terceira saída, mantendo os dois objetos Enemy e Boss.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '10 30 30\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\nstruct Boss:Enemy{int damage() const override{return 30;}};\n\nint main() {\n    Enemy e; Boss b;\n    // A referência tem tipo de base, mas o que ela observa é escolha desta linha.\n    // Ligue-a ao objeto que produz a terceira saída pedida.\n    const Enemy& view=e;\n    std::cout<<e.damage()<<\" \"<<b.damage()<<\" \"<<view.damage()<<\"\\n\";\n    return 0;\n}",
+          "expectedStdout": "10 30 30\n",
+          "hints": [
+            "A referência pode vincular-se à base de Boss.",
+            "Inicialize view com b."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nstruct Enemy {virtual ~Enemy()=default; virtual int damage() const{return 10;}};\nstruct Boss:Enemy{int damage() const override{return 30;}};\n\nint main() {\n    // Um objeto de cada tipo.\n    Enemy e; Boss b;\n    // Referência de base ligada ao Boss: não há cópia, e o tipo dinâmico continua\n    // sendo Boss.\n    const Enemy& view=b;\n    // As chamadas diretas dão 10 e 30. Por view, o despacho virtual escolhe a versão\n    // de Boss em execução.\n    std::cout<<e.damage()<<\" \"<<b.damage()<<\" \"<<view.damage()<<\"\\n\";\n    return 0;\n}",
+            "explanation": "A referência aponta para o subobjeto de base do Boss. A chamada virtual usa o tipo dinâmico do objeto e retorna o comportamento sobrescrito."
+          }
+        },
+        {
+          "id": "ex-attack-reference",
+          "title": "Uma interface, dois inimigos",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-polymorphism-deep-c1",
+            "cpp-polymorphism-deep-c2"
+          ],
+          "prompt": "Complete a função attack para consultar o dano do objeto selecionado. O programa recebe 0 para Enemy ou 1 para Boss. Preserve a identidade do objeto através da interface.",
+          "requirements": [
+            "Não altere a escolha do objeto no main.",
+            "Não use testes de tipo ou resultados fixos dentro de attack.",
+            "Imprima somente o valor devolvido pela chamada."
+          ],
+          "starter": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy() = default;\n    virtual int damage() const { return 10; }\n};\nstruct Boss : Enemy {\n    int damage() const override { return 30; }\n};\n\n// Escolha uma forma de parâmetro que não crie um objeto de base separado.\nint attack(Enemy e) { return e.damage(); }\n\nint main() {\n    int kind{};\n    if (!(std::cin >> kind) || kind < 0 || kind > 1) return 1;\n    Enemy normal;\n    Boss boss;\n    const Enemy& selected = kind == 0 ? normal : boss;\n    std::cout << attack(selected) << '\\n';\n}\n",
+          "expectedStdout": "10\n",
+          "testCases": [
+            {
+              "label": "Inimigo comum",
+              "stdin": "0\n",
+              "expectedStdout": "10\n"
+            },
+            {
+              "label": "Chefe",
+              "stdin": "1\n",
+              "expectedStdout": "30\n"
+            }
+          ],
+          "hints": [
+            "Verifique se a passagem por valor cria uma cópia de Enemy.",
+            "Use o contrato de consulta por referência constante."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy() = default;\n    virtual int damage() const { return 10; }\n};\nstruct Boss : Enemy {\n    int damage() const override { return 30; }\n};\n\n// A referência observa o objeto original; const impede mutação pela interface.\nint attack(const Enemy& e) {\n    // O despacho virtual seleciona a implementação final do objeto observado.\n    return e.damage();\n}\n\nint main() {\n    int kind{};\n    if (!(std::cin >> kind) || kind < 0 || kind > 1) return 1;\n    // Cria dois objetos vivos para a duração de todas as chamadas.\n    Enemy normal;\n    Boss boss;\n    // Seleciona uma referência de base sem copiar os objetos.\n    const Enemy& selected = kind == 0 ? normal : boss;\n    std::cout << attack(selected) << '\\n';\n}\n",
+            "explanation": "A assinatura por referência constante mantém o objeto dinâmico e não transfere sua posse. Os dois casos exercitam o mesmo corpo de attack com alvos diferentes."
+          }
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-toolchain",
+          "title": "Reproduzir exemplos no toolchain",
+          "env": "toolchain",
+          "goal": "Confrontar a previsão do rastreamento com execução real de C++20.",
+          "steps": [
+            "Salve o primeiro exemplo completo em main.cpp.",
+            "Em GCC ou Clang, compile com g++ -std=c++20 -Wall -Wextra main.cpp -o demo (ou clang++ com as mesmas opções) e execute ./demo em Linux/macOS. No Windows, use -o demo.exe e execute .\\demo.exe no PowerShell; alternativamente, em Developer PowerShell do Visual Studio, use cl /std:c++20 /EHsc /W4 main.cpp /Fe:demo.exe e execute .\\demo.exe.",
+            "Repita com o segundo exemplo. Compare saídas com suas previsões e registre qualquer diferença, inclusive diagnóstico real."
+          ],
+          "evidence": [
+            "Registrei compilador, versão, comando e código usados.",
+            "As duas saídas foram comparadas com os resultados esperados."
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-2",
+          "front": "O que significa Static type neste contexto?",
+          "back": "Tipo da expressão conhecido pela linguagem durante compilação.",
+          "concepts": [
+            "cpp-polymorphism-deep-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "O que significa Dynamic type neste contexto?",
+          "back": "Tipo do objeto mais derivado em situações aplicáveis.",
+          "concepts": [
+            "cpp-polymorphism-deep-c1"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "O que significa Override neste contexto?",
+          "back": "Implementação de função virtual de uma classe base com assinatura correspondente.",
+          "concepts": [
+            "cpp-polymorphism-deep-c3"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "O que significa Object slicing neste contexto?",
+          "back": "Criação de um objeto de base por valor a partir de um derivado, sem copiar a parte específica do derivado; o original não muda.",
+          "concepts": [
+            "cpp-polymorphism-deep-c2"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "O que significa Vtable neste contexto?",
+          "back": "Tabela de despacho usada por implementações comuns, não layout exigido pelo padrão.",
+          "concepts": [
+            "cpp-polymorphism-deep-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "O que significa Devirtualization neste contexto?",
+          "back": "Otimização que pode tornar direta uma chamada originalmente virtual.",
+          "concepts": [
+            "cpp-polymorphism-deep-c3"
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "id": "cpp-polymorphism-deep-term-5",
+          "term": "Object slicing",
+          "definition": "Criação de um objeto de tipo base por valor a partir de um objeto derivado, sem a parte específica do derivado; o original permanece intacto.",
+          "usage": "Passing the base by value causes slicing."
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-polymorphism-deep",
+      "title": "Despacho por referência",
+      "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\n\nint main() {\n    Boss b;\n    const Enemy& view=b;\n    std::cout<<view.damage()<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "30\n"
+    },
+    {
+      "lessonId": "cpp-polymorphism-deep",
+      "title": "Cópia por valor",
+      "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\n\nint main() {\n    Boss b;\n    Enemy e=b;\n    std::cout<<e.damage()<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "10\n"
+    },
+    {
+      "lessonId": "cpp-polymorphism-deep",
+      "title": "Interface reutilizável",
+      "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\nint attack(const Enemy& e){return e.damage();}\n\nint main() {\n    Boss b;\n    std::cout<<attack(b)<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "30\n"
+    }
+  ]
+}

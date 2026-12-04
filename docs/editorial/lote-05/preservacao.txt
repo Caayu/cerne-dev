@@ -1,0 +1,50 @@
+navegador: Chrome/158.0.8127.108
+semeado no conteúdo antigo: 56 tentativas, 32 cartões, rascunhos cpp-polymorphism-deep/ex-1 cpp-stl-containers/ex-1 cpp-stl-containers/ex-reserve cpp-undefined-behavior/ex-1 cpp-debugging-native/ex-1
+ok    preservado: attempts
+ok    preservado: drafts
+ok    preservado: notes
+ok    preservado: cards
+ok    preservado: milestones
+ok    preservado: interview
+ok    preservado: favorites
+ok    cpp-polymorphism-deep: sectionsSeen
+ok    cpp-polymorphism-deep: answers
+ok    cpp-polymorphism-deep: exercises
+ok    cpp-polymorphism-deep: tasks
+ok    cpp-polymorphism-deep: masteryAttempts
+ok    cpp-stl-containers: sectionsSeen
+ok    cpp-stl-containers: answers
+ok    cpp-stl-containers: exercises
+ok    cpp-stl-containers: tasks
+ok    cpp-stl-containers: masteryAttempts
+ok    cpp-undefined-behavior: sectionsSeen
+ok    cpp-undefined-behavior: answers
+ok    cpp-undefined-behavior: exercises
+ok    cpp-undefined-behavior: tasks
+ok    cpp-undefined-behavior: masteryAttempts
+ok    cpp-debugging-native: sectionsSeen
+ok    cpp-debugging-native: answers
+ok    cpp-debugging-native: exercises
+ok    cpp-debugging-native: tasks
+ok    cpp-debugging-native: masteryAttempts
+      cpp-polymorphism-deep level: mastered  =>  mastered
+      cpp-polymorphism-deep studied: true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      cpp-polymorphism-deep understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-polymorphism-deep practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      cpp-polymorphism-deep mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-stl-containers level: mastered  =>  mastered
+      cpp-stl-containers studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-stl-containers understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-stl-containers practiced: true · 3/3 exercícios de programação · 2/2 práticas de campo  =>  false · 3/4 exercícios de programação · 2/2 práticas de campo
+      cpp-stl-containers mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-undefined-behavior level: mastered  =>  mastered
+      cpp-undefined-behavior studied: true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      cpp-undefined-behavior understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-undefined-behavior practiced: true · 3/3 exercícios de programação · 2/2 práticas de campo  =>  false · 3/4 exercícios de programação · 2/3 práticas de campo
+      cpp-undefined-behavior mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-debugging-native level: mastered  =>  mastered
+      cpp-debugging-native studied: true · 7 de 7 seções percorridas  =>  true · 7 de 7 seções percorridas
+      cpp-debugging-native understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-debugging-native practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/3 práticas de campo
+      cpp-debugging-native mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+

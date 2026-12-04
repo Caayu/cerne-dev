@@ -1,0 +1,922 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-debugging-native-revisao-l05",
+  "release": "1.0.0",
+  "title": "Debugging nativo — revisão pedagógica",
+  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes.",
+  "authors": [
+    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-debugging-native",
+      "reason": "Aprofundar a compreensão e a transferência para gameplay, preservar material útil e corrigir verificações, etiquetas e feedbacks.",
+      "expects": {
+        "duration": "f369cb89fc627e66",
+        "references": "49908db7e4696a2d",
+        "sections/intuition": "68b126daa3acaaf4",
+        "sections/model": "79f02ab6c60309ad",
+        "sections/deep": "2385f1ab15b2ae73",
+        "sections/cpp": "7e61e8c3a56067b5",
+        "sections/unreal": "97b85fa3322deeb3",
+        "comprehension/q1": "f6d20ad87cea28c5",
+        "comprehension/q2": "9be456da0c49a8f9",
+        "comprehension/q3": "d209226bfc3ab970",
+        "comprehension/q4": "0c428843e68592f7",
+        "comprehension/q5": "5f943aa26f8b3704",
+        "comprehension/q6": "08b03d60bcc3d371",
+        "mastery/m-choice": "c6ca16d8ae0f45f1",
+        "mastery/m-predict-1": "199f33cf32a9df04",
+        "mastery/m-predict-2": "9afbdbce9de9f2df",
+        "mastery/m-predict-3": "ce3654e2d9c331ea",
+        "mastery/m-order": "2494e9f8fd389a81",
+        "mastery/m-lines": "3daf078d269ab910",
+        "mastery/m-multi": "1283ac683de1f07f",
+        "mastery/m-open": "cb3971aee66b5ad4",
+        "exercises/ex-1": "a186fbffe51bb4fc",
+        "exercises/ex-2": "553fcab35f455a84",
+        "unrealTasks/field-toolchain": "676d2a93303e62db",
+        "flashcards/f-1": "66a30a3d63c74b43",
+        "flashcards/f-3": "1b1a423fee3d299a",
+        "flashcards/f-4": "a434d2cbb08c28a6",
+        "flashcards/f-5": "56f434a2cfb6b49f",
+        "flashcards/f-7": "9d6d73fb3fc93326",
+        "flashcards/f-8": "efa3f2b2a2dfc8d7"
+      },
+      "duration": 100,
+      "references": [
+        {
+          "title": "Visual Studio — First look at the debugger",
+          "url": "https://learn.microsoft.com/en-us/visualstudio/debugger/debugger-feature-tour",
+          "source": "Compilador"
+        },
+        {
+          "title": "Visual Studio — Breakpoints",
+          "url": "https://learn.microsoft.com/en-us/visualstudio/debugger/using-breakpoints",
+          "source": "Compilador"
+        },
+        {
+          "title": "GDB Manual",
+          "url": "https://sourceware.org/gdb/current/onlinedocs/gdb.html",
+          "source": "Compilador"
+        },
+        {
+          "title": "GCC Debugging Options",
+          "url": "https://gcc.gnu.org/onlinedocs/gcc/Debugging-Options.html",
+          "source": "Compilador"
+        },
+        {
+          "title": "Build Configurations Reference",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configurations-reference-for-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "GDB — Continuing and Stepping",
+          "url": "https://sourceware.org/gdb/current/onlinedocs/gdb.html/Continuing-and-Stepping.html",
+          "source": "Compilador"
+        },
+        {
+          "title": "GDB — Backtrace",
+          "url": "https://sourceware.org/gdb/current/onlinedocs/gdb.html/Backtrace.html",
+          "source": "Compilador"
+        },
+        {
+          "title": "AActor — Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/AActor?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Breakpoint é um ponto onde o debugger tenta interromper a execução. Step into entra em uma chamada quando possível; step over executa a chamada como uma etapa; step out continua até retornar da função selecionada. Call stack mostra a cadeia de chamadas observável com informações disponíveis. Locals e Watch mostram valores de variáveis e expressões; avaliar expressões com efeitos colaterais pode modificar o programa, portanto prefira inspeção passiva."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Breakpoint",
+                  "Ponto de interrupção configurado para investigar a execução."
+                ],
+                [
+                  "Step into",
+                  "Comando de depuração para avançar entrando em uma chamada quando possível."
+                ],
+                [
+                  "Step over",
+                  "Comando que avança sem acompanhar cada chamada internamente."
+                ],
+                [
+                  "Step out",
+                  "Comando que continua até sair da função atual conforme o debugger."
+                ],
+                [
+                  "Call stack",
+                  "Representação da cadeia de chamadas recuperada pelo debugger."
+                ],
+                [
+                  "Watch",
+                  "Inspeção de expressão ou variável em um contexto de depuração."
+                ],
+                [
+                  "Debug symbols",
+                  "Informações que auxiliam o mapeamento entre código, funções, variáveis e execução."
+                ],
+                [
+                  "Regression test",
+                  "Teste que protege comportamento corrigido de reaparecer como defeito."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "O DevTools do navegador também permite breakpoints, stepping e call stack. No C++ nativo, o debugger depende de informações que relacionam código de máquina ao fonte, e o otimizador pode fundir, reordenar ou eliminar operações. Uma linha destacada não equivale necessariamente a uma instrução, e o valor não exibido não é prova de que o objeto deixou de existir."
+            },
+            {
+              "type": "p",
+              "text": "No GDB, `step` procura a próxima linha e pode entrar em uma chamada; `next` tende a passar pela chamada no frame atual; `finish` continua até o retorno do frame selecionado quando possível. Um breakpoint ou outro evento pode interromper esses comandos antes do destino esperado. No Workbench, os botões Step Into, Step Over e Step Out representam essas intenções. Observe o motivo e a localização de cada parada."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-step",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "cpp-debugging-native-c2"
+                ],
+                "prompt": "Você parou na chamada de hit e quer inspecionar os argumentos dentro da função. Qual comando é o candidato inicial?",
+                "explanation": "Step Into procura acompanhar o corpo da função, sujeito a símbolos, otimização e eventos de parada.",
+                "options": [
+                  {
+                    "text": "Step Over para sempre entrar.",
+                    "why": "Step Over tende a executar a chamada sem acompanhá-la internamente."
+                  },
+                  {
+                    "text": "Step Out para iniciar outra chamada.",
+                    "why": "Step Out busca a saída do frame selecionado, não a entrada em outro."
+                  },
+                  {
+                    "text": "Step Into, se houver informação de debug para a chamada.",
+                    "correct": true,
+                    "why": "Step Into procura acompanhar o corpo da função, sujeito a símbolos, otimização e eventos de parada."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Comece com entrada reproduzível e expectativa: hp=100, amount=30, resultado=70. Coloque breakpoint antes da função e dentro dela. Observe argumentos e valor depois de cada alteração. Se uma função é chamada duas vezes, o estado pode ir de 100 a 70 e depois 40. Um breakpoint condicional restringe pausas a uma condição; data breakpoint, quando suportado, pode pausar em alterações de região de memória. Recursos dependem do debugger, arquitetura e configuração."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Debugging nativo.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Regra correta",
+              "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "Compare entrada, corpo e retorno."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "70"
+            },
+            {
+              "type": "p",
+              "text": "Escreva uma tabela de observações: número da parada, função e linha, hp antes, hp depois e hipótese que essa parada sustenta. No exemplo “Chamada duplicada”, mais adiante, as duas chamadas recebem o mesmo amount, mas o segundo hp de entrada já é 70. Não altere `hit` sem evidência: sua regra está correta para o domínio do exemplo."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-regression-expectation",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "cpp-debugging-native-c1"
+                ],
+                "prompt": "O programa imprime 40 depois de aplicar dano duas vezes. De onde deve vir a expectativa 70 de um teste?",
+                "explanation": "Um teste de regressão precisa expressar a regra pretendida e reprovar o comportamento incorreto.",
+                "options": [
+                  {
+                    "text": "Da regra de uma aplicação de dano, calculada independentemente da saída observada.",
+                    "correct": true,
+                    "why": "Um teste de regressão precisa expressar a regra pretendida e reprovar o comportamento incorreto."
+                  },
+                  {
+                    "text": "Da última saída obtida com o defeito.",
+                    "why": "Isso cristalizaria a falha como se fosse comportamento esperado."
+                  },
+                  {
+                    "text": "Da quantidade de linhas no código.",
+                    "why": "A quantidade de linhas não define o resultado de gameplay."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Símbolos de depuração conectam código e endereços da máquina, mas otimização pode eliminar variáveis, reorganizar código e alterar stepping. Use build apropriada com símbolos; compare também a configuração em que o defeito ocorre. Logs instrumentados ajudam em defeitos que desaparecem sob pausas. Não conclua que o debugger prova ordem de eventos entre threads sem trace adequado. Um experimento bom identifica causa e valida correção com teste de regressão."
+            },
+            {
+              "type": "p",
+              "text": "O painel de variáveis é uma visão parcial: o compilador pode não fornecer um valor, o Workbench pode limitar a lista, e a identidade observada de uma declaração não identifica cada objeto criado a cada iteração. O histórico da Cerne contém fotografias de paradas, não reexecução reversa. Selecione o frame de interesse para consultar seus parâmetros e locais; o processo permanece na última parada real."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“Reproduce the bug with a minimal case” pede reduzir entrada e estado mantendo a falha. “Inspect the caller” orienta examinar a função que fez a chamada. “Optimized out” indica que a informação do valor não está disponível dessa forma; não afirma que o valor seja zero."
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "funcoes",
+              "text": "Abra Chamadas de função em vários arquivos. No breakpoint `int damage = calculateDamage(12, 3);`, use Step Into. Continue até `return value;` em clampToZero; inspecione os frames de clampToZero, calculateDamage e main. No frame de main, explique por que a inicialização de damage ainda não terminou. Depois compare a saída da chamada por valor com a por referência. Registre qual variável foi observada em qual frame; não confunda a foto histórica com o estado real."
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "condicoes-loops",
+              "text": "Abra Condições e loops. Acompanhe hp e turn por Step Over; observe a entrada e a saída do bloco do for. A cada iteração, anote i e damage quando visíveis. Confirme que hp e turn continuam em escopo depois do laço. Uma linha fora de escopo indica perda de visibilidade observada, não necessariamente destruição do objeto: uma variável `static` local, por exemplo, sai de escopo e continua existindo. Se o debugger não tiver informação suficiente, registre indisponibilidade em vez de inventar o valor."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-frame-observation",
+                "kind": "choice",
+                "skill": "investigate",
+                "concepts": [
+                  "cpp-debugging-native-c3"
+                ],
+                "prompt": "Um parâmetro é marcado optimized-out em um build otimizado. Qual conclusão se sustenta?",
+                "explanation": "Uma visão parcial do debugger não substitui a regra da linguagem nem uma inspeção de código gerado.",
+                "options": [
+                  {
+                    "text": "O debugger não conseguiu recuperar seu valor nessa parada.",
+                    "correct": true,
+                    "why": "Uma visão parcial do debugger não substitui a regra da linguagem nem uma inspeção de código gerado."
+                  },
+                  {
+                    "text": "O parâmetro necessariamente vale zero.",
+                    "why": "Indisponibilidade não equivale a valor zero."
+                  },
+                  {
+                    "text": "O objeto foi necessariamente destruído.",
+                    "why": "A ausência de informação não comprova fim de lifetime."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Chamada duplicada",
+              "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "O defeito está no chamador, não na fórmula."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "40"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Correção com evidência",
+              "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    if(hp==70){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "Um teste de regressão observa o comportamento corrigido."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "PASS"
+            },
+            {
+              "type": "p",
+              "text": "A saída PASS do exemplo é suficiente para o contrato simples da prática, mas um teste automatizado também deve comunicar falha ao executor. O exercício adicional usa código de saída diferente de zero se houver divergência; o programa que passa imprime PASS e termina normalmente."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Abra o projeto C++ Unreal com debugger compatível e uma configuração de depuração suportada. Escolha uma função de gameplay simples em seu próprio código, coloque breakpoint e dispare ação no editor. Observe call stack e variáveis; evite alterar código da engine ou dependências enquanto está aprendendo. O procedimento exato depende de IDE, toolchain e versão."
+            },
+            {
+              "type": "p",
+              "text": "Em um Actor C++ gerado pelo editor, um breakpoint em `BeginPlay` permite examinar o frame em que começa o comportamento próprio. Use apenas um projeto de teste. O fragmento abaixo é o corpo de uma função que já foi declarada como override no header da classe gerada. Não é uma implementação de um Actor completo."
+            },
+            {
+              "type": "code",
+              "code": "void ADebugTrainingActor::BeginPlay()\n{\n    Super::BeginPlay();\n    int32 Health = 100;\n    Health -= 30;\n    UE_LOG(LogTemp, Log, TEXT(\"Health: %d\"), Health);\n}",
+              "title": "Breakpoint em código próprio — ilustrativo, não compilado na Unreal",
+              "context": "unreal",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "Coloque breakpoint antes do cálculo e confirme o estado após a inicialização."
+                },
+                {
+                  "line": 5,
+                  "text": "Compare o valor observado após um passo com a previsão 70."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "No header, a declaração correspondente é `virtual void BeginPlay() override;`. Ajuste o nome ao Actor criado e use um build com símbolos. Inspecione a variável Health após a declaração; se estiver indisponível em um build otimizado, anote isso e compare com configuração apropriada. Não espere que a engine preserve necessariamente uma variável local no código de máquina."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q1",
+          "concepts": [
+            "cpp-debugging-native-c1"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "O que vem antes de investigar um defeito?",
+          "explanation": "Uma hipótese precisa de entrada e resultado observáveis.",
+          "options": [
+            {
+              "text": "Definir reprodução e expectativa",
+              "correct": true,
+              "why": "Uma reprodução com expectativa permite comparar comportamento."
+            },
+            {
+              "text": "Alterar funções aleatoriamente",
+              "why": "Alterações aleatórias confundem causa e efeito."
+            },
+            {
+              "text": "Desativar todo teste",
+              "why": "Desativar teste reduz evidência disponível."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "concepts": [
+            "cpp-debugging-native-c2"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Qual comando tenta entrar em uma chamada?",
+          "explanation": "Step into acompanha a chamada quando possível.",
+          "options": [
+            {
+              "text": "Step over",
+              "why": "Step Over tende a passar pela chamada."
+            },
+            {
+              "text": "Stop",
+              "why": "Stop encerra ou interrompe a execução conforme o debugger."
+            },
+            {
+              "text": "Step into",
+              "correct": true,
+              "why": "Step Into acompanha a chamada quando possível."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "concepts": [
+            "cpp-debugging-native-c3"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Qual painel permite observar a cadeia de chamadas recuperada pelo debugger?",
+          "explanation": "Call stack ajuda localizar chamadores.",
+          "options": [
+            {
+              "text": "Asset browser",
+              "why": "Asset browser organiza conteúdo, não frames."
+            },
+            {
+              "text": "Call stack",
+              "correct": true,
+              "why": "A call stack mostra os frames recuperados pelo debugger."
+            },
+            {
+              "text": "Color grading",
+              "why": "Color grading ajusta aparência da renderização."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cpp-debugging-native-c3"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Por que símbolos importam?",
+          "explanation": "São informações úteis ao debugger.",
+          "options": [
+            {
+              "text": "Ajudam mapear execução ao código",
+              "correct": true,
+              "why": "Símbolos auxiliam a localizar funções, linhas e valores."
+            },
+            {
+              "text": "Eliminam todos os bugs",
+              "why": "Informação de debug não elimina defeitos."
+            },
+            {
+              "text": "Garantem ausência de otimização",
+              "why": "Símbolos e otimização podem coexistir."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cpp-debugging-native-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Uma variável pode desaparecer em build otimizada?",
+          "explanation": "O compilador pode eliminar ou reorganizar variáveis.",
+          "options": [
+            {
+              "text": "Nunca",
+              "why": "O compilador pode eliminar ou mover uma variável."
+            },
+            {
+              "text": "Só em Blueprint",
+              "why": "Não é um efeito restrito ao Blueprint."
+            },
+            {
+              "text": "Sim",
+              "correct": true,
+              "why": "A informação pode estar indisponível em código otimizado."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cpp-debugging-native-c1"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "O que protege contra retorno de bug corrigido?",
+          "explanation": "Um teste codifica comportamento esperado.",
+          "options": [
+            {
+              "text": "Alterar nome da função",
+              "why": "Renomear não garante o comportamento."
+            },
+            {
+              "text": "Teste de regressão",
+              "correct": true,
+              "why": "Um teste que codifica a regra pode detectar regressão."
+            },
+            {
+              "text": "Somente print manual",
+              "why": "Uma impressão manual isolada não protege automaticamente contra regressões."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cpp-debugging-native-c1"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Se a função calcula corretamente, mas hp perde dano duas vezes, onde investigar?",
+          "explanation": "A duplicação pode estar no fluxo.",
+          "options": [
+            {
+              "text": "Apenas shader",
+              "why": "A hipótese aponta para o fluxo de gameplay, não necessariamente para shader."
+            },
+            {
+              "text": "Mudar tipo de hp sem evidência",
+              "why": "Mudar tipo sem evidência não testa a duplicação."
+            },
+            {
+              "text": "Chamadores e fluxo de execução",
+              "correct": true,
+              "why": "Os chamadores e a quantidade de execuções são os pontos a investigar."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cpp-debugging-native-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "hp=100, dano 25 aplicado uma vez. Qual hp?",
+          "explanation": "A regra aplica uma subtração: 100 − 25 = 75. Registre essa expectativa antes de executar.",
+          "accept": [
+            "75"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cpp-debugging-native-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "hp=100, dano 25 aplicado duas vezes. Qual hp?",
+          "explanation": "A primeira chamada produz 75; a segunda recebe esse resultado e produz 50. O segundo valor é o sintoma da duplicação.",
+          "accept": [
+            "50"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cpp-debugging-native-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "hp=90, dano 20 uma vez. Qual expectativa?",
+          "explanation": "A expectativa é calculada da regra: 90 − 20 = 70, independentemente do que o programa defeituoso imprima.",
+          "accept": [
+            "70"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "cpp-debugging-native-c1",
+            "cpp-debugging-native-c2",
+            "cpp-debugging-native-c3"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de Debugging nativo no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Definir cenário mínimo e resultado esperado → Colocar breakpoint antes da alteração → Inspecionar argumentos, chamadas e estado → Corrigir causa e rodar teste de regressão.",
+          "items": [
+            "Definir cenário mínimo e resultado esperado",
+            "Colocar breakpoint antes da alteração",
+            "Inspecionar argumentos, chamadas e estado",
+            "Corrigir causa e rodar teste de regressão"
+          ]
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cpp-debugging-native-c1",
+            "cpp-debugging-native-c2"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "A regra deveria aplicar dano uma única vez, mas aplica duas. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. A segunda chamada duplica a alteração; mantenha apenas uma.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "int hp=100;\nhp=hit(hp,30);\nhp=hit(hp,30);\nstd::cout<<hp;"
+          },
+          "correctLines": [
+            3
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cpp-debugging-native-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Debugging nativo.",
+          "explanation": "Corretas: Otimização pode dificultar inspeção de variáveis. Call stack pode ajudar localizar chamadores. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "Otimização pode dificultar inspeção de variáveis.",
+              "correct": true,
+              "why": "Otimização pode eliminar a informação de valores."
+            },
+            {
+              "text": "Todo watch é necessariamente sem efeito colateral.",
+              "why": "Avaliação de expressão pode executar código e alterar estado."
+            },
+            {
+              "text": "Call stack pode ajudar localizar chamadores.",
+              "correct": true,
+              "why": "A pilha observada ajuda a identificar os chamadores."
+            },
+            {
+              "text": "Uma pausa do debugger prova ordem de todos os eventos concorrentes.",
+              "why": "Pausar não estabelece toda a ordem de eventos entre threads."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cpp-debugging-native-c1",
+            "cpp-debugging-native-c2",
+            "cpp-debugging-native-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Uma porta abre duas vezes por evento. Descreva uma investigação com debugger e teste de regressão.",
+          "explanation": "Compare a solução com cada critério da rubrica; a intenção é defender a decisão, não memorizar uma frase.",
+          "rubric": [
+            "Reproduzir um único evento e estabelecer uma abertura esperada.",
+            "Colocar breakpoint na operação e inspecionar call stack de cada chamada.",
+            "Corrigir duplicação e verificar contagem em teste."
+          ],
+          "modelAnswer": "Capture duas pausas para o mesmo evento, compare os chamadores e confirme registro duplicado ou fluxo repetido. Corrija o ponto comprovado e teste que um evento produz exatamente uma abertura."
+        },
+        {
+          "id": "m-debug-control",
+          "kind": "open",
+          "concepts": [
+            "cpp-debugging-native-c2",
+            "cpp-debugging-native-c3"
+          ],
+          "skill": "investigate",
+          "prompt": "Você parou antes de uma chamada de gameplay e quer provar quais valores entram, de onde a chamada veio e qual valor retorna. Descreva três ações do debugger e o que registrar em cada uma.",
+          "rubric": [
+            "Usar Step Into ou breakpoint no corpo para inspecionar os argumentos.",
+            "Selecionar os frames da call stack para identificar chamador.",
+            "Usar Step Out ou breakpoint após a chamada e conferir o resultado."
+          ],
+          "modelAnswer": "Entre na função com Step Into ou pare em seu corpo. Registre os parâmetros e o frame selecionado. Consulte a call stack para identificar o chamador e sua linha. Saia com Step Out ou pare após a chamada para comparar o retorno/estado com a expectativa. Se uma informação não estiver disponível, registre a limitação.",
+          "explanation": "O controle de execução e a inspeção de estado respondem perguntas diferentes. É necessário ligar cada observação ao frame e ao ponto em que ela ocorreu."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Remover duplicação",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-debugging-native-c1",
+            "cpp-debugging-native-c2"
+          ],
+          "prompt": "Preserve hit; aplique dano exatamente uma vez e imprima 70.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '70\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    // Antes de editar, anote o valor esperado e acompanhe hp linha a linha. Quantas\n    // vezes o dano é aplicado, e quantas deveria ser?\n    int hp=100;\n    hp=hit(hp,30);\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+          "expectedStdout": "70\n",
+          "hints": [
+            "Rastreie chamadas, não apenas fórmula.",
+            "Remova segunda aplicação."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Função pura: calcula sem alterar nada externo, e continua intacta.\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    // Entrada mínima do cenário.\n    int hp=100;\n    // Uma única aplicação. O defeito estava na chamada repetida, não na fórmula, o\n    // que um step over revela.\n    hp=hit(hp,30);\n    // Compare com o valor previsto antes de executar: 70.\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+            "explanation": "A primeira chamada já produz o estado esperado. A segunda era a causa da divergência; remover duplicação preserva a função correta e corrige fluxo."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Teste de regressão",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-debugging-native-c1"
+          ],
+          "prompt": "Use a regra hit uma vez e valide 70; imprima PASS.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente 'PASS\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100; hp=hit(hp,30);\n    // Um teste de regressão precisa afirmar o comportamento correto. Confira à mão\n    // qual valor a regra deve produzir neste cenário.\n    if(hp==40){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    return 0;\n}",
+          "expectedStdout": "PASS\n",
+          "hints": [
+            "A expectativa deve vir do requisito, não do bug.",
+            "Compare com 70."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// A regra sob teste.\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    // Prepara a entrada e executa a ação uma vez.\n    int hp=100; hp=hit(hp,30);\n    // A expectativa vem da especificação, calculada de forma independente do código.\n    // Um teste com valor errado reprova um programa correto.\n    if(hp==70){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    // O programa imprime o veredito; o código de saída continua zero.\n    return 0;\n}",
+            "explanation": "O teste deve codificar o requisito de uma aplicação de dano, e não o resultado incorreto observado. Isso impede que duplicação seja normalizada como sucesso."
+          }
+        },
+        {
+          "id": "ex-regression-hit",
+          "title": "Teste de regressão com várias entradas",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-debugging-native-c1",
+            "cpp-debugging-native-c2"
+          ],
+          "prompt": "A regra deve subtrair amount de hp exatamente uma vez, para 0 <= amount <= hp <= 100. Leia hp, amount e o resultado esperado fornecido pelo teste. Preserve hit. Corrija o fluxo que aplica dano duas vezes e devolva PASS quando o resultado observado coincide com o esperado, FAIL caso contrário. Um teste que falha termina com código 1.",
+          "requirements": [
+            "Preserve a função hit e os três valores lidos.",
+            "Aplique a regra apenas uma vez.",
+            "Compare o resultado calculado com expected, sem mudar a expectativa.",
+            "PASS deve terminar com código 0; FAIL com código 1."
+          ],
+          "starter": "#include <iostream>\n\nint hit(int hp, int amount) { return hp - amount; }\n\nint main() {\n    int hp{}, amount{}, expected{};\n    if (!(std::cin >> hp >> amount >> expected)) return 1;\n    if (hp < 0 || hp > 100 || amount < 0 || amount > hp) return 1;\n    // Investigue o fluxo antes de corrigir; a regra hit está preservada.\n    hp = hit(hp, amount);\n    hp = hit(hp, amount);\n    if (hp == expected) {\n        std::cout << \"PASS\\n\";\n        return 0;\n    }\n    std::cout << \"FAIL\\n\";\n    return 1;\n}\n",
+          "expectedStdout": "PASS\n",
+          "testCases": [
+            {
+              "label": "Dano comum",
+              "stdin": "100 30 70\n",
+              "expectedStdout": "PASS\n"
+            },
+            {
+              "label": "Dano zero",
+              "stdin": "20 0 20\n",
+              "expectedStdout": "PASS\n"
+            },
+            {
+              "label": "Dano total",
+              "stdin": "75 75 0\n",
+              "expectedStdout": "PASS\n"
+            },
+            {
+              "label": "Dano menor",
+              "stdin": "65 5 60\n",
+              "expectedStdout": "PASS\n"
+            }
+          ],
+          "hints": [
+            "Compare a quantidade de chamadas de hit com a regra de gameplay.",
+            "Não altere expected para fazer o teste passar."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Regra sob teste, mantida intacta.\nint hit(int hp, int amount) { return hp - amount; }\n\nint main() {\n    // Entrada e expectativa independentes da operação.\n    int hp{}, amount{}, expected{};\n    if (!(std::cin >> hp >> amount >> expected)) return 1;\n    // Limita o domínio para que a subtração seja representável.\n    if (hp < 0 || hp > 100 || amount < 0 || amount > hp) return 1;\n    // O fluxo chama a regra uma vez; não altera a fórmula.\n    hp = hit(hp, amount);\n    // Compara com o requisito fornecido, não com o resultado defeituoso.\n    if (hp == expected) {\n        std::cout << \"PASS\\n\";\n        return 0;\n    }\n    // Divergência deve ser visível ao executor de testes.\n    std::cout << \"FAIL\\n\";\n    return 1;\n}\n",
+            "explanation": "O defeito está no fluxo que invoca uma regra correta duas vezes. A expectativa é independente da função e varia com os casos, incluindo dano zero e dano total. O código de saída 1 comunica uma divergência mesmo quando o programa termina sem crash."
+          }
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-toolchain",
+          "title": "Reproduzir exemplos no toolchain",
+          "env": "toolchain",
+          "goal": "Confrontar a previsão do rastreamento com execução real de C++20.",
+          "steps": [
+            "Salve o primeiro exemplo completo em main.cpp.",
+            "Em GCC ou Clang, compile com g++ -std=c++20 -Wall -Wextra main.cpp -o demo (ou clang++ com as mesmas opções) e execute ./demo em Linux/macOS. No Windows, use -o demo.exe e execute .\\demo.exe no PowerShell; alternativamente, em Developer PowerShell do Visual Studio, use cl /std:c++20 /EHsc /W4 main.cpp /Fe:demo.exe e execute .\\demo.exe.",
+            "Repita com o segundo exemplo. Compare saídas com suas previsões e registre qualquer diferença, inclusive diagnóstico real."
+          ],
+          "evidence": [
+            "Registrei compilador, versão, comando e código usados.",
+            "As duas saídas foram comparadas com os resultados esperados."
+          ]
+        },
+        {
+          "id": "field-regression-trace",
+          "title": "Localizar a duplicação e provar a correção",
+          "env": "toolchain",
+          "goal": "Investigar o starter válido mas logicamente incorreto de ex-regression-hit e demonstrar uma regressão com dados distintos.",
+          "steps": [
+            "Salve o starter do exercício em uma pasta descartável. Compile com símbolos e pouca otimização: no Developer PowerShell do Visual Studio, cl /std:c++20 /EHsc /Zi /Od main.cpp /Fe:regression.exe; em Linux/macOS, use g++ -std=c++20 -g -O0 main.cpp -o regression (ou clang++ com as mesmas opções).",
+            "No debugger nativo disponível, use entrada 100 30 70 e breakpoint dentro de hit. Registre as duas paradas e seus argumentos, incluindo hp de entrada de cada chamada. O programa deve indicar FAIL e terminar com código 1. Ainda sem corrigir, execute 20 0 20: o programa defeituoso indica PASS.",
+            "Corrija apenas o chamador e recompile. Repita a execução: espere uma chamada, PASS e código 0. Execute também 20 0 20 e 75 75 0; com o PASS que o defeito já produzia, explique por que o caso zero sozinho não detecta a duplicação.",
+            "Execute a versão corrigida com expectativa propositalmente errada, 100 30 40. Confirme FAIL e código 1, sem ajustar o cálculo à expectativa incorreta."
+          ],
+          "evidence": [
+            "Registrei as duas chamadas antes e a única chamada após corrigir, com argumentos e origem de cada uma.",
+            "Registrei resultados e códigos de saída, incluindo o caso de expectativa errada."
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-1",
+          "front": "O que significa Breakpoint neste contexto?",
+          "back": "Ponto de interrupção configurado para investigar a execução.",
+          "concepts": [
+            "cpp-debugging-native-c2"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "O que significa Step over neste contexto?",
+          "back": "Comando que avança sem acompanhar cada chamada internamente.",
+          "concepts": [
+            "cpp-debugging-native-c2"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "O que significa Step out neste contexto?",
+          "back": "Comando que continua até sair da função atual conforme o debugger.",
+          "concepts": [
+            "cpp-debugging-native-c2"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "O que significa Call stack neste contexto?",
+          "back": "Representação da cadeia de chamadas recuperada pelo debugger.",
+          "concepts": [
+            "cpp-debugging-native-c3"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "O que significa Debug symbols neste contexto?",
+          "back": "Informações que auxiliam o mapeamento entre código, funções, variáveis e execução.",
+          "concepts": [
+            "cpp-debugging-native-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "O que significa Regression test neste contexto?",
+          "back": "Teste que protege comportamento corrigido de reaparecer como defeito.",
+          "concepts": [
+            "cpp-debugging-native-c1"
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-debugging-native",
+      "title": "Regra correta",
+      "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "70\n"
+    },
+    {
+      "lessonId": "cpp-debugging-native",
+      "title": "Chamada duplicada",
+      "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "40\n"
+    },
+    {
+      "lessonId": "cpp-debugging-native",
+      "title": "Correção com evidência",
+      "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    if(hp==70){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "PASS\n"
+    }
+  ]
+}

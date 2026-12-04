@@ -1,0 +1,341 @@
+VALIDAÇÃO AUXILIAR (Linux x86-64; não é o importador oficial da Cerne).
+g++ (Debian 14.2.0-19) 14.2.0
+clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)
+Soluções e exemplos: -std=c++20 -O1 -Wall -Wextra -Werror; UBSan adicional nas soluções de cura. Starters sem -Werror, ao menos um caso deve falhar.
+Contagens: {"jobs": 84, "success": 84, "nonstarter_runs": 104, "example_runs": 24, "solution_runs": 64, "starters_checked": 28, "starter_runs": 64, "negative_test_runs": 2, "UBSan_runs": 14}
+
+PASS cpp-debugging-native g++ example Regra correta: all cases matched (1 execuções)
+'' -> '70', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native g++ example Chamada duplicada: all cases matched (1 execuções)
+'' -> '40', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native g++ example Correção com evidência: all cases matched (1 execuções)
+'' -> 'PASS', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native g++ solution ex-1: all cases matched (1 execuções)
+'' -> '70', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native g++ starter ex-1: starter rejects at least one case (1 execuções)
+'' -> '40', exit=0, stderr='', matched=False
+
+PASS cpp-debugging-native g++ solution ex-2: all cases matched (1 execuções)
+'' -> 'PASS', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native g++ starter ex-2: starter rejects at least one case (1 execuções)
+'' -> 'FAIL', exit=0, stderr='', matched=False
+
+PASS cpp-debugging-native g++ solution ex-regression-hit: all cases matched (4 execuções)
+'100 30 70' -> 'PASS', exit=0, stderr='', matched=True
+'20 0 20' -> 'PASS', exit=0, stderr='', matched=True
+'75 75 0' -> 'PASS', exit=0, stderr='', matched=True
+'65 5 60' -> 'PASS', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native g++ starter ex-regression-hit: starter rejects at least one case (4 execuções)
+'100 30 70' -> 'FAIL', exit=1, stderr='', matched=False
+'20 0 20' -> 'PASS', exit=0, stderr='', matched=True
+'75 75 0' -> 'FAIL', exit=1, stderr='', matched=False
+'65 5 60' -> 'FAIL', exit=1, stderr='', matched=False
+
+PASS cpp-debugging-native g++ negative test ex-regression-hit: all cases matched (1 execuções)
+'100 30 40' -> 'FAIL', exit=1, stderr='', matched=True
+
+PASS cpp-debugging-native clang++ example Regra correta: all cases matched (1 execuções)
+'' -> '70', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native clang++ example Chamada duplicada: all cases matched (1 execuções)
+'' -> '40', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native clang++ example Correção com evidência: all cases matched (1 execuções)
+'' -> 'PASS', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native clang++ solution ex-1: all cases matched (1 execuções)
+'' -> '70', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native clang++ starter ex-1: starter rejects at least one case (1 execuções)
+'' -> '40', exit=0, stderr='', matched=False
+
+PASS cpp-debugging-native clang++ solution ex-2: all cases matched (1 execuções)
+'' -> 'PASS', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native clang++ starter ex-2: starter rejects at least one case (1 execuções)
+'' -> 'FAIL', exit=0, stderr='', matched=False
+
+PASS cpp-debugging-native clang++ solution ex-regression-hit: all cases matched (4 execuções)
+'100 30 70' -> 'PASS', exit=0, stderr='', matched=True
+'20 0 20' -> 'PASS', exit=0, stderr='', matched=True
+'75 75 0' -> 'PASS', exit=0, stderr='', matched=True
+'65 5 60' -> 'PASS', exit=0, stderr='', matched=True
+
+PASS cpp-debugging-native clang++ starter ex-regression-hit: starter rejects at least one case (4 execuções)
+'100 30 70' -> 'FAIL', exit=1, stderr='', matched=False
+'20 0 20' -> 'PASS', exit=0, stderr='', matched=True
+'75 75 0' -> 'FAIL', exit=1, stderr='', matched=False
+'65 5 60' -> 'FAIL', exit=1, stderr='', matched=False
+
+PASS cpp-debugging-native clang++ negative test ex-regression-hit: all cases matched (1 execuções)
+'100 30 40' -> 'FAIL', exit=1, stderr='', matched=True
+
+PASS cpp-polymorphism-deep g++ example Despacho por referência: all cases matched (1 execuções)
+'' -> '30', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep g++ example Cópia por valor: all cases matched (1 execuções)
+'' -> '10', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep g++ example Interface reutilizável: all cases matched (1 execuções)
+'' -> '30', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep g++ solution ex-1: all cases matched (1 execuções)
+'' -> '30', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep g++ starter ex-1: starter rejects at least one case (1 execuções)
+'' -> '10', exit=0, stderr='', matched=False
+
+PASS cpp-polymorphism-deep g++ solution ex-2: all cases matched (1 execuções)
+'' -> '10 30 30', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep g++ starter ex-2: starter rejects at least one case (1 execuções)
+'' -> '10 30 10', exit=0, stderr='', matched=False
+
+PASS cpp-polymorphism-deep g++ solution ex-attack-reference: all cases matched (2 execuções)
+'0' -> '10', exit=0, stderr='', matched=True
+'1' -> '30', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep g++ starter ex-attack-reference: starter rejects at least one case (2 execuções)
+'0' -> '10', exit=0, stderr='', matched=True
+'1' -> '10', exit=0, stderr='', matched=False
+
+PASS cpp-polymorphism-deep clang++ example Despacho por referência: all cases matched (1 execuções)
+'' -> '30', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep clang++ example Cópia por valor: all cases matched (1 execuções)
+'' -> '10', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep clang++ example Interface reutilizável: all cases matched (1 execuções)
+'' -> '30', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep clang++ solution ex-1: all cases matched (1 execuções)
+'' -> '30', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep clang++ starter ex-1: starter rejects at least one case (1 execuções)
+'' -> '10', exit=0, stderr='', matched=False
+
+PASS cpp-polymorphism-deep clang++ solution ex-2: all cases matched (1 execuções)
+'' -> '10 30 30', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep clang++ starter ex-2: starter rejects at least one case (1 execuções)
+'' -> '10 30 10', exit=0, stderr='', matched=False
+
+PASS cpp-polymorphism-deep clang++ solution ex-attack-reference: all cases matched (2 execuções)
+'0' -> '10', exit=0, stderr='', matched=True
+'1' -> '30', exit=0, stderr='', matched=True
+
+PASS cpp-polymorphism-deep clang++ starter ex-attack-reference: starter rejects at least one case (2 execuções)
+'0' -> '10', exit=0, stderr='', matched=True
+'1' -> '10', exit=0, stderr='', matched=False
+
+PASS cpp-stl-containers g++ example Vector e capacidade: all cases matched (1 execuções)
+'' -> '1 7', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers g++ example Ordenar intervalo: all cases matched (1 execuções)
+'' -> '2 9', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers g++ example Consulta sem inserção: all cases matched (1 execuções)
+'' -> 'Missing\n1', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers g++ solution ex-1: all cases matched (1 execuções)
+'' -> '2 9', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers g++ starter ex-1: starter rejects at least one case (1 execuções)
+'' -> '9 4', exit=0, stderr='', matched=False
+
+PASS cpp-stl-containers g++ solution ex-2: all cases matched (1 execuções)
+'' -> '1', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers g++ starter ex-2: starter rejects at least one case (1 execuções)
+'' -> '2', exit=0, stderr='', matched=False
+
+PASS cpp-stl-containers g++ solution ex-reserve: all cases matched (3 execuções)
+'8 0' -> '0 0', exit=0, stderr='', matched=True
+'8 3 1 2 3' -> '3 6', exit=0, stderr='', matched=True
+'1 4 2 4 6 8' -> '4 20', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers g++ starter ex-reserve: starter rejects at least one case (3 execuções)
+'8 0' -> '0 0', exit=0, stderr='', matched=True
+'8 3 1 2 3' -> '0 0', exit=0, stderr='', matched=False
+'1 4 2 4 6 8' -> '0 0', exit=0, stderr='', matched=False
+
+PASS cpp-stl-containers g++ solution ex-inventory-lookup: all cases matched (4 execuções)
+'7' -> '50 2', exit=0, stderr='', matched=True
+'9' -> '80 2', exit=0, stderr='', matched=True
+'8' -> 'MISSING 2', exit=0, stderr='', matched=True
+'-1' -> 'MISSING 2', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers g++ starter ex-inventory-lookup: starter rejects at least one case (4 execuções)
+'7' -> '2', exit=0, stderr='', matched=False
+'9' -> '2', exit=0, stderr='', matched=False
+'8' -> '2', exit=0, stderr='', matched=False
+'-1' -> '2', exit=0, stderr='', matched=False
+
+PASS cpp-stl-containers clang++ example Vector e capacidade: all cases matched (1 execuções)
+'' -> '1 7', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers clang++ example Ordenar intervalo: all cases matched (1 execuções)
+'' -> '2 9', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers clang++ example Consulta sem inserção: all cases matched (1 execuções)
+'' -> 'Missing\n1', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers clang++ solution ex-1: all cases matched (1 execuções)
+'' -> '2 9', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers clang++ starter ex-1: starter rejects at least one case (1 execuções)
+'' -> '9 4', exit=0, stderr='', matched=False
+
+PASS cpp-stl-containers clang++ solution ex-2: all cases matched (1 execuções)
+'' -> '1', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers clang++ starter ex-2: starter rejects at least one case (1 execuções)
+'' -> '2', exit=0, stderr='', matched=False
+
+PASS cpp-stl-containers clang++ solution ex-reserve: all cases matched (3 execuções)
+'8 0' -> '0 0', exit=0, stderr='', matched=True
+'8 3 1 2 3' -> '3 6', exit=0, stderr='', matched=True
+'1 4 2 4 6 8' -> '4 20', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers clang++ starter ex-reserve: starter rejects at least one case (3 execuções)
+'8 0' -> '0 0', exit=0, stderr='', matched=True
+'8 3 1 2 3' -> '0 0', exit=0, stderr='', matched=False
+'1 4 2 4 6 8' -> '0 0', exit=0, stderr='', matched=False
+
+PASS cpp-stl-containers clang++ solution ex-inventory-lookup: all cases matched (4 execuções)
+'7' -> '50 2', exit=0, stderr='', matched=True
+'9' -> '80 2', exit=0, stderr='', matched=True
+'8' -> 'MISSING 2', exit=0, stderr='', matched=True
+'-1' -> 'MISSING 2', exit=0, stderr='', matched=True
+
+PASS cpp-stl-containers clang++ starter ex-inventory-lookup: starter rejects at least one case (4 execuções)
+'7' -> '2', exit=0, stderr='', matched=False
+'9' -> '2', exit=0, stderr='', matched=False
+'8' -> '2', exit=0, stderr='', matched=False
+'-1' -> '2', exit=0, stderr='', matched=False
+
+PASS cpp-undefined-behavior g++ example Índice validado: all cases matched (1 execuções)
+'' -> 'Invalid', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior g++ example Ponteiro nulo: all cases matched (1 execuções)
+'' -> 'None', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior g++ example Limite de soma: all cases matched (1 execuções)
+'' -> '100', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior g++ solution ex-1: all cases matched (1 execuções)
+'' -> '30', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior g++ starter ex-1: starter rejects at least one case (1 execuções)
+'' -> 'Invalid', exit=0, stderr='', matched=False
+
+PASS cpp-undefined-behavior g++ solution ex-2: all cases matched (1 execuções)
+'' -> '0 9', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior g++ starter ex-2: starter rejects at least one case (1 execuções)
+'' -> '0 0', exit=0, stderr='', matched=False
+
+PASS cpp-undefined-behavior g++ solution ex-index-boundaries: all cases matched (4 execuções)
+'0' -> '10', exit=0, stderr='', matched=True
+'2' -> '30', exit=0, stderr='', matched=True
+'-1' -> 'INVALID', exit=0, stderr='', matched=True
+'3' -> 'INVALID', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior g++ starter ex-index-boundaries: starter rejects at least one case (4 execuções)
+'0' -> 'INVALID', exit=0, stderr='', matched=False
+'2' -> 'INVALID', exit=0, stderr='', matched=False
+'-1' -> 'INVALID', exit=0, stderr='', matched=True
+'3' -> 'INVALID', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior g++ solution ex-saturating-heal: all cases matched (7 execuções)
+'30 25' -> '55', exit=0, stderr='', matched=True
+'90 20' -> '100', exit=0, stderr='', matched=True
+'90 10' -> '100', exit=0, stderr='', matched=True
+'90 2147483647' -> '100', exit=0, stderr='', matched=True
+'-1 5' -> 'INVALID', exit=0, stderr='', matched=True
+'50 -1' -> 'INVALID', exit=0, stderr='', matched=True
+'100 0' -> '100', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior g++ starter ex-saturating-heal: starter rejects at least one case (7 execuções)
+'30 25' -> '30', exit=0, stderr='', matched=False
+'90 20' -> '90', exit=0, stderr='', matched=False
+'90 10' -> '90', exit=0, stderr='', matched=False
+'90 2147483647' -> '90', exit=0, stderr='', matched=False
+'-1 5' -> '-1', exit=0, stderr='', matched=False
+'50 -1' -> '50', exit=0, stderr='', matched=False
+'100 0' -> '100', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior g++ UBSan ex-saturating-heal: all cases matched (7 execuções)
+'30 25' -> '55', exit=0, stderr='', matched=True
+'90 20' -> '100', exit=0, stderr='', matched=True
+'90 10' -> '100', exit=0, stderr='', matched=True
+'90 2147483647' -> '100', exit=0, stderr='', matched=True
+'-1 5' -> 'INVALID', exit=0, stderr='', matched=True
+'50 -1' -> 'INVALID', exit=0, stderr='', matched=True
+'100 0' -> '100', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior clang++ example Índice validado: all cases matched (1 execuções)
+'' -> 'Invalid', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior clang++ example Ponteiro nulo: all cases matched (1 execuções)
+'' -> 'None', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior clang++ example Limite de soma: all cases matched (1 execuções)
+'' -> '100', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior clang++ solution ex-1: all cases matched (1 execuções)
+'' -> '30', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior clang++ starter ex-1: starter rejects at least one case (1 execuções)
+'' -> 'Invalid', exit=0, stderr='', matched=False
+
+PASS cpp-undefined-behavior clang++ solution ex-2: all cases matched (1 execuções)
+'' -> '0 9', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior clang++ starter ex-2: starter rejects at least one case (1 execuções)
+'' -> '0 0', exit=0, stderr='', matched=False
+
+PASS cpp-undefined-behavior clang++ solution ex-index-boundaries: all cases matched (4 execuções)
+'0' -> '10', exit=0, stderr='', matched=True
+'2' -> '30', exit=0, stderr='', matched=True
+'-1' -> 'INVALID', exit=0, stderr='', matched=True
+'3' -> 'INVALID', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior clang++ starter ex-index-boundaries: starter rejects at least one case (4 execuções)
+'0' -> 'INVALID', exit=0, stderr='', matched=False
+'2' -> 'INVALID', exit=0, stderr='', matched=False
+'-1' -> 'INVALID', exit=0, stderr='', matched=True
+'3' -> 'INVALID', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior clang++ solution ex-saturating-heal: all cases matched (7 execuções)
+'30 25' -> '55', exit=0, stderr='', matched=True
+'90 20' -> '100', exit=0, stderr='', matched=True
+'90 10' -> '100', exit=0, stderr='', matched=True
+'90 2147483647' -> '100', exit=0, stderr='', matched=True
+'-1 5' -> 'INVALID', exit=0, stderr='', matched=True
+'50 -1' -> 'INVALID', exit=0, stderr='', matched=True
+'100 0' -> '100', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior clang++ starter ex-saturating-heal: starter rejects at least one case (7 execuções)
+'30 25' -> '30', exit=0, stderr='', matched=False
+'90 20' -> '90', exit=0, stderr='', matched=False
+'90 10' -> '90', exit=0, stderr='', matched=False
+'90 2147483647' -> '90', exit=0, stderr='', matched=False
+'-1 5' -> '-1', exit=0, stderr='', matched=False
+'50 -1' -> '50', exit=0, stderr='', matched=False
+'100 0' -> '100', exit=0, stderr='', matched=True
+
+PASS cpp-undefined-behavior clang++ UBSan ex-saturating-heal: all cases matched (7 execuções)
+'30 25' -> '55', exit=0, stderr='', matched=True
+'90 20' -> '100', exit=0, stderr='', matched=True
+'90 10' -> '100', exit=0, stderr='', matched=True
+'90 2147483647' -> '100', exit=0, stderr='', matched=True
+'-1 5' -> 'INVALID', exit=0, stderr='', matched=True
+'50 -1' -> 'INVALID', exit=0, stderr='', matched=True
+'100 0' -> '100', exit=0, stderr='', matched=True

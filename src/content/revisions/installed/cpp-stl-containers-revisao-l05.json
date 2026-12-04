@@ -1,0 +1,921 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-stl-containers-revisao-l05",
+  "release": "1.0.0",
+  "title": "STL: containers, iteradores e algoritmos — revisão pedagógica",
+  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes.",
+  "authors": [
+    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-stl-containers",
+      "reason": "Aprofundar a compreensão e a transferência para gameplay, preservar material útil e corrigir verificações, etiquetas e feedbacks.",
+      "expects": {
+        "duration": "f369cb89fc627e66",
+        "references": "3412bebe656b83b1",
+        "sections/intuition": "a86b10cb85a1f0fe",
+        "sections/model": "cb961b3201321f02",
+        "sections/deep": "0525a7579a6118ab",
+        "sections/capacity": "e6aaba9b1296faa5",
+        "sections/unreal": "a0f543ab5dcb4910",
+        "comprehension/q1": "ada2421c33b4c2f2",
+        "comprehension/q2": "215c5640328a9c42",
+        "comprehension/q3": "4a34a7ca4d697912",
+        "comprehension/q4": "1b89f107c050c3eb",
+        "comprehension/q5": "0029ff60cc1265bd",
+        "comprehension/q6": "6113089c8cc4a9f8",
+        "mastery/m-choice": "d0f2d132f52ba364",
+        "mastery/m-predict-1": "23a68bfb48bc797e",
+        "mastery/m-predict-2": "1725e367fb0d98cd",
+        "mastery/m-predict-3": "17355af1f131e9c8",
+        "mastery/m-order": "bac52082ac16a847",
+        "mastery/m-lines": "709fcbf5d30e55e6",
+        "mastery/m-multi": "ab6132c1d152f716",
+        "mastery/m-open": "ebf3c78887835bf9",
+        "exercises/ex-reserve": "ce3f3424a22e6ef4",
+        "unrealTasks/field-toolchain": "676d2a93303e62db",
+        "flashcards/f-1": "d8eabea033dd2565",
+        "flashcards/f-2": "c81d80e9e534928a",
+        "flashcards/f-3": "1bbb5c62c4768866",
+        "flashcards/f-4": "b60f7bb086634b64",
+        "flashcards/f-5": "4ab2b8559f9c9cd7",
+        "flashcards/f-7": "406eb1b46be420d5",
+        "flashcards/f-8": "1a909f00ee69e713",
+        "glossary/cpp-stl-containers-term-8": "c68eea88532d1bd0",
+        "sections/cpp": "ddb70c52ed9e3b4c"
+      },
+      "duration": 100,
+      "references": [
+        {
+          "title": "std::vector",
+          "url": "https://en.cppreference.com/w/cpp/container/vector",
+          "source": "cppreference"
+        },
+        {
+          "title": "std::map",
+          "url": "https://en.cppreference.com/w/cpp/container/map",
+          "source": "cppreference"
+        },
+        {
+          "title": "std::unordered_map",
+          "url": "https://en.cppreference.com/w/cpp/container/unordered_map",
+          "source": "cppreference"
+        },
+        {
+          "title": "std::sort",
+          "url": "https://en.cppreference.com/w/cpp/algorithm/sort",
+          "source": "cppreference"
+        },
+        {
+          "title": "vector::reserve",
+          "url": "https://en.cppreference.com/w/cpp/container/vector/reserve",
+          "source": "cppreference"
+        },
+        {
+          "title": "TArray",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/array-containers-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "TArray — API Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/TArray?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "std::vector<T> armazena elementos contiguamente e permite acesso por índice em tempo constante. size() é quantidade de elementos; capacity() é espaço disponível antes de precisar crescer por realocação. reserve(n) solicita capacidade de pelo menos n sem alterar size. push_back acrescenta um elemento; crescimento é amortizado constante, mas uma operação que realoca pode mover ou copiar elementos."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Container",
+                  "Tipo que organiza e possui uma coleção de elementos."
+                ],
+                [
+                  "Contiguous storage",
+                  "Elementos ocupam região consecutiva de armazenamento no caso de vector de int."
+                ],
+                [
+                  "Capacity",
+                  "Número de elementos que vector pode acomodar antes de precisar crescer."
+                ],
+                [
+                  "Reallocation",
+                  "Substituição do armazenamento para acomodar crescimento ou outras operações."
+                ],
+                [
+                  "Iterator",
+                  "Objeto que representa posição e permite percorrer um intervalo conforme seu contrato."
+                ],
+                [
+                  "Half-open range",
+                  "Intervalo que inclui início e exclui fim, como [begin,end)."
+                ],
+                [
+                  "Hash table",
+                  "Estrutura associativa que usa função de hash e tratamento de colisões."
+                ],
+                [
+                  "Amortized complexity",
+                  "Limite de custo por operação ao longo de uma sequência; não é garantia por chamada nem média probabilística."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "Array de JavaScript e vector de C++ crescem, mas o contrato não é o mesmo. `reserve` não equivale a criar posições com length: em C++ apenas os índices menores que `size()` designam elementos existentes. Referências a elementos de um vector podem ser invalidadas por mutações; não há coleta de lixo que preserve automaticamente esses elementos."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-vector-reserve",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "cpp-stl-containers-c1"
+                ],
+                "prompt": "Um vector vazio executa `reserve(20)`. O que é permitido imediatamente?",
+                "explanation": "reserve garante capacidade suficiente se retorna com sucesso, mas não cria elementos.",
+                "options": [
+                  {
+                    "text": "Escrever v[19] porque há capacidade.",
+                    "why": "Capacidade reservada não cria elementos e o índice não pertence ao tamanho."
+                  },
+                  {
+                    "text": "Ler v[0] porque reserve inicializa com zero.",
+                    "why": "reserve não altera size nem inicializa elementos adicionais."
+                  },
+                  {
+                    "text": "Inserir elementos com push_back; size ainda é zero.",
+                    "correct": true,
+                    "why": "reserve garante capacidade suficiente se retorna com sucesso, mas não cria elementos."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "std::map<K,V> mantém chaves ordenadas segundo seu comparador e operações típicas de busca/inserção logarítmicas. std::unordered_map usa hashing; busca média constante, pior caso linear. Hashing calcula uma representação usada para escolher região de armazenamento; colisões podem exigir trabalho adicional. Escolha pela necessidade de ordem, lookup, iteração e estabilidade. Não compare apenas Big-O: memória, localidade e alocações contam."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em STL: containers, iteradores e algoritmos.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Vector e capacidade",
+              "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v;\n    v.reserve(5);\n    v.push_back(7);\n    std::cout<<v.size()<<\" \"<<v[0]<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "Reserva capacidade; size ainda é zero."
+                },
+                {
+                  "line": 7,
+                  "text": "A inserção cria o elemento, por isso v[0] passa a ser válido."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "1 7"
+            },
+            {
+              "type": "p",
+              "text": "Uma busca associativa por id não é a mesma coisa que selecionar uma posição. Em `std::map<int,int>`, o primeiro inteiro de cada par é a chave e o segundo é o valor. `find(id)` devolve um iterador para o par encontrado, ou `end()` na ausência. `it->second` acessa o valor do par; só faça isso após comparar `it` com `end()`. A implementação de `std::map` normalmente usa árvore balanceada, mas o padrão exige o contrato e a complexidade, não uma árvore específica."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-map-find",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "cpp-stl-containers-c2",
+                  "cpp-stl-containers-c3"
+                ],
+                "prompt": "O mapa contém somente a chave 7. Você quer procurar 8 sem mudar o inventário. Qual operação usa?",
+                "explanation": "find procura sem inserir; ausência precisa ser tratada antes do acesso ao valor.",
+                "options": [
+                  {
+                    "text": "find(8), comparando o iterador devolvido com end().",
+                    "correct": true,
+                    "why": "find procura sem inserir; ausência precisa ser tratada antes do acesso ao valor."
+                  },
+                  {
+                    "text": "item[8] seguido de uma comparação com zero.",
+                    "why": "operator[] em map não constante insere a chave ausente com valor inicializado."
+                  },
+                  {
+                    "text": "Desreferenciar end() para obter o valor padrão.",
+                    "why": "end() delimita o intervalo; não representa um elemento acessível."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um iterador representa posição em intervalo; begin() aponta para início e end() é sentinela após último elemento. std::sort recebe intervalo semiaberto [begin,end) e reorganiza os elementos. Se vector realoca, referências, ponteiros e iteradores para elementos são invalidados; não use posições antigas. Erase e inserções sem realocação também têm regras específicas. at() verifica limites, [] exige índice válido. Em map/unordered_map, operator[] pode inserir chave ausente; find permite consultar sem inserir."
+            },
+            {
+              "type": "p",
+              "text": "Em `vector`, `push_back` sem realocação preserva ponteiros e referências aos elementos já existentes, mas invalida o antigo `end()`. Com realocação, todos eles são invalidados. `erase` invalida posições a partir do ponto removido, inclusive o fim antigo. Isso vale para o contrato de vector comum, não para todos os containers. No `unordered_map`, um rehash pode invalidar iteradores sem invalidar referências e ponteiros para elementos não removidos."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-end-invalidation",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "cpp-stl-containers-c1",
+                  "cpp-stl-containers-c3"
+                ],
+                "prompt": "Você guardou o `end()` de um vector e fez push_back sem realocação. Pode reutilizar o end antigo como limite da iteração atual?",
+                "explanation": "O novo elemento muda o limite do intervalo. As referências aos elementos anteriores permanecem válidas neste caso, mas o end antigo não.",
+                "options": [
+                  {
+                    "text": "Não; obtenha end() novamente.",
+                    "correct": true,
+                    "why": "O novo elemento muda o limite do intervalo. As referências aos elementos anteriores permanecem válidas neste caso, mas o end antigo não."
+                  },
+                  {
+                    "text": "Sim, toda posição continua válida sem realocação.",
+                    "why": "Mesmo sem realocação, o antigo end é invalidado por push_back."
+                  },
+                  {
+                    "text": "Sim, desde que o novo valor seja inteiro.",
+                    "why": "O tipo do elemento não modifica essa regra."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "capacity",
+          "title": "Capacidade, realocação e referência inválida",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "vector mantém size (elementos construídos) e capacity (quantos elementos podem caber sem realocação). reserve(n) não cria elementos. resize(n) pode criar ou destruir elementos. A política de crescimento não é garantida pelo padrão; use o debugger e imprima capacity após push_back para observar seu compilador."
+            },
+            {
+              "type": "p",
+              "text": "Se uma operação realoca o armazenamento, ponteiros, referências e iteradores para os elementos anteriores ficam inválidos. Não use um ponteiro antigo para testar se ainda parece funcionar. Em vez disso, preserve um índice quando a operação mantém correspondência e obtenha nova referência após a mutação; inserções/remoções podem mudar significado do índice. Verifique regras específicas para cada operação."
+            },
+            {
+              "type": "p",
+              "text": "Complexidade amortizada significa que o custo de sequência de operações pode ser limitado por operação em média nessa sequência, apesar de operações individuais mais caras. Não confunda com distribuição probabilística. reserve com tamanho conhecido pode reduzir realocações; chamar reserve(size+1) a cada push pode degradar a estratégia de crescimento."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“Reserve capacity, then append elements” distingue reservar armazenamento de construir elementos. “This iterator was invalidated” indica que o contrato não permite reutilizar a posição antiga."
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "memoria/vector-crescimento",
+              "text": "Compare as estratégias disponíveis de crescimento, reserva e reaproveitamento. Preveja quais podem reduzir realocações para uma quantidade conhecida de elementos. Observe métricas e código da variante; use o mesmo número de elementos e plano. Não trate um fator de crescimento observado como garantia universal."
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "benchmark/busca-entidade",
+              "text": "Identifique a busca linear, binária e por hash. Antes de medir, confira se a busca binária recebe dados ordenados e se preparação e consulta são medidas em regiões comparáveis. Registre o tamanho de entrada e a taxa de buscas bem-sucedidas quando disponíveis. Complexidade assintótica não é um ranking universal de latência."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A Unreal fornece TArray, TMap e TSet com contratos próprios. A analogia TArray/vector e TMap/map associativo ajuda, mas não implica as mesmas garantias de ordenação ou invalidação. Escolha segundo documentação da versão e meça comportamento no workload de gameplay."
+            },
+            {
+              "type": "p",
+              "text": "`TArray` tem `Num()` para quantidade de elementos, `Reserve()` para capacidade e `Add()` para inserir. `IsValidIndex` permite testar a validade do índice antes do acesso. `TMap` e `TSet` não são substitutos de um mapa C++ ordenado: não use ordem de iteração como contrato sem verificar a documentação. Abaixo, um exemplo local dentro de uma função de gameplay já existente."
+            },
+            {
+              "type": "code",
+              "code": "TArray<int32> Rewards;\nRewards.Reserve(4);\nRewards.Add(25);\nif (Rewards.IsValidIndex(0))\n{\n    const int32 FirstReward = Rewards[0];\n    UE_LOG(LogTemp, Log, TEXT(\"Reward: %d\"), FirstReward);\n}",
+              "title": "TArray em função da Unreal — ilustrativo, não compilado",
+              "context": "unreal",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "Reserva não aumenta Num()."
+                },
+                {
+                  "line": 3,
+                  "text": "Add acrescenta um elemento."
+                },
+                {
+                  "line": 4,
+                  "text": "A consulta só ocorre depois de validar a posição."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "`int32` é o tipo inteiro de 32 bits usado pela engine. `UE_LOG`, `LogTemp`, `Log` e `TEXT` são os mecanismos de log, categoria, verbosidade e literal de texto já apresentados; aqui o resultado observável pretendido é o valor 25 no log. Não execute esse trecho fora de um módulo configurado."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Ordenar intervalo",
+              "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> v{9,2,4};\n    std::sort(v.begin(),v.end());\n    std::cout<<v[0]<<\" \"<<v[2]<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "end não é elemento válido."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "2 9"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Consulta sem inserção",
+              "code": "#include <iostream>\n#include <map>\n\nint main() {\n    std::map<int,int> item{{7,50}};\n    if(item.find(8)==item.end()){std::cout<<\"Missing\\n\";}\n    std::cout<<item.size()<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "find evita criar chave ausente."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "Missing\n1"
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q1",
+          "concepts": [
+            "cpp-stl-containers-c1"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Qual container oferece armazenamento contíguo de int?",
+          "explanation": "vector armazena seus elementos de forma contígua no caso estudado.",
+          "options": [
+            {
+              "text": "vector<int>",
+              "correct": true,
+              "why": "vector<int> possui elementos contíguos."
+            },
+            {
+              "text": "map<int,int>",
+              "why": "map não garante armazenamento contíguo dos pares."
+            },
+            {
+              "text": "Qualquer container",
+              "why": "Cada container tem um contrato diferente."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "concepts": [
+            "cpp-stl-containers-c1"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "reserve(10) em vector vazio cria 10 elementos?",
+          "explanation": "reserve altera capacidade, não tamanho.",
+          "options": [
+            {
+              "text": "Sim",
+              "why": "Reserve não cria elementos."
+            },
+            {
+              "text": "Só em Release",
+              "why": "A semântica de reserve não depende de Debug ou Release."
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "O tamanho continua zero; a capacidade pode aumentar."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "concepts": [
+            "cpp-stl-containers-c3"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Qual iterator representa posição após último?",
+          "explanation": "end é o limite excluído.",
+          "options": [
+            {
+              "text": "size()",
+              "why": "size devolve uma quantidade, não um iterador."
+            },
+            {
+              "text": "end()",
+              "correct": true,
+              "why": "end devolve a posição após o último elemento."
+            },
+            {
+              "text": "begin()",
+              "why": "begin identifica o começo do intervalo."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "cpp-stl-containers-c2"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "Qual consulta não insere chave ausente em map?",
+          "explanation": "find não insere elemento.",
+          "options": [
+            {
+              "text": "find",
+              "correct": true,
+              "why": "find não insere a chave procurada."
+            },
+            {
+              "text": "operator[]",
+              "why": "operator[] insere a chave ausente em um map não constante."
+            },
+            {
+              "text": "push_back",
+              "why": "push_back não é operação de std::map."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "cpp-stl-containers-c1",
+            "cpp-stl-containers-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "O que acontece a iteradores de vector se ocorre realocação?",
+          "explanation": "O armazenamento anterior deixa de conter os elementos.",
+          "options": [
+            {
+              "text": "Continuam todos válidos",
+              "why": "Realocação invalida as referências e os iteradores antigos."
+            },
+            {
+              "text": "Apenas um é inválido",
+              "why": "Não se limita a uma posição."
+            },
+            {
+              "text": "São invalidados",
+              "correct": true,
+              "why": "A troca do armazenamento invalida todos os iteradores do vector."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "cpp-stl-containers-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Qual complexidade média de lookup de unordered_map no caso usual?",
+          "explanation": "O padrão prevê média constante e pior caso linear para busca.",
+          "options": [
+            {
+              "text": "Sempre quadrática",
+              "why": "Não é a complexidade média da busca."
+            },
+            {
+              "text": "Constante",
+              "correct": true,
+              "why": "A busca é constante em média, mas pode ser linear no pior caso."
+            },
+            {
+              "text": "Sempre logarítmica",
+              "why": "A garantia média não é logarítmica."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "cpp-stl-containers-c1"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Para percorrer milhares de posições por índice em ordem, qual candidato inicial é natural?",
+          "explanation": "Acesso por índice e armazenamento contíguo favorecem a sequência.",
+          "options": [
+            {
+              "text": "map só porque usa id",
+              "why": "Busca associativa não é acesso sequencial por índice."
+            },
+            {
+              "text": "lista ligada sempre",
+              "why": "Uma lista ligada não oferece acesso por índice em tempo constante."
+            },
+            {
+              "text": "vector de valores",
+              "correct": true,
+              "why": "vector é um candidato inicial natural para acesso denso por índice."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "cpp-stl-containers-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Vector vazio: reserve(10), push_back(4), push_back(8). Qual size?",
+          "explanation": "reserve muda capacidade, não tamanho. Cada push_back constrói um elemento, então o tamanho final é 2.",
+          "accept": [
+            "2"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "cpp-stl-containers-c3"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Ordene 7,1,5 em ordem crescente. Qual primeiro?",
+          "explanation": "A ordenação crescente transforma a sequência em 1, 5, 7. O primeiro elemento agora é 1.",
+          "accept": [
+            "1"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "cpp-stl-containers-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Mapa tem chave 1; find(2) não encontra. Qual size?",
+          "explanation": "find devolve end na ausência, não insere uma chave. Continua existindo uma entrada.",
+          "accept": [
+            "1"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "cpp-stl-containers-c1",
+            "cpp-stl-containers-c2",
+            "cpp-stl-containers-c3"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de STL: containers, iteradores e algoritmos no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Identificar padrão de acesso e necessidade de ordem → Escolher container e verificar contrato → Executar operações preservando validade → Medir tempo e memória com workload representativo.",
+          "items": [
+            "Identificar padrão de acesso e necessidade de ordem",
+            "Escolher container e verificar contrato",
+            "Executar operações preservando validade",
+            "Medir tempo e memória com workload representativo"
+          ]
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "cpp-stl-containers-c1",
+            "cpp-stl-containers-c3"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "O vector deveria receber um elemento sem violar seu tamanho atual. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. Reserva não cria elemento; indexar tamanho zero viola pré-condição.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "std::vector<int> v;\nv.reserve(10);\nv[0]=7;"
+          },
+          "correctLines": [
+            3
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "cpp-stl-containers-c1",
+            "cpp-stl-containers-c2",
+            "cpp-stl-containers-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre STL: containers, iteradores e algoritmos.",
+          "explanation": "Corretas: map mantém chaves ordenadas segundo comparador. unordered_map não garante lookup constante no pior caso. As demais não são garantidas pela linguagem ou pelo modelo.",
+          "options": [
+            {
+              "text": "map mantém chaves ordenadas segundo comparador.",
+              "correct": true,
+              "why": "std::map ordena as chaves segundo o comparador."
+            },
+            {
+              "text": "reserve cria elementos até capacity.",
+              "why": "reserve só aumenta a capacidade quando necessário."
+            },
+            {
+              "text": "unordered_map não garante lookup constante no pior caso.",
+              "correct": true,
+              "why": "O pior caso de busca pode ser linear."
+            },
+            {
+              "text": "end() é sempre dereferenciável.",
+              "why": "end é um limite e não é desreferenciável."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cpp-stl-containers-c1",
+            "cpp-stl-containers-c2",
+            "cpp-stl-containers-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Projete containers para uma lista de entidades renderizáveis e lookup de item por id. Justifique complexidade, iteração e invalidação.",
+          "explanation": "Compare a solução com cada critério da rubrica; a intenção é defender a decisão, não memorizar uma frase.",
+          "rubric": [
+            "Sequência contígua como candidato para iteração.",
+            "Estrutura associativa para lookup por id, conforme requisitos de ordem.",
+            "Verificar invalidação e medir acesso real."
+          ],
+          "modelAnswer": "Use vector para iteração densa e map ou unordered_map para lookup conforme ordem e garantias. Não mantenha ponteiros de elementos através de realocações. Compare tempo e memória com distribuição real de ids."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-reserve",
+          "title": "Tamanho não é capacidade",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-stl-containers-c1",
+            "cpp-stl-containers-c3"
+          ],
+          "prompt": "Leia capacidade mínima r e quantidade n de valores não negativos pequenos. Use reserve(r), insira n inteiros lidos e imprima size e soma. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido. Para este exercício, use r e n entre 0 e 100 e valores de 0 a 100; assim a soma cabe em int nas plataformas estudadas.",
+          "requirements": [
+            "Não use indexação antes de inserir.",
+            "Soma somente dos elementos construídos."
+          ],
+          "starter": "#include <iostream>\n#include <vector>\nint main() {\n    int r{},n{},x{};\n    if(!(std::cin>>r>>n)||r<0||n<0)return 1;\n    std::vector<int> v;\n    v.reserve(r);\n    int sum=0;\n    for(int i=0;i<n;++i) {\n        if(!(std::cin>>x))return 1;\n        // Cada valor lido precisa virar um elemento do vector; reservar espaço não cria\n        // elementos.\n\n    }\n    // Some percorrendo apenas os elementos que realmente existem. Faça isso em\n    // um único lugar, para nenhum valor ser contado duas vezes.\n\n    std::cout<<v.size()<<\" \"<<sum<<\"\\n\";\n}\n",
+          "expectedStdout": "0 0\n",
+          "testCases": [
+            {
+              "label": "Vazio",
+              "stdin": "8 0\n",
+              "expectedStdout": "0 0\n"
+            },
+            {
+              "label": "Abaixo da reserva",
+              "stdin": "8 3 1 2 3\n",
+              "expectedStdout": "3 6\n"
+            },
+            {
+              "label": "Acima da reserva",
+              "stdin": "1 4 2 4 6 8\n",
+              "expectedStdout": "4 20\n"
+            }
+          ],
+          "hints": [
+            "reserve não altera size.",
+            "Use push_back e percorra vector."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <vector>\nint main() {\n    int r{},n{},x{};\n    if(!(std::cin>>r>>n)||r<0||n<0)return 1;\n    std::vector<int> v;\n    // Garante capacidade para pelo menos r elementos, reduzindo realocações. O size\n    // continua zero.\n    v.reserve(r);\n    int sum=0;\n    for(int i=0;i<n;++i) {\n        if(!(std::cin>>x))return 1;\n        // Constrói um elemento no fim e aumenta o size. Se a capacidade acabar, o buffer\n        // é realocado e referências antigas se tornam inválidas.\n        v.push_back(x);\n    }\n    // range-for visita somente os elementos construídos, de begin até end.\n    for(int value:v)sum+=value;\n    // Mostra quantidade de elementos (não a capacidade) e a soma.\n    std::cout<<v.size()<<\" \"<<sum<<\"\\n\";\n}\n",
+            "explanation": "Reserva inicial é uma decisão de capacidade; inserir elementos é decisão de tamanho. Ao ultrapassar capacidade o vector pode realocar, mas o contrato garante os elementos inseridos. Não se exige capacity exata."
+          }
+        },
+        {
+          "id": "ex-inventory-lookup",
+          "title": "Consulta sem mutação",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-stl-containers-c2",
+            "cpp-stl-containers-c3"
+          ],
+          "prompt": "Leia um id inteiro. O inventário contém os pares 7→50 e 9→80. Imprima o valor encontrado ou MISSING na ausência, seguido de um espaço e do tamanho final do mapa.",
+          "requirements": [
+            "Use find e compare com end antes de acessar o par.",
+            "Não insira nem remova entradas durante a consulta.",
+            "O tamanho final deve permanecer 2."
+          ],
+          "starter": "#include <iostream>\n#include <map>\n\nint main() {\n    int id{};\n    if (!(std::cin >> id)) return 1;\n    std::map<int, int> items{{7, 50}, {9, 80}};\n    // Procure o id sem criar uma entrada.\n\n    // Escolha a saída a partir do resultado da busca.\n\n    // Mostre o tamanho após a consulta, que não deve mudar.\n    std::cout << items.size() << '\\n';\n}\n",
+          "expectedStdout": "50 2\n",
+          "testCases": [
+            {
+              "label": "Primeiro item",
+              "stdin": "7\n",
+              "expectedStdout": "50 2\n"
+            },
+            {
+              "label": "Segundo item",
+              "stdin": "9\n",
+              "expectedStdout": "80 2\n"
+            },
+            {
+              "label": "Ausente",
+              "stdin": "8\n",
+              "expectedStdout": "MISSING 2\n"
+            },
+            {
+              "label": "Id negativo",
+              "stdin": "-1\n",
+              "expectedStdout": "MISSING 2\n"
+            }
+          ],
+          "hints": [
+            "A ausência é indicada por um iterador igual a end().",
+            "O membro second do par encontrado contém o valor."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <map>\n\nint main() {\n    // Lê o id; entrada malformada não é uma consulta válida.\n    int id{};\n    if (!(std::cin >> id)) return 1;\n    // Cria as duas entradas independentes da chave procurada.\n    std::map<int, int> items{{7, 50}, {9, 80}};\n    // find devolve uma posição sem modificar a coleção.\n    const auto it = items.find(id);\n    // Só acessa o valor do par se existe uma entrada.\n    if (it != items.end()) {\n        std::cout << it->second << ' ';\n    } else {\n        std::cout << \"MISSING \";\n    }\n    // Confirma que a consulta não criou uma chave nova.\n    std::cout << items.size() << '\\n';\n}\n",
+            "explanation": "A busca não insere chaves e só acessa second depois de confirmar que o iterador designa um elemento. Os casos incluem presença e ausência para verificar o resultado e a não mutação."
+          }
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-toolchain",
+          "title": "Reproduzir exemplos no toolchain",
+          "env": "toolchain",
+          "goal": "Confrontar a previsão do rastreamento com execução real de C++20.",
+          "steps": [
+            "Salve o primeiro exemplo completo em main.cpp.",
+            "Em GCC ou Clang, compile com g++ -std=c++20 -Wall -Wextra main.cpp -o demo (ou clang++ com as mesmas opções) e execute ./demo em Linux/macOS. No Windows, use -o demo.exe e execute .\\demo.exe no PowerShell; alternativamente, em Developer PowerShell do Visual Studio, use cl /std:c++20 /EHsc /W4 main.cpp /Fe:demo.exe e execute .\\demo.exe.",
+            "Repita com o segundo exemplo. Compare saídas com suas previsões e registre qualquer diferença, inclusive diagnóstico real."
+          ],
+          "evidence": [
+            "Registrei compilador, versão, comando e código usados.",
+            "As duas saídas foram comparadas com os resultados esperados."
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-1",
+          "front": "O que significa Container neste contexto?",
+          "back": "Tipo que organiza e possui uma coleção de elementos.",
+          "concepts": [
+            "cpp-stl-containers-c1",
+            "cpp-stl-containers-c2",
+            "cpp-stl-containers-c3"
+          ]
+        },
+        {
+          "id": "f-2",
+          "front": "O que significa Contiguous storage neste contexto?",
+          "back": "Elementos ocupam região consecutiva de armazenamento no caso de vector de int.",
+          "concepts": [
+            "cpp-stl-containers-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "O que significa Capacity neste contexto?",
+          "back": "Número de elementos que vector pode acomodar antes de precisar crescer.",
+          "concepts": [
+            "cpp-stl-containers-c1"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "O que significa Reallocation neste contexto?",
+          "back": "Substituição do armazenamento para acomodar crescimento ou outras operações.",
+          "concepts": [
+            "cpp-stl-containers-c1",
+            "cpp-stl-containers-c3"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "O que significa Iterator neste contexto?",
+          "back": "Objeto que representa posição e permite percorrer um intervalo conforme seu contrato.",
+          "concepts": [
+            "cpp-stl-containers-c3"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "O que significa Hash table neste contexto?",
+          "back": "Estrutura associativa que usa função de hash e tratamento de colisões.",
+          "concepts": [
+            "cpp-stl-containers-c2"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "O que significa Amortized complexity neste contexto?",
+          "back": "Limite de custo por operação ao longo de uma sequência; não é uma garantia por chamada nem média probabilística.",
+          "concepts": [
+            "cpp-stl-containers-c1"
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "id": "cpp-stl-containers-term-8",
+          "term": "Amortized complexity",
+          "definition": "Limite de custo por operação calculado sobre uma sequência de operações; uma operação individual pode custar mais, sem depender de uma distribuição probabilística.",
+          "usage": "Vector push_back has amortized constant complexity."
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-stl-containers",
+      "title": "Vector e capacidade",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v;\n    v.reserve(5);\n    v.push_back(7);\n    std::cout<<v.size()<<\" \"<<v[0]<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "1 7\n"
+    },
+    {
+      "lessonId": "cpp-stl-containers",
+      "title": "Ordenar intervalo",
+      "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> v{9,2,4};\n    std::sort(v.begin(),v.end());\n    std::cout<<v[0]<<\" \"<<v[2]<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "2 9\n"
+    },
+    {
+      "lessonId": "cpp-stl-containers",
+      "title": "Consulta sem inserção",
+      "code": "#include <iostream>\n#include <map>\n\nint main() {\n    std::map<int,int> item{{7,50}};\n    if(item.find(8)==item.end()){std::cout<<\"Missing\\n\";}\n    std::cout<<item.size()<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "Missing\n1\n"
+    }
+  ]
+}

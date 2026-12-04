@@ -172,6 +172,42 @@
         "cpp-raii-ownership"
       ],
       "importedAt": "2026-12-04T21:16:15.096Z"
+    },
+    {
+      "id": "cpp-polymorphism-deep-revisao-l05",
+      "release": "1.0.0",
+      "sha256": "18f19d5831ec0a2df1b13795a623d52d9c70e120c1a6d179bc10075c705f92ce",
+      "lessons": [
+        "cpp-polymorphism-deep"
+      ],
+      "importedAt": "2026-12-04T22:08:26.422Z"
+    },
+    {
+      "id": "cpp-stl-containers-revisao-l05",
+      "release": "1.0.0",
+      "sha256": "074ec1a90bd5f132cddbb63e815fd2f69e64cd504e5e687c02b67100afad21a7",
+      "lessons": [
+        "cpp-stl-containers"
+      ],
+      "importedAt": "2026-12-04T22:09:31.418Z"
+    },
+    {
+      "id": "cpp-undefined-behavior-revisao-l05",
+      "release": "1.0.0",
+      "sha256": "783503b526c416e84c145bba0a09170069cc71f9d6065fd479a66d2899aed60e",
+      "lessons": [
+        "cpp-undefined-behavior"
+      ],
+      "importedAt": "2026-12-04T22:10:03.449Z"
+    },
+    {
+      "id": "cpp-debugging-native-revisao-l05",
+      "release": "1.0.0",
+      "sha256": "4e333ea59db43752a6a7803ba52c625b14cad993f8c98e263b28b23bb7de49ec",
+      "lessons": [
+        "cpp-debugging-native"
+      ],
+      "importedAt": "2026-12-04T22:10:51.766Z"
     }
   ]
 }

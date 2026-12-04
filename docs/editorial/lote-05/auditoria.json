@@ -1,0 +1,4573 @@
+{
+  "format": "cerne-pedagogical-audit",
+  "version": 1,
+  "generatedAt": "2026-12-04T22:15:45.949Z",
+  "rubric": [
+    {
+      "id": "progressao",
+      "title": "Progressão: problema → modelo → laboratório → Unreal",
+      "max": 10
+    },
+    {
+      "id": "verificacao",
+      "title": "Verificação rápida dentro das seções",
+      "max": 10
+    },
+    {
+      "id": "visual",
+      "title": "Visualização e experimentação",
+      "max": 10
+    },
+    {
+      "id": "ponte",
+      "title": "Ponte com TypeScript e vocabulário em inglês",
+      "max": 10
+    },
+    {
+      "id": "precisao",
+      "title": "Precisão declarada",
+      "max": 10
+    },
+    {
+      "id": "codigo",
+      "title": "Código explicado (porquê, não o quê)",
+      "max": 10
+    },
+    {
+      "id": "pratica",
+      "title": "Prática verificável",
+      "max": 10
+    },
+    {
+      "id": "unreal",
+      "title": "Prática na Unreal com evidência",
+      "max": 10
+    },
+    {
+      "id": "dominio",
+      "title": "Avaliação de domínio",
+      "max": 10
+    },
+    {
+      "id": "retencao",
+      "title": "Retenção e transferência",
+      "max": 10
+    }
+  ],
+  "lessons": [
+    {
+      "id": "cerne-intro-first-program",
+      "areaId": "cpp-foundations",
+      "title": "Seu primeiro programa C++: leia antes de compilar",
+      "tier": "fundamental",
+      "score": 99,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 9,
+          "findings": [
+            "ordem das seções fora da progressão: problem → intuition → model → lab → cpp → deep → unreal"
+          ]
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "intro-program-structure",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 4
+        },
+        {
+          "id": "intro-integer-variable",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 4,
+          "flashcard": 3
+        },
+        {
+          "id": "intro-output-flow",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 4,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cerne-intro-types",
+      "areaId": "cpp-foundations",
+      "title": "Tipos, valores e operações: o que cada símbolo quer dizer",
+      "tier": "fundamental",
+      "score": 98,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "conceito(s) com menos de duas questões de domínio: cerne-intro-types-c1"
+          ]
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cerne-intro-types-c1",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 1,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-types-c2",
+          "check": 1,
+          "comprehension": 4,
+          "mastery": 6,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-types-c3",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cerne-intro-conditions",
+      "areaId": "cpp-foundations",
+      "title": "Condições e comparações: decidir sem ambiguidades",
+      "tier": "fundamental",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cerne-intro-conditions-c1",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 4,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-conditions-c2",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-conditions-c3",
+          "check": 1,
+          "comprehension": 4,
+          "mastery": 4,
+          "exercise": 3,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cerne-intro-loops",
+      "areaId": "cpp-foundations",
+      "title": "Laços, contadores e limites",
+      "tier": "fundamental",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cerne-intro-loops-c1",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-loops-c2",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 2,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-loops-c3",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 5,
+          "exercise": 3,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cerne-intro-functions",
+      "areaId": "cpp-foundations",
+      "title": "Funções, parâmetros e resultados",
+      "tier": "fundamental",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cerne-intro-functions-c1",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 2,
+          "exercise": 3,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-functions-c2",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 3,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-functions-c3",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 5,
+          "exercise": 4,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cerne-intro-scope",
+      "areaId": "cpp-foundations",
+      "title": "Escopo, nomes e biblioteca padrão",
+      "tier": "fundamental",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cerne-intro-scope-c1",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 4,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-scope-c2",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 5,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-scope-c3",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 3,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cerne-intro-objects",
+      "areaId": "cpp-foundations",
+      "title": "Structs, classes e objetos: leitura inicial",
+      "tier": "fundamental",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cerne-intro-objects-c1",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-objects-c2",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 5,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-objects-c3",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 6,
+          "exercise": 3,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cerne-intro-addresses",
+      "areaId": "cpp-foundations",
+      "title": "Endereços, ponteiros e referências: leitura inicial",
+      "tier": "fundamental",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cerne-intro-addresses-c1",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-addresses-c2",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-addresses-c3",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 5,
+          "exercise": 3,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cerne-intro-files",
+      "areaId": "cpp-foundations",
+      "title": "Arquivos .cpp e .h: prepare-se para o build",
+      "tier": "fundamental",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cerne-intro-files-c1",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 7,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-files-c2",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 4,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cerne-intro-files-c3",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-build-pipeline",
+      "areaId": "cpp-foundations",
+      "title": "Do código-fonte ao executável",
+      "tier": "fundamental",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "translation-unit",
+          "check": 2,
+          "comprehension": 3,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 2
+        },
+        {
+          "id": "preprocessor",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "declaration-definition",
+          "check": 0,
+          "comprehension": 5,
+          "mastery": 5,
+          "exercise": 2,
+          "flashcard": 4
+        },
+        {
+          "id": "object-files",
+          "check": 2,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 0,
+          "flashcard": 3
+        },
+        {
+          "id": "linking",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 4,
+          "exercise": 1,
+          "flashcard": 4
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "ue-project-anatomy",
+      "areaId": "ue-foundations",
+      "title": "Anatomia de um projeto Unreal",
+      "tier": "fundamental",
+      "score": 98,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "ue-project-layout",
+          "check": 1,
+          "comprehension": 4,
+          "mastery": 3,
+          "exercise": 0,
+          "flashcard": 3
+        },
+        {
+          "id": "ue-modules",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 2,
+          "flashcard": 4
+        },
+        {
+          "id": "ue-build-chain",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 3,
+          "flashcard": 5
+        },
+        {
+          "id": "ue-iteration-loop",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 0,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-types-memory",
+      "areaId": "cpp-foundations",
+      "title": "Tipos, valores e representação na memória",
+      "tier": "fundamental",
+      "score": 99,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 9,
+          "findings": [
+            "ordem das seções fora da progressão: problem → intuition → model → deep → lab → deep → cpp → deep → unreal → blueprint → debug → cost"
+          ]
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "object-representation",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 2
+        },
+        {
+          "id": "integer-representation",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 3,
+          "flashcard": 3
+        },
+        {
+          "id": "floating-point",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "type-conversions",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 3,
+          "flashcard": 3
+        },
+        {
+          "id": "alignment-padding",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-stack-heap-lifetime",
+      "areaId": "cpp-foundations",
+      "title": "Stack, heap e lifetime",
+      "tier": "fundamental",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "storage-duration",
+          "check": 2,
+          "comprehension": 3,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        },
+        {
+          "id": "stack-frames",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 2
+        },
+        {
+          "id": "heap-allocation",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "object-lifetime",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 6,
+          "exercise": 2,
+          "flashcard": 4
+        },
+        {
+          "id": "memory-bugs",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 5,
+          "exercise": 2,
+          "flashcard": 4
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-pointers-references",
+      "areaId": "cpp-foundations",
+      "title": "Ponteiros e referências",
+      "tier": "fundamental",
+      "score": 99,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 9,
+          "findings": [
+            "ordem das seções fora da progressão: problem → intuition → model → lab → deep → cpp → debug → unreal → blueprint → industry"
+          ]
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "pointers",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 4,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "references",
+          "check": 2,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 2,
+          "flashcard": 1
+        },
+        {
+          "id": "parameter-passing",
+          "check": 2,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "const-basics",
+          "check": 3,
+          "comprehension": 3,
+          "mastery": 2,
+          "exercise": 3,
+          "flashcard": 2
+        },
+        {
+          "id": "pointer-validity",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 1,
+          "flashcard": 3
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-classes-objects",
+      "areaId": "cpp-foundations",
+      "title": "Classes, objetos e ciclo de vida",
+      "tier": "fundamental",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "classes-encapsulation",
+          "check": 3,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "constructors-destructors",
+          "check": 2,
+          "comprehension": 4,
+          "mastery": 4,
+          "exercise": 3,
+          "flashcard": 4
+        },
+        {
+          "id": "composition-inheritance",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 2
+        },
+        {
+          "id": "virtual-dispatch",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 3,
+          "flashcard": 4
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "ue-actors-components",
+      "areaId": "ue-foundations",
+      "title": "Actors, Components e composição",
+      "tier": "fundamental",
+      "score": 97,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 9,
+          "findings": [
+            "ordem das seções fora da progressão: problem → intuition → model → deep → lab → cpp → unreal → deep → blueprint → cost → debug → industry"
+          ]
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "uobject-basics",
+          "check": 0,
+          "comprehension": 4,
+          "mastery": 4,
+          "exercise": 2,
+          "flashcard": 5
+        },
+        {
+          "id": "actor-model",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 2
+        },
+        {
+          "id": "component-composition",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "transform-hierarchy",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 4,
+          "exercise": 1,
+          "flashcard": 2
+        },
+        {
+          "id": "actor-lifecycle",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 6,
+          "exercise": 3,
+          "flashcard": 7
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "ue-blueprint-cpp-bridge",
+      "areaId": "ue-foundations",
+      "title": "A ponte entre C++ e Blueprint",
+      "tier": "fundamental",
+      "score": 98,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "reflection-system",
+          "check": 4,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 2,
+          "flashcard": 5
+        },
+        {
+          "id": "uproperty-exposure",
+          "check": 2,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "ufunction-exposure",
+          "check": 2,
+          "comprehension": 2,
+          "mastery": 5,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "bp-cpp-boundary",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 4
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-functions-overloading",
+      "areaId": "cpp-foundations",
+      "title": "Funções: overloads, inline e constexpr",
+      "tier": "fundamental",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-functions-overloading-c1",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 5,
+          "exercise": 1,
+          "flashcard": 4
+        },
+        {
+          "id": "cpp-functions-overloading-c2",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 3,
+          "exercise": 0,
+          "flashcard": 2
+        },
+        {
+          "id": "cpp-functions-overloading-c3",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-const-correctness",
+      "areaId": "cpp-foundations",
+      "title": "Const correctness",
+      "tier": "intermediario",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-const-correctness-c1",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 2,
+          "flashcard": 4
+        },
+        {
+          "id": "cpp-const-correctness-c2",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        },
+        {
+          "id": "cpp-const-correctness-c3",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 5,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-raii-ownership",
+      "areaId": "cpp-foundations",
+      "title": "RAII e ownership",
+      "tier": "intermediario",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-raii-ownership-c1",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-raii-ownership-c2",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 5,
+          "exercise": 3,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-raii-ownership-c3",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 4,
+          "exercise": 3,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-copy-move",
+      "areaId": "cpp-foundations",
+      "title": "Copy e move semantics",
+      "tier": "intermediario",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-copy-move-c1",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 5,
+          "exercise": 3,
+          "flashcard": 2
+        },
+        {
+          "id": "cpp-copy-move-c2",
+          "check": 1,
+          "comprehension": 4,
+          "mastery": 6,
+          "exercise": 2,
+          "flashcard": 5
+        },
+        {
+          "id": "cpp-copy-move-c3",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 1
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-smart-pointers",
+      "areaId": "cpp-foundations",
+      "title": "Smart pointers",
+      "tier": "intermediario",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-smart-pointers-c1",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 2
+        },
+        {
+          "id": "cpp-smart-pointers-c2",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 4
+        },
+        {
+          "id": "cpp-smart-pointers-c3",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 6,
+          "exercise": 2,
+          "flashcard": 4
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "perf-frame-anatomy",
+      "areaId": "graphics-performance",
+      "title": "Anatomia de um frame",
+      "tier": "avancado",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "perf-frame-anatomy-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "perf-frame-anatomy-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "perf-frame-anatomy-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 3,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-polymorphism-deep",
+      "areaId": "cpp-foundations",
+      "title": "Polimorfismo a fundo",
+      "tier": "intermediario",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-polymorphism-deep-c1",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 7,
+          "exercise": 3,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-polymorphism-deep-c2",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 5,
+          "exercise": 2,
+          "flashcard": 1
+        },
+        {
+          "id": "cpp-polymorphism-deep-c3",
+          "check": 1,
+          "comprehension": 4,
+          "mastery": 4,
+          "exercise": 0,
+          "flashcard": 4
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-stl-containers",
+      "areaId": "cpp-foundations",
+      "title": "STL: containers, iteradores e algoritmos",
+      "tier": "intermediario",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-stl-containers-c1",
+          "check": 2,
+          "comprehension": 3,
+          "mastery": 6,
+          "exercise": 2,
+          "flashcard": 5
+        },
+        {
+          "id": "cpp-stl-containers-c2",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 2,
+          "flashcard": 2
+        },
+        {
+          "id": "cpp-stl-containers-c3",
+          "check": 2,
+          "comprehension": 2,
+          "mastery": 5,
+          "exercise": 4,
+          "flashcard": 4
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-undefined-behavior",
+      "areaId": "cpp-foundations",
+      "title": "Undefined behavior",
+      "tier": "intermediario",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-undefined-behavior-c1",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 5
+        },
+        {
+          "id": "cpp-undefined-behavior-c2",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 7,
+          "exercise": 4,
+          "flashcard": 2
+        },
+        {
+          "id": "cpp-undefined-behavior-c3",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 4,
+          "exercise": 0,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-debugging-native",
+      "areaId": "cpp-foundations",
+      "title": "Debugging nativo",
+      "tier": "intermediario",
+      "score": 100,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-debugging-native-c1",
+          "check": 1,
+          "comprehension": 2,
+          "mastery": 7,
+          "exercise": 3,
+          "flashcard": 1
+        },
+        {
+          "id": "cpp-debugging-native-c2",
+          "check": 1,
+          "comprehension": 1,
+          "mastery": 4,
+          "exercise": 2,
+          "flashcard": 4
+        },
+        {
+          "id": "cpp-debugging-native-c3",
+          "check": 1,
+          "comprehension": 3,
+          "mastery": 4,
+          "exercise": 0,
+          "flashcard": 3
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "perf-methodology",
+      "areaId": "graphics-performance",
+      "title": "Metodologia de benchmarking",
+      "tier": "avancado",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "perf-methodology-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "perf-methodology-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 2,
+          "flashcard": 3
+        },
+        {
+          "id": "perf-methodology-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 3,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-templates",
+      "areaId": "modern-cpp",
+      "title": "Templates e instanciação",
+      "tier": "intermediario",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-templates-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-templates-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-templates-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-lambdas-callables",
+      "areaId": "modern-cpp",
+      "title": "Lambdas e callables",
+      "tier": "intermediario",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-lambdas-callables-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-lambdas-callables-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-lambdas-callables-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-value-categories",
+      "areaId": "modern-cpp",
+      "title": "Value categories e perfect forwarding",
+      "tier": "avancado",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-value-categories-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-value-categories-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-value-categories-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-error-handling",
+      "areaId": "modern-cpp",
+      "title": "Tratamento de erros",
+      "tier": "avancado",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-error-handling-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-error-handling-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-error-handling-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-generic-design",
+      "areaId": "modern-cpp",
+      "title": "Concepts e design genérico",
+      "tier": "avancado",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-generic-design-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-generic-design-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-generic-design-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-metaprogramming",
+      "areaId": "modern-cpp",
+      "title": "Metaprogramação e compile-time",
+      "tier": "profissional",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-metaprogramming-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-metaprogramming-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-metaprogramming-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-memory-layout",
+      "areaId": "modern-cpp",
+      "title": "Layout de memória e cache",
+      "tier": "avancado",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-memory-layout-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-memory-layout-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-memory-layout-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-allocators",
+      "areaId": "modern-cpp",
+      "title": "Allocators",
+      "tier": "profissional",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-allocators-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-allocators-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-allocators-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-data-oriented",
+      "areaId": "modern-cpp",
+      "title": "Programação orientada a dados",
+      "tier": "profissional",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-data-oriented-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-data-oriented-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-data-oriented-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    },
+    {
+      "id": "cpp-concurrency",
+      "areaId": "modern-cpp",
+      "title": "Concorrência e modelo de memória",
+      "tier": "profissional",
+      "score": 79,
+      "criteria": [
+        {
+          "id": "progressao",
+          "title": "Progressão: problema → modelo → laboratório → Unreal",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "verificacao",
+          "title": "Verificação rápida dentro das seções",
+          "max": 10,
+          "score": 0,
+          "findings": [
+            "0 verificação(ões) rápida(s) dentro das seções (meta: 3)"
+          ]
+        },
+        {
+          "id": "visual",
+          "title": "Visualização e experimentação",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "sem atividade ligada (Workbench, Debugger ou Performance Lab)"
+          ]
+        },
+        {
+          "id": "ponte",
+          "title": "Ponte com TypeScript e vocabulário em inglês",
+          "max": 10,
+          "score": 3,
+          "findings": [
+            "sem callout `bridge` (onde a analogia com TypeScript quebra)",
+            "sem callout `english`"
+          ]
+        },
+        {
+          "id": "precisao",
+          "title": "Precisão declarada",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "codigo",
+          "title": "Código explicado (porquê, não o quê)",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "pratica",
+          "title": "Prática verificável",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "unreal",
+          "title": "Prática na Unreal com evidência",
+          "max": 10,
+          "score": 8,
+          "findings": [
+            "nenhum código no contexto da Unreal"
+          ]
+        },
+        {
+          "id": "dominio",
+          "title": "Avaliação de domínio",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        },
+        {
+          "id": "retencao",
+          "title": "Retenção e transferência",
+          "max": 10,
+          "score": 10,
+          "findings": []
+        }
+      ],
+      "concepts": [
+        {
+          "id": "cpp-concurrency-c1",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 2,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-concurrency-c2",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 1,
+          "flashcard": 3
+        },
+        {
+          "id": "cpp-concurrency-c3",
+          "check": 0,
+          "comprehension": 2,
+          "mastery": 3,
+          "exercise": 2,
+          "flashcard": 2
+        }
+      ],
+      "humanReview": [
+        "correção técnica de cada afirmação contra a fonte citada",
+        "clareza e progressão para quem vem de TypeScript sem C++",
+        "dificuldade compatível com o nível declarado",
+        "exercícios e desafios defendíveis sem IA"
+      ]
+    }
+  ],
+  "summary": {
+    "lessons": 38,
+    "mean": 93.1,
+    "min": 79,
+    "max": 100,
+    "byCriterion": [
+      {
+        "id": "progressao",
+        "mean": 9.9,
+        "max": 10,
+        "full": 34
+      },
+      {
+        "id": "verificacao",
+        "mean": 6.8,
+        "max": 10,
+        "full": 26
+      },
+      {
+        "id": "visual",
+        "mean": 9.2,
+        "max": 10,
+        "full": 23
+      },
+      {
+        "id": "ponte",
+        "mean": 7.8,
+        "max": 10,
+        "full": 26
+      },
+      {
+        "id": "precisao",
+        "mean": 10,
+        "max": 10,
+        "full": 38
+      },
+      {
+        "id": "codigo",
+        "mean": 10,
+        "max": 10,
+        "full": 38
+      },
+      {
+        "id": "pratica",
+        "mean": 10,
+        "max": 10,
+        "full": 38
+      },
+      {
+        "id": "unreal",
+        "mean": 9.4,
+        "max": 10,
+        "full": 26
+      },
+      {
+        "id": "dominio",
+        "mean": 9.9,
+        "max": 10,
+        "full": 37
+      },
+      {
+        "id": "retencao",
+        "mean": 10,
+        "max": 10,
+        "full": 38
+      }
+    ]
+  }
+}
