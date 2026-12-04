@@ -668,50 +668,51 @@ describe.skipIf(!ready)('ciclo de vida, propriedade e recusa', () => {
       }
       return seen;
     };
-    let code: number | null;
-    if (process.platform !== 'win32') {
-      const child = spawn(process.execPath, [cli, 'run', manifest, '--sandbox', '--out', out], { stdio: 'ignore' });
-      expect(await waitContainer()).toBe(true);
-      child.kill('SIGINT');
-      code = await new Promise<number | null>((resolve) => child.on('close', resolve));
-    } else {
-      // No Windows, `kill('SIGINT')` encerra o processo sem avisá-lo (TerminateProcess): não é um Ctrl+C. Para
-      // exercitar o mesmo caminho do terminal, um PowerShell cria o CLI em um console próprio e oculto, anexa-se a
-      // ele e gera um CTRL_C_EVENT real (GenerateConsoleCtrlEvent), que chega ao CLI e aos processos do Docker que
-      // ele criou, como num terminal; o Node o entrega como SIGINT. `detached` não serve: o processo nasce sem console.
-      // O atributo "ignorar Ctrl+C" é herdado; o processo que roda os testes pode tê-lo, e um terminal não o tem:
-      // ele é limpo antes de criar o CLI.
-      const ready = join(dir, 'ready');
-      const result = join(dir, 'code');
-      const script = join(dir, 'ctrl-c.ps1');
-      await writeFile(
-        script,
-        [
-          'param([string]$Node, [string]$Cli, [string]$Manifest, [string]$Out, [string]$Ready, [string]$Result)',
-          "$ErrorActionPreference = 'Stop'",
-          "Add-Type -Namespace Cerne -Name Console -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern bool GenerateConsoleCtrlEvent(uint e, uint g); [DllImport(\"kernel32.dll\")] public static extern bool SetConsoleCtrlHandler(System.IntPtr h, bool add); [DllImport(\"kernel32.dll\")] public static extern bool FreeConsole(); [DllImport(\"kernel32.dll\")] public static extern bool AttachConsole(uint id);'",
-          '[Cerne.Console]::SetConsoleCtrlHandler([IntPtr]::Zero, $false) | Out-Null',
-          "$q = { param($s) '\"' + $s + '\"' }",
-          "$p = Start-Process -FilePath $Node -ArgumentList @((& $q $Cli), 'run', (& $q $Manifest), '--sandbox', '--out', (& $q $Out)) -WindowStyle Hidden -PassThru",
-          '$null = $p.Handle',
-          'while (-not (Test-Path $Ready) -and -not $p.HasExited) { Start-Sleep -Milliseconds 100 }',
-          // Deixa o próprio console, entra no do CLI e passa a ignorar o Ctrl+C que vai gerar ali.
-          '[Cerne.Console]::FreeConsole() | Out-Null',
-          "if (-not [Cerne.Console]::AttachConsole([uint32]$p.Id)) { Set-Content -Path $Result -Value 'sem-console'; exit 1 }",
-          '[Cerne.Console]::SetConsoleCtrlHandler([IntPtr]::Zero, $true) | Out-Null',
-          "if (-not [Cerne.Console]::GenerateConsoleCtrlEvent(0, 0)) { Set-Content -Path $Result -Value 'sem-evento'; exit 1 }",
-          '$p.WaitForExit()',
-          'Set-Content -Path $Result -Value $p.ExitCode',
-        ].join('\r\n'),
-      );
-      const shell = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, process.execPath, cli, manifest, out, ready, result], { windowsHide: true, stdio: 'ignore' });
-      const closed = new Promise<void>((resolve) => shell.on('close', () => resolve()));
-      expect(await waitContainer()).toBe(true);
-      await writeFile(ready, '');
-      await closed;
-      code = Number((await readFile(result, 'utf8')).trim());
-    }
+    // Tudo dentro do try: se o cancelamento falhar em qualquer ponto, pasta e container saem no finally.
     try {
+      let code: number | null;
+      if (process.platform !== 'win32') {
+        const child = spawn(process.execPath, [cli, 'run', manifest, '--sandbox', '--out', out], { stdio: 'ignore' });
+        expect(await waitContainer()).toBe(true);
+        child.kill('SIGINT');
+        code = await new Promise<number | null>((resolve) => child.on('close', resolve));
+      } else {
+        // No Windows, `kill('SIGINT')` encerra o processo sem avisá-lo (TerminateProcess): não é um Ctrl+C. Para
+        // exercitar o mesmo caminho do terminal, um PowerShell cria o CLI em um console próprio e oculto, anexa-se a
+        // ele e gera um CTRL_C_EVENT real (GenerateConsoleCtrlEvent), que chega ao CLI e aos processos do Docker que
+        // ele criou, como num terminal; o Node o entrega como SIGINT. `detached` não serve: o processo nasce sem console.
+        // O atributo "ignorar Ctrl+C" é herdado; o processo que roda os testes pode tê-lo, e um terminal não o tem:
+        // ele é limpo antes de criar o CLI.
+        const ready = join(dir, 'ready');
+        const result = join(dir, 'code');
+        const script = join(dir, 'ctrl-c.ps1');
+        await writeFile(
+          script,
+          [
+            'param([string]$Node, [string]$Cli, [string]$Manifest, [string]$Out, [string]$Ready, [string]$Result)',
+            "$ErrorActionPreference = 'Stop'",
+            "Add-Type -Namespace Cerne -Name Console -MemberDefinition '[DllImport(\"kernel32.dll\")] public static extern bool GenerateConsoleCtrlEvent(uint e, uint g); [DllImport(\"kernel32.dll\")] public static extern bool SetConsoleCtrlHandler(System.IntPtr h, bool add); [DllImport(\"kernel32.dll\")] public static extern bool FreeConsole(); [DllImport(\"kernel32.dll\")] public static extern bool AttachConsole(uint id);'",
+            '[Cerne.Console]::SetConsoleCtrlHandler([IntPtr]::Zero, $false) | Out-Null',
+            "$q = { param($s) '\"' + $s + '\"' }",
+            "$p = Start-Process -FilePath $Node -ArgumentList @((& $q $Cli), 'run', (& $q $Manifest), '--sandbox', '--out', (& $q $Out)) -WindowStyle Hidden -PassThru",
+            '$null = $p.Handle',
+            'while (-not (Test-Path $Ready) -and -not $p.HasExited) { Start-Sleep -Milliseconds 100 }',
+            // Deixa o próprio console, entra no do CLI e passa a ignorar o Ctrl+C que vai gerar ali.
+            '[Cerne.Console]::FreeConsole() | Out-Null',
+            "if (-not [Cerne.Console]::AttachConsole([uint32]$p.Id)) { Set-Content -Path $Result -Value 'sem-console'; exit 1 }",
+            '[Cerne.Console]::SetConsoleCtrlHandler([IntPtr]::Zero, $true) | Out-Null',
+            "if (-not [Cerne.Console]::GenerateConsoleCtrlEvent(0, 0)) { Set-Content -Path $Result -Value 'sem-evento'; exit 1 }",
+            '$p.WaitForExit()',
+            'Set-Content -Path $Result -Value $p.ExitCode',
+          ].join('\r\n'),
+        );
+        const shell = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, process.execPath, cli, manifest, out, ready, result], { windowsHide: true, stdio: 'ignore' });
+        const closed = new Promise<void>((resolve) => shell.on('close', () => resolve()));
+        expect(await waitContainer()).toBe(true);
+        await writeFile(ready, '');
+        await closed;
+        code = Number((await readFile(result, 'utf8')).trim());
+      }
       expect(code).toBe(EXIT.cancelled);
       const report = parseReport(await readFile(out, 'utf8'));
       expect(report.status).toBe('cancelled');

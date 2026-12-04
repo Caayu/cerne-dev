@@ -127,7 +127,10 @@ export async function createNativeHost(toolchain: LocalToolchain, signal: AbortS
     },
     async dispose() {
       await sweep();
-      await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch(() => {});
+      // Falhar ao apagar não invalida a medição, mas não pode passar calado: vira aviso no resultado.
+      await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch((err: NodeJS.ErrnoException) =>
+        problems.push(`A pasta temporária da medição (cerne-bench-…, na pasta temporária do sistema) não pôde ser apagada (${err.code ?? 'erro'}); apague-a quando nenhum programa a estiver usando.`),
+      );
     },
   };
 }
