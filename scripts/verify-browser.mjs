@@ -400,7 +400,7 @@ async function runInDebugger(program, { max = 260 } = {}) {
   for (; stops < max; stops++) {
     const now = await until('Pronto', 'Pausado', 'Finalizado', 'Erro');
     if (now.startsWith('Finalizado') || now.startsWith('Erro')) break;
-    if (stops === 2 && program.id === 'mvp') await shot('05-debugger-mvp');
+    if (stops === 1 && program.id === 'mvp') await shot('05-debugger-mvp');
     await page.evaluate(() => document.querySelector('[aria-label="Continuar"]').click());
     await sleep(25);
   }
