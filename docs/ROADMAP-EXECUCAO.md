@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | auditoria final concluída; sem tag `v1.0` (bloqueios abaixo) |
-| Branch atual | `audit/cerne-1.0` |
-| main | integrada com `audit/cerne-1.0` (Unreal Bridge na 5.8 e evidências, a partir de `a221f5a`) |
+| Fase atual | Etapa 8C: revisão de aulas existentes por pacotes editoriais; sem tag `v1.0` |
+| Branch atual | `feat/cerne-content-revisions`, a partir da `main` |
+| main | `audit/cerne-1.0` integrada por fast-forward (`5a8d541` e a atualização dos relatórios) |
 | Atualizado em | 2026-12-04 13:05 (horário local do Windows) |
 
 ## Fases
@@ -22,7 +22,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 | 6 Unreal Bridge | `feat/cerne-unreal-bridge` | integrada na main (`a2666e6`); detecção, doctor, sonda, compilação, testes e trace PASS na UE 5.4.4 e 5.8.4 (ver "Fase 6 — bloqueios resolvidos") |
 | 7 Revisão pedagógica | `feat/cerne-pedagogical-revision` | auditoria estrutural concluída (média 82,6/100); revisão de mérito e reescrita das 30 aulas pendentes |
 | Correção | `fix/debugger-ctrl-c-windows` | integrada na main (`54f71d5`): Ctrl+C real no teste de encerramento do Debugger |
-| Auditoria 1.0 | `audit/cerne-1.0` | concluída (`docs/auditoria-final/RELATORIO.md`); veredito: sem tag `v1.0` |
+| Auditoria 1.0 | `audit/cerne-1.0` | concluída e integrada (`docs/auditoria-final/RELATORIO.md`); veredito: sem tag `v1.0` (Mac, `verify:cpp` e conteúdo) |
 
 ## Fase 3 — concluído no Windows
 
@@ -54,7 +54,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Defeito achado depois da integração: `core.autocrlf=true` reescrevia `installed.ts` com CRLF e `content verify` reprovava;
   `.gitattributes` com `-text` para os arquivos conferidos byte a byte, teste com `git check-attr` (`20a2004`).
 
-## Fase 6 — concluído no Windows, com bloqueios
+## Fase 6 — registro anterior à resolução dos bloqueios
 
 - `cli/unreal` (detect, doctor, probe, build, test, trace) e os projetos `unreal/CerneBridge` e `unreal/CerneProbe`
   (`docs/fase-6/RELATORIO.md`).
@@ -93,10 +93,10 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 ## Próxima ação exata
 
-1. No Mac: `git pull` na `main` (`54f71d5` ou posterior) e `npm run validate:platform` completo; a lista está em "Pendências no
-   Mac".
-2. Reescrita editorial das 30 aulas na ordem dos achados de `docs/fase-7/RELATORIO.md`.
-3. Só com 1 e 2 resolvidos: tag `v1.0` sobre a `main`.
+1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
+2. Reescrita editorial das 30 aulas por pacotes de revisão (Etapa 8C), na ordem dos achados de `docs/fase-7/RELATORIO.md`.
+3. `npm run verify:cpp` inteiro, em lotes.
+4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
 
 ## Pendências Unreal
 
