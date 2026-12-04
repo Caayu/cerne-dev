@@ -14,6 +14,8 @@ import { Docker, findDocker, inspectEngine } from './sandbox/docker.ts';
 import { buildImage, locateImage } from './sandbox/image.ts';
 import { createSandboxExecutor, type SandboxFamily } from './sandbox/sandboxExecutor.ts';
 import { findToolchains, type LocalToolchain } from './toolchains.ts';
+import { ContentError, contentCoverage, contentImport, contentInspect, contentInventory, contentValidate, contentVerify, defaultDeps } from './content/command.ts';
+import { StoreError } from './content/store.ts';
 
 export const EXIT = { ok: 0, failed: 1, invalid: 2, unsupported: 3, untrusted: 4, infrastructure: 5, isolation: 6, cancelled: 130 } as const;
 
@@ -38,6 +40,15 @@ const USAGE = `Cerne Runtime — compila e executa C++ de verdade, na sua máqui
   node cli/cerne.mjs bench list                experimentos do Performance Lab
   node cli/cerne.mjs bench run <experimento|pedido.json> --sandbox|--trust-host-code [--toolchain <f>] [--quick] [--out <arquivo>]
   node cli/cerne.mjs bench show <resultado.json>   confere e resume um resultado
+
+  node cli/cerne.mjs content validate <pacote.json>     confere o pacote editorial contra a plataforma, sem compilar nem escrever
+  node cli/cerne.mjs content inspect <pacote.json>      mostra o que o pacote traz, para a revisão editorial
+  node cli/cerne.mjs content import <pacote.json> --sandbox|--trust-host-code [--dry-run]
+                                               valida, compila o código do pacote de verdade, instala e roda a suíte de conteúdo
+                                               e o typecheck; qualquer falha restaura o estado anterior (backup em .cerne/)
+  node cli/cerne.mjs content verify             lock, arquivos instalados e módulo gerado coerentes; pacotes revalidados
+  node cli/cerne.mjs content inventory [--out <arquivo.json>]   inventário de aulas, conceitos e pacotes
+  node cli/cerne.mjs content coverage [--out <arquivo.json>]    cobertura por área, camada e conceito
 
 Opções de run:
   --sandbox               compila e executa em um container Docker local, sem rede e sem privilégios
@@ -247,6 +258,41 @@ async function debugCommand(action: string, options: Record<string, unknown>, io
   return EXIT.ok;
 }
 
+async function contentCommand(action: string | undefined, rest: string[], options: Record<string, unknown>, io: Io, signal: AbortSignal): Promise<number> {
+  const safe: Io = { out: (l) => io.out(printable(l)), err: (l) => io.err(printable(l)) };
+  const sandbox = options.sandbox === true;
+  const native = options['trust-host-code'] === true;
+  if (sandbox && native) throw new UsageError('Escolha uma modalidade: --sandbox (container) ou --trust-host-code (sem isolamento), não as duas.');
+  // O import compila o código do pacote; a modalidade é escolha explícita, como em `run`.
+  const noFiles = { directory: '', writeArtifact: async () => {}, writeReport: async () => {} };
+  const executor = sandbox
+    ? () => sandboxExecutor(options.toolchain as string | undefined, noFiles, safe, signal)
+    : native
+      ? () => nativeExecutor(options.toolchain as string | undefined, { standard: 'c++20', optimization: 'O1', sanitizers: [], assembly: false }, noFiles, safe, signal)
+      : undefined;
+  const deps = defaultDeps(process.cwd(), executor);
+  const out = typeof options.out === 'string' ? options.out : undefined;
+  try {
+    if (action === 'validate' && rest.length === 1) return await contentValidate(rest[0], deps, safe);
+    if (action === 'inspect' && rest.length === 1) return await contentInspect(rest[0], deps, safe);
+    if (action === 'import' && rest.length === 1) return await contentImport(rest[0], { dryRun: options['dry-run'] === true }, deps, safe, signal);
+    if (action === 'verify' && !rest.length) return await contentVerify(deps, safe);
+    if (action === 'inventory' && !rest.length) return await contentInventory(out, deps, safe);
+    if (action === 'coverage' && !rest.length) return await contentCoverage(out, deps, safe);
+  } catch (err) {
+    if (err instanceof ContentError) {
+      safe.err(err.message);
+      return err.exit;
+    }
+    if (err instanceof StoreError) {
+      safe.err(err.message);
+      return EXIT.failed;
+    }
+    throw err;
+  }
+  throw new UsageError('Comando de content não reconhecido (validate, inspect, import, verify, inventory, coverage).');
+}
+
 export async function main(argv: string[], io: Io, signal: AbortSignal): Promise<number> {
   try {
     const { values, positionals } = parseArgs({
@@ -263,6 +309,7 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
         sanitize: { type: 'string' },
         assembly: { type: 'boolean' },
         quick: { type: 'boolean' },
+        'dry-run': { type: 'boolean' },
         out: { type: 'string' },
         port: { type: 'string' },
         origin: { type: 'string', multiple: true },
@@ -285,6 +332,7 @@ export async function main(argv: string[], io: Io, signal: AbortSignal): Promise
       if (target === 'run' && rest.length === 1) return await benchRun(rest[0], { sandbox: values.sandbox === true, native: values['trust-host-code'] === true, toolchain: values.toolchain, quick: values.quick === true, out: values.out }, safe, signal);
       throw new UsageError('Comando de bench não reconhecido (capabilities, list, run, show).');
     }
+    if (command === 'content') return await contentCommand(target, rest, values, io, signal);
     if ((command === 'validate' || command === 'run') && target !== undefined && !rest.length) {
       if (command === 'run') return await run(target, values, io, signal);
       const { subject, request } = await loadProject(target);

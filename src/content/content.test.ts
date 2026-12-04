@@ -5,6 +5,7 @@ import { areas, allStubs, recommendedPath, stubById } from './curriculum';
 import { conceptById, concepts } from './concepts';
 import { getTerm, glossaryTerms } from './glossary';
 import { labById, labs } from '@/labs/registry';
+import { findActivity } from './activities';
 import { termRefs } from '@/ui/inline';
 import type { Block, Lesson, Question } from './schema';
 
@@ -238,6 +239,7 @@ describe.each(lessons.map((l) => [l.id, l] as const))('aula %s', (_id, lesson) =
     for (const block of allBlocks(lesson)) {
       if (block.type === 'lab') expect(labById.has(block.labId), `laboratório "${block.labId}"`).toBe(true);
       if (block.type === 'define') expect(getTerm(block.termId), `termo "${block.termId}"`).toBeDefined();
+      if (block.type === 'activity') expect(findActivity(block.kind, block.id), `atividade "${block.kind}:${block.id}"`).toBeDefined();
       if (block.type === 'figure') {
         expect(typeof block.render).toBe('function');
         expect(block.caption.length).toBeGreaterThan(20);

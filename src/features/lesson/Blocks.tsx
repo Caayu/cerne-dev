@@ -1,5 +1,8 @@
 import type { Block, CalloutTone, Lesson } from '@/content/schema';
 import { getTerm } from '@/content/glossary';
+import { activityKindLabel, activityRoute, findActivity } from '@/content/activities';
+import { withReturn } from '@/app/lessonReturn';
+import { Link } from 'react-router-dom';
 import { PracticeQuestion } from '@/features/assessment/PracticeQuestion';
 import { LabHost } from '@/labs/shared/LabHost';
 import { useStore } from '@/storage/store';
@@ -189,6 +192,25 @@ export function BlockView({ block, lesson, figureId }: { block: Block; lesson: L
           ))}
         </ol>
       );
+    case 'activity': {
+      const activity = findActivity(block.kind, block.id);
+      if (!activity) return null;
+      const section = lesson.sections.find((s) => s.blocks.includes(block))?.id ?? '';
+      return (
+        <aside className="my-5 rounded-md border border-line bg-panel px-4 py-3">
+          <p className="label mb-1">Atividade · {activityKindLabel[activity.kind]}</p>
+          <p className="text-[0.97rem] leading-relaxed text-fg/90">
+            <RichText>{block.text}</RichText>
+          </p>
+          <p className="mt-2 text-[0.9rem]">
+            <Link to={withReturn(activityRoute(activity), lesson.id, section)} className="link">
+              Abrir “{activity.title}”
+            </Link>
+            <span className="ml-2 text-faint">A página da atividade tem um link de volta para este ponto da aula.</span>
+          </p>
+        </aside>
+      );
+    }
     case 'define': {
       const term = getTerm(block.termId);
       if (!term) return null;

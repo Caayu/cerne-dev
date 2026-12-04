@@ -6,3 +6,6 @@ coverage
 *.log
 *.cerne-report.json
 *.cerne-report-artifacts
+
+# Backups do Content Manager (cli/content): locais, nunca apagados por comando
+.cerne

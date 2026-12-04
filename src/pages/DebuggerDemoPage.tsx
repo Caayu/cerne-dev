@@ -6,6 +6,7 @@ import { Workbench } from '@/features/debugger/Workbench';
 import NotFoundPage from '@/pages/NotFoundPage';
 import { useStore } from '@/storage/store';
 import { allEntries, experimentPath } from '@/workbenches/catalog';
+import { useLessonReturn } from '@/app/lessonReturn';
 
 const draftId = (demo: DebugDemo, path: string) => `debug-demo/${demo.id}/${path}`;
 
@@ -21,10 +22,12 @@ function DemoWorkbench({ demo }: { demo: DebugDemo }) {
   // Só um experimento do catálogo pode ser o destino de volta.
   const from = useSearchParams()[0].get('de');
   const experiment = allEntries().find((e) => experimentPath(e.bench.id, e.entry.id) === from);
+  // Aberta por uma aula: a volta é para o ponto da aula.
+  const lesson = useLessonReturn();
   return (
     <Workbench
       subject={subject}
-      back={experiment ? { to: from!, label: `Voltar ao experimento: ${experiment.entry.title}` } : { to: '/debugger', label: 'Voltar ao catálogo' }}
+      back={lesson ?? (experiment ? { to: from!, label: `Voltar ao experimento: ${experiment.entry.title}` } : { to: '/debugger', label: 'Voltar ao catálogo' })}
       files={files}
       onChange={(path, content) => setDraft(draftId(demo, path), content === original(path) ? null : content)}
       onRestore={edited ? () => demo.files.forEach((f) => setDraft(draftId(demo, f.path), null)) : undefined}

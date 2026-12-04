@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ReturnToLesson } from '@/app/lessonReturn';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { ArrowLeft, Bug, RotateCcw } from 'lucide-react';
 import { Page } from '@/app/Shell';
@@ -233,6 +234,7 @@ export default function PerformanceExperimentPage() {
   const ok = lab && experiment && experiment.lab === lab.id;
   return (
     <Page wide>
+      <ReturnToLesson />
       <p className="mb-3 text-[0.84rem]">
         <Link to="/performance" className="inline-flex items-center gap-1.5 text-muted hover:text-fg">
           <ArrowLeft size={13} aria-hidden /> Performance Lab

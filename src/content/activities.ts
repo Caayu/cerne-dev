@@ -125,5 +125,8 @@ export const activityKindLabel: Record<ActivityKind, string> = {
 
 const byKey = new Map(activities.map((a) => [`${a.kind}:${a.id}`, a]));
 
+/** Atividade pelo tipo e id. */
+export const findActivity = (kind: ActivityKind, id: string): Activity | undefined => byKey.get(`${kind}:${id}`);
+
 /** Experimento de Workbench pelo id `<bancada>/<experimento>`. */
 export const workbenchActivity = (id: string): Activity | undefined => byKey.get(`workbench:${id}`);

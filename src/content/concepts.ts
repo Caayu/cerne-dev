@@ -1,4 +1,5 @@
 import type { Concept } from './schema';
+import { installedPackages } from './packages/installed';
 
 /**
  * Grafo de conceitos das aulas produzidas.
@@ -11,7 +12,7 @@ import type { Concept } from './schema';
  *  - `requires` só pode apontar para conceitos já definidos (grafo acíclico).
  *  - Ao produzir uma aula nova, acrescente seus conceitos aqui primeiro.
  */
-export const concepts: Concept[] = [
+const authored: Concept[] = [
   { id: 'intro-program-structure', name: 'Estrutura mínima de C++', summary: 'Reconhecer main, include, namespace e instruções.', lessonId: 'cerne-intro-first-program', requires: [] },
   { id: 'intro-integer-variable', name: 'Variável inteira e atribuição', summary: 'Distinguir inicialização e atualização de um inteiro.', lessonId: 'cerne-intro-first-program', requires: ['intro-program-structure'] },
   { id: 'intro-output-flow', name: 'Saída e fluxo sequencial', summary: 'Prever saída textual e distinguir o status de retorno.', lessonId: 'cerne-intro-first-program', requires: ['intro-integer-variable'] },
@@ -378,6 +379,9 @@ export const concepts: Concept[] = [
   {"id":"cpp-concurrency-c2","name":"Sincronização","summary":"Proteger invariantes com mutex e escolher atomics para operações adequadas.","lessonId":"cpp-concurrency","requires":["cpp-concurrency-c1"]},
   {"id":"cpp-concurrency-c3","name":"Publicação","summary":"Explicar release/acquire e distinguir ordem de execução de segurança de memória.","lessonId":"cpp-concurrency","requires":["cpp-concurrency-c2"]},
 ];
+
+/** Conceitos escritos aqui, seguidos dos que os pacotes editoriais instalados criaram (validados no import). */
+export const concepts: Concept[] = [...authored, ...installedPackages.flatMap((p) => p.concepts)];
 
 export const conceptById = new Map(concepts.map((c) => [c.id, c]));
 

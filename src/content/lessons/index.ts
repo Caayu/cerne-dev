@@ -30,6 +30,8 @@ import { lesson as cernePackLesson17 } from './cpp-debugging-native/lesson';
 import { lesson as cernePackLesson18 } from './perf-methodology/lesson';
 import { lesson as cerneIntroFirstProgram } from './cerne-intro-first-program/lesson';
 import { recommendedPath } from '../curriculum';
+import { installedPackages } from '../packages/installed';
+import { materializeLesson } from '../packages/materialize';
 import { lesson as cppBuildPipeline } from './cpp-build-pipeline/lesson';
 import { lesson as cppTypesMemory } from './cpp-types-memory/lesson';
 import { lesson as cppStackHeapLifetime } from './cpp-stack-heap-lifetime/lesson';
@@ -85,6 +87,8 @@ const registered: Lesson[] = [
   ueProjectAnatomy,
   ueActorsComponents,
   ueBlueprintCppBridge,
+  // Aulas instaladas por pacotes editoriais (src/content/packages): dados validados, figuras declarativas.
+  ...installedPackages.flatMap((p) => p.lessons.map(materializeLesson)),
 ];
 
 /** Aulas na ordem da trilha recomendada. */

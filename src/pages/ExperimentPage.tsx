@@ -6,6 +6,7 @@ import { EmptyState } from '@/ui/primitives';
 import { ErrorBoundary } from '@/ui/ErrorBoundary';
 import { experimentPath, findEntry, type CatalogEntry } from '@/workbenches/catalog';
 import { ExperimentHost } from '@/workbenches/host/ExperimentHost';
+import { ReturnToLesson } from '@/app/lessonReturn';
 
 const cache = new Map<string, ComponentType>();
 /** Um componente preguiçoso por experimento, criado uma vez. */
@@ -28,6 +29,7 @@ export default function ExperimentPage() {
   const Host = useMemo(() => (ok ? hostFor(found.entry) : null), [ok, found]);
   return (
     <Page wide>
+      <ReturnToLesson />
       <p className="mb-3 text-[0.84rem]">
         <Link to="/workbenches" className="inline-flex items-center gap-1.5 text-muted hover:text-fg">
           <ArrowLeft size={13} aria-hidden /> Workbenches

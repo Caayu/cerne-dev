@@ -1,4 +1,6 @@
-import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { createElement, lazy, type ComponentType, type LazyExoticComponent } from 'react';
+import { installedPackages } from '@/content/packages/installed';
+import type { PackageLab } from '@/content/packages/format';
 import type { LabMeta } from './types';
 import { meta as cerneModernLab0 } from './cpp-templates-lab/meta';
 import { meta as cerneModernLab1 } from './cpp-lambdas-callables-lab/meta';
@@ -92,6 +94,23 @@ export const labs: RegisteredLab[] = [
   { ...actorComposer, Component: lazy(() => import('./actor-composer')) },
   { ...actorLifecycle, Component: lazy(() => import('./actor-lifecycle')) },
   { ...reflectionBridge, Component: lazy(() => import('./reflection-bridge')) },
+  ...installedPackages.flatMap((p) => p.labs.map(packageLab)),
 ];
+
+/** Laboratório de pacote: só rastreamento guiado, desenhado pelo mesmo GuidedTrace das aulas escritas aqui. */
+function packageLab({ id, title, lessonId, objective, simplification, experiments, cases }: PackageLab): RegisteredLab {
+  return {
+    id,
+    title,
+    lessonId,
+    objective,
+    simplification,
+    experiments,
+    Component: lazy(async () => {
+      const { GuidedTrace } = await import('./cerne-content-kit/GuidedTrace');
+      return { default: () => createElement(GuidedTrace, { cases }) };
+    }),
+  };
+}
 
 export const labById = new Map(labs.map((l) => [l.id, l]));

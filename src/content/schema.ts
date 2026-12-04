@@ -90,7 +90,12 @@ export type Block =
   | { type: 'check'; question: Question }
   | { type: 'table'; head: string[]; rows: Inline[][]; caption?: Inline }
   | { type: 'steps'; items: { title: string; text: Inline }[] }
-  | { type: 'define'; termId: string };
+  | { type: 'define'; termId: string }
+  /**
+   * Leva a uma atividade fora da aula (Workbench, Debugger ou Performance Lab), com volta para este ponto da aula.
+   * `id` como em src/content/activities.ts; `text` diz o que observar lá.
+   */
+  | { type: 'activity'; kind: 'workbench' | 'debugger' | 'performance'; id: string; text: Inline };
 
 /**
  * Etapas da progressão pedagógica. Toda aula percorre, nesta ordem e quando

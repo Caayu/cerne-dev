@@ -1,4 +1,5 @@
 import type { Area, DepthLayer, LessonStub, Tier } from './schema';
+import { installedPackages } from './packages/installed';
 
 /**
  * Currículo permanente da formação: 14 áreas, da linguagem ao portfólio.
@@ -586,6 +587,9 @@ export const recommendedPath: string[] = [
   'cpp-allocators',
   'cpp-data-oriented',
   'cpp-concurrency',
+  // Aulas de pacotes editoriais: o import só aceita uma aula cujos pré-requisitos já estejam produzidos, então o fim da trilha
+  // respeita a ordem.
+  ...installedPackages.flatMap((p) => p.lessons.map((l) => l.id)),
 ];
 
 export const tierLabel: Record<Tier, string> = {
