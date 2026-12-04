@@ -70,7 +70,11 @@ function finish(symbol: string, body: AsmFunction['body'], arch: 'aarch64' | 'x8
   };
 }
 
-/** Assembly de GCC e Clang (Mach-O e ELF, AArch64 e x86-64). `fileNumbers`: só as linhas de `variant.cpp` são associadas. */
+/**
+ * Assembly de GCC e Clang: Mach-O e ELF (AArch64 e x86-64) e COFF, o do Clang no Windows, que nomeia funções com o
+ * símbolo decorado do MSVC entre aspas e dá as linhas por CodeView (`.cv_file`, `.cv_loc`) em vez de DWARF (`.file`,
+ * `.loc`). Só as linhas de `variant.cpp` são associadas.
+ */
 export function parseGnu(text: string, arch: 'aarch64' | 'x86', source = 'variant.cpp', maxBytes = 192 * 1024): ParsedAssembly {
   const functions: AsmFunction[] = [];
   let truncated = false;
@@ -87,7 +91,7 @@ export function parseGnu(text: string, arch: 'aarch64' | 'x86', source = 'varian
     // `//` comenta no AArch64; `;` no Mach-O; `#` no x86 do GAS e do LLVM.
     const l = raw.replace(arch === 'aarch64' ? /(?:\s;|\s\/\/).*$|^;.*$/ : /\s*#(?![\w$]).*$|\s##.*$/, '').trimEnd();
     if (!l.trim()) continue;
-    const file = /^\s*\.file\s+(\d+)\s+(.*)$/.exec(raw);
+    const file = /^\s*\.(?:cv_)?file\s+(\d+)\s+(.*)$/.exec(raw);
     if (file) {
       const names = [...file[2].matchAll(/"([^"]*)"/g)].map((m) => m[1]);
       if (names.some((n) => n.split(/[\\/]/).pop() === source)) own.add(file[1]);
@@ -100,14 +104,15 @@ export function parseGnu(text: string, arch: 'aarch64' | 'x86', source = 'varian
       if (!code) close();
       continue;
     }
-    const loc = /^\s*\.loc\s+(\d+)\s+(\d+)/.exec(l);
+    // DWARF: `.loc arquivo linha`; CodeView: `.cv_loc função arquivo linha`.
+    const loc = /^\s*\.(?:loc|cv_loc\s+\d+)\s+(\d+)\s+(\d+)/.exec(l);
     if (loc) {
       line = own.has(loc[1]) && Number(loc[2]) > 0 ? Number(loc[2]) : null;
       continue;
     }
-    const label = /^([\w.$@?]+):/.exec(l.trim());
+    const label = /^(?:"([^"]+)"|([\w.$@?]+)):/.exec(l.trim());
     if (label && !/^\s+\S+\s/.test(l)) {
-      const name = label[1];
+      const name = label[1] ?? label[2];
       if (!code) continue;
       if (LOCAL.test(name) || /^\.?L/.test(name) || /^l[a-zA-Z_]*tmp\d|^ltmp\d/.test(name) || /^Lfunc_|^Ltmp/.test(name)) {
         if (current && !/^(?:L|\.L)?(?:tmp|func_|Lfunc_|Ltmp|FB|FE|VL|LVL|LFB|LFE|\.LVL|\.LFB|\.LFE|LBB?E?\d*_?sec)/.test(name)) (current as { body: AsmFunction['body'] }).body.push({ text: `${name}:`, line: null, label: true });

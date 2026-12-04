@@ -220,6 +220,98 @@ _TEXT	ENDS
 END
 `;
 
+/** Saída real do Clang 22.1.3 no Windows (-O2 -g1, alvo x86_64-pc-windows-msvc, COFF e CodeView), com o caminho trocado. */
+const CLANG_WINDOWS = String.raw`	.def	@feat.00;
+	.scl	3;
+	.type	0;
+	.endef
+	.globl	@feat.00
+@feat.00 = 0
+	.intel_syntax noprefix
+	.file	"variant.cpp"
+	.def	"?kernel@@YAXAEAUWorld@@@Z";
+	.scl	2;
+	.type	32;
+	.endef
+	.text
+	.globl	"?kernel@@YAXAEAUWorld@@@Z"     # -- Begin function ?kernel@@YAXAEAUWorld@@@Z
+"?kernel@@YAXAEAUWorld@@@Z":            # @"?kernel@@YAXAEAUWorld@@@Z"
+.Lfunc_begin0:
+	.cv_func_id 0
+	.cv_file	1 "C:\aluno\projeto\variant.cpp" "7B41D2C8644741DC3533DCE75828C6F0" 1
+	.cv_loc	0 1 3 0                         # variant.cpp:3:0
+.seh_proc "?kernel@@YAXAEAUWorld@@@Z"
+# %bb.0:
+	push	r15
+	.seh_pushreg r15
+	push	r14
+	.seh_pushreg r14
+	push	rsi
+	.seh_pushreg rsi
+	push	rdi
+	.seh_pushreg rdi
+	push	rbx
+	.seh_pushreg rbx
+	sub	rsp, 32
+	.seh_stackalloc 32
+	.seh_endprologue
+	mov	rsi, rcx
+	movsxd	rdi, dword ptr [rcx]
+	test	rdi, rdi
+.Ltmp0:
+	.cv_loc	0 1 5 0                         # variant.cpp:5:0
+	jle	.LBB0_1
+# %bb.3:
+	mov	r14, qword ptr [rsi + 8]
+	xor	ebx, ebx
+	xor	r15d, r15d
+.LBB0_4:                                # =>This Inner Loop Header: Depth=1
+	mov	ecx, dword ptr [r14 + 4*r15]
+	call	"?adj@@YAHH@Z"
+	add	ebx, eax
+	inc	r15
+	cmp	rdi, r15
+	jne	.LBB0_4
+	jmp	.LBB0_2
+.LBB0_1:
+	xor	ebx, ebx
+.LBB0_2:
+	.cv_loc	0 1 6 0                         # variant.cpp:6:0
+	mov	dword ptr [rsi], ebx
+	.cv_loc	0 1 7 0                         # variant.cpp:7:0
+	.seh_startepilogue
+	add	rsp, 32
+	pop	rbx
+	pop	rdi
+	pop	rsi
+	pop	r14
+	pop	r15
+	.seh_endepilogue
+	ret
+.Ltmp1:
+.Lfunc_end0:
+	.seh_endproc
+                                        # -- End function
+	.def	"?adj@@YAHH@Z";
+	.scl	3;
+	.type	32;
+	.endef
+"?adj@@YAHH@Z":                         # @"?adj@@YAHH@Z"
+.Lfunc_begin1:
+	.cv_func_id 1
+	.cv_loc	1 1 2 0                         # variant.cpp:2:0
+# %bb.0:
+	xor	eax, eax
+.Ltmp2:
+	cmp	ecx, 4
+	cmovge	eax, ecx
+	ret
+.Ltmp3:
+.Lfunc_end1:
+                                        # -- End function
+	.section	.debug$S,"dr"
+`;
+
 describe('leitura do Assembly', () => {
   it('Clang x86-64: funções, linhas, rótulos usados e desvios', () => {
     const { functions, truncated } = parseGnu(CLANG_X86, 'x86');
@@ -236,6 +328,22 @@ describe('leitura do Assembly', () => {
     expect(kernel.branches).toBe(5);
     expect(kernel.vector).toBe(0);
     expect(JSON.stringify(functions)).not.toContain('/home');
+  });
+  it('Clang no Windows: símbolos do MSVC entre aspas e linhas por CodeView', () => {
+    const { functions } = parseGnu(CLANG_WINDOWS, 'x86');
+    expect(functions.map((f) => [f.symbol, f.name])).toEqual([
+      ['?kernel@@YAXAEAUWorld@@@Z', 'kernel'],
+      ['?adj@@YAHH@Z', 'adj'],
+    ]);
+    const [kernel, adj] = functions;
+    expect(kernel.body.find((b) => b.text.startsWith('call'))).toMatchObject({ text: 'call "?adj@@YAHH@Z"', line: 5 });
+    expect(kernel.body.find((b) => b.text === 'push r15')!.line).toBe(3);
+    expect(kernel.body.find((b) => b.text === 'mov dword ptr [rsi], ebx')!.line).toBe(6);
+    expect(kernel.body.filter((b) => b.label).map((b) => b.text)).toEqual(['.LBB0_4:', '.LBB0_1:', '.LBB0_2:']);
+    expect(kernel.branches).toBe(5);
+    expect(adj).toMatchObject({ instructions: 4, branches: 1 });
+    expect(adj.body.every((b) => b.line === 2)).toBe(true);
+    expect(JSON.stringify(functions)).not.toContain('aluno');
   });
   it('GCC AArch64: duas numerações de arquivo e desvios sem ponto', () => {
     const { functions } = parseGnu(GCC_ARM, 'aarch64');
