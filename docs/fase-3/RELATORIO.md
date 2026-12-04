@@ -1,15 +1,19 @@
 # Fase 3 — Performance Engineering Lab: relatório técnico
 
-**Estado: implementada e validada no macOS ARM64; validação no Windows x64 pendente. A Fase 3 não está concluída.**
+**Estado: implementada e validada no macOS ARM64 e no Windows x64. Pendente só o que exige as duas máquinas juntas (backup e
+resultado do Windows abertos no Mac) e a repetição no Mac dos portões cujo código mudou no Windows (ver "Pendências no macOS").**
 
-Branch `feat/cerne-performance`, a partir de `aa4691d` (main). Sem merge na main.
+Branch `feat/cerne-performance`, a partir de `aa4691d` (main). Integrada na `main` com **aprovação provisória**: nenhuma falha
+conhecida; o que falta exige o Mac (ver "Pendências no macOS") e fica BLOCKED, não PASS.
 
 | Plataforma | Resultado |
 | --- | --- |
 | macOS 27.2.1, Apple M5 (4 Super + 6 Efficiency), 16 GB, arm64 | **PASS** — os oito portões, sobre `f6eae90` ([evidência](validacao-darwin-arm64.json)) |
-| Windows x64, Ryzen 7 5800X, 32 GB | **BLOCKED** — a máquina não está disponível neste ambiente. Nada foi emulado ou simulado em lugar dela. [Roteiro](VALIDACAO-WINDOWS.md) |
+| Windows 11 Pro 10.0.26300, Ryzen 7 5800X (8 núcleos, 16 lógicas), 32 GB, x64 | **PASS** — os oito portões e a portabilidade, sobre `c901be6` ([evidência](validacao-win32-x64.json)); conferência manual no [roteiro](VALIDACAO-WINDOWS.md) |
 
 Ambiente do macOS: Apple clang 21.0.0, Node 24.22.0, Docker Desktop 29.5.3 (linux/arm64; GCC 13.3, Clang 18.1), Chrome 158.
+Ambiente do Windows: MSVC 19.52 (Visual Studio 18), Clang 22.1.3 (x86_64-pc-windows-msvc), Node 24.12.0, Docker Desktop 29.10.1
+(linux/amd64, backend WSL 2; GCC 13.3, Clang 18.1), Chrome.
 
 ## Arquitetura
 
@@ -172,50 +176,121 @@ de deriva entre rodadas. O efeito de H2 depende do ambiente e não é uma conclu
 **Limite importante:** a entrada é a mesma em toda chamada. Em n pequeno, o preditor pode aprender o padrão inteiro, o que um jogo
 com esferas em movimento não ofereceria. O próprio experimento declara isso.
 
+## Reprodução no Ryzen 7 5800X (Windows 11, Cerne Native, Clang 22.1.3 `-O2`)
+
+Os mesmos pedidos, sem mudar uma linha: mesmas fontes, mesmas seeds, mesmo plano (10 rodadas × 5 lotes). Resultados em
+[resultados/](resultados) (`*-win32-x64`, e `*-linux-x64` para o Sandbox). Sem contadores de instruções e ciclos: no Windows um
+processo comum não os lê, e a Cerne não pede elevação. **Nenhuma razão é calculada entre o Mac e o Ryzen**: comparam-se as
+conclusões de cada máquina, não os tempos.
+
+**1. Medição inicial.**
+
+| n | todos contra todos | grade uniforme | ordenar e varrer |
+| --- | --- | --- | --- |
+| 64 | 1,62 µs | 2,49 µs (0,65×) | 1,22 µs (1,33×) |
+| 256 | 25,4 µs | 13,3 µs (1,91×) | 12,8 µs (1,99×) |
+| 512 | 103,9 µs | 30,3 µs (3,43×) | 38,1 µs (2,73×) |
+| 1.024 | 409 µs | 164 µs (2,50×) | 107 µs (3,82×) |
+| 4.096 | 6,45 ms | 971 µs (6,64×) | 1,19 ms (5,42×) |
+
+Aqui a grade já vence o laço ingênuo em n = 256 e vence a varredura em 512 e 4.096, o que no M5 não acontecia. Mas o tempo da
+grade cresce 5,4× de 512 para 1.024, com a densidade constante: o trabalho por esfera deveria ficar quase igual.
+
+**2–3. Mesmas hipóteses, nova medição** (speedup sobre a grade original, intervalo de 95 %):
+
+| n | meia vizinhança (H1) | + cópia por célula (H2) | varredura |
+| --- | --- | --- | --- |
+| 64 | 1,45 [1,44–1,46] | 1,48 [1,47–1,49] | 2,02 |
+| 256 | 1,52 [1,52–1,54] | 1,58 [1,56–1,59] | 1,04 |
+| 512 | 1,52 [1,51–1,54] | 1,61 [1,59–1,62] | 0,79 |
+| 1.024 | 4,12 [4,07–4,17] | 4,29 [4,22–4,35] | 1,53 |
+| 4.096 | 2,13 [2,10–2,15] | 2,46 [2,43–2,48] | 0,82 |
+
+- **H1 sustentada:** de 1,45× a 2,1× fora de n = 1.024 — e **4,1×** em 1.024, onde a grade original tinha o salto. Mais do que
+  metade do trabalho explicaria, como no M5, mas em outro tamanho (lá o excesso apareceu em 4.096).
+- **H2, efeito pequeno e dependente do tamanho:** de 3 % a 6 % até 1.024, cerca de 16 % em 4.096. Mesma leitura do M5: não é o
+  "ganho claro" enunciado, exceto no maior tamanho.
+- Com a meia vizinhança, a grade vence a varredura de n = 256 em diante; a varredura continua a melhor em n = 64.
+
+**4. O desvio** (pedido 5, a mesma grade com `j > i` sem desvio):
+
+| n | grade | `j > i` sem desvio | meia vizinhança |
+| --- | --- | --- | --- |
+| 1.024 | 164 µs | 80,9 µs — 2,02× [2,00–2,10] | 39,8 µs — 4,11× |
+| 2.048 | 414 µs | 288 µs — 1,43× [1,42–1,44] | 188 µs — 2,21× |
+| 4.096 | 973 µs | 765 µs — 1,27× [1,27–1,28] | 461 µs — 2,11× |
+
+Trocar só o desvio recupera metade do tempo exatamente onde está o salto (1.024) e cada vez menos depois. É a mesma direção do
+M5, deslocada para um n menor: evidência a favor de H3 também no Zen 3. **Aqui é mais fraca que no Mac:** sem contadores, não há
+instruções, ciclos nem IPC para mostrar que o código faz mais e demora menos; erros de previsão, como lá, não foram medidos.
+
+**5. Repetição.**
+
+- **Outra seed e outra ordem** (pedido 3): H1 de 1,42× a 3,83× (3,8× em 1.024 de novo). Em 1.024, a cópia deixa de acrescentar
+  algo (3,74× contra 3,83×, intervalos sobrepostos); em 4.096 continua (2,45× contra 2,10×). A grade original desta entrada leva
+  44 µs em 512, contra 30 µs com a seed 1: o custo depende da disposição das esferas, não só de n.
+- **MSVC 19.52 `/O2`** (pedido 2, outro compilador na mesma máquina): mesmas conclusões — H1 de 1,44× a 2,23× e 3,83× em 1.024;
+  a cópia acrescenta de 4 % a 16 %; a varredura perde da grade de 512 em diante, exceto em 1.024.
+- **Cerne Sandbox com GCC 13.3, x86-64** (pedido 3 no container): H1 de 1,66× a 2,99×; em 4.096 a cópia ficou **mais rápida** que
+  a meia vizinhança sozinha (395 contra 469 µs) — o oposto do Sandbox no M5 (AArch64), onde ficou mais lenta. Confirma que o
+  efeito de H2 depende do ambiente.
+
+**O que muda em relação ao M5.** As hipóteses se sustentam nas duas máquinas; o que muda é **onde**: o tamanho em que a grade
+passa a valer a pena, o tamanho em que o desvio pesa e se a cópia ajuda no Sandbox. "Qual estrutura é a melhor" não tem resposta
+fora de uma máquina, um compilador e uma entrada — que é o que o experimento quer ensinar.
+
+Resultado representativo exportado para importar no Mac: [colisoes-win32-x64](resultados/colisoes-win32-x64.cerne-benchmark.json)
+(o experimento como vem, MSVC `/O2`, n = 512, 15 rodadas).
+
 ## Evidência por requisito
 
 | Requisito | macOS ARM64 | Windows x64 | Evidência |
 | --- | --- | --- | --- |
-| Benchmark nativo real, com autorização das fontes exatas | PASS | BLOCKED | `verify:performance`, navegador |
-| Sandbox GCC e Clang, identificado como tal | PASS (AArch64) | BLOCKED (x86-64) | idem |
-| Aquecimento fora, região delimitada, amostras preservadas, entradas reproduzíveis | PASS | BLOCKED | `verify:performance` |
-| Variante incorreta, instável, que não compila, trava, sai, cala, estoura limite: classe própria e sem tempo | PASS | BLOCKED | `verify:performance`, navegador |
-| Proteção contra eliminação | PASS | BLOCKED | o tempo acompanha a entrada; o laço está no Assembly |
-| Estatística contra valores independentes | PASS | BLOCKED | `stats.test.ts`, `analysis.test.ts` |
-| 31 experimentos, toda variante sem warnings e correta, em cada compilador | PASS | BLOCKED | `verify:performance` |
-| Níveis O0–O3 reais, Assembly, SIMD por detecção | PASS (AArch64, NEON) | BLOCKED (MSVC, x86-64, SSE, AVX2) | `verify:performance` |
-| Threads: ponto pedido é o executado, curvas, limites modelados | PASS | BLOCKED | `verify:performance`, navegador |
-| Cancelamento imediato; nenhum processo, pasta ou container deixado | PASS | BLOCKED | `verify:performance`, navegador |
-| Um benchmark por vez; nunca ao lado do Debugger; chave e origem | PASS | BLOCKED | `verify:performance` |
-| Profiling: capacidades por métrica; amostragem real de CPU | PASS | BLOCKED (amostragem integrada: N/A, exigiria elevação) | `verify:performance`, navegador |
-| Histórico, exportação, importação, adulteração recusada, outra máquina sem razão | PASS | BLOCKED | `test`, navegador |
-| Arquivo de outra plataforma real, aberto aqui | BLOCKED (não há resultado do Windows) | BLOCKED | portabilidade; a interface foi testada com ambiente sintético, rotulado "(teste)" |
-| Backup leva progresso, domínio, notas, cartões e rascunhos | PASS (ida e volta, inclusive CRLF) | BLOCKED (transferência entre as máquinas) | `storage.test.ts` |
-| Progresso, tentativas, domínio e rascunhos intactos | PASS | BLOCKED | navegador (IndexedDB) |
-| Fases 1A, 1B, 1C e 2 sem regressão | PASS | BLOCKED | `verify:runtime`, `sandbox`, `debugger`, `browser` |
-| Operação por teclado; 1440, 1024 e 390 px; zero erros; só requisições locais | PASS | BLOCKED | navegador |
+| Benchmark nativo real, com autorização das fontes exatas | PASS | PASS (MSVC e Clang) | `verify:performance`, navegador |
+| Sandbox GCC e Clang, identificado como tal | PASS (AArch64) | PASS (x86-64) | idem |
+| Aquecimento fora, região delimitada, amostras preservadas, entradas reproduzíveis | PASS | PASS | `verify:performance` |
+| Variante incorreta, instável, que não compila, trava, sai, cala, estoura limite: classe própria e sem tempo | PASS | PASS | `verify:performance`, navegador |
+| Proteção contra eliminação | PASS | PASS | o tempo acompanha a entrada; o laço está no Assembly |
+| Estatística contra valores independentes | PASS | PASS | `stats.test.ts`, `analysis.test.ts` |
+| 31 experimentos, toda variante sem warnings e correta, em cada compilador | PASS | PASS (MSVC, Clang; GCC e Clang no Sandbox) | `verify:performance` |
+| Níveis O0–O3 reais, Assembly, SIMD por detecção | PASS (AArch64, NEON) | PASS (MSVC `/Od`–`/O2`, Clang O0–O3, x86-64, SSE e AVX2 medidos, NEON recusado) | `verify:performance` |
+| Threads: ponto pedido é o executado, curvas, limites modelados | PASS | PASS (1 a 16) | `verify:performance`, navegador |
+| Cancelamento imediato; nenhum processo, pasta ou container deixado | PASS | PASS (600 ms com a medição em andamento) | `verify:performance`, navegador |
+| Um benchmark por vez; nunca ao lado do Debugger; chave e origem | PASS | PASS | `verify:performance` |
+| Profiling: capacidades por métrica; amostragem real de CPU | PASS | PASS (capacidades; amostragem integrada: Não suportada, exigiria elevação — dito na interface) | `verify:performance`, navegador |
+| Histórico, exportação, importação, adulteração recusada, outra máquina sem razão | PASS | PASS | `test`, navegador |
+| Arquivo de outra plataforma real, aberto aqui | BLOCKED (o resultado do Windows está em [resultados/](resultados); falta abrir no Mac) | PASS (os cinco do Mac, pelo CLI e pela interface) | portabilidade; a interface foi testada com ambiente sintético, rotulado "(teste)" |
+| Backup leva progresso, domínio, notas, cartões e rascunhos | PASS (ida e volta, inclusive CRLF) | PASS na mesma máquina; BLOCKED a transferência entre as duas | `storage.test.ts` |
+| Progresso, tentativas, domínio e rascunhos intactos | PASS | PASS | navegador (IndexedDB) |
+| Fases 1A, 1B, 1C e 2 sem regressão | PASS | PASS | `verify:runtime`, `sandbox`, `debugger`, `browser` |
+| Operação por teclado; 1440, 1024 e 390 px; zero erros; só requisições locais | PASS | PASS | navegador |
 | GPU, Unreal Insights | N/A | N/A | fora do escopo |
 | Contadores de cache e de desvio | N/A | N/A | não medidos e não estimados |
 
-## Portões no macOS
+## Portões
 
-`npm run validate:platform`, em sequência, sem sessão de debugging aberta, sobre `f6eae90` com a árvore limpa.
+`npm run validate:platform`, em sequência, sem sessão de debugging aberta, com a árvore limpa: no macOS sobre `f6eae90`, no
+Windows sobre `c901be6` (terceira execução; as duas primeiras revelaram os defeitos de "Problemas encontrados").
 
-| Comando | macOS ARM64 | Tempo | Windows x64 |
-| --- | --- | --- | --- |
-| `npm run typecheck` | PASS | 1 s | BLOCKED |
-| `npm test` | PASS: 1812 aprovados, 583 pulados (suítes `verify:*`, que rodam por seus comandos) | 21 s | BLOCKED |
-| `npm run verify:runtime` | PASS: 145 aprovados, 115 pulados (casos do debugger e condicionais) | 2 min 25 s | BLOCKED |
-| `npm run verify:sandbox` | PASS: 68 | 1 min 14 s | BLOCKED |
-| `npm run verify:debugger` | PASS: 303 | 4 min 22 s | BLOCKED |
-| `npm run verify:performance` | PASS: 66 (Apple clang nativo, GCC e Clang no Sandbox, serviço, CLI) | 17 min 27 s | BLOCKED |
-| `npm run verify:browser` | PASS: 186 aprovados, 0 reprovados | 9 min 43 s | BLOCKED |
-| `npm run build` | PASS | 1 s | BLOCKED |
-| portabilidade (ler resultados medidos na outra plataforma) | N/A: ainda não há resultado do Windows | — | BLOCKED |
+| Comando | macOS ARM64 | Tempo | Windows x64 | Tempo |
+| --- | --- | --- | --- | --- |
+| `npm run typecheck` | PASS | 1 s | PASS | 1 s |
+| `npm test` | PASS: 1812 aprovados, 583 pulados (suítes `verify:*`, que rodam por seus comandos) | 21 s | PASS: 1823 aprovados, 577 pulados | 51 s |
+| `npm run verify:runtime` | PASS: 145 aprovados, 115 pulados (casos do debugger e condicionais) | 2 min 25 s | PASS: 146 aprovados, 114 pulados | 6 min 42 s |
+| `npm run verify:sandbox` | PASS: 68 | 1 min 14 s | PASS: 68 | 2 min 41 s |
+| `npm run verify:debugger` | PASS: 303 | 4 min 22 s | PASS: 303 | 10 min 54 s |
+| `npm run verify:performance` | PASS: 66 (Apple clang nativo, GCC e Clang no Sandbox, serviço, CLI) | 17 min 27 s | PASS: 84 (MSVC e Clang nativos, GCC e Clang no Sandbox, serviço, CLI) | 54 min 20 s |
+| `npm run verify:browser` | PASS: 186 aprovados, 0 reprovados | 9 min 43 s | PASS: 185 aprovados, 0 reprovados | 13 min 15 s |
+| `npm run build` | PASS | 1 s | PASS | 2 s |
+| portabilidade (ler resultados medidos na outra plataforma) | N/A: ainda não havia resultado do Windows | — | PASS: os cinco resultados do Mac | 0 s |
 
 Duas ressalvas. A linha "portabilidade: PASS" gravada naquela evidência só leu resultados do próprio Mac e **não conta**; o script foi
 corrigido para dizer N/A nesse caso ([repetição](validacao-darwin-arm64-parcial.json)). Depois de `f6eae90` mudaram só essa etapa do
-script, este relatório e o roteiro do Windows: nenhum código da plataforma, do motor ou das suítes.
+script, este relatório e o roteiro do Windows. **Depois disso, as correções do Windows (`243f77d` a `c901be6`) mudaram código da
+interface, do motor e das suítes:** os portões afetados precisam ser repetidos no macOS (ver "Pendências no macOS").
+
+No Windows, `verify:browser` tem uma verificação a menos que no macOS: "pilha amostrada" é N/A, porque a amostragem de CPU exige
+elevação e a Cerne não a pede. A interface diz isso no lugar do botão.
 
 Uma execução anterior de `verify:browser` ficou parada e foi interrompida (ver "Problemas encontrados"); a da tabela é completa e
 posterior à correção.
@@ -246,9 +321,32 @@ máquina; **não** é uma medição no Windows.
   aplicativo, e uma aba aberta nele ocultou a página testada, que deixou de desenhar quadros. Uma execução ficou parada assim e
   foi interrompida. Agora a página é mantida visível e toda chamada tem prazo; provado abrindo abas por cima.
 
+No Windows (duas execuções completas antes da final; cada defeito foi confirmado, corrigido e o teste repetido isoladamente):
+
+- `243f77d` O teste do tar dependia de `mktemp`, `cat` e `rm`. Agora usa o Node e o tar do sistema; no Windows o modo do arquivo é
+  conferido pela listagem do tar, porque o NTFS não guarda bits POSIX.
+- `225f343` **Defeito da interface:** a previsão de layout dos Workbenches supunha LP64. O Windows x64 é LLP64 (`long` de 4 bytes),
+  e a previsão mostrada contradizia a execução real. Agora é calculada para o modelo de dados do alvo do relatório.
+- `828b43f` O Assembly do Clang no Windows (COFF, diretivas CodeView `.cv_file`/`.cv_loc`, símbolos do MSVC entre aspas) não era
+  lido: nenhuma função aparecia. Teste com a saída real do Clang 22.1.3.
+- `02bcf4b` Stride no MSVC: as duas variantes pediam vetorização desligada, que o MSVC não oferece por arquivo; o experimento
+  inteiro era recusado. Quando **todas** as variantes pedem isso, no MSVC elas começam com a vetorização ligada (visível e
+  reversível) e o texto do experimento diz que a diferença pode incluir SIMD; quando só algumas pedem, a recusa é o conteúdo.
+- `9d24ec6` A inatividade do Debugger contava durante a preparação do container, lenta no Docker Desktop: uma sessão podia
+  expirar antes de ficar pronta. A inatividade começa quando a sessão fica pronta; a duração máxima conta desde o pedido.
+- `6514579` O teste de interrupção do Sandbox usava `kill('SIGINT')`, que no Windows é `TerminateProcess`: não testava o Ctrl+C.
+  Agora gera um Ctrl+C real (console próprio, `AttachConsole` e `GenerateConsoleCtrlEvent`); o container que o teste antigo
+  deixava causava os outros 29 FAIL. Caminhos do Windows entravam sem escape em literais C++ de dois testes.
+- `f0b4068` A evidência dizia "limpo" mesmo se o código mudasse durante a execução. Agora compara o começo e o fim.
+- `c901be6` Falha ao apagar a pasta temporária de um benchmark era descartada em silêncio; agora vira aviso no resultado.
+
 ## Limitações
 
-- Windows x64: nada foi executado (acima). As flags do MSVC, o Assembly MASM e as capacidades têm testes de unidade; a detecção por CIM só existe no código. Nada disso rodou na máquina.
+- Windows x64: sem contadores de instruções e ciclos para um processo comum (o ETW exige elevação); a investigação no Ryzen não
+  tem a parte de contadores do Mac. A linha de cache não é detectada no Windows ("não informada"). O MSVC não desliga a
+  vetorização por arquivo. A amostragem de pilha integrada não existe sem elevação.
+- No Assembly do MSVC aparecem, junto de `kernel`, as funções da biblioteca que ele emite no mesmo objeto, com os nomes
+  decorados como o compilador os escreve.
 - Sem afinidade de núcleo: no Apple Silicon o sistema escolhe o núcleo; a parcela em núcleos de desempenho é registrada.
 - Contadores do macOS são do processo inteiro e incluem o pouco que a moldura executa entre as leituras. A documentação pública
   não detalha sua granularidade.
@@ -266,3 +364,14 @@ Alterados, com mudanças localizadas: `cli/{main,process,toolchains}.ts`, `cli/d
 `cli/sandbox/{profile,environment}.ts`, `src/runtime/contract.ts`, `src/features/debugger/{Workbench.tsx,connection.ts}`, `src/App.tsx`,
 `src/app/{Shell.tsx,searchIndex.ts}`, `scripts/{workbench,verify-browser}.mjs`, `scripts/browser/cdp.mjs`, testes, `package.json`,
 `README.md`, `CLAUDE.md`. Nenhuma aula, exercício, ID ou arquivo de `docker/` mudou. Nenhuma dependência nova.
+
+## Pendências no macOS
+
+Exigem o Mac; nenhuma foi feita nem simulada no Windows.
+
+- Repetir `npm run validate:platform` sobre o commit integrado: o código mudou depois de `f6eae90` (tar, layout LLP64, parser de
+  Assembly, builds iniciais do MSVC, inatividade do Debugger, teste de SIGINT, registro da validação, aviso de pasta).
+- Abrir no Mac os resultados medidos no Windows (`resultados/*-win32-x64*`, `*-linux-x64*`): devem aparecer como importados,
+  com Ryzen, Windows e o compilador, sem razão calculada contra os do Mac.
+- Backup entre as máquinas: exportar no Mac e importar no Windows, e o inverso; conferir um rascunho com acentos e o domínio de
+  uma aula nos dois.

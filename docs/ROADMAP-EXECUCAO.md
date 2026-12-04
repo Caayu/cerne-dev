@@ -1,0 +1,60 @@
+# Roadmap de execução — checkpoint
+
+Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, comece pela **Próxima ação exata**.
+
+## Estado
+
+| Campo | Valor |
+| --- | --- |
+| Fase atual | 3 — integração na main (aprovação provisória) |
+| Branch atual | `feat/cerne-performance` |
+| main antes da integração | `aa4691d` |
+| Atualizado em | 2026-12-04 05:25 (horário local do Windows) |
+
+## Fases
+
+| Fase | Branch | Estado |
+| --- | --- | --- |
+| 1A, 1B, 1C, 2 | — | integradas na main |
+| 3 Performance Lab | `feat/cerne-performance` | aprovada no macOS ARM64 e no Windows x64; integração provisória (pendências do Mac) |
+| 4 Adaptive Learning 2.0 | `feat/cerne-adaptive-learning` | não iniciada (rascunhos fora do repositório) |
+| 5 Content Manager | `feat/cerne-content-manager` | não iniciada |
+| 6 Unreal Bridge | `feat/cerne-unreal-bridge` | não iniciada |
+| 7 Revisão pedagógica | `feat/cerne-pedagogical-revision` | não iniciada |
+| Auditoria 1.0 | `audit/cerne-1.0` | não iniciada |
+
+## Fase 3 — concluído no Windows
+
+- Sandbox e Debugger conferidos por `sandbox doctor` e `debug doctor`; nada reconstruído.
+- Defeitos encontrados e corrigidos: `243f77d` (tar sem `mktemp`), `225f343` (layout LLP64), `828b43f` (Assembly do Clang no
+  Windows), `02bcf4b` (Stride no MSVC), `9d24ec6` (inatividade do Debugger), `6514579` (Ctrl+C real no teste do Sandbox),
+  `f0b4068` (registro da validação), `c901be6` (pasta temporária do benchmark).
+- Terceira execução completa de `validate:platform` sobre `c901be6`, árvore limpa: os oito portões e a portabilidade PASS
+  (`docs/fase-3/validacao-win32-x64.json`).
+- Conferência manual 4.1–4.10: PASS no Windows; troca de backup e de resultado com o Mac BLOCKED.
+- Investigação de colisões repetida no Ryzen (Clang, MSVC e Sandbox GCC), resultados em `docs/fase-3/resultados/`.
+- Limitação registrada: a linha de cache não é detectada no Windows ("não informada").
+
+## Próxima ação exata
+
+1. Commit dos documentos da Fase 3; push da branch.
+2. `git fetch`; merge `--ff-only` da `feat/cerne-performance` na `main`; push da `main`; conferir o hash remoto.
+3. Criar `feat/cerne-adaptive-learning` a partir da `main` atualizada e aplicar os rascunhos da Fase 4.
+
+## Pendências no Mac (acumuladas)
+
+- Repetir `npm run validate:platform` sobre o commit integrado (código mudou depois de `f6eae90`: tar, layout, parser de Assembly,
+  builds iniciais do MSVC, inatividade do Debugger, teste de SIGINT, registro da validação, aviso de pasta).
+- Importar no Mac os resultados medidos no Windows (`docs/fase-3/resultados/*-win32-x64*`, `*-linux-x64*`).
+- Backup entre as máquinas, nos dois sentidos.
+
+## Decisões
+
+- O teste do tar não pressupõe bits POSIX no NTFS: no Windows o modo é conferido pela listagem do tar, que lê o cabeçalho.
+- A previsão de layout é calculada para o alvo do relatório (`dataModelOf`), não para a máquina que mostra a página.
+- No MSVC, um experimento cujas variantes **todas** pedem vetorização desligada começa com ela ligada (visível, reversível);
+  quando só algumas pedem, a recusa é o conteúdo e continua.
+- A inatividade do Debugger começa quando a sessão fica pronta; a duração máxima conta desde o pedido.
+- A linha de cache no Windows fica "não informada" em vez de uma nova detecção: só aparece na tela, e mudar `cli/bench` pediria
+  repetir `verify:performance` nas duas plataformas.
+- Integração provisória da Fase 3 com as pendências do Mac documentadas, conforme a autorização desta execução.
