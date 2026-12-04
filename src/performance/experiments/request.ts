@@ -25,13 +25,24 @@ export interface Choices {
   totalTimeoutMs: number;
 }
 
+/**
+ * Builds com que um compilador começa. O MSVC não tem flag que desligue a vetorização automática de uma unidade inteira,
+ * e a variante que a pede é recusada, nunca compilada de outro jeito. Quando isso recusaria **todas** as variantes do
+ * experimento (ele não mediria nada), elas começam com a vetorização ligada, visível e reversível na configuração; o
+ * experimento diz isso nos seus limites. Quando só algumas pedem, a recusa é o próprio conteúdo e fica como está.
+ */
+export function toolchainBuilds(e: PerformanceExperiment, toolchain: Family): Choices['builds'] {
+  if (toolchain !== 'msvc' || !e.variants.every((v) => v.build?.vectorize === false)) return {};
+  return Object.fromEntries(e.variants.map((v) => [v.id, { vectorize: true }]));
+}
+
 export function initialChoices(e: PerformanceExperiment, at: { modality: BenchModality; toolchain: Family; maxThreads: number }): Choices {
   return {
     modality: at.modality,
     toolchain: at.toolchain,
     variants: e.initial ?? e.variants.map((v) => v.id),
     baseline: e.baseline,
-    builds: {},
+    builds: toolchainBuilds(e, at.toolchain),
     optimization: 'O2',
     n: e.defaults.n,
     threads: Math.min(e.defaults.threads ?? 1, Math.max(1, at.maxThreads)),

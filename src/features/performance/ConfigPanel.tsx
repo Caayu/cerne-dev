@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { ISAS, MODALITIES, MODALITY_LABEL, ORDERS, BENCH_LIMITS, type BenchConfig, type BenchStatus, type VariantBuild } from '@/performance/contract';
-import { buildOf, MINE, type Choices } from '@/performance/experiments/request';
+import { buildOf, MINE, toolchainBuilds, type Choices } from '@/performance/experiments/request';
 import type { PerformanceExperiment } from '@/performance/experiments/types';
 import { Badge, Segmented, Toggle } from '@/ui/primitives';
 import { RichText } from '@/ui/RichText';
@@ -28,9 +28,9 @@ export function ConfigPanel({ experiment: e, status, choices: c, config, onChang
       <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
         <div>
           <p className="mb-0.5 text-[0.8rem] text-muted">Onde executar</p>
-          <Segmented label="Onde executar" value={c.modality} onChange={(m) => onChange(moveTo(c, status, m))} options={MODALITIES.map((m) => ({ value: m, label: MODALITY_LABEL[m], title: m === 'native' ? 'Na máquina, sem isolamento' : 'Em container Docker restrito' }))} />
+          <Segmented label="Onde executar" value={c.modality} onChange={(m) => onChange(moveTo(c, status, m, e))} options={MODALITIES.map((m) => ({ value: m, label: MODALITY_LABEL[m], title: m === 'native' ? 'Na máquina, sem isolamento' : 'Em container Docker restrito' }))} />
         </div>
-        {place.toolchains.length ? <Pick label="Compilador" value={tool?.family ?? c.toolchain} options={place.toolchains.map((t) => ({ value: t.family, label: t.name.length > 48 ? `${t.name.slice(0, 46)}…` : t.name }))} onChange={(toolchain) => set({ toolchain, builds: {}, optimization: 'O2' })} /> : null}
+        {place.toolchains.length ? <Pick label="Compilador" value={tool?.family ?? c.toolchain} options={place.toolchains.map((t) => ({ value: t.family, label: t.name.length > 48 ? `${t.name.slice(0, 46)}…` : t.name }))} onChange={(toolchain) => set({ toolchain, builds: toolchainBuilds(e, toolchain), optimization: 'O2' })} /> : null}
         {tool ? <Pick label="Otimização" value={c.optimization} options={tool.optimizations.map((o) => ({ value: o.level, label: o.flag }))} onChange={(optimization) => set({ optimization })} /> : null}
       </div>
       {c.modality === 'sandbox' ? (

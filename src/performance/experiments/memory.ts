@@ -190,7 +190,7 @@ const stride: PerformanceExperiment = {
   sweeps: ['arg', 'n'],
   plan: { rounds: 12 },
   region: 'A soma de todos os elementos.',
-  limits: [NO_MISSES, 'As duas variantes vêm com vetorização desligada para que a diferença seja o acesso, não o SIMD. No MSVC não há flag equivalente: ligue a vetorização nas duas.'],
+  limits: [NO_MISSES, 'As duas variantes vêm com vetorização desligada para que a diferença seja o acesso, não o SIMD. O MSVC não tem flag equivalente: nele, as duas começam com a vetorização ligada, e a diferença pode incluir o SIMD.'],
   predict: { ask: 'O tempo por elemento da variante com passo, quando o passo dobra…', options: ['dobra sempre', 'cresce até um certo passo e estabiliza', 'não muda', 'diminui'] },
   task: 'Troque a ordem dos dois laços da variante com passo, sem mudar o conjunto de elementos, e preveja a curva antes de medir.',
   analyze: ['Em que passo a curva muda de inclinação? Compare com a linha de cache declarada pelo sistema.', 'Com o vetor de 64 KiB a curva tem a mesma forma?', 'Com passo grande, o vetor de 8 MiB é diferente do de 32 MiB?'],

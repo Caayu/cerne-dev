@@ -23,9 +23,25 @@ describe('onde medir', () => {
   it('Native quando foi permitido; senão Sandbox; threads e compilador cabem no lugar', () => {
     expect(firstChoices(e, status())).toMatchObject({ modality: 'native', toolchain: 'clang' });
     expect(firstChoices(e, off())).toMatchObject({ modality: 'sandbox', toolchain: 'gcc' });
-    const moved = moveTo({ ...firstChoices(e, status()), threads: 10 }, status(), 'sandbox');
+    const moved = moveTo({ ...firstChoices(e, status()), threads: 10 }, status(), 'sandbox', e);
     expect(moved).toMatchObject({ modality: 'sandbox', toolchain: 'clang', threads: 4 });
     expect([placeOf(status(), 'native').fastCores, placeOf(status(), 'sandbox').fastCores]).toEqual([4, null]);
+  });
+
+  it('no MSVC, um experimento que só tem variantes sem vetorização começa com ela ligada; os outros não mudam', () => {
+    const stride = getExperiment('stride')!;
+    const windows = status({ native: { ...status().native, toolchains: [tool('msvc'), tool('clang')] } });
+    const first = firstChoices(stride, windows);
+    expect(first.toolchain).toBe('msvc');
+    expect(first.builds).toEqual(Object.fromEntries(stride.variants.map((v) => [v.id, { vectorize: true }])));
+    // Ir para o Sandbox troca de compilador: voltam as builds do experimento.
+    expect(moveTo(first, windows, 'sandbox', stride).builds).toEqual({});
+    // No mesmo compilador, as escolhas do aluno ficam.
+    const mine = { ...first, builds: { passo: { vectorize: false } } };
+    expect(moveTo(mine, windows, 'native', stride).builds).toEqual({ passo: { vectorize: false } });
+    // A autovetorização tem variantes com e sem: a recusa da variante sem vetorização é o conteúdo.
+    expect(firstChoices(getExperiment('autovetorizacao')!, windows).builds).toEqual({});
+    expect(firstChoices(e, windows).builds).toEqual({});
   });
 });
 

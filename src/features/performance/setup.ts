@@ -1,7 +1,7 @@
 /** O que a página oferece, dado o que o serviço diz que existe. Puro. */
 import type { BenchConfig, BenchModality, BenchStatus, Family, ToolchainInfo } from '@/performance/contract';
 import { BENCH_LIMITS } from '@/performance/contract';
-import { initialChoices, MINE, type Choices } from '@/performance/experiments/request';
+import { initialChoices, MINE, toolchainBuilds, type Choices } from '@/performance/experiments/request';
 import type { PerformanceExperiment } from '@/performance/experiments/types';
 
 export interface Place {
@@ -29,10 +29,12 @@ export function firstChoices(e: PerformanceExperiment, status: BenchStatus): Cho
 }
 
 /** Trocar de lugar pode deixar o compilador ou as threads fora do que existe lá. */
-export function moveTo(c: Choices, status: BenchStatus, modality: BenchModality): Choices {
+export function moveTo(c: Choices, status: BenchStatus, modality: BenchModality, e: PerformanceExperiment): Choices {
   const place = placeOf(status, modality);
   const toolchain: Family = place.toolchains.some((t) => t.family === c.toolchain) ? c.toolchain : (place.toolchains[0]?.family ?? c.toolchain);
-  return { ...c, modality, toolchain, threads: Math.max(1, Math.min(c.threads, place.maxThreads)) };
+  // Outro compilador, outras builds iniciais (como ao escolhê-lo na lista); o mesmo compilador mantém as do aluno.
+  const builds = toolchain === c.toolchain ? c.builds : toolchainBuilds(e, toolchain);
+  return { ...c, modality, toolchain, builds, threads: Math.max(1, Math.min(c.threads, place.maxThreads)) };
 }
 
 export interface Estimate {
