@@ -4,14 +4,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EXIT, main } from '../main.ts';
-import { contextHash, imageReference } from './image.ts';
+import { contextHash, CONTEXT_LABEL, imageReference, locateImage } from './image.ts';
 import { parseOwned, requireNativeImage, selectOrphans } from './environment.ts';
 import { controlFailure } from '../../src/runtime/controls.ts';
 import { assemblyArgs } from '../toolchains.ts';
 import { configProblems, createArgs, LIMITS, LABEL, parseProbe, probeProblems, SECCOMP_PATH, type ContainerSpec } from './profile.ts';
 import { parseStatus, signalName } from './sandboxExecutor.ts';
 import { createTar, readTar, TarError } from './tar.ts';
-import { dockerFailed } from './docker.ts';
+import { dockerFailed, type Docker } from './docker.ts';
 import { readFileSync, statSync } from 'node:fs';
 
 const spec: ContainerSpec = {
@@ -203,6 +203,54 @@ describe('probe e relato do supervisor', () => {
     expect(dockerFailed(r("main.cpp:1:5: error: 'x' was not declared in this scope\n"))).toBe(false);
     // Um texto parecido, mas que não abre a saída, é do programa.
     expect(dockerFailed(r("main.cpp:1:2: error: #error Error response from daemon: x\n"))).toBe(false);
+  });
+});
+
+describe('localização da imagem (decisão sobre as respostas do Docker; o Docker real é de verify:sandbox)', () => {
+  const reference = imageReference();
+  const id = `sha256:${'b'.repeat(64)}`;
+  const denied = { exitCode: 1, stdout: '\n', stderr: `Error response from daemon: No such image: ${reference}\n` };
+  const described = (label = contextHash()) => ({ exitCode: 0, stdout: JSON.stringify({ Id: id, Os: 'linux', Architecture: 'arm64', Config: { Labels: { [CONTEXT_LABEL]: label } } }), stderr: '' });
+  const listed = (...ids: string[]) => ({ exitCode: 0, stdout: ids.map((x) => `${x}\n`).join(''), stderr: '' });
+  /** Responde a cada comando pela sua última palavra; o que não foi previsto é erro do teste. */
+  const docker = (answers: Record<string, { exitCode: number; stdout: string; stderr: string }>) => {
+    const calls: string[][] = [];
+    const call = async (args: string[]) => {
+      calls.push(args);
+      const r = answers[args[args.length - 1]];
+      if (!r) throw new Error(`comando inesperado: ${args.join(' ')}`);
+      return { exitCode: r.exitCode, stdout: Buffer.from(r.stdout), stderr: Buffer.from(r.stderr), timedOut: false, cancelled: false, overflow: false, durationMs: 1 };
+    };
+    return { calls, docker: { call } as unknown as Docker };
+  };
+  const list = `reference=${reference}`;
+
+  it('achada pelo nome, nada mais é perguntado', async () => {
+    const { docker: d, calls } = docker({ [reference]: described() });
+    expect((await locateImage(d)).id).toBe(id);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('negada pelo nome, mas listada: é inspecionada pelo ID', async () => {
+    const { docker: d, calls } = docker({ [reference]: denied, [list]: listed(id, id), [id]: described() });
+    expect(await locateImage(d)).toMatchObject({ reference, id });
+    expect(calls.map((c) => c.slice(0, 2).join(' '))).toEqual(['image inspect', 'image ls', 'image inspect']);
+  });
+
+  it('ausente de verdade, ou listada de forma ambígua: a recusa continua a mesma', async () => {
+    for (const answer of [listed(), listed(id, `sha256:${'c'.repeat(64)}`), listed('qualquer-coisa'), { exitCode: 1, stdout: '', stderr: 'erro' }]) {
+      await expect(locateImage(docker({ [reference]: denied, [list]: answer }).docker)).rejects.toThrow('não existe nesta máquina');
+    }
+  });
+
+  it('o rótulo do contexto vale também para a imagem achada pelo ID', async () => {
+    await expect(locateImage(docker({ [reference]: denied, [list]: listed(id), [id]: described('outro') }).docker)).rejects.toThrow('não foi construída a partir do contexto atual');
+  });
+
+  it('outro erro do Docker não vira busca por ID', async () => {
+    const { docker: d, calls } = docker({ [reference]: { exitCode: 1, stdout: '', stderr: 'Cannot connect to the Docker daemon\n' } });
+    await expect(locateImage(d)).rejects.toThrow('Não foi possível inspecionar');
+    expect(calls).toHaveLength(1);
   });
 });
 

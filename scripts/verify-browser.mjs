@@ -57,12 +57,7 @@ const pathOf = (id) => experimentPath(loaded.get(id).bench.id, id);
 
 let service = null;
 let blocked = options['no-debugger'] ? 'a opção --no-debugger foi usada' : '';
-// O Docker Desktop, ocioso, pode negar uma imagem existente pelo nome até que algum container inicie. Iniciar um não
-// constrói nem baixa nada (--pull never): sem a imagem, o comando falha e a verificação sai bloqueada, como deve.
-const { debugImageReference } = await import('../cli/debugger/image.ts');
-const wakeDocker = () => spawnSync('docker', ['run', '--rm', '--pull', 'never', '--network', 'none', debugImageReference(), 'true']);
 if (!blocked) {
-  wakeDocker();
   const doctor = spawnSync(process.execPath, ['cli/cerne.mjs', 'debug', 'doctor'], { encoding: 'utf8' });
   if (doctor.status !== 0) blocked = `o debugger não está utilizável: ${(doctor.stdout + doctor.stderr).trim().split('\n')[0]}`;
   else service = await (await import('../cli/debugger/server.ts')).startService({ port: 0, origins: [ORIGIN] });
@@ -411,7 +406,6 @@ async function runInDebugger(program, { max = 260 } = {}) {
 const verdicts = (program) => page.evaluate((p) => [...document.querySelectorAll(`[data-program="${p}"] [data-run] [data-verdict]`)].map((r) => `${r.cells[0].innerText}: ${r.dataset.verdict}`), program.id);
 
 if (service) {
-  wakeDocker();
   console.log('\nExecução real pelo Debugger Workbench (container, compilador e GDB)');
   await page.goto(`/debugger#cerne-debug=${service.port}.${service.token}`);
   // A página precisa ler a chave do link antes de o roteiro seguir adiante.

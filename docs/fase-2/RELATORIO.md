@@ -101,7 +101,7 @@ Em sequência, sem sessão de debugging aberta, sobre `6ac9419`. O commit seguin
 | `npm run verify:browser` | 160 aprovados, 0 reprovados | 7 min 9 s |
 | `npm run verify:cpp` | não repetido: nenhum exercício mudou | — |
 
-Antes de cada suíte Docker, um container foi iniciado e encerrado (motivo em "Problemas encontrados").
+Antes de cada suíte Docker, um container foi iniciado e encerrado (contorno da época; a correção está em "Problemas encontrados").
 Reprodução do navegador: `npm run verify:browser -- --shots docs/fase-2`. Saída bruta: [verificacao-navegador.json](verificacao-navegador.json).
 
 ## Responsividade e memória
@@ -131,9 +131,13 @@ Heap de JavaScript após coleta, seis voltas por todos os experimentos: 75,5 →
 - No próprio roteiro: assinatura sensível à ordem de atributos, clique em link quebrado em duas linhas e saída da página
   antes de ler a chave do debugger. Corrigidos. Duas reduções declaradas: “Copiar código” (só altera a área de transferência)
   fica fora da varredura de efeito, e restaurar um código editado não é exercitado pelo navegador.
-- **Ambiente, não corrigido:** com o Docker Desktop ocioso, `docker image inspect <nome>` chega a negar imagens que existem
-  (todas, inclusive alheias ao projeto), até algum container iniciar. O Debugger e o Sandbox da Fase 1 então dizem que a
-  imagem não existe. As suítes foram rodadas com o Docker acordado; o produto não foi alterado.
+- **Docker ocioso (corrigido depois dos gates acima):** o Docker Desktop chega a negar pelo nome imagens que existem (todas,
+  inclusive alheias ao projeto), até algum container iniciar; ainda as lista, e a inspeção pelo ID funciona. `inspectImage`,
+  usado pelo Sandbox e pelo Debugger, passa a procurar o ID listado para aquela referência, com o rótulo do contexto
+  conferido igual. Sem a imagem, a recusa é a mesma. Prova: cinco testes da decisão, e `debug doctor` e `sandbox doctor` no
+  daemon real com a inspeção por nome recusada por um `docker` intermediário (sem a correção, `debug doctor` falhava). A
+  negação espontânea não se repetiu em 8 min de espera depois da correção. Suítes repetidas: sandbox 68, debugger 303,
+  navegador (só execução real) 31, sem falhas.
 
 ## Limitações
 
