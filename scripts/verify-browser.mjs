@@ -4,6 +4,9 @@
 //   --remote       executa um programa no Compiler Explorer (rede). Sem a opção, nada sai desta máquina.
 //   --no-debugger  pula a execução real; o resultado sai como BLOQUEADO nessa parte, nunca como aprovado.
 //   --real-only    só a execução real (para repetir essa parte; não substitui a verificação completa).
+//   --performance-only  só o Performance Lab (idem).   --no-performance  pula o Performance Lab (idem).
+//
+// O Performance Lab compila e executa NESTA máquina, sem isolamento, os programas deste repositório (como verify:runtime).
 //
 // Precisa de um Chrome ou Chromium instalado (CERNE_BROWSER indica outro). Perfil temporário, portas próprias.
 import { spawnSync } from 'node:child_process';
@@ -15,8 +18,9 @@ import { createServer } from 'vite';
 import { launchBrowser, findBrowser } from './browser/cdp.mjs';
 import { install } from './browser/controls.mjs';
 import { EXPERIMENTS } from './browser/experiments.mjs';
+import { verifyPerformance } from './browser/performance.mjs';
 
-const { values: options } = parseArgs({ options: { only: { type: 'string' }, shots: { type: 'string' }, 'no-debugger': { type: 'boolean' }, 'real-only': { type: 'boolean' }, remote: { type: 'boolean' } } });
+const { values: options } = parseArgs({ options: { only: { type: 'string' }, shots: { type: 'string' }, 'no-debugger': { type: 'boolean' }, 'real-only': { type: 'boolean' }, 'performance-only': { type: 'boolean' }, 'no-performance': { type: 'boolean' }, remote: { type: 'boolean' } } });
 if (!findBrowser()) {
   console.error('BLOQUEADO: nenhum Chrome ou Chromium encontrado (defina CERNE_BROWSER). Nada foi verificado no navegador.');
   process.exit(3);
@@ -51,8 +55,9 @@ const { labPrograms } = await vite.ssrLoadModule('/src/workbenches/programs/inde
 const loaded = new Map();
 for (const { bench, entry } of allEntries()) loaded.set(entry.id, { bench, entry, ...(await entry.load()).default });
 const wanted = options.only?.split(',');
-const ids = [...loaded.keys()].filter((id) => !wanted || wanted.includes(id));
-const full = !wanted && !options['real-only'];
+const only = options['performance-only'] ?? false;
+const ids = only ? [] : [...loaded.keys()].filter((id) => !wanted || wanted.includes(id));
+const full = !wanted && !options['real-only'] && !only;
 const pathOf = (id) => experimentPath(loaded.get(id).bench.id, id);
 
 let service = null;
@@ -60,8 +65,12 @@ let blocked = options['no-debugger'] ? 'a opção --no-debugger foi usada' : '';
 if (!blocked) {
   const doctor = spawnSync(process.execPath, ['cli/cerne.mjs', 'debug', 'doctor'], { encoding: 'utf8' });
   if (doctor.status !== 0) blocked = `o debugger não está utilizável: ${(doctor.stdout + doctor.stderr).trim().split('\n')[0]}`;
-  else service = await (await import('../cli/debugger/server.ts')).startService({ port: 0, origins: [ORIGIN] });
 }
+const measuring = (!wanted && !options['real-only'] && !options['no-performance']) || only;
+const { startService } = await import('../cli/debugger/server.ts');
+// Com debugger e Performance Lab, o serviço é um só, como em `npm run workbench -- --trust-host-code`.
+const local = !blocked || measuring ? await startService({ port: 0, origins: [ORIGIN], bench: { allowNative: measuring } }) : null;
+if (!blocked) service = local;
 
 const browser = await launchBrowser();
 const page = await browser.newPage(ORIGIN);
@@ -69,7 +78,7 @@ const page = await browser.newPage(ORIGIN);
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.once(signal, async () => {
     await browser.close().catch(() => {});
-    await service?.close().catch(() => {});
+    await local?.close().catch(() => {});
     rmSync(temp, { recursive: true, force: true });
     process.exit(130);
   });
@@ -405,7 +414,7 @@ async function runInDebugger(program, { max = 260 } = {}) {
 }
 const verdicts = (program) => page.evaluate((p) => [...document.querySelectorAll(`[data-program="${p}"] [data-run] [data-verdict]`)].map((r) => `${r.cells[0].innerText}: ${r.dataset.verdict}`), program.id);
 
-if (service) {
+if (service && !only) {
   console.log('\nExecução real pelo Debugger Workbench (container, compilador e GDB)');
   await page.goto(`/debugger#cerne-debug=${service.port}.${service.token}`);
   // A página precisa ler a chave do link antes de o roteiro seguir adiante.
@@ -516,6 +525,14 @@ if (options.remote) {
   });
 }
 
+/* ---------- Performance Lab ---------- */
+
+if (measuring) {
+  const sandbox = spawnSync(process.execPath, ['cli/cerne.mjs', 'sandbox', 'doctor'], { encoding: 'utf8' }).status === 0;
+  if (!sandbox && !blocked) blocked = 'o Sandbox não está utilizável';
+  await verifyPerformance({ page, check, assert, same, shot, top, service: local, temp, slices, measures, vite, sandbox, debuggerReady: service !== null });
+}
+
 /* ---------- persistência ---------- */
 
 console.log('\nProgresso e persistência');
@@ -528,11 +545,11 @@ await check('nenhuma tentativa, aula, cartão ou domínio foi gravado', async ()
 await check('rascunhos de exercícios intactos; só o texto das explicações foi guardado', async () => {
   const { drafts } = await slices();
   for (const [key, value] of Object.entries(SEED.drafts)) same(drafts[key], value, key);
-  const extra = Object.keys(drafts).filter((k) => !(k in SEED.drafts) && !k.startsWith('workbench/'));
+  const extra = Object.keys(drafts).filter((k) => !(k in SEED.drafts) && !k.startsWith('workbench/') && !k.startsWith('performance/'));
   same(extra, [], 'rascunhos inesperados');
   return `${Object.keys(drafts).filter((k) => k.startsWith('workbench/')).length} explicações`;
 });
-if (!options['real-only']) await check('recarregar mantém a explicação escrita e descarta o estado efêmero', async () => {
+if (!options['real-only'] && !only) await check('recarregar mantém a explicação escrita e descarta o estado efêmero', async () => {
   const id = ids[0];
   const title = loaded.get(id).experiment.investigations[EXPERIMENTS[id].recipe.index].title;
   await open(id);
@@ -545,7 +562,7 @@ if (!options['real-only']) await check('recarregar mantém a explicação escrit
 /* ---------- larguras ---------- */
 
 console.log('\nResponsividade do layout');
-for (const [w, h] of options['real-only'] ? [] : [[1440, 900], [1280, 800], [1024, 768], [390, 844]]) {
+for (const [w, h] of options['real-only'] || only ? [] : [[1440, 900], [1280, 800], [1024, 768], [390, 844]]) {
   await check(`${w} px: nenhuma página rola na horizontal nem corta um controle`, async () => {
     await page.viewport(w, h);
     const bad = [];
@@ -674,7 +691,7 @@ const failed = results.filter((r) => !r.ok);
 if (options.shots) writeFileSync(join(options.shots, 'verificacao-navegador.json'), `${JSON.stringify({ browser: browser.version, date: new Date().toISOString(), node: process.version, blocked: blocked || null, passed: results.length - failed.length, failed: failed.length, measures, checks: results }, null, 2)}\n`);
 await page.close();
 await browser.close();
-await service?.close();
+await local?.close();
 await vite.close();
 rmSync(temp, { recursive: true, force: true });
 console.log(`\n${results.length - failed.length} verificações aprovadas, ${failed.length} reprovadas${blocked ? `; execução real BLOQUEADA (${blocked})` : ''}`);

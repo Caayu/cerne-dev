@@ -15,7 +15,9 @@
     "verify:runtime": "node scripts/verify-runtime.mjs",
     "verify:sandbox": "node scripts/verify-sandbox.mjs",
     "verify:debugger": "node scripts/verify-debugger.mjs",
+    "verify:performance": "node scripts/verify-performance.mjs",
     "verify:browser": "node scripts/verify-browser.mjs",
+    "validate:platform": "node scripts/validate-platform.mjs",
     "workbench": "node scripts/workbench.mjs",
     "runtime": "node cli/cerne.mjs"
   },

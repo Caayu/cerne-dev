@@ -10,6 +10,7 @@ const CANDIDATES = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   '/usr/bin/google-chrome',
   '/usr/bin/chromium',
   '/usr/bin/chromium-browser',
@@ -17,6 +18,7 @@ const CANDIDATES = [
 ];
 export const findBrowser = () => CANDIDATES.find((p) => p && existsSync(p)) ?? null;
 
+const CALL_MS = 120_000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function launchBrowser() {
@@ -52,6 +54,8 @@ async function newPage(port, origin) {
   const pending = new Map();
   const errors = [];
   const requests = [];
+  /** Corpos enviados, em ordem: o que a interface pediu de fato. */
+  const posts = [];
   ws.onmessage = ({ data }) => {
     const m = JSON.parse(data);
     if (m.id) {
@@ -61,14 +65,29 @@ async function newPage(port, origin) {
       else p?.resolve(m.result);
     } else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
     else if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map((a) => a.value ?? a.description ?? '').join(' '));
-    else if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url);
+    else if (m.method === 'Network.requestWillBeSent') {
+      const { url, method, postData } = m.params.request;
+      requests.push(url);
+      if (method === 'POST' || method === 'DELETE') posts.push({ url, method, body: postData ?? null });
+    }
   };
+  // Toda chamada tem prazo: um navegador que para de responder é uma falha, não uma espera sem fim.
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
-      pending.set(++id, { resolve, reject, method });
-      ws.send(JSON.stringify({ id, method, params }));
+      const call = ++id;
+      const timer = setTimeout(() => {
+        pending.delete(call);
+        reject(new Error(`${method}: o navegador não respondeu em ${CALL_MS / 1000} s`));
+      }, CALL_MS);
+      pending.set(call, { resolve: (r) => (clearTimeout(timer), resolve(r)), reject: (e) => (clearTimeout(timer), reject(e)), method });
+      ws.send(JSON.stringify({ id: call, method, params }));
     });
-  await Promise.all(['Page', 'Runtime', 'Network', 'Performance', 'DOM'].map((d) => send(`${d}.enable`)));
+  await Promise.all(['Page', 'Runtime', 'Performance', 'DOM'].map((d) => send(`${d}.enable`)));
+  // Outra aba pode tomar a frente (no macOS, o próprio Chrome do usuário abre abas neste processo). Uma página oculta não desenha
+  // quadros, e o roteiro depende deles.
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  const front = () => send('Page.bringToFront');
+  await send('Network.enable', { maxPostDataSize: 2 << 20 });
 
   /** Avalia uma função no contexto da página, com argumentos serializáveis. */
   const evaluate = async (fn, ...args) => {
@@ -79,16 +98,18 @@ async function newPage(port, origin) {
   const waitFor = async (fn, args = [], { timeout = 10_000, what = String(fn) } = {}) => {
     const until = Date.now() + timeout;
     for (;;) {
-      const value = await evaluate(fn, ...args).catch(() => null);
+      const left = Math.max(1, until - Date.now());
+      const value = await Promise.race([evaluate(fn, ...args).catch(() => null), sleep(left).then(() => null)]);
       if (value) return value;
       if (Date.now() > until) throw new Error(`esperei ${timeout} ms por: ${what}`);
       await sleep(40);
     }
   };
   /** Centro do primeiro elemento visível que casa com o seletor e o texto (ou nome acessível). */
-  const locate = (selector, text) =>
-    waitFor(
-      (sel, wanted) => {
+  const locate = async (selector, text) => {
+    await front();
+    return waitFor(
+      async (sel, wanted) => {
         const name = (e) => `${e.getAttribute('aria-label') ?? ''} ${e.innerText ?? e.textContent ?? ''}`.replace(/\s+/g, ' ');
         const all = [...document.querySelectorAll(sel)].filter((e) => wanted === null || name(e).includes(wanted));
         const el = all.find((e) => e.getClientRects().length > 0);
@@ -96,11 +117,16 @@ async function newPage(port, origin) {
         el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
         // Um link quebrado em duas linhas tem duas caixas; o centro do conjunto pode cair fora dele.
         const r = el.getClientRects()[0];
+        // A página pode estar se rearrumando: só vale uma posição que se mantém por alguns quadros.
+        for (let i = 0; i < 3; i++) await new Promise((done) => requestAnimationFrame(done));
+        const now = el.getClientRects()[0];
+        if (!now || Math.abs(now.x - r.x) > 0.5 || Math.abs(now.y - r.y) > 0.5) return null;
         return { x: r.x + r.width / 2, y: r.y + r.height / 2, disabled: el.disabled === true };
       },
       [selector, text ?? null],
       { what: `${selector}${text ? ` com “${text}”` : ''}` },
     );
+  };
   const mouse = (type, x, y, extra = {}) => send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, ...extra });
   const click = async (selector, text) => {
     const { x, y, disabled } = await locate(selector, text);
@@ -151,6 +177,7 @@ async function newPage(port, origin) {
     mouse,
     errors,
     requests,
+    posts,
     goto: async (path) => {
       await send('Page.navigate', { url: path.startsWith('http') ? path : origin + path });
       await waitFor(() => document.readyState === 'complete' && document.querySelector('#conteudo') !== null, [], { what: `página ${path}` });
@@ -161,6 +188,30 @@ async function newPage(port, origin) {
         history.pushState({}, '', p);
         dispatchEvent(new PopStateEvent('popstate', { state: {} }));
       }, path);
+      await sleep(80);
+    },
+    /** Campo numérico que só vale ao sair dele. */
+    number: async (label, value) => {
+      await range(label, value);
+      await evaluate(
+        (wanted) => {
+          const el = [...document.querySelectorAll('input[type=number]')].find((e) => (e.labels?.[0]?.innerText ?? '').replace(/\s+/g, ' ').startsWith(wanted));
+          el.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+        },
+        label,
+      );
+      await sleep(40);
+    },
+    /** Troca o texto de um editor CodeMirror, como colar por cima de tudo. */
+    replace: async (selector, text) => {
+      await evaluate((sel) => {
+        const e = document.querySelector(sel);
+        e.scrollIntoView({ block: 'center', behavior: 'instant' });
+        e.focus();
+        getSelection().selectAllChildren(e);
+      }, selector);
+      await sleep(60);
+      await send('Input.insertText', { text });
       await sleep(80);
     },
     type: async (text) => {
