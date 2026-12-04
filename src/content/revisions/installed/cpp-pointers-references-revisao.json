@@ -1,0 +1,998 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-pointers-references-revisao",
+  "release": "1.0.0",
+  "title": "Ponteiros e referências — aliasing e validade",
+  "summary": "Experimentos de aliasing, limites de const, temporários e diagnóstico de ponteiros.",
+  "authors": [
+    "ChatGPT"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-pointers-references",
+      "reason": "Revisão de mérito focada em precisão, experimentação e transferência de conhecimento.",
+      "expects": {
+        "sections/intuicao": "fa8c476195556769",
+        "sections/modelo": "b7ce26008c6915bb",
+        "sections/const": "4735831295bd1e83",
+        "sections/validade": "7505a19d8d8ac128",
+        "sections/na-unreal": "752e9ca9da154084",
+        "sections/laboratorio": "69d51fc101f5b142",
+        "unrealTasks/t-asan": "a463625ac58e0b58",
+        "summary": "dfd20ff5b87fd81d",
+        "comprehension/c-fault-address": "83f56f942befb21d",
+        "mastery/m-isvalid-window": "71fbd6b468882506",
+        "glossary/nullptr": "dfef362cae319df2"
+      },
+      "unrealTasks": [
+        {
+          "id": "t-asan",
+          "env": "toolchain",
+          "optional": true,
+          "title": "Registro histórico (opcional): AddressSanitizer: fazer um dangling pointer confessar",
+          "goal": "Registro da prática anterior. Use a prática revisada Investigar um ponteiro dangling com ASan; não é necessário executar a variante com comportamento indefinido sem instrumentação.",
+          "steps": [
+            "Leia os passos da prática revisada, indicada no objetivo.",
+            "Preserve as evidências antigas, caso já tenham sido registradas.",
+            "Não execute código inválido para tentar confirmar uma saída."
+          ],
+          "code": [
+            {
+              "context": "cpp-standard",
+              "title": "uaf.cpp",
+              "code": "#include <iostream>\n\nint main() {\n    int* p = new int(42);\n    delete p;\n    std::cout << *p << '\\n';   // usa memória já liberada\n}"
+            }
+          ],
+          "evidence": [
+            "Sem instrumentação, o programa imprimiu algum número e terminou normalmente.",
+            "Com o AddressSanitizer, a execução parou com um relatório `heap-use-after-free`.",
+            "Identifiquei no relatório as linhas da leitura, do `delete` e do `new`."
+          ]
+        },
+        {
+          "id": "field-pointer-asan-isolated",
+          "env": "toolchain",
+          "optional": false,
+          "title": "Investigar um ponteiro dangling com ASan",
+          "goal": "Ver uma ferramenta acusar um uso de memória liberada que o programa, sozinho, deixaria passar.",
+          "steps": [
+            "Crie uaf.cpp, com o trecho desta prática, em uma pasta descartável.",
+            "Compile apenas para execução instrumentada: `cl /std:c++20 /EHsc /Zi /fsanitize=address uaf.cpp` ou `clang++ -std=c++20 -g -fsanitize=address uaf.cpp -o uaf` (no Windows, `-o uaf.exe`) em ambiente isolado.",
+            "Execute o binário instrumentado e leia a pilha do acesso inválido. Não execute a variante sem instrumentação.",
+            "Localize a liberação e a alocação e explique como impedir que o alias seja usado depois do fim do alvo."
+          ],
+          "code": [
+            {
+              "context": "cpp-standard",
+              "title": "uaf.cpp",
+              "code": "#include <iostream>\n\nint main() {\n    int* p = new int(42);\n    delete p;\n    std::cout << *p << '\\n';   // usa memória já liberada\n}"
+            }
+          ],
+          "evidence": [
+            "Registrei o compilador, opções e resultado do programa instrumentado.",
+            "Identifiquei a leitura inválida, a alocação e a liberação no relatório de ASan."
+          ]
+        }
+      ],
+      "summary": [
+        "Há três relações possíveis com um objeto: uma **cópia** (outro objeto), um **ponteiro** (um objeto que guarda o endereço) e uma **referência** (outro nome para o mesmo objeto).",
+        "`p = …` muda para onde o ponteiro aponta; `*p = …` muda o objeto apontado. `a->b` é `(*a).b`.",
+        "Referências devem ser inicializadas e não podem ser religadas; um uso bem definido requer alvo válido. Referências também podem ficar dangling.",
+        "A assinatura é um contrato: valor para tipos baratos, `const T&` para entradas, `T&` para o que a função modifica, `T*` quando “nenhum” é uma entrada válida.",
+        "`const` à esquerda do `*` protege o objeto apontado; à direita, protege o ponteiro. `const` restringe um caminho, não o objeto.",
+        "O teste de nulidade só distingue valores nulos e não nulos de ponteiros inicializados. Não prova validade ou lifetime do alvo; use contratos de posse.",
+        "Uma falha em endereço pequeno é uma pista de acesso por ponteiro nulo mais offset. Confirme com o debugger; UB não garante falha.",
+        "Na Unreal, escolha referências fortes rastreadas, fracas ou ponteiros locais conforme a duração do uso. IsValid não valida endereços arbitrários dangling."
+      ],
+      "sections": [
+        {
+          "id": "intuicao",
+          "title": "Valor, endereço e nome",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Das aulas anteriores: um objeto é uma região de bytes, com um tipo, em um endereço. Uma variável é um **nome** para um objeto. Quando um segundo trecho de código precisa trabalhar com esse objeto, só existem três coisas que você pode entregar a ele:"
+            },
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "title": "Uma cópia do valor",
+                  "text": "`int b = a;` cria um **segundo objeto**, com bytes próprios, inicializado com o valor do primeiro. A partir daí os dois são independentes."
+                },
+                {
+                  "title": "O endereço",
+                  "text": "`int* p = &a;` cria um objeto novo — um [[pointer|ponteiro]] — cujo valor é o endereço de `a`. Chega-se a `a` através dele, escrevendo `*p`. Mais tarde o ponteiro pode guardar outro endereço, ou nenhum."
+                },
+                {
+                  "title": "Outro nome",
+                  "text": "`int& r = a;` não cria objeto algum: `r` é uma [[reference|referência]], um segundo nome para o mesmo `a`. Tudo o que se faz com `r` se faz com `a`, para sempre."
+                }
+              ]
+            },
+            {
+              "type": "figure",
+              "keep": "intuicao#1",
+              "wide": true,
+              "caption": "As três relações possíveis com um objeto. Repare no que existe na memória em cada caso: dois `int`, um `int` e um endereço, ou um único `int`.",
+              "simplified": "Os endereços são fictícios. A referência aparece sem armazenamento porque é assim que a linguagem a define; quando ela precisa atravessar uma chamada de função, os compiladores a implementam como um endereço, igual a um ponteiro."
+            },
+            {
+              "type": "p",
+              "text": "Ponteiros e referências são as duas formas de [[indirection|indireção]] da linguagem: chegar a um objeto por um caminho que não é o seu nome original. O que as diferencia é a liberdade desse caminho — o ponteiro pode mudar de alvo e pode não ter alvo; a referência não pode nenhuma das duas coisas."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Ponte com TypeScript — e onde ela quebra",
+              "text": "Em TypeScript, atribuir um valor primitivo copia o valor, enquanto atribuir um objeto copia a referência ao mesmo objeto. Isso ajuda a entender aliasing, mas não implica que a implementação JavaScript use um ponteiro cru observável. Em C++, cópia, ponteiro e referência são construções distintas, e a duração de vida do alvo importa.",
+              "items": [
+                "A decisão é de **cada declaração**, não do tipo. `Character b = a;` copia o struct inteiro, campo por campo. É isso que aconteceu com o veneno.",
+                "C++ tem referência para **variável**. `int& r = a` faz dois nomes serem o mesmo `int` — algo que JavaScript não consegue expressar para um `number`.",
+                "O endereço é um valor visível: pode ser guardado, comparado, impresso e até somado.",
+                "Não existe garbage collector mantendo o objeto vivo porque alguém aponta para ele. Em JavaScript, ter a referência **garante** que o objeto existe. Em C++, ter o ponteiro não garante nada."
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-struct-copy",
+                "kind": "choice",
+                "skill": "trace",
+                "concepts": [
+                  "parameter-passing"
+                ],
+                "prompt": "`a.health` vale 100. Depois destas duas linhas, quanto vale `a.health`?",
+                "code": {
+                  "context": "cpp-standard",
+                  "code": "Character b = a;\nb.health = 0;"
+                },
+                "options": [
+                  {
+                    "text": "0",
+                    "why": "Seria assim em TypeScript, onde `b` e `a` apontariam para o mesmo objeto. Em C++, `Character b = a;` cria outro objeto."
+                  },
+                  {
+                    "text": "100",
+                    "correct": true,
+                    "why": "`b` é uma cópia completa de `a`. Alterar a cópia não toca o original."
+                  },
+                  {
+                    "text": "O código não compila",
+                    "why": "Copiar um struct é permitido e é o comportamento padrão da inicialização."
+                  }
+                ],
+                "explanation": "Em C++, objetos de qualquer tipo — inclusive structs e classes — têm semântica de valor por padrão: inicializar um a partir de outro copia. Compartilhar exige pedir explicitamente, com `*` ou `&` na declaração."
+              }
+            }
+          ]
+        },
+        {
+          "id": "modelo",
+          "title": "Ponteiro: um objeto que guarda um endereço",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Dois operadores e um tipo bastam para quase tudo o que se faz com ponteiros."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "code": "int health = 100;\n\nint* p = &health;   // p guarda o endereço de health\n*p = 90;            // escreve em health, através de p\nint copy = *p;      // lê health, através de p: copy == 90\n\nint armor = 30;\np = &armor;         // p agora guarda outro endereço\n*p = 0;             // escreve em armor; health continua 90",
+              "notes": [
+                {
+                  "line": 3,
+                  "text": "`int*` é um tipo: “ponteiro para `int`”. `&health` aplica o operador [[address-of]], que produz o endereço do objeto. O resultado tem tipo `int*`, e por isso a inicialização é aceita."
+                },
+                {
+                  "line": 4,
+                  "text": "`*p` é a [[dereference|desreferência]]: “o objeto cujo endereço está guardado em `p`”. À esquerda do `=`, é onde a escrita acontece."
+                },
+                {
+                  "line": 5,
+                  "text": "O mesmo `*p`, agora em uma leitura. Em nenhum momento o valor 90 foi copiado para dentro de `p`: ele continua guardando só um endereço."
+                },
+                {
+                  "line": 8,
+                  "text": "Atribuir a `p`, sem `*`, altera o **ponteiro**. Nenhum `int` foi tocado nesta linha."
+                },
+                {
+                  "line": 9,
+                  "text": "Mesma sintaxe da linha 4, outro objeto atingido. O efeito de `*p = …` depende de para onde `p` aponta **naquele instante**."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "A regra de leitura",
+              "text": "`p = …` muda **para onde** o ponteiro aponta. `*p = …` muda **o objeto** apontado. Quase toda confusão com ponteiros começa em trocar uma pela outra."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Símbolo",
+                "Em uma declaração: faz parte do tipo",
+                "Em uma expressão: é um operador"
+              ],
+              "rows": [
+                [
+                  "`*`",
+                  "`int* p` — `p` é um ponteiro para `int`",
+                  "`*p` — o objeto para o qual `p` aponta"
+                ],
+                [
+                  "`&`",
+                  "`int& r` — `r` é uma referência para `int`",
+                  "`&x` — o endereço de `x`"
+                ]
+              ],
+              "caption": "Dois símbolos, quatro significados. Quem decide é a posição: depois de um tipo, em uma declaração, o símbolo modifica o tipo; antes de um valor, em uma expressão, ele opera sobre o valor. (Entre dois valores, `*` ainda é multiplicação e `&` é o “e” bit a bit.)"
+            },
+            {
+              "type": "p",
+              "text": "Um ponteiro é um objeto como qualquer outro: tem tipo, tamanho, endereço próprio e lifetime. Nas plataformas de 64 bits em que a Unreal roda, `sizeof(int*)` é 8 — e é 8 também para `Character*`, por maior que `Character` seja. Esse número vem da plataforma; o padrão C++ não o fixa. O tipo apontado não muda o tamanho do ponteiro: ele diz ao compilador **quantos bytes ler** e **como interpretá-los** na hora de desreferenciar."
+            },
+            {
+              "type": "h",
+              "text": "Ponteiro para struct: o operador ->"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "code": "struct Character {\n    int health = 100;\n    int stamina = 50;\n};\n\nCharacter hero;\nCharacter* target = &hero;\n\n(*target).health -= 10;   // desreferencia e depois acessa o membro\ntarget->health -= 10;     // exatamente a mesma coisa",
+              "notes": [
+                {
+                  "line": 9,
+                  "text": "Os parênteses são obrigatórios: `.` tem precedência maior que `*`. Sem eles, `*target.health` tentaria acessar um membro do ponteiro, e o GCC responde `request for member health in target, which is of pointer type Character* (maybe you meant to use -> ?)`."
+                },
+                {
+                  "line": 10,
+                  "text": "`a->b` é uma abreviação de `(*a).b`. Regra prática: use `.` quando o que está à esquerda **é** o objeto (ou uma referência para ele) e `->` quando é um **ponteiro** para ele."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Em TypeScript só existe `.` porque só existe um jeito de chegar a um objeto. Em C++, o operador revela o que você tem na mão. Em código Unreal você verá `->` em quase toda linha, porque Actors e Components são sempre manipulados por ponteiro."
+            },
+            {
+              "type": "h",
+              "text": "nullptr: o ponteiro que não aponta para nada"
+            },
+            {
+              "type": "p",
+              "text": "`nullptr` representa um valor de ponteiro nulo. O teste `p == nullptr` verifica nulidade de um ponteiro inicializado; não verifica se um ponteiro não nulo aponta para um objeto vivo. Não leia um ponteiro não inicializado para tentar testar sua validade."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "code": "Character* target = nullptr;\n\nif (target != nullptr) {   // forma explícita\n    target->health -= 10;\n}\n\nif (target) {              // forma idiomática\n    target->health -= 10;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "Em uma condição, um ponteiro converte para `bool`: nulo vira `false`, qualquer outro valor vira `true`. As duas formas geram o mesmo código; a segunda é a mais comum em código Unreal."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Desreferenciar um ponteiro nulo é comportamento indefinido — a [[null-pointer-dereference]]. O padrão **não** promete um crash; quem costuma fornecê-lo é o sistema operacional, como veremos na seção sobre validade. `nullptr` existe desde C++11; código antigo usa `NULL` ou `0`, que são inteiros e criam ambiguidade em chamadas de funções sobrecarregadas. Use sempre `nullptr`."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Ponteiro local sem inicializador não é nulo",
+              "text": "`int* p;` local automático sem inicializador tem valor indeterminado em C++20. Ler o valor assim é UB; não há garantia de um endereço anterior visível. Inicialize com `nullptr` ou um endereço válido. O compilador pode avisar, mas não detecta todos os casos."
+            },
+            {
+              "type": "h",
+              "text": "Referência: outro nome para um objeto que já existe"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "code": "int health = 100;\nint armor = 30;\n\nint& r = health;   // r é outro nome para health\nr = 90;            // health == 90\nr = armor;         // NÃO reaponta: copia o valor de armor para health\nr += 1;            // health == 31, armor == 30\n\nint* p = &r;       // &r é o endereço de health",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "A inicialização é obrigatória. `int& r;` não compila: `r declared as reference but not initialized`."
+                },
+                {
+                  "line": 6,
+                  "text": "Não existe sintaxe para fazer `r` passar a nomear outra variável. Depois da inicialização, todo uso de `r` **é** um uso de `health` — inclusive à esquerda do `=`."
+                },
+                {
+                  "line": 9,
+                  "text": "Até `&r` e `sizeof(r)` se referem ao objeto nomeado, e não à referência. Não há como observar um “endereço da referência”."
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "head": [
+                "",
+                "Ponteiro `T*`",
+                "Referência `T&`"
+              ],
+              "rows": [
+                [
+                  "O que é",
+                  "Um objeto que guarda um endereço",
+                  "Outro nome para um objeto que já existe"
+                ],
+                [
+                  "Inicialização",
+                  "Opcional na linguagem (inicialize sempre)",
+                  "Obrigatória"
+                ],
+                [
+                  "Trocar de alvo",
+                  "Sim: `p = &outro;`",
+                  "Nunca"
+                ],
+                [
+                  "Representar “nenhum”",
+                  "Sim: `nullptr`",
+                  "Não: em um programa válido, não existe referência nula"
+                ],
+                [
+                  "Chegar ao objeto",
+                  "`*p`, `p->membro`",
+                  "`r`, `r.membro` — sem sintaxe extra"
+                ],
+                [
+                  "`sizeof`",
+                  "O do ponteiro (8 em x86-64)",
+                  "O do objeto referido"
+                ],
+                [
+                  "Pode ficar dangling",
+                  "Sim",
+                  "Sim — e não há teste possível"
+                ],
+                [
+                  "Aritmética, arrays",
+                  "Sim",
+                  "Não existem arrays de referências"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Por que a linguagem tem as duas",
+              "text": "Use **referência** quando o objeto sempre existe e o vínculo não muda durante o uso; ela elimina, no tipo, duas classes de erro (nulo e reapontamento acidental). Use **ponteiro** quando “nenhum objeto” é uma resposta legítima, ou quando o alvo muda com o tempo — o “alvo atual” de um personagem é o exemplo clássico."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-pointer-or-pointee",
+                "kind": "predict",
+                "skill": "trace",
+                "concepts": [
+                  "pointers",
+                  "references"
+                ],
+                "prompt": "O que este trecho imprime? Acompanhe linha a linha: cada atribuição muda um ponteiro ou um `int`?",
+                "code": {
+                  "context": "cpp-standard",
+                  "code": "int a = 1;\nint b = 2;\nint* p = &a;\nint& r = b;\n\n*p = 5;\np = &b;\nr = a;\n*p += 1;\n\nstd::cout << a << ' ' << b << '\\n';"
+                },
+                "accept": [
+                  "5 6",
+                  "5  6"
+                ],
+                "placeholder": "dois números",
+                "explanation": "`*p = 5` escreve em `a` (5). `p = &b` só reaponta. `r = a` copia o valor de `a` para `b`, de quem `r` é outro nome (`b` = 5). `*p += 1` escreve em `b`, para onde `p` aponta agora (`b` = 6). Saída: `5 6`."
+              }
+            }
+          ]
+        },
+        {
+          "id": "const",
+          "title": "const: prometer que não vai escrever",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`const` em um tipo é uma promessa verificada pelo compilador: “por este nome, ninguém escreve”. Com ponteiros há **dois** objetos envolvidos — o ponteiro e o apontado — e, portanto, dois lugares onde a promessa pode ser feita."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Declaração",
+                "Leia como",
+                "Reapontar: `p = &b;`",
+                "Escrever no alvo: `*p = 1;`"
+              ],
+              "rows": [
+                [
+                  "`int* p`",
+                  "ponteiro para `int`",
+                  "compila",
+                  "compila"
+                ],
+                [
+                  "`const int* p`",
+                  "ponteiro para `const int` — [[pointer-to-const]]",
+                  "compila",
+                  "**não compila**"
+                ],
+                [
+                  "`int* const p`",
+                  "ponteiro `const` para `int` — [[const-pointer]]",
+                  "**não compila**",
+                  "compila"
+                ],
+                [
+                  "`const int* const p`",
+                  "ponteiro `const` para `const int`",
+                  "**não compila**",
+                  "**não compila**"
+                ],
+                [
+                  "`const int& r`",
+                  "referência para `const int`",
+                  "não se aplica: referências nunca reapontam",
+                  "**não compila**"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Para ler qualquer uma delas, comece pelo nome e ande **da direita para a esquerda**. `int* const p`: “`p` é um `const` ponteiro para `int`”. `const int* p`: “`p` é um ponteiro para `int` que é `const`”. O que está à esquerda do `*` descreve o objeto apontado; o que está à direita descreve o próprio ponteiro. (`const int*` e `int const*` são o mesmo tipo; a Epic e a maior parte da indústria escrevem o `const` na frente.)"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "code": "int health = 100;\nconst int* view = &health;    // por view, health é somente leitura\n\n// *view = 50;                // error: assignment of read-only location '* view'\nhealth = 50;                  // ok: health em si não é const\nstd::cout << *view << '\\n';   // imprime 50",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "A mensagem é a do GCC. O erro acontece na compilação: a promessa não custa nada em tempo de execução."
+                },
+                {
+                  "line": 5,
+                  "text": "O objeto continua mutável por qualquer caminho que não tenha `const`."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "const restringe o caminho, não o objeto",
+              "text": "`const int*` significa “**eu** não vou escrever através deste ponteiro”, e não “este `int` nunca muda”. Outro caminho, sem `const`, pode alterar o objeto — e quem lê por `view` verá a mudança."
+            },
+            {
+              "type": "p",
+              "text": "Acrescentar `const` é uma conversão implícita: `int*` vira `const int*`, `Character&` vira `const Character&`. Remover não é. Daí uma consequência de design: uma função que recebe `const Character&` aceita **qualquer** `Character`, enquanto uma que recebe `Character&` recusa objetos `const`. Marcar como `const` tudo o que a função não modifica amplia quem pode chamá-la. Esse hábito tem nome: *const correctness*."
+            },
+            {
+              "type": "h",
+              "text": "Referência para const aceita temporários"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "code": "int doubled(const int& x) { return x * 2; }\nvoid reset(int& x) { x = 0; }\n\ndoubled(21);        // ok: a referência para const se liga ao valor temporário\ndoubled(10 + 11);   // ok\n// reset(21);       // erro de compilação",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "GCC: `cannot bind non-const lvalue reference of type int& to an rvalue of type int`. *Rvalue* é, por ora, “um valor temporário, sem nome”; o termo será estudado a fundo com move semantics."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Uma referência lvalue não-const não se liga a um temporário como 21; uma referência a const pode se ligar. A duração de vida do temporário depende de como a ligação ocorre: um temporário ligado a um parâmetro de referência permanece até o fim da expressão completa que contém a chamada. Retornar ou armazenar essa referência não prolonga automaticamente a vida do alvo. Para tipos pequenos, passagem por valor frequentemente é mais simples."
+            },
+            {
+              "type": "h",
+              "text": "Ponteiros e arrays, o mínimo necessário"
+            },
+            {
+              "type": "p",
+              "text": "`int xp[4]` declara um array: quatro `int` contíguos na memória. Somar um inteiro a um ponteiro — a [[pointer-arithmetic]] — não soma bytes: avança **elementos**. `p + 1` é o endereço do próximo `int`, 4 bytes adiante."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "code": "int xp[4] = {10, 20, 30, 40};\nint* p = xp;    // o nome do array converte para ponteiro para o 1º elemento\n\nstd::cout << *p << '\\n';         // 10\nstd::cout << *(p + 2) << '\\n';   // 30\nstd::cout << p[2] << '\\n';       // 30: p[i] é, por definição, *(p + i)"
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "title": "Nada confere os limites",
+              "text": "A aritmética só é válida dentro do mesmo array (mais a posição logo após o fim, que pode ser calculada mas não desreferenciada). Sair disso é comportamento indefinido, e nenhuma verificação acontece. É por isso que uma função que recebe `int*` para um array precisa receber também o tamanho — e que código novo usa tipos que carregam o tamanho junto: `std::span` em C++20, `TArray` e `TArrayView` na Unreal. Aritmética de ponteiros crua aparece em código de engine de baixo nível; em gameplay, quase nunca."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-const-binding",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "const-basics"
+                ],
+                "prompt": "O que acontece ao compilar este trecho?",
+                "code": {
+                  "context": "cpp-standard",
+                  "code": "void logHealth(Character& c) {\n    std::cout << c.health << '\\n';\n}\n\nconst Character boss{};\nlogHealth(boss);"
+                },
+                "options": [
+                  {
+                    "text": "Compila e imprime 100.",
+                    "why": "A função não escreve em `c`, mas o compilador julga pela assinatura, não pelo corpo."
+                  },
+                  {
+                    "text": "Não compila: `Character&` não pode se ligar a um objeto `const`.",
+                    "correct": true,
+                    "why": "GCC: `binding reference of type Character& to const Character discards qualifiers`."
+                  },
+                  {
+                    "text": "Compila, mas é comportamento indefinido.",
+                    "why": "A linguagem barra a conversão na compilação; não chega a existir um programa."
+                  }
+                ],
+                "explanation": "A função só lê, mas não declarou isso. A correção é na assinatura — `const Character& c` — e não no chamador. Um parâmetro de leitura sem `const` é um defeito de API que se espalha: obriga quem chama a abrir mão do próprio `const`."
+              }
+            },
+            {
+              "type": "p",
+              "text": "Um alias é outro caminho de acesso ao mesmo objeto. Uma view const não é uma cópia: se outro caminho legal muda o objeto, a leitura posterior pela view observa o novo valor. Use o seguinte experimento para separar as três ideias."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "lang": "cpp",
+              "title": "Três caminhos, dois objetos inteiros",
+              "code": "#include <iostream>\n\nint main() {\n    int health = 100;\n    int copy = health;\n    const int& view = health;\n    int* alias = &health;\n    *alias = 70;\n    std::cout << copy << ' ' << view << ' ' << health << '\\n';\n}\n",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "A cópia tem seu próprio valor."
+                },
+                {
+                  "line": 6,
+                  "text": "A referência para const observa health, mas não permite escrita por view."
+                },
+                {
+                  "line": 7,
+                  "text": "O ponteiro guarda o endereço de health."
+                },
+                {
+                  "line": 8,
+                  "text": "A escrita por alias modifica o objeto original, não copy."
+                }
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-const-alias-observation",
+                "kind": "choice",
+                "concepts": [
+                  "const-basics",
+                  "references"
+                ],
+                "skill": "explain",
+                "prompt": "Por que view mostra 70, apesar de ser const int&?",
+                "options": [
+                  {
+                    "text": "A restrição de escrita se aplica ao acesso por view; health não é const.",
+                    "correct": true,
+                    "why": "A referência continua ligada ao mesmo objeto."
+                  },
+                  {
+                    "text": "O const foi removido pelo compilador.",
+                    "correct": false,
+                    "why": "Não houve escrita através da referência const."
+                  },
+                  {
+                    "text": "A referência criou uma nova cópia de 70.",
+                    "correct": false,
+                    "why": "A referência não criou um int independente."
+                  }
+                ],
+                "explanation": "Const em um caminho de acesso não implica imutabilidade global do objeto."
+              }
+            }
+          ]
+        },
+        {
+          "id": "validade",
+          "title": "Validade: o ponteiro não sabe se o alvo existe",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Na prática, o valor de um ponteiro é um endereço. Nada nele registra se há um objeto vivo naquele endereço. Existem três formas de um ponteiro estar inválido, e o código só consegue detectar uma delas."
+            },
+            {
+              "type": "figure",
+              "keep": "validade#1",
+              "wide": true,
+              "caption": "Os quatro estados de um ponteiro. Compare a primeira e a última colunas na linha `if (p)`: para o código, um ponteiro dangling é idêntico a um ponteiro válido.",
+              "simplified": "O resultado de usar um ponteiro inválido é comportamento indefinido em todos os casos; os rótulos descrevem o que costuma acontecer em Windows, Linux e consoles, não uma garantia da linguagem."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Estado",
+                "Como se chega nele",
+                "`if (p)`",
+                "Usar `*p`"
+              ],
+              "rows": [
+                [
+                  "Nulo",
+                  "`p = nullptr`, ou uma busca que não encontrou nada",
+                  "`false` — detectável",
+                  "UB; na prática, falha imediata e fácil de diagnosticar"
+                ],
+                [
+                  "Não inicializado",
+                  "`int* p;` local, sem inicializador",
+                  "Ler `p` já é UB",
+                  "UB; endereço imprevisível"
+                ],
+                [
+                  "Dangling",
+                  "O objeto apontado morreu: fim de escopo, `delete`, Actor destruído",
+                  "`true` — **indistinguível** de um ponteiro válido",
+                  "UB; pode “funcionar”, corromper outro objeto ou falhar muito depois"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Nulidade é um estado explícito e útil. Inicialize ponteiros; quando a relação deixar de ser válida, encerre seu uso. Anular uma variável não altera outras cópias do ponteiro. Use regras de posse e observação adequadas, em vez de tentar manter manualmente todos os aliases sincronizados."
+            },
+            {
+              "type": "h",
+              "text": "Lendo um access violation"
+            },
+            {
+              "type": "p",
+              "text": "Volte ao crash do início. No log de um jogo Unreal, a mesma falha aparece com o endereço que o processador tentou acessar:"
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Log de crash (Windows)",
+              "code": "Unhandled Exception: EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000004"
+            },
+            {
+              "type": "p",
+              "text": "O ponteiro era nulo, mas o endereço não é `0x0`. A explicação está no que `->` faz:"
+            },
+            {
+              "type": "figure",
+              "keep": "validade#2",
+              "wide": true,
+              "caption": "`target->stamina` significa “leia um `int` no endereço guardado em `target`, mais o offset de `stamina`”. Com `target` nulo, a conta dá 0 + 4.",
+              "simplified": "Offsets de um struct com quatro `int` de 4 bytes, sem padding. Em structs com tipos de tamanhos diferentes o compilador insere padding, e os offsets mudam."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "A leitura que você vai usar pelo resto da carreira",
+              "text": "Um endereço pequeno na exceção pode sugerir acesso a membro através de ponteiro nulo; um endereço grande pode sugerir um alvo inválido. São pistas, não diagnósticos. Confira instrução, registradores, valor de this ou do ponteiro, stack e histórico de lifetime. Outros erros também geram endereços parecidos."
+            },
+            {
+              "type": "callout",
+              "tone": "simplification",
+              "title": "Padrão × implementação",
+              "text": "A linguagem não promete que a desreferência inválida resulte em exceção. Sistemas operacionais usuais protegem páginas baixas; um acesso efetivo a uma região protegida pode provocar uma falha, mas o compilador também pode transformar código com UB. Não dependa de um crash para validar o programa."
+            },
+            {
+              "type": "h",
+              "text": "Valores que o depurador mostra"
+            },
+            {
+              "type": "table",
+              "head": [
+                "Padrão de bytes",
+                "O que costuma significar"
+              ],
+              "rows": [
+                [
+                  "`0xCCCCCCCC…`",
+                  "Variável de stack não inicializada (MSVC, build Debug com `/RTC1`). Valor observado na prática: a documentação diz apenas “diferente de zero”"
+                ],
+                [
+                  "`0xCDCDCDCD…`",
+                  "Memória de heap alocada e ainda não inicializada (CRT de debug da Microsoft)"
+                ],
+                [
+                  "`0xDDDDDDDD…`",
+                  "Memória de heap já liberada (CRT de debug da Microsoft)"
+                ],
+                [
+                  "`0xFEEEFEEE…`",
+                  "Memória liberada e devolvida ao heap do Windows com o processo sob um depurador. Valor observado na prática; não está na documentação da Microsoft"
+                ]
+              ],
+              "caption": "São convenções do runtime de debug da Microsoft, não do C++. `0xCD`, `0xDD` e `0xFD` (bordas de cada bloco) estão documentados em [CRT debug heap details](https://learn.microsoft.com/en-us/cpp/c-runtime-library/crt-debug-heap-details); os outros dois são conhecimento de campo. A Unreal usa alocadores próprios, e builds Development são otimizados: em um projeto Unreal, não espere encontrar esses padrões."
+            },
+            {
+              "type": "h",
+              "text": "Ferramentas"
+            },
+            {
+              "type": "list",
+              "items": [
+                "**Depurador.** No momento do crash, as janelas *Locals* e *Autos* mostram qual ponteiro é nulo; a *Call Stack* mostra quem o passou. Suba os frames até encontrar onde o valor nasceu.",
+                "**AddressSanitizer** (`-fsanitize=address` no GCC e no Clang, `/fsanitize=address` no MSVC). O compilador instrumenta cada acesso à memória e o programa passa a acusar uso de memória liberada no instante em que acontece, dizendo onde ela foi alocada e onde foi liberada. É a ferramenta para dangling pointers, que o depurador sozinho não revela.",
+                "**Warnings do compilador.** `-Wall -Wextra` no GCC e no Clang, `/W4` no MSVC. Apanham os casos diretos de ponteiro não inicializado e de endereço de variável local devolvido."
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Contrato ou verificação?"
+            },
+            {
+              "type": "p",
+              "text": "A reação natural depois do primeiro crash é pôr `if (p)` em toda linha. Isso **esconde** defeitos: a função retorna em silêncio e o sintoma aparece longe da causa. A pergunta certa, parâmetro por parâmetro, é: *nulo é uma entrada legítima aqui?*"
+            },
+            {
+              "type": "list",
+              "items": [
+                "**Sim** — um alvo opcional, uma busca que pode falhar. Receba ponteiro e trate o nulo de forma explícita, com um comportamento definido e documentado.",
+                "**Não** — se chegar nulo, é bug de quem chamou. Prefira uma referência: o tipo passa a documentar o contrato. Se precisa ser ponteiro, **afirme** o contrato com uma assertion: `assert(p != nullptr)` em C++ padrão; `check(Ptr)` ou `ensure(Ptr)` na Unreal ([documentação](https://dev.epicgames.com/documentation/en-us/unreal-engine/asserts-in-unreal-engine?application_version=5.8)). `check` interrompe a execução; `ensure` reporta o erro com a call stack e deixa o jogo continuar. Uma falha ruidosa, no lugar certo, vale mais que um retorno silencioso."
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-dangling-if",
+                "kind": "choice",
+                "skill": "debug",
+                "concepts": [
+                  "pointer-validity"
+                ],
+                "prompt": "O que é verdade sobre este trecho?",
+                "code": {
+                  "context": "cpp-standard",
+                  "code": "int* p = nullptr;\n{\n    int temp = 99;\n    p = &temp;\n}\nif (p) {\n    std::cout << *p << '\\n';\n}"
+                },
+                "options": [
+                  {
+                    "text": "O `if` protege o acesso: `p` volta a ser nulo quando `temp` é destruída.",
+                    "why": "Nada altera `p` quando o objeto apontado morre. Ele continua guardando o mesmo endereço."
+                  },
+                  {
+                    "text": "O `if` passa e `*p` é comportamento indefinido.",
+                    "correct": true,
+                    "why": "`p` é não nulo e aponta para um objeto cujo lifetime acabou na chave de fechamento."
+                  },
+                  {
+                    "text": "Imprime 99, garantidamente, porque a memória da stack ainda não foi reutilizada.",
+                    "why": "É o que costuma acontecer — e é exatamente o que faz esse bug passar em testes. Não há garantia alguma."
+                  },
+                  {
+                    "text": "Não compila.",
+                    "why": "O compilador não rastreia lifetimes; o código é aceito."
+                  }
+                ],
+                "explanation": "Testar contra `nullptr` só detecta o estado nulo. Um ponteiro dangling continua não nulo nas implementações usuais (pelo padrão, até usar esse valor inválido, como em `if (p)`, tem comportamento definido pela implementação). A proteção contra ele não é um teste: é estrutura — garantir que nenhum ponteiro viva mais do que o objeto para o qual aponta."
+              }
+            }
+          ]
+        },
+        {
+          "id": "na-unreal",
+          "title": "Na Unreal: ponteiros para objetos, referências para dados",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A Unreal divide seus tipos em dois mundos, e a divisão é exatamente a desta aula. Tudo o que deriva de `UObject` — Actors, Components, assets; classes com prefixo `U` ou `A` — é criado e destruído pela engine e manipulado **sempre por ponteiro**: `AActor*`, `UStaticMeshComponent*`. Você nunca terá um `AActor` por valor. Já os tipos de dados — `FVector`, `FRotator`, `FHitResult`, `FString`; prefixo `F` — são structs comuns, passados por valor ou por `const&`."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "TraceProbe.cpp — ilustrativo, não compilado nesta revisão",
+              "code": "void ATraceProbe::BeginPlay()\n{\n    Super::BeginPlay();\n\n    const FVector Start = GetActorLocation();\n    const FVector End = Start + GetActorForwardVector() * 1000.0;\n\n    FHitResult Hit;\n    const bool bHit = GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility);\n\n    if (bHit)\n    {\n        AActor* HitActor = Hit.GetActor();\n        if (IsValid(HitActor))\n        {\n            UE_LOG(LogTemp, Warning, TEXT(\"Trace atingiu: %s\"), *HitActor->GetName());\n        }\n    }\n}",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "`ATraceProbe::BeginPlay` — o `::` diz que a função pertence à classe `ATraceProbe`. Classes são assunto das próximas aulas; por ora, leia o corpo como o de uma função comum, que a engine chama quando o Actor entra em jogo."
+                },
+                {
+                  "line": 5,
+                  "text": "`GetActorLocation()` devolve um `FVector` **por valor**: três `double`, 24 bytes."
+                },
+                {
+                  "line": 8,
+                  "text": "A struct mora no frame desta função. Ninguém a alocou na heap."
+                },
+                {
+                  "line": 9,
+                  "text": "A assinatura é `LineTraceSingleByChannel(FHitResult& OutHit, const FVector& Start, const FVector& End, ECollisionChannel TraceChannel, …)`: um out-parameter por referência (prefixo `Out`), duas entradas por `const&`, um enum por valor e um `bool` de retorno. `GetWorld()` devolve um `UWorld*` — daí o `->`."
+                },
+                {
+                  "line": 13,
+                  "text": "`GetActor()` devolve `AActor*`, e pode devolver `nullptr`. Ponteiro, porque “nenhum” é uma resposta válida."
+                },
+                {
+                  "line": 14,
+                  "text": "`IsValid` testa duas coisas: o ponteiro não é nulo **e** o objeto não está marcado para destruição."
+                },
+                {
+                  "line": 16,
+                  "text": "Este `*` **não** é uma desreferência de ponteiro. `GetName()` devolve um `FString` por valor, e `FString` define o operador `*` para devolver o `const TCHAR*` que o `%s` de `UE_LOG` espera. Mesmo símbolo, um quinto significado — desta vez definido pela biblioteca."
+                }
+              ]
+            },
+            {
+              "type": "h",
+              "text": "if (Ptr) × IsValid(Ptr)"
+            },
+            {
+              "type": "p",
+              "text": "Quando você chama `Destroy()` em um Actor, ele não é liberado na hora: é retirado do mundo e marcado para destruição, e a memória só é recuperada mais tarde, pelo garbage collector. Nesse intervalo, um `AActor*` para ele é **não nulo** e aponta para memória ainda alocada — mas para um objeto que não deve mais ser usado. `if (Ptr)` passa. `IsValid(Ptr)` não. Para ponteiros de UObject que atravessam frames, o teste é `IsValid`."
+            },
+            {
+              "type": "p",
+              "text": "Referências reconhecidas pelo sistema de reflexão podem ser atualizadas ou anuladas conforme as regras da engine. Um TArray comum não é por si só uma raiz de GC; importa se a referência é rastreada. Use TObjectPtr com UPROPERTY para membros fortes apropriados, e referências fracas quando o alvo pode desaparecer sem que você o mantenha vivo. IsValid é um teste da engine para referências apropriadas, não um detector de ponteiro cru arbitrariamente dangling. Confira as regras da sua versão."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "O ponteiro que a engine não enxerga",
+              "text": "Um ponteiro cru não rastreado pode ficar dangling e não mantém o objeto vivo. Não se protege apenas chamando IsValid sobre um endereço já inválido. Para membros de UObject, escolha entre referência forte rastreada, fraca ou outro contrato de acordo com o lifecycle. Consulte Object Pointers antes de escolher; a API depende do tipo e da forma de uso."
+            },
+            {
+              "type": "h",
+              "text": "Cast: um ponteiro que pode voltar nulo"
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "code": "if (APawn* HitPawn = Cast<APawn>(HitActor))\n{\n    // Aqui HitPawn é não nulo: o mesmo objeto, visto como APawn.\n}",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "`Cast<T>` devolve `nullptr` quando o objeto não é do tipo pedido (ou quando a entrada já era nula). Declarar a variável **dentro** da condição do `if` a inicializa, a testa e limita seu escopo ao bloco: o ponteiro só é visível onde é válido."
+                }
+              ],
+              "title": "Trecho Unreal — ilustrativo, não compilado nesta revisão"
+            },
+            {
+              "type": "callout",
+              "tone": "unreal",
+              "title": "Convenções da Epic que você já sabe ler",
+              "text": "Do [padrão de código da Epic](https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine?application_version=5.8) e do uso consistente na API:",
+              "items": [
+                "Parâmetros de saída por referência, com prefixo `Out`: `FHitResult& OutHit`, `TArray<AActor*>& OutActors`.",
+                "Entradas de structs por `const&`: `const FVector& Start`, `const FString& Name`.",
+                "UObjects por ponteiro: `AActor* Actor`; `const AActor* Actor` quando a função só lê.",
+                "Um parâmetro `AActor*` pode chegar nulo, a menos que a função documente o contrário. Verifique, ou afirme com `check`."
+              ]
+            }
+          ]
+        },
+        {
+          "id": "laboratorio",
+          "title": "Laboratório: mude o ponteiro, mude o objeto",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Na **Bancada**, cada botão acrescenta uma linha a um programa com dois `int`, um ponteiro `p` e uma referência `r`. Antes de cada clique, diga em voz alta o que vai mudar na memória: o conteúdo de `p`, ou o conteúdo de um `int`? Use também o bloco de escopo para deixar `p` apontando para uma variável que morreu — e veja que nada em `p` denuncia isso."
+            },
+            {
+              "type": "p",
+              "text": "O modo **Chamada de função** antecipa a próxima seção: a mesma função recebendo o mesmo personagem de quatro formas. Passe por ele agora para formar a intuição e volte depois de ler sobre parâmetros."
+            },
+            {
+              "type": "lab",
+              "labId": "pointer-bench"
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "ponteiros-referencias",
+              "text": "Pare em *purse = 120; e compare o endereço guardado em purse com o endereço de gold (purse é outro objeto e tem endereço próprio). Avance até alias = silver; preveja qual valor muda e qual endereço não muda. Continue passo a passo até depois de purse = empty;. Confirme o estado nulo sem desreferenciar. Não execute a variante que escreve por ponteiro nulo."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-fault-address",
+          "kind": "choice",
+          "skill": "debug",
+          "concepts": [
+            "pointer-validity"
+          ],
+          "prompt": "O jogo fecha com `EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000004` na linha `int s = Target->stamina;`. `Target` é um `Character*`, e `Character` tem dois `int`: `health` e, depois, `stamina`. Qual é a causa mais provável?",
+          "options": [
+            {
+              "text": "`Target` é `nullptr`; 4 é o offset de `stamina` dentro do struct.",
+              "correct": true,
+              "why": "Se int ocupa 4 bytes e stamina fica no offset 4, um acesso a membro por ponteiro nulo é uma hipótese compatível. Confirme em registradores e código."
+            },
+            {
+              "text": "`Target` aponta para um personagem já destruído.",
+              "why": "Um alvo destruído também pode causar falha; a mensagem isolada não o exclui. O endereço pequeno torna a hipótese nula uma boa primeira investigação."
+            },
+            {
+              "text": "`stamina` vale 4, um valor inválido.",
+              "why": "O número da mensagem é um endereço de memória, não o conteúdo de uma variável."
+            },
+            {
+              "text": "A stack estourou.",
+              "why": "Um stack overflow é reportado como outra exceção, e em endereços próximos ao limite da stack."
+            }
+          ],
+          "explanation": "O endereço pequeno sugere nulo mais offset, não prova a causa. Inspecione Target, instrução, layout e pilha de chamadas."
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-isvalid-window",
+          "kind": "choice",
+          "skill": "debug",
+          "concepts": [
+            "pointer-validity"
+          ],
+          "prompt": "Considere o cenário ilustrativo em Unreal: o Actor foi marcado para destruição, a memória ainda não foi liberada, e Target é um ponteiro não nulo para esse objeto, ainda acessível para consulta de estado. Qual o resultado dos testes?",
+          "code": {
+            "context": "unreal",
+            "code": "const bool bNotNull = (Target != nullptr);\nconst bool bValid = IsValid(Target);"
+          },
+          "options": [
+            {
+              "text": "`bNotNull` é `false` e `bValid` é `false`.",
+              "why": "`Destroy()` não altera os ponteiros que apontam para o Actor no momento da chamada."
+            },
+            {
+              "text": "`bNotNull` é `true` e `bValid` é `false`.",
+              "correct": true,
+              "why": "Nas hipóteses declaradas, a nulidade não detecta o estado de destruição; IsValid considera o estado do objeto."
+            },
+            {
+              "text": "`bNotNull` é `true` e `bValid` é `true`.",
+              "why": "`IsValid` existe justamente para detectar objetos marcados para destruição."
+            },
+            {
+              "text": "Ambas as linhas são comportamento indefinido.",
+              "why": "A memória do Actor só é liberada na coleta de lixo; até lá, consultar seu estado é permitido."
+            }
+          ],
+          "explanation": "O cenário pressupõe ponteiro ainda acessível, não dangling. IsValid distingue certos estados da engine, mas não é um teste de segurança para endereços já liberados. Verifique a versão de engine e use referências rastreadas apropriadas."
+        }
+      ],
+      "glossary": [
+        {
+          "id": "nullptr",
+          "term": "nullptr",
+          "pt": "ponteiro nulo",
+          "definition": "Literal de ponteiro nulo desde C++11. Pode ser convertido em um valor de ponteiro que não aponta para objeto. Testar nulidade não demonstra validade do alvo.",
+          "usage": "The function returns nullptr when no enemy is in range.",
+          "aliases": [
+            "null pointer",
+            "null"
+          ],
+          "see": [
+            "null-pointer-dereference"
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-pointers-references",
+      "title": "Três caminhos, dois objetos inteiros",
+      "code": "#include <iostream>\n\nint main() {\n    int health = 100;\n    int copy = health;\n    const int& view = health;\n    int* alias = &health;\n    *alias = 70;\n    std::cout << copy << ' ' << view << ' ' << health << '\\n';\n}\n",
+      "stdout": "100 70 70\n"
+    }
+  ]
+}

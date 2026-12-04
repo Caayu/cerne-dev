@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lotes editoriais 01 e 02 integrados (9 de 30 aulas revisadas); sem tag `v1.0` |
+| Fase atual | Lotes editoriais 01, 02 e 03 integrados (14 de 30 aulas revisadas); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | `feat/cerne-editorial-lote-02` integrada por fast-forward |
+| main | `feat/cerne-editorial-lote-03` integrada por fast-forward |
 | Atualizado em | 2026-12-04 (horário local do Windows) |
 
 ## Fases
@@ -122,10 +122,18 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - A imagem do debugger mudou: rodar `node cli/cerne.mjs debug build` e reiniciar o `npm run workbench`.
 - Limitações (static de bloco no clang, entre outras) em `docs/debugger-identidade/RELATORIO.md`.
 
+## Lote editorial 03 — integrado no Windows (2026-12-04)
+
+- `cpp-build-pipeline`, `-types-memory`, `-stack-heap-lifetime`, `-pointers-references` e `-classes-objects` revisadas:
+  95 → 100, 97 → 99, 95 → 100, 97 → 99 e 98 → 100 (rubrica estrutural).
+- Correções técnicas e de coerência na integração; prática multiarquivo com MSVC e Clang, preservação de progresso e
+  navegador real aprovados.
+- Relatório e pendências em `docs/editorial/lote-03/`.
+
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
-2. Revisão editorial das 21 aulas restantes (o próximo lote só começa quando os JSONs chegarem) por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem
+2. Revisão editorial das 16 aulas restantes (o próximo lote só começa quando os JSONs chegarem) por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem
    dos achados de `docs/fase-7/RELATORIO.md`, com revisão de mérito contra as fontes.
 3. `npm run verify:cpp` inteiro, em lotes.
 4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.

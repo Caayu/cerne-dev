@@ -1,0 +1,1126 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-classes-objects-revisao",
+  "release": "1.0.0",
+  "title": "Classes e objetos — invariantes e polimorfismo",
+  "summary": "Corrige estados iniciais, ordem de construção e custos de dispatch; integra debugger real.",
+  "authors": [
+    "ChatGPT"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-classes-objects",
+      "reason": "Revisão de mérito focada em precisão, experimentação e transferência de conhecimento.",
+      "expects": {
+        "sections/objeto-sao-bytes": "d8723eaa39137b0b",
+        "sections/contrato": "30c1682535389cdc",
+        "sections/exemplo-cpp": "f0170ff43f3885a0",
+        "sections/construcao": "19c702d8e63d62ff",
+        "sections/laboratorio": "a2b95137240e4fd2",
+        "sections/custos": "16b7b58c8da4295e",
+        "sections/diagnostico": "fa089559a11b19df",
+        "sections/na-unreal": "2eba0a5f47f508a1",
+        "sections/blueprint": "7975ca3e57a358d4",
+        "exercises/e-health-invariant": "9688916e56ae401c",
+        "summary": "6ac3a8f8de98ec65",
+        "comprehension/c-virtual-mechanism": "ef2d9c8394cbda28",
+        "mastery/m-debug-leak": "b32603393ea4d44f",
+        "mastery/m-true-statements": "20c924e5c22edc45",
+        "glossary/vtable": "9b8fb8227d48d4f9",
+        "flashcards/f-invariant": "e253e3d73a477b5d",
+        "unrealTasks/t-vfptr": "c310f0f55185f23e"
+      },
+      "exercises": [
+        {
+          "id": "e-health-invariant",
+          "title": "Uma vida que não pode ficar inválida",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "classes-encapsulation"
+          ],
+          "prompt": "A classe `Health` abaixo compila, mas não protege nada: a vida passa do máximo e fica negativa. Reescreva `takeDamage`, `heal` e `isDead` para que o invariante `0 <= m_current <= m_max` valha depois de **qualquer** sequência de chamadas. Faça isso sem olhar para a versão da aula; depois compare. Não altere `main`.",
+          "requirements": [
+            "Depois de qualquer chamada, `0 <= current() <= máximo`.",
+            "Quantidades negativas ou nulas em `takeDamage` e `heal` são ignoradas (dano negativo não cura).",
+            "Nenhum campo se tornou público e nenhuma função pública nova permite gravar um valor arbitrário.",
+            "A saída é exatamente a esperada."
+          ],
+          "starter": "#include <cstdio>\n\nclass Health {\npublic:\n    explicit Health(int max)\n        : m_current(max < 0 ? 0 : max), m_max(max < 0 ? 0 : max) {}\n\n    // Mantenha o invariante: 0 <= m_current <= m_max\n    void takeDamage(int amount) {\n        // Rejeite quantidades que não representam dano.\n\n        // Reduza a vida sem permitir que o limite inferior seja ultrapassado.\n        // O desconto simples abaixo ainda não garante isso.\n        m_current -= amount;\n    }\n    void heal(int amount) {\n        // Rejeite quantidades que não representam cura.\n\n        // Aumente a vida respeitando o máximo. Considere também um argumento\n        // enorme: a conta intermediária precisa continuar válida.\n        m_current += amount;\n    }\n\n    int  current() const { return m_current; }\n    // Com o invariante garantido, qual valor exato de vida significa morte?\n    bool isDead() const  { return m_current < 0; }\n\nprivate:\n    int m_current;\n    int m_max;\n};\n\nint main() {\n    Health hp{100};\n\n    hp.takeDamage(30);\n    std::printf(\"%d\\n\", hp.current());\n\n    hp.heal(50);\n    std::printf(\"%d\\n\", hp.current());\n\n    hp.takeDamage(-40);\n    std::printf(\"%d\\n\", hp.current());\n\n    hp.takeDamage(250);\n    std::printf(\"%d %s\\n\", hp.current(), hp.isDead() ? \"morto\" : \"vivo\");\n}",
+          "expectedStdout": "70\n100\n100\n0 morto\n",
+          "hints": [
+            "Execute o código inicial e anote a saída. Para cada linha diferente da esperada, diga qual parte do invariante foi violada: o limite de baixo ou o de cima.",
+            "Cada função precisa de duas decisões: o que fazer com um argumento sem sentido (zero ou negativo) e o que fazer quando o resultado sairia do intervalo.",
+            "Em `takeDamage`: se `amount <= 0`, retorne; se `amount >= m_current`, a vida vira 0; senão, subtraia. `heal` é simétrica, com `m_max`. E `isDead` deve comparar com zero usando `==`: com o invariante valendo, a vida nunca é negativa."
+          ],
+          "solution": {
+            "code": "#include <cstdio>\n\nclass Health {\npublic:\n    // A vida começa cheia; explicit impede conversão implícita de int em Health.\n    // Um máximo negativo vira 0 em cada membro, calculado do parâmetro: nenhum membro lê o outro.\n    explicit Health(int max)\n        : m_current(max < 0 ? 0 : max), m_max(max < 0 ? 0 : max) {}\n\n    void takeDamage(int amount) {\n        // Dano nulo ou negativo é ignorado, senão viraria cura.\n        if (amount <= 0) return;\n        // Compara antes de subtrair: o resultado nunca passa por um valor negativo.\n        m_current = amount >= m_current ? 0 : m_current - amount;\n    }\n\n    void heal(int amount) {\n        // Mesma proteção para a cura: valores inválidos não alteram o estado.\n        if (amount <= 0) return;\n        // Compara a cura com o espaço restante. Assim a soma só é feita quando cabe, o\n        // que evita overflow de int com sinal (comportamento indefinido).\n        m_current = amount >= m_max - m_current ? m_max : m_current + amount;\n    }\n\n    // Consulta const: lê o estado sem poder alterá-lo.\n    int  current() const { return m_current; }\n    // Como a vida nunca fica abaixo de zero, morto equivale a vida igual a zero.\n    bool isDead() const  { return m_current == 0; }\n\nprivate:\n    // Privados: só as funções acima podem mudá-los, e é isso que sustenta o\n    // invariante.\n    int m_current;\n    int m_max;\n};\n\nint main() {\n    Health hp{100};\n\n    hp.takeDamage(30);\n    std::printf(\"%d\\n\", hp.current());\n\n    hp.heal(50);\n    std::printf(\"%d\\n\", hp.current());\n\n    hp.takeDamage(-40);\n    std::printf(\"%d\\n\", hp.current());\n\n    hp.takeDamage(250);\n    std::printf(\"%d %s\\n\", hp.current(), hp.isDead() ? \"morto\" : \"vivo\");\n}",
+            "explanation": "O código inicial imprimia `70`, `120`, `160` e `-90 morto`: três violações em quatro linhas. Na solução, cada função valida a entrada e satura o resultado, de modo que nenhum caminho deixa o objeto fora do intervalo. Outras formas são aceitáveis — `std::min` e `std::max`, por exemplo — desde que a conta intermediária não possa estourar. O ganho não está nas quatro linhas de lógica, e sim em onde elas moram: agora existe um único lugar no programa capaz de alterar a vida. O construtor normaliza máximo negativo para zero, evitando que o próprio estado inicial viole o invariante.",
+            "notes": [
+              {
+                "line": 14,
+                "text": "Comparar antes de subtrair evita passar por um valor negativo."
+              },
+              {
+                "line": 22,
+                "text": "`m_max - m_current` é o espaço que falta até o máximo. Comparar `amount` com ele evita a soma `m_current + amount`, que poderia estourar com um argumento enorme."
+              },
+              {
+                "line": 28,
+                "text": "Com o invariante garantido, “morto” é exatamente “vida igual a zero”."
+              }
+            ]
+          }
+        }
+      ],
+      "summary": [
+        "Objetos de classe têm representação, membros e possíveis dados de implementação. Funções não estáticas operam sobre o objeto por meio de this; layout depende da ABI.",
+        "Um invariante precisa ser estabelecido na inicialização e preservado pelas operações. Private ajuda, mas não valida os valores por conta própria.",
+        "Bases virtuais quando aplicável, bases diretas, membros em ordem de declaração e corpo: a lista não altera a ordem.",
+        "Destruição normal dos subobjetos segue a ordem inversa de construção. RAII vale para saídas normais e desenrolamento de exceções, não para toda forma de terminar um processo.",
+        "Composição (ter-um) é o padrão; herança pública (ser-um) só quando a derivada pode substituir a base em todo uso. Nos dois casos, um objeto fica embutido no outro.",
+        "Virtual dispatch escolhe a implementação conforme o tipo dinâmico e as regras de construção/destruição. Vtables são uma implementação comum; custos e devirtualização dependem do alvo.",
+        "Base usada para delete polimórfico precisa de destrutor virtual público (ou contrato adequado que proíba esse delete). Use override; não espere a derivada durante construção da base; evite slicing.",
+        "Na Unreal, respeite CDO e lifecycle. BeginPlay/EndPlay têm responsabilidades específicas; preserve chamadas Super quando exigidas pelo contrato."
+      ],
+      "sections": [
+        {
+          "id": "objeto-sao-bytes",
+          "title": "Um objeto é os próprios bytes",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um objeto de classe tem representação em bytes, incluindo subobjetos, possíveis bytes de padding e dados de implementação. Funções-membro não são copiadas como código em cada instância. O layout depende de membros, herança, recursos virtuais e ABI; uma classe não tem necessariamente o layout de uma sequência simples de campos."
+            },
+            {
+              "type": "figure",
+              "keep": "objeto-sao-bytes#1",
+              "wide": true,
+              "caption": "Em TypeScript a variável guarda uma referência para um objeto administrado pelo runtime. Em C++ a variável é o objeto: os campos ficam no lugar onde ela foi declarada, e as funções-membro ficam fora dele, no código do programa.",
+              "simplified": "O layout interno de objetos em um motor JavaScript varia entre implementações; o desenho mostra apenas que há uma indireção e metadados. Do lado de C++, o tamanho de 8 bytes vale para as plataformas desta formação (`int` de 4 bytes) e para uma classe sem funções virtuais — a seção sobre `virtual` mostra o que muda."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "main.cpp",
+              "code": "#include <cstdio>\n\nstruct Character {\n    int health = 100;\n    int level  = 1;\n\n    void levelUp() { level += 1; }\n};\n\nint main() {\n    Character hero;            // 8 bytes na stack de main; nenhum new\n    Character rival = hero;    // copia os 8 bytes: agora são DOIS objetos\n    rival.levelUp();\n\n    std::printf(\"%d %d %zu\\n\", hero.level, rival.level, sizeof(Character));\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "Uma função-membro. Ela não ocupa espaço em cada objeto: é uma função comum no código do programa, que recebe o endereço do objeto como parâmetro escondido (o `this`, que veremos adiante)."
+                },
+                {
+                  "line": 11,
+                  "text": "Sem `new` e sem parênteses. Cuidado: `Character hero();` com parênteses vazios **declara uma função** chamada `hero`. Para passar argumentos a um construtor, use chaves ou parênteses com argumentos: `Health hp{100};`."
+                },
+                {
+                  "line": 12,
+                  "text": "Em TypeScript, `const rival = hero` cria um segundo nome para o mesmo objeto. Aqui, cria um segundo objeto com os mesmos valores. Compartilhar exige pedir explicitamente: ponteiro ou referência."
+                },
+                {
+                  "line": 15,
+                  "text": "Imprime `1 2 8`. `std::printf` formata no estilo C: `%d` para `int`, `%s` para texto, `%zu` para tamanhos. Vale se acostumar — o `UE_LOG` da Unreal usa a mesma convenção."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Ponte com TypeScript — e onde ela quebra",
+              "text": "A palavra `class` é a mesma; o que ela produz, não.",
+              "items": [
+                "**Atribuição.** Em TypeScript, atribuir um objeto copia a referência. Em C++, copia o objeto. É por isso que funções recebem `const Character&` quando não querem uma cópia.",
+                "**Métodos.** Em JavaScript um método é uma propriedade procurada pelo nome, em tempo de execução, na cadeia de protótipos. Em C++ uma função-membro comum é resolvida **em tempo de compilação**; a chamada é tão barata quanto a de uma função livre e pode ser embutida (inlined). Decidir em tempo de execução é a exceção, e você pede por ela com `virtual`.",
+                "**Forma do objeto.** Um objeto JavaScript pode ganhar e perder propriedades. O layout de uma classe C++ é fixado na compilação: `sizeof(Character)` é uma constante.",
+                "**Fim da vida.** Em TypeScript o garbage collector recolhe o objeto em algum momento depois que ele fica inalcançável. Em C++ o momento é exato e conhecido ao ler o código — a ideia mais importante desta aula."
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-value-copy",
+                "kind": "predict",
+                "skill": "trace",
+                "concepts": [
+                  "classes-encapsulation"
+                ],
+                "prompt": "Usando o `Character` acima: depois de `Character hero; Character clone = hero; clone.health = 10;`, quanto vale `hero.health`?",
+                "accept": [
+                  "100"
+                ],
+                "placeholder": "um número",
+                "explanation": "`clone` é outro objeto, com seus próprios 8 bytes; alterar um não toca o outro. Para que `clone` fosse um segundo nome para `hero` seria preciso declará-lo como referência: `Character& clone = hero;`."
+              }
+            }
+          ]
+        },
+        {
+          "id": "contrato",
+          "title": "Classe: um contrato sobre o próprio estado",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Chama-se [[invariant|invariante]] uma condição que precisa ser verdadeira sempre que código de fora pode observar o objeto. Para a vida de um personagem: `0 <= atual <= máximo`. O defeito do início da aula não era uma conta errada; era um invariante sem dono."
+            },
+            {
+              "type": "p",
+              "text": "Encapsulamento reúne dados e operações. O tipo deve estabelecer o invariante no momento em que o objeto fica disponível ao cliente, e cada operação precisa preservá-lo, inclusive quando recebe dados inválidos. Private ajuda a limitar caminhos de acesso, mas não substitui validação, disciplina de aliases ou sincronização quando necessária."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Health — o invariante tem dono",
+              "code": "class Health {\npublic:\n    explicit Health(int max)\n        : m_current(max < 0 ? 0 : max), m_max(max < 0 ? 0 : max) {}\n\n    void takeDamage(int amount) {\n        if (amount <= 0) return;\n        m_current = amount >= m_current ? 0 : m_current - amount;\n    }\n\n    void heal(int amount) {\n        if (amount <= 0) return;\n        m_current = amount >= m_max - m_current ? m_max : m_current + amount;\n    }\n\n    int  current() const { return m_current; }\n    bool isDead() const  { return m_current == 0; }\n\nprivate:\n    int m_current;\n    int m_max;\n};",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "`class` e `struct` declaram a mesma coisa. A diferença está logo abaixo: em uma `class`, o que vem antes do primeiro rótulo de acesso é privado."
+                },
+                {
+                  "line": 2,
+                  "text": "`public:` é um [[access-specifier]]. Ele não marca um membro, e sim **uma região**: vale para tudo que vem depois, até o próximo rótulo. É diferente de TypeScript, em que o modificador acompanha cada membro."
+                },
+                {
+                  "line": 3,
+                  "text": "O [[constructor|construtor]]: tem o nome da classe e nenhum tipo de retorno. O trecho depois dos dois-pontos é a lista de inicialização, e `explicit` impede conversões implícitas — os dois são explicados na próxima seção. Este construtor transforma um máximo negativo em zero, e faz isso nos dois membros a partir do parâmetro. Recusar a configuração inválida (com `assert`, ou `check` na Unreal) é outra política, assunto de outra aula."
+                },
+                {
+                  "line": 8,
+                  "text": "A única linha do programa que reduz a vida. A forma da expressão evita produzir um valor negativo, mesmo que por um instante."
+                },
+                {
+                  "line": 13,
+                  "text": "Por que não `m_current + amount > m_max`? Porque a soma de dois `int` grandes pode estourar, e overflow de inteiro com sinal é comportamento indefinido. `m_max - m_current` nunca estoura, dado o invariante."
+                },
+                {
+                  "line": 16,
+                  "text": "O `const` depois dos parênteses declara uma **função-membro const**: ela promete não alterar o objeto, e o compilador cobra a promessa. Só funções assim podem ser chamadas por meio de um `const Health&`."
+                },
+                {
+                  "line": 19,
+                  "text": "`private:` — daqui em diante, só as funções-membro de `Health` podem citar estes nomes. Fora da classe, `hp.m_current = -5;` é erro de compilação."
+                },
+                {
+                  "line": 20,
+                  "text": "O prefixo `m_` é só uma convenção comum em C++ padrão para distinguir membros de parâmetros. A Unreal usa outra: `PascalCase`, sem prefixo."
+                },
+                {
+                  "line": 22,
+                  "text": "O ponto e vírgula depois da chave é obrigatório. Esquecê-lo produz erros confusos — em geral apontando para a linha **seguinte**, ou para o próximo header incluído."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Com isso, o primeiro defeito da aula deixa de poder ser escrito. `applyPotion` não consegue mais somar 50 a um campo: precisa chamar `heal(50)`, e `heal` não ultrapassa o máximo. Quem lê `Health` sabe tudo que pode acontecer com a vida de um personagem."
+            },
+            {
+              "type": "table",
+              "head": [
+                "",
+                "`struct`",
+                "`class`"
+              ],
+              "rows": [
+                [
+                  "Acesso antes do primeiro rótulo",
+                  "público",
+                  "privado"
+                ],
+                [
+                  "Herança sem rótulo (`: Base`)",
+                  "pública",
+                  "privada"
+                ],
+                [
+                  "Pode ter construtor, funções, `private:`",
+                  "sim",
+                  "sim"
+                ],
+                [
+                  "Convenção de uso",
+                  "Dados sem invariante: os campos podem variar de forma independente (`Vec3`, `DamageEvent`).",
+                  "Tipos com invariante: há estados que não podem existir."
+                ]
+              ],
+              "caption": "Para a linguagem, as duas únicas diferenças são os padrões de acesso. O resto é convenção — a mesma recomendada pelas C++ Core Guidelines (C.2 e C.8)."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Getter e setter para cada campo não é encapsulamento",
+              "text": "Uma classe com `getHealth()` e `setHealth(int)` que apenas leem e escrevem o campo é um `struct` com passos extras: qualquer código continua podendo gravar `-20`. Encapsular não é esconder campos, é **expor as operações do domínio** — `takeDamage`, `heal` — e deixar o invariante por conta delas. Se um tipo não tem invariante, use um `struct` com campos públicos e pronto."
+            },
+            {
+              "type": "h",
+              "text": "this: o parâmetro escondido"
+            },
+            {
+              "type": "p",
+              "text": "Como `takeDamage` sabe **qual** vida reduzir, se existe uma só cópia da função para todos os objetos? Toda função-membro recebe um parâmetro que você não escreve: o endereço do objeto sobre o qual foi chamada. Dentro da função ele se chama `this` — o [[this-pointer|ponteiro this]]."
+            },
+            {
+              "type": "compare",
+              "left": {
+                "label": "O que você escreve",
+                "context": "cpp-standard",
+                "code": "void Health::takeDamage(int amount) {\n    m_current -= amount;\n}\n\nhp.takeDamage(30);"
+              },
+              "right": {
+                "label": "O que o compilador entende",
+                "context": "pseudo",
+                "lang": "cpp",
+                "code": "void Health_takeDamage(Health* this, int amount) {\n    this->m_current -= amount;\n}\n\nHealth_takeDamage(&hp, 30);"
+              },
+              "note": "Escrever `m_current` dentro de uma função-membro é uma abreviação de `this->m_current`. Em uma função-membro `const`, o parâmetro escondido é `const Health* this` — por isso ela não consegue alterar membros. E, diferente de JavaScript, `this` nunca é “perdido” nem religado: ele é sempre o objeto à esquerda do ponto ou da seta. (O corpo foi reduzido a uma linha para caber na comparação.)"
+            },
+            {
+              "type": "h",
+              "text": "Declarar no header, definir no .cpp"
+            },
+            {
+              "type": "p",
+              "text": "Em projetos reais a classe é [[declaration|declarada]] em um [[header-file|header]] e suas funções são [[definition|definidas]] em um `.cpp` — a divisão que você conheceu na primeira aula. Fora do corpo da classe, o nome de uma função-membro precisa do prefixo `Classe::`. O `::` é o operador de resolução de escopo: “a `takeDamage` que pertence a `Health`”."
+            },
+            {
+              "type": "compare",
+              "left": {
+                "label": "Declaração",
+                "title": "health.h",
+                "context": "cpp-standard",
+                "code": "#pragma once\n\nclass Health {\npublic:\n    explicit Health(int max);\n\n    void takeDamage(int amount);\n    int  current() const;\n\nprivate:\n    int m_current;\n    int m_max;\n};"
+              },
+              "right": {
+                "label": "Definição",
+                "title": "health.cpp",
+                "context": "cpp-standard",
+                "code": "#include \"health.h\"\n\nHealth::Health(int max)\n    : m_current(max < 0 ? 0 : max), m_max(max < 0 ? 0 : max) {}\n\nvoid Health::takeDamage(int amount) {\n    if (amount <= 0) return;\n    m_current = amount >= m_current\n        ? 0 : m_current - amount;\n}\n\nint Health::current() const {\n    return m_current;\n}"
+              },
+              "note": "Três detalhes. **(1)** Sem `Health::`, `void takeDamage(int)` definiria uma função livre sem relação com a classe — e o resultado seria o erro de [[linker]] da primeira aula. **(2)** O `const` faz parte da assinatura e se repete na definição; `explicit` aparece só na declaração. **(3)** Os membros privados precisam estar no header mesmo sendo privados: o compilador precisa de `sizeof(Health)` em todo lugar que cria um objeto. Consequência: acrescentar um campo privado recompila todas as [[translation-unit|translation units]] que incluem o header."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-const-member",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "classes-encapsulation"
+                ],
+                "prompt": "Considerando a classe `Health` desta seção, o que acontece ao compilar a função abaixo?",
+                "code": {
+                  "context": "cpp-standard",
+                  "code": "void logAndRegen(const Health& hp) {\n    std::printf(\"%d\\n\", hp.current());   // A\n    hp.heal(1);                           // B\n}"
+                },
+                "options": [
+                  {
+                    "text": "Compila; a linha B cura o personagem original.",
+                    "why": "`hp` é uma referência para `const Health`. Por ela só se pode chamar funções-membro `const`."
+                  },
+                  {
+                    "text": "A linha B não compila: `heal` não é uma função-membro `const`.",
+                    "correct": true,
+                    "why": "Chamar `heal` exigiria passar um `const Health*` onde a função espera `Health* this`. O compilador recusa."
+                  },
+                  {
+                    "text": "A linha A não compila: `m_current` é privado.",
+                    "why": "A linha A não cita `m_current`; ela chama `current()`, que é pública e `const`."
+                  },
+                  {
+                    "text": "Compila; a linha B altera uma cópia temporária.",
+                    "why": "Nenhuma cópia é criada ao chamar uma função por meio de uma referência."
+                  }
+                ],
+                "explanation": "O `const` de uma função-membro é o que torna `const Health&` útil: quem recebe a referência pode consultar, mas o compilador prova que não pode alterar."
+              }
+            },
+            {
+              "type": "p",
+              "text": "O construtor de Health limita um máximo negativo a zero, política explícita deste exemplo. Cada membro é calculado a partir do parâmetro, sem ler o outro: a ordem de declaração não altera o resultado. Em produção você pode rejeitar configuração inválida em vez de normalizá-la; o contrato deve declarar essa decisão."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-negative-capacity",
+                "kind": "choice",
+                "concepts": [
+                  "classes-encapsulation",
+                  "constructors-destructors"
+                ],
+                "skill": "explain",
+                "prompt": "Health exige 0 <= atual <= máximo. Se o máximo recebido é -10, qual política preserva esse invariante?",
+                "options": [
+                  {
+                    "text": "Rejeitar a construção ou normalizar o máximo para um valor válido, conforme contrato.",
+                    "correct": true,
+                    "why": "O construtor deve impedir um estado inválido."
+                  },
+                  {
+                    "text": "Guardar -10 e esperar heal corrigir depois.",
+                    "correct": false,
+                    "why": "O objeto já foi entregue inválido."
+                  },
+                  {
+                    "text": "Tornar os campos privados sem mudar a inicialização.",
+                    "correct": false,
+                    "why": "O acesso privado não corrige valores inválidos."
+                  }
+                ],
+                "explanation": "A validade inicial deve estar estabelecida antes de o objeto ser disponibilizado ao cliente."
+              }
+            }
+          ]
+        },
+        {
+          "id": "exemplo-cpp",
+          "title": "C++ padrão: as quatro ideias em um programa",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "O programa abaixo é completo e pode ser compilado como está. Ele usa encapsulamento (`Health`), composição (`Combatant` tem um `Health`), herança com funções virtuais (`Weapon`) e depende da ordem de destruição para ser correto. Antes de ler as notas, tente responder: por que `sword` e `bow` são declarados **antes** dos combatentes?"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "duel.cpp",
+              "code": "#include <cstdio>\n\nclass Health {\npublic:\n    explicit Health(int max)\n        : m_current(max < 0 ? 0 : max), m_max(max < 0 ? 0 : max) {}\n\n    void takeDamage(int amount) {\n        if (amount <= 0) return;\n        m_current = amount >= m_current ? 0 : m_current - amount;\n    }\n\n    int  current() const { return m_current; }\n    int  max() const     { return m_max; }\n    bool isDead() const  { return m_current == 0; }\n\nprivate:\n    int m_current;\n    int m_max;\n};\n\nclass Weapon {\npublic:\n    virtual ~Weapon() = default;\n    virtual int rollDamage() const = 0;\n    virtual const char* name() const = 0;\n};\n\nclass Sword : public Weapon {\npublic:\n    int rollDamage() const override { return 25; }\n    const char* name() const override { return \"espada\"; }\n};\n\nclass Bow : public Weapon {\npublic:\n    explicit Bow(int arrows) : m_arrows(arrows) {}\n\n    int rollDamage() const override { return m_arrows > 0 ? 40 : 5; }\n    const char* name() const override { return \"arco\"; }\n\nprivate:\n    int m_arrows;\n};\n\nclass Combatant {\npublic:\n    Combatant(const char* name, int maxHealth, const Weapon& weapon)\n        : m_name(name), m_health(maxHealth), m_weapon(weapon) {}\n\n    void attack(Combatant& target) const {\n        const int damage = m_weapon.rollDamage();\n        target.m_health.takeDamage(damage);\n        std::printf(\"%s usa %s: %d de dano, %s fica com %d/%d\\n\",\n                    m_name, m_weapon.name(), damage,\n                    target.m_name, target.m_health.current(), target.m_health.max());\n    }\n\n    bool isDead() const { return m_health.isDead(); }\n\nprivate:\n    const char*   m_name;\n    Health        m_health;\n    const Weapon& m_weapon;\n};\n\nint main() {\n    Sword sword;\n    Bow bow{3};\n\n    Combatant knight{\"Cavaleiro\", 60, sword};\n    Combatant archer{\"Arqueira\", 45, bow};\n\n    knight.attack(archer);\n    archer.attack(knight);\n    archer.attack(knight);\n\n    std::printf(\"Cavaleiro caiu? %s\\n\", knight.isDead() ? \"sim\" : \"nao\");\n}",
+              "notes": [
+                {
+                  "line": 22,
+                  "text": "`Weapon` é uma interface: só funções virtuais puras e um destrutor virtual. Não tem dados nem construtor declarado."
+                },
+                {
+                  "line": 49,
+                  "text": "A lista segue a ordem de declaração das linhas 62 a 64. Um membro referência **só** pode ser inicializado aqui."
+                },
+                {
+                  "line": 52,
+                  "text": "A única chamada virtual do combate. `Combatant` foi escrito sem conhecer `Sword` nem `Bow`; uma arma nova não exige mexer nesta classe."
+                },
+                {
+                  "line": 53,
+                  "text": "`target.m_health` é privado — e compila. O controle de acesso em C++ é por **classe**, não por objeto: uma função-membro de `Combatant` pode acessar os membros privados de qualquer `Combatant`."
+                },
+                {
+                  "line": 63,
+                  "text": "Composição por valor: os 8 bytes do `Health` ficam dentro de cada `Combatant`."
+                },
+                {
+                  "line": 64,
+                  "text": "Uma referência: o combatente **usa** a arma, mas não é dono dela. O objeto referenciado precisa viver mais do que o combatente."
+                },
+                {
+                  "line": 68,
+                  "text": "É a ordem de destruição que garante isso. `sword` e `bow` foram construídos antes de `knight` e `archer`; logo, são destruídos **depois**. Nenhum combatente fica, nem por um instante, com referência para uma arma morta. Inverta as declarações e o programa passa a ter uma referência pendente no fim de `main`."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída",
+              "code": "Cavaleiro usa espada: 25 de dano, Arqueira fica com 20/45\nArqueira usa arco: 40 de dano, Cavaleiro fica com 20/60\nArqueira usa arco: 40 de dano, Cavaleiro fica com 0/60\nCavaleiro caiu? sim"
+            },
+            {
+              "type": "callout",
+              "tone": "simplification",
+              "title": "O que este exemplo deixa de fora",
+              "text": "Um membro referência impede que `Combatant` seja reatribuído (`knight = archer;` não compila) e deixa a validade da arma por conta de quem cria os objetos. Código de produção expressa essa relação com ponteiros e regras explícitas de posse — o tema de *RAII e ownership*. A munição do arco também nunca diminui: `rollDamage` é `const`."
+            }
+          ]
+        },
+        {
+          "id": "construcao",
+          "title": "Construção: nascer válido",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um construtor permite inicializar o objeto e estabelecer seu invariante. Tipos agregados também podem ser inicializados sem chamar um construtor declarado pelo usuário; construtores delegados podem executar mais de um corpo. Para o Health desta aula, a assinatura exige um máximo e `Health hp;` não compila porque não há construtor padrão."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "code": "struct Character {\n    int health;          // sem inicializador\n};\n\nvoid spawn() {\n    Character hero;      // hero.health tem valor indeterminado\n    Health hp{100};      // impossível esquecer: o construtor exige o máximo\n}",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "Sem construtor e sem inicializador, um `int` local fica com o que estiver naquela posição da stack. Ler esse valor é comportamento indefinido."
+                }
+              ]
+            },
+            {
+              "type": "h",
+              "text": "A lista de inicialização"
+            },
+            {
+              "type": "p",
+              "text": "A lista de inicialização inicia os membros e bases antes do corpo. Atribuir dentro do corpo não substitui a inicialização: uma referência ou membro const precisa estar ligado ou inicializado antes. Membros escalares sem inicializador podem ter valor indeterminado, mesmo que o corpo já tenha começado."
+            },
+            {
+              "type": "compare",
+              "left": {
+                "label": "Atribuir no corpo",
+                "context": "cpp-standard",
+                "code": "class Enemy {\npublic:\n    Enemy(int id, int maxHealth) {\n        m_id = id;\n        m_health = Health(maxHealth);\n    }\n\nprivate:\n    const int m_id;\n    Health    m_health;\n};",
+                "highlight": [
+                  3
+                ]
+              },
+              "right": {
+                "label": "Inicializar na lista",
+                "context": "cpp-standard",
+                "code": "class Enemy {\npublic:\n    Enemy(int id, int maxHealth)\n        : m_id(id), m_health(maxHealth) {}\n\nprivate:\n    const int m_id;\n    Health    m_health;\n};",
+                "highlight": [
+                  4
+                ]
+              },
+              "note": "A versão da esquerda não compila, e o erro aponta para a linha 3, antes de qualquer atribuição: ao chegar ao corpo, `m_id` e `m_health` já precisariam existir, mas um `const` não pode nascer sem valor e `Health` não tem construtor sem argumentos. Membros `const`, referências e tipos sem construtor padrão **só** podem ser inicializados na lista. Para os demais a lista continua sendo melhor: atribuir no corpo significa construir um valor padrão e descartá-lo em seguida."
+            },
+            {
+              "type": "p",
+              "text": "Quando o valor inicial não depende dos argumentos do construtor, escreva-o junto à declaração do membro. É um [[default-member-initializer]], usado por todo construtor que não mencione aquele membro na própria lista:"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "code": "class Enemy {\npublic:\n    Enemy() = default;\n    explicit Enemy(int level) : m_level(level) {}\n\nprivate:\n    int    m_level = 1;\n    bool   m_isElite = false;\n    Health m_health{100};\n};",
+              "notes": [
+                {
+                  "line": 3,
+                  "text": "Ao declarar qualquer construtor, você perde o construtor sem argumentos que o compilador geraria sozinho. `= default` pede esse construtor de volta: ele apenas aplica os inicializadores padrão."
+                },
+                {
+                  "line": 4,
+                  "text": "Aqui `m_level` vem da lista; `m_isElite` e `m_health` vêm dos inicializadores das linhas 8 e 9. `explicit` impede que um `int` vire um `Enemy` por conversão implícita — sem ele, `Enemy e = 5;` compilaria, e uma função que espera `Enemy` aceitaria `5`. Regra prática: todo construtor de um argumento nasce `explicit`."
+                },
+                {
+                  "line": 9,
+                  "text": "Inicializadores de membro aceitam `=` ou chaves, mas não parênteses: `Health m_health(100);` seria lido como a declaração de uma função."
+                }
+              ]
+            },
+            {
+              "type": "h",
+              "text": "A ordem é a da declaração — sempre"
+            },
+            {
+              "type": "p",
+              "text": "Na construção não delegada, primeiro são inicializadas bases virtuais (pelo objeto mais derivado), depois bases diretas na ordem da declaração, depois membros não estáticos na ordem da declaração e por fim o corpo. A ordem textual da lista de inicialização não muda essa ordem. Nesta aula o exemplo usa herança simples sem bases virtuais."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Um defeito clássico",
+              "code": "class HealthBar {\npublic:\n    explicit HealthBar(int max) : m_max(max), m_current(m_max) {}\n\nprivate:\n    int m_current;   // declarado primeiro: inicializado primeiro\n    int m_max;\n};",
+              "highlight": [
+                3,
+                6
+              ],
+              "notes": [
+                {
+                  "line": 3,
+                  "text": "Parece correto lido da esquerda para a direita. Mas `m_current` é inicializado **antes**, a partir de um `m_max` que ainda não recebeu valor. GCC e Clang avisam com `-Wreorder` (incluído em `-Wall`); no MSVC o aviso equivalente, C5038, vem desligado por padrão."
+                },
+                {
+                  "line": 6,
+                  "text": "A correção robusta não é reordenar a lista: é não fazer um membro depender de outro. `m_current(max), m_max(max)` funciona em qualquer ordem. E escreva a lista sempre na ordem da declaração, para que o código diga o que de fato acontece."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "Por que a ordem pertence à classe, e não ao construtor",
+              "text": "Uma classe pode ter vários construtores, mas tem um único destrutor — e a destruição precisa acontecer na ordem inversa da construção. Se cada construtor pudesse escolher sua ordem, o destrutor teria de descobrir em tempo de execução qual foi usada. Fixar a ordem na declaração torna o inverso conhecido em tempo de compilação, sem custo."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-init-order",
+                "kind": "predict",
+                "skill": "trace",
+                "concepts": [
+                  "constructors-destructors"
+                ],
+                "prompt": "O que este programa imprime? (`std::putchar` escreve um caractere.)",
+                "code": {
+                  "context": "cpp-standard",
+                  "code": "#include <cstdio>\n\nstruct Step {\n    explicit Step(char id) { std::putchar(id); }\n};\n\nstruct Recipe {\n    Recipe() : m_second('2'), m_first('1') { std::putchar('R'); }\n\n    Step m_first;\n    Step m_second;\n};\n\nint main() {\n    Recipe recipe;\n    std::putchar('\\n');\n}"
+                },
+                "accept": [
+                  "12R"
+                ],
+                "placeholder": "três caracteres",
+                "explanation": "`m_first` foi declarado antes de `m_second`, então é construído antes, não importa a ordem da lista. O corpo do construtor de `Recipe` roda por último, quando os dois membros já existem."
+              }
+            }
+          ]
+        },
+        {
+          "id": "laboratorio",
+          "title": "Laboratório: veja cada construtor e cada destrutor rodar",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "O laboratório executa seis programas pequenos passo a passo e mostra, a cada linha, quais objetos existem, em que estado está cada parte deles e o que já foi impresso. Faça agora os dois primeiros experimentos (**Membros** e **Escopos**): em cada um, escreva sua previsão antes de avançar. Os outros quatro programas usam herança e `virtual`; as próximas seções mandam você de volta para cá na hora certa."
+            },
+            {
+              "type": "lab",
+              "labId": "object-lifecycle"
+            },
+            {
+              "type": "p",
+              "text": "Repare em um detalhe que o texto ainda não destacou: em **Membros**, a caixa de `hero` só passa a “vivo” depois que o corpo do construtor termina. Durante a construção existe memória reservada e partes prontas, mas ainda não existe um `Character`."
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "construcao-destruicao",
+              "text": "Pare no ponto Hero hero(7, 12);. Faça Step Into até Entity, Weapon e o corpo de Hero. Observe os valores de level antes e depois da atribuição; não leia membros que ainda não foram inicializados. Continue até a saída do bloco e compare a ordem das mensagens de destruição com a ordem de construção. Essa demonstração usa herança simples."
+            }
+          ]
+        },
+        {
+          "id": "custos",
+          "title": "Quanto custa — e quando isso importa",
+          "kind": "cost",
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                "Recurso",
+                "Custo em tempo",
+                "Custo em memória"
+              ],
+              "rows": [
+                [
+                  "`private`, `const`, `explicit`, `override`",
+                  "Nenhum. São verificações de compilação.",
+                  "Nenhum."
+                ],
+                [
+                  "Função-membro não virtual",
+                  "O de uma função livre; pode ser embutida (inlined). `hp.current()` costuma virar uma leitura de memória.",
+                  "Nenhum por objeto."
+                ],
+                [
+                  "Construtor e destrutor",
+                  "O código que você escreveu neles. Os implícitos e triviais não geram instruções.",
+                  "Nenhum por objeto."
+                ],
+                [
+                  "Composição por valor",
+                  "Nenhuma indireção: o membro está dentro do objeto, na mesma região de memória.",
+                  "Os bytes do membro."
+                ],
+                [
+                  "Chamada virtual",
+                  "Pode envolver carregamento de ponteiro e desvio indireto; devirtualização pode remover ambos.",
+                  "Layout depende da ABI; frequentemente há vptr(s) e padding."
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Private e outros especificadores de acesso não exigem verificações de acesso em runtime; porém as operações que preservam invariantes podem ter custo. Virtual dispatch tem efeitos potenciais sobre layout e execução, mas C++ não obriga uma vtable nem um número fixo de leituras de memória."
+            },
+            {
+              "type": "list",
+              "items": [
+                "**Indireção.** Uma implementação por vtable pode precisar carregar um endereço e saltar indiretamente; cache, registradores e código gerado influenciam o custo.",
+                "**Otimização.** Quando o compilador conhece o destino pode devirtualizar e possivelmente embutir a função. Quando não conhece, a indireção pode impedir otimizações entre chamada e corpo.",
+                "**Previsão de desvio.** Destinos de chamadas indiretas podem ser mais ou menos previsíveis. Meça em uma carga de trabalho representativa, sem atribuir a causa apenas a um contador ou ao tempo total."
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "cost",
+              "title": "O vptr também pesa",
+              "text": "Em ABIs comuns de 64 bits, um int de 4 bytes pode ocupar sozinho um objeto de 4 bytes; uma versão polimórfica simples pode ocupar 16 bytes por causa de um vptr e padding. Não é garantia do padrão: herança múltipla pode exigir estruturas adicionais. Compare sizeof nos compiladores reais; não generalize para todos os Actors nem para todos os objetos."
+            },
+            {
+              "type": "p",
+              "text": "A 60 quadros por segundo, o orçamento médio é cerca de 16,67 ms por quadro. O impacto de uma chamada virtual depende da frequência, do corpo, do layout dos dados e do hardware. Um loop de partículas ou NPCs é um bom candidato a comparar alternativas, mas só a medição de um caso representativo sustenta uma decisão."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Às vezes o compilador remove a indireção",
+              "text": "Quando o tipo dinâmico é conhecido na compilação — o objeto foi declarado por valor ali mesmo, ou a classe ou a função está marcada `final` — o compilador pode trocar a chamada virtual por uma chamada direta (*devirtualization*). É uma otimização, não uma garantia."
+            }
+          ]
+        },
+        {
+          "id": "diagnostico",
+          "title": "Diagnóstico: sintomas e onde olhar",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "table",
+              "head": [
+                "Sintoma",
+                "Causa provável",
+                "Como confirmar"
+              ],
+              "rows": [
+                [
+                  "A função da base roda no lugar da versão da derivada.",
+                  "A função não é `virtual`; ou a assinatura da derivada difere (um `const`, um tipo de parâmetro); ou o objeto foi copiado por valor.",
+                  "Marque a função da derivada com `override` e compile. Procure parâmetros e contêineres do tipo base **por valor**."
+                ],
+                [
+                  "O destrutor da derivada não roda; memória ou recursos vazam.",
+                  "Destrutor não virtual em uma base destruída por ponteiro.",
+                  "GCC e Clang: `-Wdelete-non-virtual-dtor` (incluído em `-Wall`). MSVC: o aviso C4265, desligado por padrão."
+                ],
+                [
+                  "Um membro tem lixo logo depois da construção.",
+                  "Membro sem inicializador, ou inicializado a partir de outro declarado depois dele.",
+                  "`-Wreorder` e `-Wuninitialized`; ponha um breakpoint na chave de abertura do corpo do construtor e inspecione os membros."
+                ],
+                [
+                  "O programa aborta com `pure virtual method called` (GCC) ou R6025 (MSVC).",
+                  "Função virtual pura chamada, direta ou indiretamente, de um construtor ou destrutor da base.",
+                  "A call stack mostra o construtor ou destrutor da base alguns quadros acima."
+                ],
+                [
+                  "Na Unreal: o **Event BeginPlay** do Blueprint derivado não dispara.",
+                  "A classe C++ sobrescreveu `BeginPlay` e não chamou `Super::BeginPlay()`.",
+                  "Leia o `.cpp` da classe pai; procure o `Super::` em cada função sobrescrita."
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Em configurações de debug do MSVC, o Visual Studio pode mostrar `__vfptr` e entradas associadas, conforme a informação de debug. Não é um membro exigido por C++; GCC/Clang e suas ABIs usam representações próprias. Observe o destino com Step Into e compare o tipo estático do ponteiro com o comportamento da função chamada."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Vocabulário que você vai ouvir",
+              "text": "Em code reviews e entrevistas: *“What invariant does this class maintain?”* · *“Initialize it in the member initializer list.”* · *“That base class needs a virtual destructor.”* · *“You’re slicing the object — take it by reference.”* · *“Mark it override.”* · *“Don’t call virtual functions from the constructor.”* · *“Is this really an is-a relationship, or a has-a?”* · *“Prefer composition over inheritance.”* No dia a dia, *ctor* e *dtor* abreviam constructor e destructor, e *base class* / *derived class* são os termos usuais (a Unreal também diz *parent* / *child*)."
+            }
+          ]
+        },
+        {
+          "id": "na-unreal",
+          "title": "Na Unreal: as mesmas regras, com um sistema de objetos por cima",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma classe de gameplay da Unreal é uma classe C++: tem construtor, herda de uma base, sobrescreve funções virtuais. Tudo que você viu até aqui vale sem alteração. O que a engine acrescenta é um sistema próprio de objetos, que muda **quem cria e quem destrói** — e, com isso, o que cabe no construtor e no destrutor."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Prefixo",
+                "Significa",
+                "Exemplos"
+              ],
+              "rows": [
+                [
+                  "`U`",
+                  "Classe derivada de `UObject`, a base do sistema de objetos da engine.",
+                  "`UObject`, `UActorComponent`"
+                ],
+                [
+                  "`A`",
+                  "Classe derivada de `AActor`: algo que pode existir em um nível.",
+                  "`AActor`, `APawn`, `ACharacter`"
+                ],
+                [
+                  "`F`",
+                  "Structs e classes C++ comuns, fora do sistema de `UObject`.",
+                  "`FVector`, `FString`, `FHitResult`"
+                ],
+                [
+                  "`T`",
+                  "Templates.",
+                  "`TArray`, `TMap`"
+                ],
+                [
+                  "`I`",
+                  "Classes de interface.",
+                  "`IInterface`"
+                ],
+                [
+                  "`E`",
+                  "Enumerações.",
+                  "`ECollisionChannel`"
+                ],
+                [
+                  "`b`",
+                  "Variáveis booleanas (prefixo de variável, não de tipo).",
+                  "`bIsDead`, `bCanEverTick`"
+                ]
+              ],
+              "caption": "Convenção do Epic C++ Coding Standard. O prefixo já diz em qual mundo o tipo vive: `U` e `A` são administrados pela engine; `F` segue as regras de C++ padrão desta aula."
+            },
+            {
+              "type": "p",
+              "text": "A hierarquia central do framework de gameplay é herança pública, do tipo que esta aula descreveu: `UObject` → `AActor` → `APawn` → `ACharacter`. Cada seta é um “é um”. Ao mesmo tempo, um Actor é **composto** de Components (`UStaticMeshComponent`, `UCharacterMovementComponent`…): capacidades entram por composição. A próxima aula de Unreal trata exatamente desse equilíbrio."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "EnemyBase.h — ilustrativo, não compilado nesta revisão",
+              "code": "#pragma once\n\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Character.h\"\n#include \"EnemyBase.generated.h\"\n\nUCLASS()\nclass MYGAME_API AEnemyBase : public ACharacter\n{\n    GENERATED_BODY()\n\npublic:\n    AEnemyBase();\n\n    virtual void Tick(float DeltaSeconds) override;\n\nprotected:\n    virtual void BeginPlay() override;\n\nprivate:\n    float Health = 100.0f;\n    bool bIsEnraged = false;\n};",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "Herança pública de `ACharacter`. O prefixo `A` não é opcional: o [[uht|Unreal Header Tool]] confere o nome da classe contra a convenção da classe base."
+                },
+                {
+                  "line": 13,
+                  "text": "A declaração do construtor. Sem argumentos: quem cria Actors é a engine, e ela não saberia o que passar."
+                },
+                {
+                  "line": 15,
+                  "text": "`Tick` e `BeginPlay` são funções virtuais de `AActor`. O estilo da Unreal repete `virtual` junto com `override`; para o compilador, `override` sozinho bastaria."
+                },
+                {
+                  "line": 21,
+                  "text": "Inicializadores de membro, como em C++ padrão. Nomes em `PascalCase`, sem `m_`; booleanos com `b`."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "EnemyBase.cpp — ilustrativo, não compilado nesta revisão",
+              "code": "#include \"EnemyBase.h\"\n\nAEnemyBase::AEnemyBase()\n{\n    PrimaryActorTick.bCanEverTick = true;\n}\n\nvoid AEnemyBase::BeginPlay()\n{\n    Super::BeginPlay();\n\n    UE_LOG(LogTemp, Display, TEXT(\"%s entrou em jogo com %.0f de vida\"), *GetName(), Health);\n}\n\nvoid AEnemyBase::Tick(float DeltaSeconds)\n{\n    Super::Tick(DeltaSeconds);\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "O construtor configura **valores padrão da classe** — aqui, que este Actor pode receber `Tick`. É a linha que o modelo de classe do editor gera."
+                },
+                {
+                  "line": 10,
+                  "text": "`Super` é um apelido para a classe base (`ACharacter`, aqui), criado pelo código que `GENERATED_BODY()` expande. C++ padrão não tem `super`: você escreveria `ACharacter::BeginPlay()`. Uma chamada qualificada assim **não** passa pela vtable — ela chama exatamente aquela versão."
+                },
+                {
+                  "line": 12,
+                  "text": "`UE_LOG(categoria, verbosidade, formato, argumentos…)`. `TEXT(\"…\")` cria o literal no tipo de caractere da engine; os especificadores são os de `printf`; o `*` antes de `GetName()` converte o `FString` devolvido no ponteiro de caracteres que `%s` espera."
+                },
+                {
+                  "line": 17,
+                  "text": "Mesma regra: a implementação da base faz parte do contrato. Sobrescrever sem chamar `Super::` remove o que as classes acima faziam."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "É aqui que o mecanismo desta aula aparece em escala. A engine foi compilada muito antes de `AEnemyBase` existir; ela só conhece `AActor`. O seu `BeginPlay` e o seu `Tick` rodam porque as chamadas que a engine faz são **virtuais**: a implementação é escolhida pelo tipo dinâmico do objeto (nas ABIs usuais, por meio da vtable), e a chamada chega ao seu código."
+            },
+            {
+              "type": "table",
+              "head": [
+                "C++ padrão",
+                "Classes `U` e `A` da Unreal",
+                "Por quê"
+              ],
+              "rows": [
+                [
+                  "O construtor roda uma vez por objeto, quando você o cria.",
+                  "O construtor roda também para criar o **Class Default Object** (CDO): um objeto-modelo por classe, que a engine constrói ao carregar o módulo.",
+                  "A engine usa esse objeto como molde dos valores padrão. Nesse momento não há mundo, nível nem outros Actors."
+                ],
+                [
+                  "O construtor estabelece o invariante completo.",
+                  "O construtor define valores padrão e cria Components. Lógica de jogo vai em `BeginPlay`.",
+                  "Além do CDO: no construtor de uma base, as partes derivadas — C++ ou Blueprint — ainda não existem (a consequência 3)."
+                ],
+                [
+                  "Você destrói com `delete`, ou o escopo destrói.",
+                  "Você nunca dá `delete`. Objetos sem referências são recolhidos pelo garbage collector da engine.",
+                  "O momento da destruição deixa de ser determinístico. A limpeza de gameplay vai em `EndPlay` (Actors) ou `BeginDestroy` (UObjects), e classes de gameplay raramente declaram destrutor."
+                ],
+                [
+                  "Você cria com uma declaração ou com `new`.",
+                  "Você pede à engine: `NewObject` para UObjects, `SpawnActor` para Actors.",
+                  "A engine precisa registrar cada objeto para reflexão, serialização e coleta."
+                ]
+              ],
+              "caption": "As regras de C++ continuam valendo; a engine acrescenta as dela. Para tipos `F` — structs e classes comuns — nada muda: construtor, destrutor e escopo funcionam como nesta aula."
+            },
+            {
+              "type": "callout",
+              "tone": "unreal",
+              "title": "RAII continua existindo na engine",
+              "text": "Tipos C++ comuns, como guardas RAII, podem liberar recursos no destrutor. Para Actors, use os hooks de gameplay e lifecycle adequados, como EndPlay, em vez de depender do instante de destruição pelo GC. O destrutor C++ continua existindo; não significa que seja proibido, nem que todos os objetos F sejam simples."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Esquecer Super::BeginPlay()",
+              "text": "O compilador não avisa, e o seu código roda normalmente. O que deixa de rodar é o que as classes acima faziam naquele ponto — inclusive o disparo do evento **BeginPlay** de um Blueprint derivado da sua classe. A segunda prática de campo desta aula faz você provocar e observar exatamente isso."
+            }
+          ]
+        },
+        {
+          "id": "blueprint",
+          "title": "Blueprint: uma classe derivada sem arquivo .cpp",
+          "kind": "blueprint",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Quando você cria um Blueprint e escolhe uma **Parent Class**, está declarando herança: `BP_Goblin` com parent `AEnemyBase` é, para a engine, uma classe derivada de `AEnemyBase`. Ela herda as variáveis, os Components e o comportamento da classe C++, e pode sobrescrever o que a classe C++ expôs para isso."
+            },
+            {
+              "type": "figure",
+              "keep": "blueprint#1",
+              "wide": true,
+              "caption": "Colocar um nó **Event BeginPlay** no grafo é sobrescrever. O nó **Parent: BeginPlay** — criado com clique direito no evento, *Add Call to Parent Function* — é o equivalente de `Super::BeginPlay()`: executa a lógica que a classe pai tem para esse evento, quando a classe pai é outro Blueprint.",
+              "simplified": "Representação esquemática, não uma captura do editor. Um Blueprint não tem vtable de C++: seus eventos são encontrados pelo nome, por meio do sistema de reflexão, e executados pela máquina virtual de Blueprints."
+            },
+            {
+              "type": "p",
+              "text": "O BeginPlay C++ e o evento de Blueprint pertencem ao lifecycle da engine. Em uma implementação usual, a chamada à base participa do disparo do evento; omitir Super::BeginPlay pode quebrar o comportamento esperado e gerar diagnósticos. Confirme no projeto e na versão de engine. Não confunda sobrescrever um evento no Blueprint com apagar a cadeia de chamadas C++."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Ideia",
+                "C++",
+                "Blueprint"
+              ],
+              "rows": [
+                [
+                  "Declarar a classe derivada",
+                  "`class AGoblin : public AEnemyBase`",
+                  "Criar um Blueprint Class escolhendo `EnemyBase` como Parent Class."
+                ],
+                [
+                  "Sobrescrever um comportamento",
+                  "`virtual void BeginPlay() override;`",
+                  "Adicionar o nó de evento (**Event BeginPlay**) ou sobrescrever a função no painel *My Blueprint*."
+                ],
+                [
+                  "Chamar a versão da base",
+                  "`Super::BeginPlay();`",
+                  "Nó **Parent: BeginPlay** (*Add Call to Parent Function*)."
+                ],
+                [
+                  "Estado do objeto",
+                  "Membros da classe.",
+                  "Variáveis do Blueprint, mais as que a classe C++ expôs."
+                ],
+                [
+                  "Valores padrão",
+                  "Inicializadores de membro e construtor.",
+                  "Painel *Class Defaults* — que edita o objeto-modelo (CDO) da classe Blueprint."
+                ],
+                [
+                  "Como a chamada é resolvida",
+                  "Em geral por vtable, em código nativo.",
+                  "Pelo nome, na máquina virtual de Blueprints."
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "A divisão de trabalho mais comum em produção sai direto desta tabela: uma classe base em C++ guarda o estado, os invariantes e a lógica cara; Blueprints derivados dela escolhem malhas, sons, números de balanceamento e respondem a eventos. Que funções a classe C++ deixa o Blueprint chamar ou sobrescrever é uma decisão de projeto — o assunto da aula *A ponte entre C++ e Blueprint*."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-virtual-mechanism",
+          "kind": "choice",
+          "skill": "explain",
+          "concepts": [
+            "virtual-dispatch"
+          ],
+          "prompt": "Em uma implementação comum por vtable, sem devirtualização, como pode ser realizada a chamada weapon->attack() virtual?",
+          "options": [
+            {
+              "text": "Compara o nome da classe do objeto com uma lista de nomes, em tempo de execução.",
+              "why": "Não há comparação de nomes. O despacho é um acesso indexado a uma tabela."
+            },
+            {
+              "text": "Lê o vptr guardado no objeto, lê o endereço no slot de `attack` da vtable e faz uma chamada indireta.",
+              "correct": true,
+              "why": "O tipo estático determina qual operação virtual é chamada; a representação do objeto ajuda a selecionar o destino dinâmico. É um mecanismo comum, não um contrato de instruções exatas."
+            },
+            {
+              "text": "Chama `Weapon::attack`, que por dentro verifica o tipo e repassa para a derivada.",
+              "why": "A função da base não é executada; o desvio acontece antes da chamada."
+            },
+            {
+              "text": "O compilador gera uma cópia da função chamadora para cada classe derivada.",
+              "why": "Isso descreve templates. A função chamadora é compilada uma única vez."
+            }
+          ],
+          "explanation": "O padrão define a seleção do final overrider, não uma vtable nem o custo. O compilador pode usar uma chamada direta ou embutir o corpo quando conhece o destino."
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-debug-leak",
+          "kind": "choice",
+          "skill": "debug",
+          "concepts": [
+            "virtual-dispatch"
+          ],
+          "prompt": "O jogo guarda itens como `Item*` e os destrói com `delete item;`. Depois que `Shield`, derivada de `Item`, ganhou um membro que aloca memória, a ferramenta de memória passou a acusar um vazamento a cada escudo destruído. `Item` tem funções virtuais. Qual é a hipótese mais provável?",
+          "options": [
+            {
+              "text": "O destrutor de `Shield` foi declarado sem `override`.",
+              "why": "`override` em destrutor é só uma verificação; sua ausência não muda o comportamento."
+            },
+            {
+              "text": "O destrutor de Item não é virtual: deletar por Item* um Shield é comportamento indefinido.",
+              "correct": true,
+              "why": "Para o delete comum de objeto derivado por ponteiro de base, um destrutor virtual é necessário; o sintoma observado não é garantido."
+            },
+            {
+              "text": "A vtable de `Shield` ocupa memória que nunca é liberada.",
+              "why": "A vtable é um dado estático, um por classe; não é alocada por objeto."
+            },
+            {
+              "text": "`Shield` foi copiado por valor em algum ponto (slicing).",
+              "why": "Slicing produziria um `Item` sem a parte `Shield`, não um vazamento a cada `delete`."
+            }
+          ],
+          "explanation": "O defeito é estrutural; um vazamento é apenas um possível sintoma de UB. Use destrutor virtual público em uma base que permite delete polimórfico, ou impeça esse uso por contrato e acesso apropriado."
+        },
+        {
+          "id": "m-true-statements",
+          "kind": "multi",
+          "skill": "explain",
+          "concepts": [
+            "classes-encapsulation",
+            "constructors-destructors"
+          ],
+          "prompt": "Marque todas as afirmações **verdadeiras** sobre C++ padrão.",
+          "options": [
+            {
+              "text": "Por meio de const T& não se chama uma função-membro não estática e não-const do objeto.",
+              "correct": true,
+              "why": "É o que faz a referência constante valer alguma coisa."
+            },
+            {
+              "text": "`private` impede que um objeto acesse os campos de **outro** objeto da mesma classe.",
+              "why": "O acesso é controlado por classe, não por objeto: uma função-membro enxerga os campos privados de qualquer objeto da sua classe."
+            },
+            {
+              "text": "Os membros são inicializados na ordem de declaração, qualquer que seja a ordem da lista de inicialização.",
+              "correct": true,
+              "why": "A lista só define os valores, nunca a ordem."
+            },
+            {
+              "text": "O corpo do construtor roda antes da inicialização dos membros.",
+              "why": "É o contrário: quando o corpo começa, bases e membros já foram inicializados."
+            },
+            {
+              "text": "Variáveis locais de um mesmo escopo são destruídas na ordem inversa em que foram construídas.",
+              "correct": true,
+              "why": "Garantia do padrão, e a base de RAII."
+            },
+            {
+              "text": "Declarar um membro `private` aumenta o tamanho do objeto ou o custo de acessá-lo.",
+              "why": "Controle de acesso não implica uma checagem em runtime. Entretanto layout e propriedades do tipo podem depender da organização e das categorias de acesso dos membros."
+            }
+          ],
+          "explanation": "Três garantias para levar: `const` é verificado pelo compilador; a ordem de construção pertence à classe; a destruição é o espelho da construção."
+        }
+      ],
+      "glossary": [
+        {
+          "id": "vtable",
+          "term": "vtable",
+          "pt": "tabela de funções virtuais",
+          "definition": "Estrutura usada por ABIs comuns para implementar despacho virtual. Pode haver várias tabelas e ponteiros conforme a hierarquia; C++ não exige essa representação, e o compilador pode devirtualizar.",
+          "usage": "Inspect the generated call before attributing a cost to virtual dispatch.",
+          "aliases": [
+            "virtual table",
+            "vptr",
+            "vftable"
+          ],
+          "see": [
+            "virtual-function",
+            "polymorphism"
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-invariant",
+          "front": "O que é o invariante de uma classe, e quem o garante?",
+          "back": "Condição que deve valer quando o estado é disponibilizado ao cliente. Inicialização estabelece a condição e as operações preservam; private restringe caminhos de acesso, mas não valida dados automaticamente.",
+          "concepts": [
+            "classes-encapsulation"
+          ]
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "t-vfptr",
+          "env": "toolchain",
+          "title": "Registro histórico (opcional): Ver o vptr e a vtable no debugger",
+          "goal": "Registro da prática anterior. Use a prática revisada Observar despacho virtual sem comportamento indefinido; não é necessário executar a variante com comportamento indefinido sem instrumentação.",
+          "steps": [
+            "Leia os passos da prática revisada, indicada no objetivo.",
+            "Preserve as evidências antigas, caso já tenham sido registradas.",
+            "Não execute código inválido para tentar confirmar uma saída."
+          ],
+          "code": [
+            {
+              "context": "cpp-standard",
+              "title": "main.cpp",
+              "code": "#include <cstdio>\n\nstruct Plain { int hp; };\nstruct Poly  { virtual ~Poly() = default; int hp; };\n\nclass Weapon {\npublic:\n    virtual ~Weapon() { std::puts(\"~Weapon\"); }\n    virtual void attack() const { std::puts(\"golpe\"); }\n};\n\nclass Bow : public Weapon {\npublic:\n    ~Bow() { std::puts(\"~Bow\"); }\n    void attack() const override { std::puts(\"flecha\"); }\n\nprivate:\n    int m_arrows = 5;\n};\n\nint main() {\n    std::printf(\"%zu %zu\\n\", sizeof(Plain), sizeof(Poly));\n\n    Weapon* weapon = new Bow;\n    weapon->attack();\n    delete weapon;\n}"
+            }
+          ],
+          "evidence": [
+            "O programa imprimiu `4 16` na primeira linha.",
+            "Em `weapon`, o debugger mostrou o campo `__vfptr`, e as entradas dele citam funções de `Bow`, embora a variável seja um `Weapon*`.",
+            "F11 entrou em `Bow::attack`.",
+            "Sem `virtual` no destrutor de `Weapon`, o breakpoint em `~Bow()` não foi atingido e a saída não tem a linha `~Bow`."
+          ],
+          "optional": true
+        },
+        {
+          "id": "field-virtual-dispatch-observation",
+          "env": "toolchain",
+          "title": "Observar despacho virtual sem comportamento indefinido",
+          "goal": "Seguir uma chamada virtual até a implementação chamada e observar, quando o depurador expuser, os dados usados para escolhê-la.",
+          "steps": [
+            "Crie um projeto Console App C++ Debug x64 no Visual Studio e use o programa desta prática, mantendo o destrutor da base virtual.",
+            "Pare em `weapon->attack();`. Inspecione o ponteiro e o objeto; se a visualização de debug expuser __vfptr, anote o que mostra, sem depender desse nome.",
+            "Pressione F11 para observar o destino da chamada. Continue até o delete e registre as mensagens de destruição.",
+            "Compare uma build otimizada com a de Debug: se o debugger não mostrar um frame ou entrada, registre a limitação; não remova o destrutor virtual para executar uma versão inválida."
+          ],
+          "code": [
+            {
+              "context": "cpp-standard",
+              "title": "main.cpp",
+              "code": "#include <cstdio>\n\nstruct Plain { int hp; };\nstruct Poly  { virtual ~Poly() = default; int hp; };\n\nclass Weapon {\npublic:\n    virtual ~Weapon() { std::puts(\"~Weapon\"); }\n    virtual void attack() const { std::puts(\"golpe\"); }\n};\n\nclass Bow : public Weapon {\npublic:\n    ~Bow() { std::puts(\"~Bow\"); }\n    void attack() const override { std::puts(\"flecha\"); }\n\nprivate:\n    int m_arrows = 5;\n};\n\nint main() {\n    std::printf(\"%zu %zu\\n\", sizeof(Plain), sizeof(Poly));\n\n    Weapon* weapon = new Bow;\n    weapon->attack();\n    delete weapon;\n}"
+            }
+          ],
+          "evidence": [
+            "Registrei compilador, opções e sizeof de cada tipo, sem exigir um número universal.",
+            "Confirmei a implementação chamada pelo comportamento ou Step Into.",
+            "Confirmei a sequência de destruição correta no programa válido."
+          ],
+          "optional": false
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-classes-objects",
+      "title": "Combate com vida válida",
+      "code": "#include <cstdio>\n\nclass Health {\npublic:\n    explicit Health(int max)\n        : m_current(max < 0 ? 0 : max), m_max(max < 0 ? 0 : max) {}\n\n    void takeDamage(int amount) {\n        if (amount <= 0) return;\n        m_current = amount >= m_current ? 0 : m_current - amount;\n    }\n\n    int  current() const { return m_current; }\n    int  max() const     { return m_max; }\n    bool isDead() const  { return m_current == 0; }\n\nprivate:\n    int m_current;\n    int m_max;\n};\n\nclass Weapon {\npublic:\n    virtual ~Weapon() = default;\n    virtual int rollDamage() const = 0;\n    virtual const char* name() const = 0;\n};\n\nclass Sword : public Weapon {\npublic:\n    int rollDamage() const override { return 25; }\n    const char* name() const override { return \"espada\"; }\n};\n\nclass Bow : public Weapon {\npublic:\n    explicit Bow(int arrows) : m_arrows(arrows) {}\n\n    int rollDamage() const override { return m_arrows > 0 ? 40 : 5; }\n    const char* name() const override { return \"arco\"; }\n\nprivate:\n    int m_arrows;\n};\n\nclass Combatant {\npublic:\n    Combatant(const char* name, int maxHealth, const Weapon& weapon)\n        : m_name(name), m_health(maxHealth), m_weapon(weapon) {}\n\n    void attack(Combatant& target) const {\n        const int damage = m_weapon.rollDamage();\n        target.m_health.takeDamage(damage);\n        std::printf(\"%s usa %s: %d de dano, %s fica com %d/%d\\n\",\n                    m_name, m_weapon.name(), damage,\n                    target.m_name, target.m_health.current(), target.m_health.max());\n    }\n\n    bool isDead() const { return m_health.isDead(); }\n\nprivate:\n    const char*   m_name;\n    Health        m_health;\n    const Weapon& m_weapon;\n};\n\nint main() {\n    Sword sword;\n    Bow bow{3};\n\n    Combatant knight{\"Cavaleiro\", 60, sword};\n    Combatant archer{\"Arqueira\", 45, bow};\n\n    knight.attack(archer);\n    archer.attack(knight);\n    archer.attack(knight);\n\n    std::printf(\"Cavaleiro caiu? %s\\n\", knight.isDead() ? \"sim\" : \"nao\");\n}",
+      "stdout": "Cavaleiro usa espada: 25 de dano, Arqueira fica com 20/45\nArqueira usa arco: 40 de dano, Cavaleiro fica com 20/60\nArqueira usa arco: 40 de dano, Cavaleiro fica com 0/60\nCavaleiro caiu? sim"
+    }
+  ]
+}

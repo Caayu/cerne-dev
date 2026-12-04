@@ -1,0 +1,50 @@
+g++ (Debian 14.2.0-19) 14.2.0
+clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)
+
+cpp-build-pipeline
+Contratos preservados: hashes 12, figuras/labs, ids e tipos; +2 verificações; domínio {'object-files': 3, 'preprocessor': 3, 'declaration-definition': 5, 'linking': 4, 'translation-unit': 2}
+g++ e-declare-before-use: solução PASS 1 caso(s) sem warnings
+g++ e-declare-before-use: starter reprovado como esperado
+clang++ e-declare-before-use: solução PASS 1 caso(s) sem warnings
+clang++ e-declare-before-use: starter reprovado como esperado
+
+cpp-classes-objects
+Contratos preservados: hashes 17, figuras/labs, ids e tipos; +1 verificações; domínio {'constructors-destructors': 4, 'composition-inheritance': 2, 'classes-encapsulation': 4, 'virtual-dispatch': 4}
+g++ e-health-invariant: solução PASS 1 caso(s) sem warnings
+g++ e-health-invariant: starter reprovado como esperado
+clang++ e-health-invariant: solução PASS 1 caso(s) sem warnings
+clang++ e-health-invariant: starter reprovado como esperado
+g++: Combate com vida válida PASS
+clang++: Combate com vida válida PASS
+
+cpp-pointers-references
+Contratos preservados: hashes 11, figuras/labs, ids e tipos; +1 verificações; domínio {'parameter-passing': 4, 'pointers': 4, 'references': 2, 'pointer-validity': 4, 'const-basics': 2}
+g++: Três caminhos, dois objetos inteiros PASS
+clang++: Três caminhos, dois objetos inteiros PASS
+
+cpp-stack-heap-lifetime
+Contratos preservados: hashes 15, figuras/labs, ids e tipos; +2 verificações; domínio {'storage-duration': 3, 'object-lifetime': 6, 'memory-bugs': 5, 'heap-allocation': 3, 'stack-frames': 2}
+
+cpp-types-memory
+Contratos preservados: hashes 9, figuras/labs, ids e tipos; +2 verificações; domínio {'type-conversions': 3, 'integer-representation': 3, 'alignment-padding': 2, 'object-representation': 3, 'floating-point': 3}
+g++ ex-count-object-bytes: solução PASS 1 caso(s) sem warnings
+g++ ex-count-object-bytes: starter reprovado como esperado
+clang++ ex-count-object-bytes: solução PASS 1 caso(s) sem warnings
+clang++ ex-count-object-bytes: starter reprovado como esperado
+g++ main.o: U Player::takeDamage(float)
+g++ player.o: 0000000000000000 T Player::takeDamage(float)
+g++: ligação sem player.o falha como esperado
+/usr/bin/ld: main.o: in function `main':
+main.cpp:(.text+0x28): undefined reference to `Player::takeDamage(float)'
+collect2: error: ld returned 1 exit status
+g++: ligação completa -> HP: 70
+clang++ main.o: U Player::takeDamage(float)
+clang++ player.o: 0000000000000000 T Player::takeDamage(float)
+clang++: ligação sem player.o falha como esperado
+/usr/bin/ld: main.o: in function `main':
+main.cpp:(.text+0x1e): undefined reference to `Player::takeDamage(float)'
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+clang++: ligação completa -> HP: 70
+
+TOTAL: 10 execuções C++20 de soluções/exemplos aprovadas; 6 verificações de starter reprovado como esperado; 8 novos checks. Prática multiarquivo separada: 2 toolchains, 2 compilações de cada objeto, 1 falha de link esperada e 1 execução correta por toolchain.
+Validação auxiliar, não é content validate, Sandbox, UBT ou teste do navegador da Cerne.

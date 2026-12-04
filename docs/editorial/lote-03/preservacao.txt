@@ -1,0 +1,95 @@
+navegador: Chrome/158.0.8127.108
+SEMEADO; esperando go.flag
+ok    histórico de tentativas idêntico (54 → 54)
+ok    fatia drafts idêntica
+ok    fatia notes idêntica
+ok    fatia cards idêntica
+ok    fatia milestones idêntica
+ok    fatia interview idêntica
+ok    fatia favorites idêntica
+      rascunhos: 6 · notas: 5 · cartões: 57
+cpp-build-pipeline
+ok    cpp-build-pipeline: sectionsSeen preservado
+ok    cpp-build-pipeline: answers preservado
+ok    cpp-build-pipeline: exercises preservado
+ok    cpp-build-pipeline: tasks preservado
+ok    cpp-build-pipeline: masteryAttempts preservado
+      studied    true · 10 de 10 seções percorridas  =>  true · 10 de 10 seções percorridas
+      understood true · 100% em compreensão (7/7 respondidas; mínimo 80%)  =>  true · 100% em compreensão (7/7 respondidas; mínimo 80%)
+      practiced  true · 3/3 exercícios de programação · 3/3 práticas de campo  =>  true · 3/3 exercícios de programação · 3/3 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+cpp-types-memory
+ok    cpp-types-memory: sectionsSeen preservado
+ok    cpp-types-memory: answers preservado
+ok    cpp-types-memory: exercises preservado
+ok    cpp-types-memory: tasks preservado
+ok    cpp-types-memory: masteryAttempts preservado
+      studied    true · 12 de 12 seções percorridas  =>  true · 12 de 12 seções percorridas
+      understood true · 100% em compreensão (8/8 respondidas; mínimo 80%)  =>  true · 100% em compreensão (8/8 respondidas; mínimo 80%)
+      practiced  true · 5/5 exercícios de programação · 3/3 práticas de campo  =>  false · 5/6 exercícios de programação · 3/3 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+cpp-stack-heap-lifetime
+ok    cpp-stack-heap-lifetime: sectionsSeen preservado
+ok    cpp-stack-heap-lifetime: answers preservado
+ok    cpp-stack-heap-lifetime: exercises preservado
+ok    cpp-stack-heap-lifetime: tasks preservado
+ok    cpp-stack-heap-lifetime: masteryAttempts preservado
+      studied    true · 11 de 11 seções percorridas  =>  true · 11 de 11 seções percorridas
+      understood true · 100% em compreensão (9/9 respondidas; mínimo 80%)  =>  true · 100% em compreensão (9/9 respondidas; mínimo 80%)
+      practiced  true · 4/4 exercícios de programação · 3/3 práticas de campo  =>  false · 4/4 exercícios de programação · 2/3 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+cpp-pointers-references
+ok    cpp-pointers-references: sectionsSeen preservado
+ok    cpp-pointers-references: answers preservado
+ok    cpp-pointers-references: exercises preservado
+ok    cpp-pointers-references: tasks preservado
+ok    cpp-pointers-references: masteryAttempts preservado
+      studied    true · 10 de 10 seções percorridas  =>  true · 10 de 10 seções percorridas
+      understood true · 100% em compreensão (7/7 respondidas; mínimo 80%)  =>  true · 100% em compreensão (7/7 respondidas; mínimo 80%)
+      practiced  true · 3/3 exercícios de programação · 3/3 práticas de campo  =>  false · 3/3 exercícios de programação · 3/4 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+cpp-classes-objects
+ok    cpp-classes-objects: sectionsSeen preservado
+ok    cpp-classes-objects: answers preservado
+ok    cpp-classes-objects: exercises preservado
+ok    cpp-classes-objects: tasks preservado
+ok    cpp-classes-objects: masteryAttempts preservado
+      studied    true · 14 de 14 seções percorridas  =>  true · 14 de 14 seções percorridas
+      understood true · 100% em compreensão (8/8 respondidas; mínimo 80%)  =>  true · 100% em compreensão (8/8 respondidas; mínimo 80%)
+      practiced  true · 5/5 exercícios de programação · 3/3 práticas de campo  =>  false · 5/5 exercícios de programação · 2/3 práticas de campo
+      mastered   true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      nível      mastered => mastered
+ok    cpp-classes-objects/t-vfptr: mantida como opcional (Registro histórico (opcional): Ver o vptr e a vtable no debugger), evidência anterior intacta
+ok    cpp-stack-heap-lifetime/t-asan: mantida como opcional (Registro histórico (opcional): Fazer o AddressSanitizer apontar um use-after-free), evidência anterior intacta
+ok    cpp-pointers-references/t-asan: mantida como opcional (Registro histórico (opcional): AddressSanitizer: fazer um dangling pointer confessar), evidência anterior intacta
+ok    cpp-build-pipeline/e-link-error: editor mostra o rascunho salvo
+ok    cpp-build-pipeline/e-declare-before-use: editor mostra o starter da revisão
+ok    cpp-build-pipeline/e-macro-text: editor mostra o starter da revisão
+ok    cpp-build-pipeline: nota disponível
+ok    cpp-types-memory/e-saturating-stacks: editor mostra o rascunho salvo
+ok    cpp-types-memory/e-nearly-equal: editor mostra o starter da revisão
+ok    cpp-types-memory/e-reorder-struct: editor mostra o starter da revisão
+ok    cpp-types-memory/e-widen-before-add: editor mostra o starter da revisão
+ok    cpp-types-memory/e-review-loot: editor mostra o starter da revisão
+ok    cpp-types-memory/ex-count-object-bytes: editor mostra o starter da revisão
+ok    cpp-types-memory: nota disponível
+ok    cpp-stack-heap-lifetime/e-return-local: editor mostra o rascunho salvo
+ok    cpp-stack-heap-lifetime/e-leak-paths: editor mostra o starter da revisão
+ok    cpp-stack-heap-lifetime/e-scratch-buffer: editor mostra o starter da revisão
+ok    cpp-stack-heap-lifetime/e-fixed-pool: editor mostra o starter da revisão
+ok    cpp-stack-heap-lifetime: nota disponível
+ok    cpp-pointers-references/e-poison-by-value: editor mostra o rascunho salvo
+ok    cpp-pointers-references/e-find-weakest: editor mostra o starter da revisão
+ok    cpp-pointers-references/e-review-signatures: editor mostra o starter da revisão
+ok    cpp-pointers-references: nota disponível
+ok    cpp-classes-objects/e-init-order: editor mostra o rascunho salvo
+ok    cpp-classes-objects/e-health-invariant: editor mostra o rascunho salvo
+ok    cpp-classes-objects/e-virtual-dtor: editor mostra o starter da revisão
+ok    cpp-classes-objects/e-abstract-ability: editor mostra o starter da revisão
+ok    cpp-classes-objects/e-unreal-review: editor mostra o starter da revisão
+ok    cpp-classes-objects: nota disponível
+falhas: 0 · erros de página: 0 []

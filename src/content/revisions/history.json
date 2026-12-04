@@ -79,5 +79,50 @@
     "sha256": "bdc812cf9f0ce1f99f6b1e85a9f2401e9ddcd1ac58e392a09f1fa035ced65fd9",
     "verification": "vitest run src/content e tsc --noEmit aprovados; 9 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
     "backup": ".cerne/content-backups/2026-12-04T18-21-20-521Z-revisao"
+  },
+  {
+    "at": "2026-12-04T20:08:08.466Z",
+    "revisionId": "cpp-build-pipeline-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "e09592c090a810dc6575758f0a5926c454557630cbeb8f16000cb0850874bc23",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 2 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T20-08-08-466Z-revisao"
+  },
+  {
+    "at": "2026-12-04T20:08:18.298Z",
+    "revisionId": "cpp-types-memory-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "9d29c853c6496a92c914848c7267882d991500351ae3abfb3029aef727cb1357",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 2 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T20-08-18-298Z-revisao"
+  },
+  {
+    "at": "2026-12-04T20:08:29.361Z",
+    "revisionId": "cpp-stack-heap-lifetime-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "8f0b9e901403cf56c663ebd7ef7708acc69a772a19eebcf5a7a14357b99ed7ff",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; sem código a compilar",
+    "backup": ".cerne/content-backups/2026-12-04T20-08-29-361Z-revisao"
+  },
+  {
+    "at": "2026-12-04T20:08:34.819Z",
+    "revisionId": "cpp-pointers-references-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "fa79b2f75c139f15f078a1d9a0dd2a8c80d675daadfdb6bbec31565c2b46d75e",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 1 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T20-08-34-819Z-revisao"
+  },
+  {
+    "at": "2026-12-04T20:08:43.427Z",
+    "revisionId": "cpp-classes-objects-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "1f3abe03a779120189252fae0aca6ce61719e7a424f7ef6ac8244284b5f6615c",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 3 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-04T20-08-43-427Z-revisao"
   }
 ]

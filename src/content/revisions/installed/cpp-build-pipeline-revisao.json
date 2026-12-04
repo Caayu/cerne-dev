@@ -1,0 +1,757 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-build-pipeline-revisao",
+  "release": "1.0.0",
+  "title": "Do código-fonte ao executável — diagnóstico por símbolos",
+  "summary": "Precisão da ODR, diagnóstico de linking e prática observável em múltiplos arquivos.",
+  "authors": [
+    "ChatGPT"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-build-pipeline",
+      "reason": "Revisão de mérito focada em precisão, experimentação e transferência de conhecimento.",
+      "expects": {
+        "sections/problema": "a720ff20d75a9a92",
+        "sections/tres-programas": "4f44a755ab57db1f",
+        "sections/object-file": "5655685d3f362ae5",
+        "sections/exemplo-cpp": "343c54ed8e8d527d",
+        "sections/na-unreal": "0fdc5f4047976d46",
+        "exercises/e-declare-before-use": "fabd4f0288c908b7",
+        "summary": "75f9e9d26fec2114",
+        "mastery/m-inline-meaning": "6e8bfa7771ab2374",
+        "comprehension/c-definitions": "a8fe055e2f377da2",
+        "glossary/odr": "c9616e72e15cfe01",
+        "flashcards/f-decl-def": "d28a428f7931943f",
+        "sections/translation-unit": "1bd07ee6bf9d7ed6",
+        "flashcards/f-odr": "7a27d82b1954c712",
+        "flashcards/f-guard-vs-inline": "59c2ef3e74a4ab57",
+        "flashcards/f-api-macro": "d7a85525ee69c053"
+      },
+      "exercises": [
+        {
+          "id": "e-declare-before-use",
+          "title": "O compilador lê de cima para baixo",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "declaration-definition",
+            "translation-unit"
+          ],
+          "prompt": "O arquivo abaixo não compila. **Sem mover nem alterar** as três funções, faça-o compilar acrescentando apenas o que falta. Depois responda para si mesmo: se essas funções estivessem em outro `.cpp`, onde ficariam as linhas que você escreveu?",
+          "requirements": [
+            "As definições de `main`, `healthAfterHit` e `mitigate` continuam na mesma ordem e inalteradas.",
+            "Você acrescentou apenas declarações.",
+            "A saída é `75`."
+          ],
+          "starter": "#include <iostream>\n\n// Anuncie a função que main chama: o compilador precisa conhecer retorno,\n// nome e parâmetros, mas ainda não o corpo.\n\n// Há outra função usada antes de aparecer no arquivo. Anuncie-a também, antes\n// do ponto em que é chamada.\n\nint main() {\n    std::cout << healthAfterHit(100, 35, 10) << '\\n';\n}\n\nint healthAfterHit(int health, int rawDamage, int armor) {\n    int remaining = health - mitigate(rawDamage, armor);\n    return remaining < 0 ? 0 : remaining;\n}\n\nint mitigate(int rawDamage, int armor) {\n    return rawDamage > armor ? rawDamage - armor : 0;\n}",
+          "expectedStdout": "75\n",
+          "hints": [
+            "Compile e leia o primeiro erro: em que linha o compilador encontra um nome que ainda não conhece?",
+            "A declaração precisa estar visível no ponto da chamada. Que declaração o compilador conhece em `main`? Um nome só pode ser usado depois de uma declaração visível naquele ponto.",
+            "Duas linhas bastam: as declarações de `healthAfterHit` e de `mitigate`, antes de `main`."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\n// Declarações: informam as assinaturas ao compilador, que lê o arquivo de cima\n// para baixo. Não geram código nem ocupam memória.\nint healthAfterHit(int health, int rawDamage, int armor);\nint mitigate(int rawDamage, int armor);\n\nint main() {\n    // Já pode ser compilada, porque healthAfterHit foi declarada acima.\n    std::cout << healthAfterHit(100, 35, 10) << '\\n';\n}\n\nint healthAfterHit(int health, int rawDamage, int armor) {\n    // Usa mitigate antes da definição dela; é a segunda declaração que permite.\n    int remaining = health - mitigate(rawDamage, armor);\n    // Impede vida negativa: escolhe 0 ou o valor calculado.\n    return remaining < 0 ? 0 : remaining;\n}\n\nint mitigate(int rawDamage, int armor) {\n    // A armadura reduz o dano, mas nunca o torna negativo.\n    return rawDamage > armor ? rawDamage - armor : 0;\n}",
+            "explanation": "As duas linhas acrescentadas são exatamente o conteúdo de um header. Um `.h` nada mais é do que esse bloco de declarações extraído para um arquivo que várias translation units podem colar. Diferente de TypeScript ou JavaScript, não há *hoisting* de funções: o que não foi declarado acima do ponto de uso não existe.",
+            "notes": [
+              {
+                "line": 5,
+                "text": "Os nomes dos parâmetros são opcionais em declarações, mas documentam a intenção — mantenha-os."
+              }
+            ]
+          }
+        }
+      ],
+      "summary": [
+        "O driver coordena etapas de tradução: pré-processamento, compilação e montagem em arquivos de objeto, e ligação. Três etapas são um modelo de trabalho.",
+        "Em builds tradicionais, cada translation unit é traduzida com suas próprias declarações visíveis. Headers incluídos podem fornecer declarações e definições.",
+        "**Declaração** anuncia; **definição** cria a entidade: o corpo de uma função, o armazenamento de uma variável, os membros de um tipo. A ODR exige definição única no caso comum de funções e variáveis não-inline com ligação externa usadas de modo que exija definição; há exceções e condições.",
+        "Um object file tem símbolos **definidos** e **indefinidos**; o linker casa uns com os outros por **nome decorado**, que inclui os tipos dos parâmetros.",
+        "No MSVC, C e LNK ajudam a identificar a etapa. LNK2019 indica referência não resolvida; assinatura, artefato ausente, ligação e visibilidade são hipóteses.",
+        "Include guard evita repetição em uma TU; inline permite definições entre TUs sob condições da ODR.",
+        "UBT coordena; UHT gera código; a toolchain compila e liga. DLLs e exportações dependem do modo do target.",
+        "Headers custam tempo de build para o time inteiro: prefira forward declarations e inclua apenas o que usa."
+      ],
+      "sections": [
+        {
+          "id": "problema",
+          "title": "O erro que não aponta para nenhuma linha",
+          "kind": "problem",
+          "blocks": [
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Antes de ler o diagnóstico",
+              "text": "Você já estudou .cpp, .h, funções, parâmetros, classes, ::, void, float e endereços na introdução. Neste erro, AEnemy é um tipo ilustrativo, ApplyDamage é uma função-membro, LNK identifica diagnóstico de linking do MSVC e .obj é um artefato intermediário. __cdecl é uma convenção de chamada e o nome iniciado por ? é um símbolo decorado: por enquanto, reconheça que não são sintaxe que você precisa escrever. virtual e protected serão aprofundados em aulas de classes. O objetivo agora é entender a etapa em que o erro surge, não decorar o diagnóstico inteiro."
+            },
+            {
+              "type": "p",
+              "text": "Você está em um projeto Unreal. Acrescenta uma função `ApplyDamage` à classe `AEnemy`: escreve a assinatura no header, chama a função em outro arquivo e manda compilar. O editor de código não sublinha nada. O build falha com isto:"
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída do build (MSVC)",
+              "code": "Enemy.cpp.obj : error LNK2019: unresolved external symbol\n  \"public: void __cdecl AEnemy::ApplyDamage(float)\" (?ApplyDamage@AEnemy@@QEAAXM@Z)\n  referenced in function \"protected: virtual void __cdecl AEnemy::BeginPlay(void)\"\nUnrealEditor-MyGame.dll : fatal error LNK1120: 1 unresolved externals"
+            },
+            {
+              "type": "p",
+              "text": "Não há número de linha. O arquivo citado é um `.obj` que você nunca escreveu. O nome da função aparece duas vezes, uma delas como `?ApplyDamage@AEnemy@@QEAAXM@Z`. E o código de erro começa com `LNK`, não com `C`."
+            },
+            {
+              "type": "p",
+              "text": "Quem vem de TypeScript pode tratar toda falha de build como erro do compilador. Aqui a declaração já foi aceita: o problema é localizar a definição na etapa de ligação. Projetos TypeScript também têm resolução de módulos e dependências; a diferença deste caso é que o linker de C++ trabalha com artefatos compilados e símbolos, não com imports de código-fonte."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "A pergunta desta aula",
+              "text": "O que acontece, exatamente, entre salvar um `.cpp` e existir um executável? A resposta tem três etapas, e cada uma tem um tipo de erro que só ela pode produzir."
+            }
+          ]
+        },
+        {
+          "id": "tres-programas",
+          "title": "Três programas, não um",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "O driver de compilação pode coordenar pré-processamento, compilação (incluindo geração de código e montagem) e ligação. Vamos separar as três etapas observáveis, embora não precisem existir como três processos distintos. A linguagem especifica fases de tradução, não a organização dos executáveis da toolchain:"
+            },
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "title": "Pré-processador",
+                  "text": "Trabalha com **texto**. Executa as diretivas que começam com `#`: cola o conteúdo de outros arquivos (`#include`), substitui macros (`#define`) e remove trechos condicionais (`#if`). Não sabe o que é uma função nem um tipo."
+                },
+                {
+                  "title": "Compilador",
+                  "text": "Recebe o texto já expandido de **um** arquivo `.cpp` e o transforma em código de máquina. Faz a análise de sintaxe e de tipos. Produz um [[object-file]] — código ainda incompleto, com lacunas onde ele chama coisas definidas em outro lugar."
+                },
+                {
+                  "title": "Linker",
+                  "text": "Recebe **todos** os object files e as bibliotecas, preenche as lacunas — conecta cada uso de uma função ao lugar onde ela foi definida — e escreve o executável ou a biblioteca final."
+                }
+              ]
+            },
+            {
+              "type": "figure",
+              "keep": "tres-programas#1",
+              "wide": true,
+              "caption": "Dois arquivos `.cpp` geram duas translation units, compiladas de forma independente. Só o linker enxerga o programa inteiro.",
+              "simplified": "O padrão C++ descreve nove fases de tradução; as três etapas acima agrupam essas fases do jeito que as ferramentas reais as expõem. O compilador também passa por representações intermediárias e otimizações que veremos em Modern C++ Engineering."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Ponte com TypeScript — e onde ela quebra",
+              "text": "Em TypeScript, o import participa da resolução de módulos; o tsc verifica tipos conforme o projeto. Aqui, com headers tradicionais, `#include` inclui texto após pré-processamento. O linker combina artefatos compilados e resolve símbolos. A analogia com um bundler é parcial: bundlers podem trabalhar com código-fonte e transformar módulos. Um erro de linking pode conter informação de linha, mas frequentemente identifica símbolos e arquivos de objeto."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-stage-of-types",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "object-files"
+                ],
+                "prompt": "Você passa uma `std::string` para uma função que espera `int`. Qual dos três programas detecta o erro?",
+                "options": [
+                  {
+                    "text": "O pré-processador",
+                    "why": "O pré-processador só manipula texto; ele não conhece tipos."
+                  },
+                  {
+                    "text": "O compilador",
+                    "correct": true,
+                    "why": "A verificação de tipos acontece na compilação, dentro de uma única translation unit."
+                  },
+                  {
+                    "text": "O linker",
+                    "why": "O linker só compara nomes de símbolos; não verifica como uma função é chamada."
+                  }
+                ],
+                "explanation": "Tudo que depende de entender a linguagem — sintaxe, tipos, overloads — é trabalho do compilador. O linker só confere se cada nome usado tem uma definição."
+              }
+            }
+          ]
+        },
+        {
+          "id": "object-file",
+          "title": "Dentro de um object file",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um [[object-file]] (`.o` no GCC/Clang, `.obj` no MSVC) normalmente contém seções de código e dados, símbolos e informações de relocação: indicações de locais que precisam ser ajustados quando o endereço final for conhecido. Em configurações com otimização na ligação (LTO), pode conter representação intermediária em vez de código de máquina final. Nesta prática usaremos objetos comuns sem LTO. Inspecione a tabela de símbolos com `nm`:"
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "nm main.o player.o   (resumido)",
+              "code": "main.o:\n                 U _ZN6Player10takeDamageEf\n0000000000000000 T main\n\nplayer.o:\n0000000000000000 T _ZN6Player10takeDamageEf",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "`U` (undefined): `main.o` chama esta função, mas não contém seu código. A chamada foi compilada com um endereço em branco."
+                },
+                {
+                  "line": 3,
+                  "text": "`T` (text): o código de `main` está neste arquivo, no deslocamento 0 da seção de código."
+                },
+                {
+                  "line": 6,
+                  "text": "O mesmo nome, agora com `T`. É este par `U`/`T` que o linker conecta."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "O nome estranho é o [[name-mangling]]. C++ permite overloads — várias funções com o mesmo nome e parâmetros diferentes — mas o linker só conhece nomes simples. Então o compilador **codifica a assinatura dentro do nome**. `_ZN6Player10takeDamageEf` se lê: nome aninhado (`N…E`), `Player` (6 letras), `takeDamage` (10 letras), parâmetro `float` (`f`). O MSVC usa outro esquema para a mesma função: `?takeDamage@Player@@QEAAXM@Z`."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "Consequência prática",
+              "text": "Para o linker, `takeDamage(float)` e `takeDamage(int)` são símbolos tão diferentes quanto `foo` e `bar`. Para funções livres, uma declaração com `float` e uma definição com `int` podem criar overloads distintos: o linker pode não encontrar o símbolo usado. Para uma função-membro definida fora da classe com assinatura que não corresponde a nenhuma declaração, o compilador normalmente rejeita a definição antes do linking."
+            },
+            {
+              "type": "h",
+              "text": "Quando uma definição pode viver no header: inline"
+            },
+            {
+              "type": "p",
+              "text": "Uma função não-inline com ligação externa, definida em um header incluído por duas TUs, normalmente provoca múltiplas definições na ligação. `inline` permite definições em TUs distintas sob as condições da ODR (inclusive a mesma sequência de tokens e resolução compatível dos nomes). Não é uma ordem para embutir chamadas nem uma garantia de que o linker diagnostique toda violação. Um include guard só evita inclusão repetida na mesma TU."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "damage.h",
+              "code": "#pragma once\n\n// Declaração: o corpo está em damage.cpp.\nint applyArmor(int raw, int armor);\n\n// Definição no header: precisa ser inline.\ninline int clampDamage(int value) {\n    return value < 0 ? 0 : value;\n}\n\nstruct Damage {\n    int amount;\n    // Função definida dentro da classe: implicitamente inline.\n    bool isLethal(int health) const { return amount >= health; }\n};",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "Em C++ moderno, `inline` permite múltiplas definições da entidade sob condições da ODR. A decisão de expandir a função no ponto de chamada é do otimizador, com ou sem a palavra-chave."
+                },
+                {
+                  "line": 14,
+                  "text": "Funções-membro definidas dentro da classe normalmente são implicitamente `inline` (há exceções relacionadas a módulos C++20). Templates têm regras próprias de múltiplas definições e visibilidade para instanciação; não são implicitamente `inline` apenas por serem templates."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "cost",
+              "title": "O preço de pôr código em headers",
+              "text": "Toda definição em header é recompilada em **cada** TU que a inclui, e qualquer alteração nela recompila todas essas TUs. Em um projeto do tamanho de um jogo AAA, mover uma função de um header muito incluído para um `.cpp` pode poupar minutos de build para o time inteiro."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-symbol-pair",
+                "kind": "choice",
+                "concepts": [
+                  "object-files",
+                  "linking"
+                ],
+                "skill": "explain",
+                "prompt": "`main.o` contém U para `Player::takeDamage(float)` e `player.o` contém T para a mesma função. O que essa evidência significa?",
+                "options": [
+                  {
+                    "text": "Há uma referência e uma definição que podem ser resolvidas ao linkar os dois arquivos.",
+                    "correct": true,
+                    "why": "U não significa falha de compilação; T fornece código."
+                  },
+                  {
+                    "text": "main.o já contém o corpo da função.",
+                    "correct": false,
+                    "why": "U indica ausência de definição neste objeto."
+                  },
+                  {
+                    "text": "O compilador executou a função.",
+                    "correct": false,
+                    "why": "A tabela descreve símbolos, não uma execução."
+                  }
+                ],
+                "explanation": "Compare os nomes completos e inclua os artefatos corretos na ligação; ainda pode haver outras dependências não resolvidas."
+              }
+            }
+          ]
+        },
+        {
+          "id": "exemplo-cpp",
+          "title": "O pipeline à mão, em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "IDEs e build systems escondem as etapas atrás de um botão. Vale executá-las separadamente uma vez na vida. O programa tem três arquivos. `Player::takeDamage` se lê “a função `takeDamage` que pertence a `Player`” — classes são assunto de uma aula próxima; aqui basta tratá-la como uma função com nome qualificado."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "player.h",
+              "code": "#pragma once\n\nclass Player {\npublic:\n    void takeDamage(float amount);\n    float health() const { return m_health; }\n\nprivate:\n    float m_health = 100.0f;\n};",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "Apenas a declaração. Quem incluir este header poderá *chamar* `takeDamage`, mas o código dela não está aqui."
+                },
+                {
+                  "line": 6,
+                  "text": "Definida dentro da classe: implicitamente `inline`, pode aparecer em várias TUs."
+                },
+                {
+                  "line": 9,
+                  "text": "O membro precisa estar no header porque toda TU que cria um `Player` precisa saber quantos bytes reservar."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "player.cpp",
+              "code": "#include \"player.h\"\n\nvoid Player::takeDamage(float amount) {\n    m_health -= amount;\n    if (m_health < 0.0f) m_health = 0.0f;\n}",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "O `.cpp` inclui o próprio header. Assim o compilador confere que a definição bate com a declaração da classe."
+                },
+                {
+                  "line": 3,
+                  "text": "A única definição de `Player::takeDamage` no programa. É ela que gera o símbolo `T` em `player.o`."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "main.cpp",
+              "code": "#include <iostream>\n#include \"player.h\"\n\nint main() {\n    Player hero;\n    hero.takeDamage(30.0f);\n    std::cout << \"HP: \" << hero.health() << '\\n';\n}",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "Aspas angulares: procure nos diretórios do sistema/compilador. Aspas duplas: procure primeiro ao lado do arquivo atual."
+                },
+                {
+                  "line": 6,
+                  "text": "O compilador verifica esta chamada contra a declaração e emite uma referência indefinida. `main.cpp` nunca vê `player.cpp`."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Agora cada etapa, com o comando que a executa isoladamente:"
+            },
+            {
+              "type": "table",
+              "head": [
+                "Etapa",
+                "GCC / Clang",
+                "MSVC (Developer Command Prompt)",
+                "Produz"
+              ],
+              "rows": [
+                [
+                  "Só pré-processar",
+                  "`g++ -E main.cpp -o main.i`",
+                  "`cl /P main.cpp`",
+                  "`main.i`: a translation unit como texto"
+                ],
+                [
+                  "Compilar sem linkar",
+                  "`g++ -std=c++20 -c main.cpp player.cpp`",
+                  "`cl /std:c++20 /EHsc /c main.cpp player.cpp`",
+                  "`main.o`, `player.o` / `main.obj`, `player.obj`"
+                ],
+                [
+                  "Ver símbolos",
+                  "`nm -C main.o`",
+                  "`dumpbin /symbols main.obj`",
+                  "tabela de símbolos"
+                ],
+                [
+                  "Linkar",
+                  "`g++ main.o player.o -o game`",
+                  "`link main.obj player.obj /OUT:game.exe`",
+                  "o executável"
+                ]
+              ],
+              "caption": "`-C` no `nm` exibe os nomes C++ decodificados. `/EHsc` seleciona o modelo de exceções C++ usual do MSVC. Execute os comandos numa pasta vazia; no Windows use `-o game.exe` ao linkar com GCC ou Clang."
+            },
+            {
+              "type": "h",
+              "text": "Bibliotecas: object files empacotados"
+            },
+            {
+              "type": "p",
+              "text": "Uma biblioteca estática reúne arquivos de objeto; o linker extrai os membros necessários conforme suas regras. Uma biblioteca dinâmica pode ser referenciada por importação na ligação e resolvida pelo carregador ou explicitamente em execução. Não confunda resolução de símbolos com carregamento de módulos. Extensões e mecanismos dependem da plataforma."
+            },
+            {
+              "type": "p",
+              "text": "No Windows, um símbolo só fica visível fora de uma DLL se for **exportado**, normalmente com `__declspec(dllexport)`, e quem o usa o declara com `__declspec(dllimport)`. Guarde esse detalhe: ele explica uma macro que aparece em toda classe da Unreal."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "Diagnóstico por evidência",
+              "text": "Antes de editar o código, compile cada arquivo com `-c`. Inspecione `nm -C main.o` e `nm -C player.o` (ou `dumpbin /symbols` no MSVC). A letra U no nm indica símbolo indefinido naquele artefato; T indica uma definição em seção de código. Isso não é um erro por si só: a obrigação de resolver a referência aparece ao linkar o conjunto. Exclua o executável anterior antes de tentar uma ligação que deve falhar, para não executar um binário velho."
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "funcoes",
+              "text": "Abra a demonstração de chamadas em vários arquivos. Localize a declaração em combat.h, a chamada em main.cpp e a definição em combat.cpp. Compile e pare em calculateDamage; entre com Step Into. O código de outra TU é alcançado depois de uma ligação bem-sucedida. A bancada não exibe object files: para ver os símbolos, execute a prática de toolchain desta aula."
+            }
+          ]
+        },
+        {
+          "id": "na-unreal",
+          "title": "Na Unreal: as mesmas três etapas, com duas ferramentas antes",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "UBT coordena o build e UHT gera código para os headers que usam reflexão antes de esses arquivos serem compilados. A compilação e a ligação seguem as regras C++ da toolchain; o modo de build e as dependências determinam os artefatos produzidos."
+            },
+            {
+              "type": "figure",
+              "keep": "na-unreal#1",
+              "wide": true,
+              "caption": "O [[ubt|Unreal Build Tool]] orquestra o build; o [[uht|Unreal Header Tool]] gera código C++ a partir das macros de reflexão. Depois disso, é C++ comum.",
+              "simplified": "O UBT também resolve dependências entre módulos, decide o que está desatualizado e pode distribuir a compilação. A aula “Anatomia de um projeto Unreal” detalha módulos, targets e configurações."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Enemy.h — ilustrativo, não compilado nesta revisão",
+              "code": "#pragma once\n\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Enemy.generated.h\"\n\nUCLASS()\nclass MYGAME_API AEnemy : public AActor\n{\n    GENERATED_BODY()\n\npublic:\n    void ApplyDamage(float Amount);\n\nprivate:\n    float Health = 100.0f;\n};",
+              "notes": [
+                {
+                  "line": 3,
+                  "text": "`CoreMinimal.h` traz os tipos básicos da engine (`FString`, `FVector`, `int32`…). É o equivalente a um header de fundação."
+                },
+                {
+                  "line": 5,
+                  "text": "Este arquivo **não existe** até o UHT rodar: ele é gerado a partir deste próprio header. Precisa ser o último `#include`."
+                },
+                {
+                  "line": 7,
+                  "text": "`UCLASS()` marca a classe para o sistema de reflexão. O UHT a lê como anotação; para o compilador, é uma macro comum que se expande em código gerado."
+                },
+                {
+                  "line": 8,
+                  "text": "Em builds modulares no Windows (como o do editor), `MYGAME_API` vira `__declspec(dllexport)` ao compilar o módulo MyGame e `__declspec(dllimport)` em quem o usa; em um build monolítico não há DLL de módulo a atravessar. `A` é o prefixo convencional de classes derivadas de `AActor`."
+                },
+                {
+                  "line": 10,
+                  "text": "`GENERATED_BODY()` se expande no código que o UHT escreveu em `Enemy.generated.h`: declarações que ligam a classe ao sistema de objetos da engine."
+                },
+                {
+                  "line": 13,
+                  "text": "Uma declaração como qualquer outra. Se nenhum `.cpp` definir `AEnemy::ApplyDamage`, o resultado é o `LNK2019` do início da aula."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Com o modelo das três etapas, o erro que abriu a aula deixa de ser misterioso. `LNK` é o prefixo do linker do MSVC. `unresolved external symbol` é “símbolo usado, definição não encontrada”. `Enemy.cpp.obj` é o object file que contém a referência. E a função citada em `referenced in function` é onde a chamada está."
+            },
+            {
+              "type": "callout",
+              "tone": "unreal",
+              "title": "Três hipóteses para LNK2019 em um projeto Unreal",
+              "text": "Três hipóteses a investigar, sem assumir uma ordem universal de frequência:",
+              "items": [
+                "**Declarou e não definiu** — ou a definição tem assinatura diferente (um `const` a menos, um parâmetro com outro tipo).",
+                "**O módulo que define o símbolo não está nas dependências** do seu `.Build.cs`. O header pode ter chegado por inclusão transitiva, mas a biblioteca do módulo não foi entregue ao linker.",
+                "**A classe ou função de outro módulo não foi exportada** — falta a macro `NOMEDOMODULO_API`, então o símbolo existe dentro da DLL, mas não é visível de fora."
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Três detalhes do build da Unreal que confundem"
+            },
+            {
+              "type": "list",
+              "items": [
+                "**Módulos.** Em builds modulares do editor, módulos podem ser bibliotecas dinâmicas. Builds monolíticos podem ligar os módulos no mesmo executável; a configuração do target decide.",
+                "**[[unity-build|Unity builds]].** Por padrão o UBT concatena vários `.cpp` do módulo em um arquivo só antes de compilar, para reduzir o custo de reprocessar headers. Efeito colateral: um `.cpp` pode compilar “por acidente” porque outro `.cpp` do mesmo lote já incluiu o header que ele esqueceu — e quebrar quando o agrupamento muda.",
+                "**Live Coding.** Com o editor aberto, `Ctrl+Alt+F11` recompila as translation units alteradas e substitui o código no processo em execução. Continua sendo compilação e linking; apenas o resultado é aplicado sem reiniciar."
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Por que o .generated.h precisa ser o último include",
+              "text": "Mantenha o include `.generated.h` como último include do header que o exige. O código gerado e `GENERATED_BODY()` precisam corresponder ao arquivo e à classe. Não dependa da implementação interna das macros; confirme o diagnóstico do UHT na sua versão."
+            }
+          ]
+        },
+        {
+          "id": "translation-unit",
+          "title": "Translation unit: a visão de túnel do compilador",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "O resultado do pré-processamento de um `.cpp` — o arquivo com todos os headers já colados dentro dele — chama-se [[translation-unit]] (TU). **É a única coisa que o compilador vê.** Um projeto com 300 arquivos `.cpp` tem 300 translation units e, para o compilador, são 300 programas sem relação entre si."
+            },
+            {
+              "type": "p",
+              "text": "Isso cria um problema óbvio: se `main.cpp` chama uma função escrita em `player.cpp`, e o compilador de `main.cpp` não enxerga `player.cpp`, como ele verifica os tipos da chamada? A resposta é a distinção mais importante desta aula."
+            },
+            {
+              "type": "table",
+              "head": [
+                "",
+                "Declaração",
+                "Definição"
+              ],
+              "rows": [
+                [
+                  "O que diz",
+                  "Isto **existe** e tem esta forma.",
+                  "Isto **é** — aqui está o corpo, ou aqui está a memória."
+                ],
+                [
+                  "Função",
+                  "`int strike(int base);`",
+                  "`int strike(int base) { return base * 2; }`"
+                ],
+                [
+                  "Variável global",
+                  "`extern int g_score;`",
+                  "`int g_score = 0;`"
+                ],
+                [
+                  "Tipo",
+                  "`struct Damage;`",
+                  "`struct Damage { int amount; };`"
+                ],
+                [
+                  "Quantas vezes",
+                  "Quantas quiser, em qualquer TU.",
+                  "**Uma única vez** no programa (com exceções abaixo)."
+                ],
+                [
+                  "Onde costuma ficar",
+                  "No header (`.h`).",
+                  "No arquivo-fonte (`.cpp`)."
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Uma [[declaration|declaração]] dá ao compilador o suficiente para verificar um **uso**: nome, tipos dos parâmetros, tipo de retorno. Com ela, o compilador gera a chamada e deixa uma anotação no object file: “preciso do endereço de `strike(int)`; alguém resolva isso depois”. Esse alguém é o linker, que procura a [[definition|definição]]."
+            },
+            {
+              "type": "p",
+              "text": "É para isso que existem [[header-file|headers]]. Um header é um arquivo de **declarações** feito para ser colado em várias translation units, de modo que todas concordem sobre a forma das coisas. Não há nada de especial na extensão `.h` — o pré-processador colaria um `.txt` do mesmo jeito."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "One Definition Rule (ODR)",
+              "text": "Funções e variáveis não-inline usadas de modo que exija definição e com ligação externa, no caso comum aqui estudado, precisam de uma definição no programa. Inline, templates e tipos têm regras específicas; algumas violações de ODR não exigem diagnóstico. Zero definições: o linker não acha o símbolo. Duas definições comuns do mesmo símbolo: o linker em geral recusa, por não ter como escolher. Os erros de linking desta aula são essas duas formas de violar a regra; outras violações podem passar sem diagnóstico."
+            },
+            {
+              "type": "p",
+              "text": "Tipos são um caso à parte: a definição de uma `struct` ou `class` precisa estar visível em **cada** TU que cria objetos daquele tipo ou acessa seus membros, porque o compilador precisa do tamanho e do layout. Por isso definições de tipos ficam em headers — e podem se repetir entre TUs, desde que sejam idênticas. O que **não** pode é repetir dentro da **mesma** TU. É esse o trabalho do [[include-guard]]."
+            },
+            {
+              "type": "compare",
+              "left": {
+                "label": "Sem include guard",
+                "title": "main.cpp → TU",
+                "context": "cpp-standard",
+                "code": "// colado de combat.h → damage.h\nstruct Damage { int amount; };\n\n// colado de damage.h (include direto)\nstruct Damage { int amount; };   // erro",
+                "highlight": [
+                  5
+                ]
+              },
+              "right": {
+                "label": "Com #pragma once",
+                "title": "main.cpp → TU",
+                "context": "cpp-standard",
+                "code": "// colado de combat.h → damage.h\nstruct Damage { int amount; };\n\n// segundo #include \"damage.h\":\n// o pré-processador não cola nada"
+              },
+              "note": "`#pragma once` diz ao pré-processador: “cole este arquivo no máximo uma vez por translation unit”. Não é parte do padrão C++, mas é suportado por todos os compiladores relevantes e é a convenção da Unreal. A alternativa padrão é o trio `#ifndef X` / `#define X` / `#endif`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-count-tus",
+                "kind": "predict",
+                "skill": "trace",
+                "concepts": [
+                  "translation-unit"
+                ],
+                "prompt": "Um módulo compilado sem unity build tem 4 arquivos `.cpp` e 9 arquivos `.h`. Cada `.cpp` inclui em média 5 headers. Quantas translation units o compilador processa?",
+                "accept": [
+                  "4",
+                  "quatro"
+                ],
+                "placeholder": "número",
+                "explanation": "Uma por `.cpp`. Headers não são compilados sozinhos: eles só existem, para o compilador, como texto colado dentro de alguma TU. (É por isso que um erro dentro de um header aparece várias vezes, uma para cada `.cpp` que o inclui.)"
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-header-tokens",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "preprocessor",
+                  "translation-unit"
+                ],
+                "prompt": "Um header com include guard é incluído duas vezes em a.cpp e uma vez em b.cpp. Quantas TUs recebem o conteúdo protegido?",
+                "options": [
+                  {
+                    "text": "Duas.",
+                    "correct": true,
+                    "why": "O guard é avaliado separadamente em cada tradução."
+                  },
+                  {
+                    "text": "Uma.",
+                    "correct": false,
+                    "why": "O estado do pré-processador não é compartilhado por todos os .cpp."
+                  },
+                  {
+                    "text": "Três.",
+                    "correct": false,
+                    "why": "A segunda inclusão na mesma TU é bloqueada."
+                  }
+                ],
+                "explanation": "Um guard impede duplicação de conteúdo na mesma TU, não elimina definições duplicadas entre TUs."
+              }
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-inline-meaning",
+          "kind": "choice",
+          "skill": "explain",
+          "concepts": [
+            "declaration-definition",
+            "linking"
+          ],
+          "prompt": "O que `inline` garante sobre uma função definida em um header?",
+          "options": [
+            {
+              "text": "Que o compilador vai expandir o corpo da função em cada ponto de chamada.",
+              "why": "Expandir ou não é decisão do otimizador; `inline` não o obriga."
+            },
+            {
+              "text": "Que o programa pode conter várias definições idênticas da função, uma por translation unit, sem violar a ODR.",
+              "correct": true,
+              "why": "A ODR admite definições em TUs diferentes sob condições específicas; a implementação pode mesclar definições, mas não precisa fazer isso de uma forma particular."
+            },
+            {
+              "text": "Que a função fica visível apenas dentro do arquivo em que foi definida.",
+              "why": "Isso é ligação interna (`static` ou namespace anônimo)."
+            },
+            {
+              "text": "Que a função é avaliada em tempo de compilação.",
+              "why": "Isso é `constexpr`/`consteval`."
+            }
+          ],
+          "explanation": "Inline permite múltiplas definições sob as condições da ODR. Não obriga expansão no ponto de chamada e não resolve definições inconsistentes."
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-definitions",
+          "kind": "multi",
+          "skill": "read",
+          "concepts": [
+            "declaration-definition"
+          ],
+          "prompt": "Quais linhas definem entidades? Considere as funções e variáveis de ligação externa deste exemplo, sem inline.",
+          "options": [
+            {
+              "text": "`int rollDice(int sides);`",
+              "why": "Sem corpo: é uma declaração."
+            },
+            {
+              "text": "`int g_enemyCount = 0;`",
+              "correct": true,
+              "why": "Reserva memória para a variável: é uma definição."
+            },
+            {
+              "text": "`extern int g_enemyCount;`",
+              "why": "`extern` sem inicializador declara que a variável existe em outro lugar."
+            },
+            {
+              "text": "`int rollDice(int sides) { return sides; }`",
+              "correct": true,
+              "why": "Tem corpo: é uma definição."
+            },
+            {
+              "text": "`class Enemy;`",
+              "why": "Forward declaration: só anuncia o nome do tipo."
+            }
+          ],
+          "explanation": "Definição cria a entidade: por exemplo, o corpo da função ou o armazenamento da variável. Declarações compatíveis podem aparecer em vários pontos; não são livres de regras."
+        }
+      ],
+      "glossary": [
+        {
+          "id": "odr",
+          "term": "One Definition Rule",
+          "pt": "regra da definição única",
+          "definition": "Conjunto de regras sobre definições de entidades C++. Funções e variáveis não-inline de ligação externa que exigem definição precisam de uma no programa; há condições distintas para tipos, templates e inline. Algumas violações não exigem diagnóstico.",
+          "usage": "Defining that function in a header is an ODR violation.",
+          "aliases": [
+            "ODR"
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-decl-def",
+          "front": "Declaração × definição: qual a diferença?",
+          "back": "Declarações introduzem nomes e tipos; definições criam a entidade (o corpo de uma função, o armazenamento de uma variável). Declarações compatíveis podem se repetir. Para função não-inline de ligação externa usada, a ODR exige uma definição; há exceções para outras entidades.",
+          "concepts": [
+            "declaration-definition"
+          ]
+        },
+        {
+          "id": "f-odr",
+          "front": "O que a One Definition Rule exige, e quais erros aparecem quando é violada?",
+          "back": "Cada função ou variável não-inline usada precisa de uma definição no programa; entidades `inline`, templates e tipos podem aparecer em várias translation units, com definições equivalentes. Sintomas típicos: `unresolved external` / `undefined reference` (falta) e `already defined` / `multiple definition` (sobra). Algumas violações não são diagnosticadas.",
+          "concepts": [
+            "declaration-definition",
+            "linking"
+          ]
+        },
+        {
+          "id": "f-guard-vs-inline",
+          "front": "Include guard e `inline` evitam duplicatas em escopos diferentes. Quais?",
+          "back": "Include guard: evita repetir o conteúdo dentro de **uma** translation unit. `inline`: permite a mesma definição em várias translation units, e o programa trata todas como uma só entidade.",
+          "concepts": [
+            "preprocessor",
+            "declaration-definition"
+          ]
+        },
+        {
+          "id": "f-api-macro",
+          "front": "O que `MYGAME_API` faz em `class MYGAME_API AEnemy`?",
+          "back": "Em builds modulares no Windows, expande para `__declspec(dllexport)` ao compilar o módulo e `dllimport` em quem o usa, tornando os símbolos da classe visíveis fora da DLL do módulo.",
+          "concepts": [
+            "linking"
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": []
+}

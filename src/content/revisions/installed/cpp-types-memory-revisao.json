@@ -1,0 +1,823 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-types-memory-revisao",
+  "release": "1.0.0",
+  "title": "Tipos e memória — valor, representação e layout",
+  "summary": "Inspeção de bytes segura, medição de layout e correção de generalizações sobre representações.",
+  "authors": [
+    "ChatGPT"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-types-memory",
+      "reason": "Revisão de mérito focada em precisão, experimentação e transferência de conhecimento.",
+      "expects": {
+        "sections/objetos-e-tamanhos": "d9e2ba12267ac08a",
+        "sections/laboratorio-bits": "e7b969914505a675",
+        "sections/inicializacao-e-conversoes": "e53fd10a54b6afa2",
+        "sections/alinhamento-e-padding": "3b4761972d8a7e7d",
+        "sections/custo": "8121c4def7c6c4d2",
+        "summary": "c7f32696482c2aaf",
+        "sections/na-unreal": "4e40c840fa525e3c",
+        "comprehension/c-float-far": "bab13036cb850fb3",
+        "comprehension/c-sizeof-sandwich": "e8cccd17de97e9c6"
+      },
+      "exercises": [
+        {
+          "id": "ex-count-object-bytes",
+          "title": "Investigue a representação de 256",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "object-representation",
+            "integer-representation"
+          ],
+          "prompt": "Copie os bytes de um uint32_t inicializado com 256 e conte os bytes não nulos. Em uma máquina com bytes de 8 bits, a resposta deve ser a mesma em qualquer ordem de bytes.",
+          "requirements": [
+            "Use std::memcpy para copiar exatamente sizeof(value) bytes.",
+            "Percorra o array copiado e incremente a contagem somente para bytes não nulos.",
+            "Imprima apenas a contagem."
+          ],
+          "starter": "#include <cstdint>\n#include <cstring>\n#include <iostream>\n\nint main() {\n    std::uint32_t value = 256;\n    unsigned char bytes[sizeof(value)]{};\n\n    // Copie a representação de value para o array, sem conversão numérica.\n\n    // Conte os bytes cujo valor não é zero.\n    unsigned int count = 0;\n\n    std::cout << count << '\\n';\n}\n",
+          "expectedStdout": "1\n",
+          "hints": [
+            "O tamanho do array deve corresponder ao tamanho da origem.",
+            "256 tem um único bit 1, na nona posição contando do bit menos significativo."
+          ],
+          "solution": {
+            "code": "#include <cstdint>\n#include <cstring>\n#include <iostream>\n\nint main() {\n    std::uint32_t value = 256;\n    // Destino com um unsigned char por byte da origem, zerado antes da cópia.\n    unsigned char bytes[sizeof(value)]{};\n    // Copia todos os bytes do inteiro inicializado; não muda seu valor.\n    std::memcpy(bytes, &value, sizeof(value));\n    // Conta bytes não nulos, sem depender da ordem dos bytes do alvo de 8 bits por byte.\n    unsigned int count = 0;\n    for (unsigned char byte : bytes) {\n        if (byte != 0) ++count;\n    }\n    // Imprime só a contagem, como o enunciado pede.\n    std::cout << count << '\\n';\n}\n",
+            "explanation": "O inteiro 256 tem um único byte não nulo nos alvos com bytes de 8 bits. A cópia observa a representação, não converte o inteiro em outro valor. Contar em vez de fixar um índice separa a propriedade do valor da ordem de bytes. Nenhum padding de struct precisa ser lido e não há acesso por tipo incompatível."
+          }
+        }
+      ],
+      "summary": [
+        "A representação de um objeto é sua sequência de bytes; tipo e regras da linguagem determinam como acessar o valor. Conversão numérica não é reinterpretação de bits.",
+        "Tamanhos dependem do alvo e da implementação: long costuma ter 4 bytes no Windows x64 e 8 no Linux x64 LP64. Tipos de largura fixa, quando disponíveis, expressam uma largura exata.",
+        "Aritmética **sem sinal** dá a volta (definido). Overflow de inteiro **com sinal** é **undefined behavior**: o compilador supõe que nunca acontece.",
+        "Operandos menores que `int` são promovidos: `uint8 + uint8` é uma soma de `int`. O valor se perde ao ser **guardado** de volta, em silêncio.",
+        "Em IEEE 754 binary32 (float nos alvos usuais), a precisão é 24 bits significativos; espaçamento cresce por faixas de potência de dois.",
+        "Comparação exata é válida quando o domínio a exige; para cálculos aproximados escolha tolerância absoluta e/ou relativa adequada, não um epsilon universal.",
+        "O tipo de uma expressão vem dos **operandos**. Divisão entre inteiros é inteira; chaves (`int x{valor};`) recusam conversões com perda; `static_cast` marca a perda intencional.",
+        "sizeof inclui padding. Alinhamento e layout dependem do tipo, ABI e compilador; medir antes de reorganizar.",
+        "Na Unreal: `int32` e `float` por padrão, `double` em posições de mundo (`FVector`), tipos de largura explícita em tudo o que é salvo ou replicado. O Blueprint tem Boolean, Byte, Integer, Integer64 e Float — e mostra as conversões como nós."
+      ],
+      "sections": [
+        {
+          "id": "objetos-e-tamanhos",
+          "title": "Objetos, bytes e sizeof",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "O padrão C++ chama de **objeto** uma região de memória que tem um tipo. Uma variável `int` é um objeto; um `float` é um objeto; um struct inteiro é um objeto. A representação de um objeto é a sequência de bytes que ele ocupa."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Objeto não é “instância de classe”",
+              "text": "Em C++, “objeto” não tem relação com orientação a objetos. A documentação de referência usa a palavra o tempo todo nesse sentido amplo: *object*, *object representation*, *object lifetime*. Vale fixar o vocabulário agora."
+            },
+            {
+              "type": "p",
+              "text": "O operador [[sizeof]] retorna o tamanho em bytes de um tipo completo ou do tipo estático de uma expressão. Em C++ padrão, o operando não é avaliado; `sizeof(x++)` não incrementa `x`. O resultado inclui padding quando há. O tamanho de um ponteiro não informa quanto ocupa o objeto apontado."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "sizes.cpp",
+              "code": "#include <cstdint>\n#include <iostream>\n\nint main() {\n    std::cout << sizeof(bool) << ' '\n              << sizeof(int) << ' '\n              << sizeof(long) << ' '\n              << sizeof(double) << ' '\n              << sizeof(std::int32_t) << '\\n';\n}",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "`<cstdint>` declara os inteiros de largura fixa: `std::int8_t`, `std::int16_t`, `std::int32_t`, `std::int64_t` e as versões sem sinal `std::uint8_t`…`std::uint64_t`."
+                },
+                {
+                  "line": 5,
+                  "text": "`sizeof(tipo)` é uma expressão constante. O valor é do tipo `std::size_t`, um inteiro sem sinal."
+                },
+                {
+                  "line": 7,
+                  "text": "Esta é a linha que muda: o GCC para Linux de 64 bits imprime `1 4 8 8 4`; o MSVC para Windows de 64 bits imprime `1 4 4 8 4`."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "O padrão **não fixa** o tamanho dos tipos básicos. Ele garante mínimos e uma ordem (`short` não é maior que `int`, que não é maior que `long`…). Cada plataforma escolhe o resto."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Tipo",
+                "O que o padrão garante",
+                "Windows x64 (MSVC)",
+                "Linux x64 (GCC, Clang)",
+                "Na Unreal, use"
+              ],
+              "rows": [
+                [
+                  "`bool`",
+                  "Guarda `true` ou `false`; tamanho definido pela implementação",
+                  "1",
+                  "1",
+                  "`bool`"
+                ],
+                [
+                  "`char`",
+                  "Exatamente 1 byte; pelo menos 8 bits",
+                  "1",
+                  "1",
+                  "`uint8` para bytes crus"
+                ],
+                [
+                  "`short`",
+                  "Pelo menos 16 bits",
+                  "2",
+                  "2",
+                  "`int16`"
+                ],
+                [
+                  "`int`",
+                  "Pelo menos 16 bits",
+                  "4",
+                  "4",
+                  "`int32`"
+                ],
+                [
+                  "`long`",
+                  "Pelo menos 32 bits",
+                  "**4**",
+                  "**8**",
+                  "nenhum: evite"
+                ],
+                [
+                  "`long long`",
+                  "Pelo menos 64 bits",
+                  "8",
+                  "8",
+                  "`int64`"
+                ],
+                [
+                  "`float`",
+                  "Precisão não maior que a de `double`",
+                  "4",
+                  "4",
+                  "`float`"
+                ],
+                [
+                  "`double`",
+                  "Precisão não menor que a de `float`",
+                  "8",
+                  "8",
+                  "`double`"
+                ]
+              ],
+              "caption": "Tamanhos em bytes. As duas colunas do meio são fatos dessas plataformas, não da linguagem."
+            },
+            {
+              "type": "p",
+              "text": "A resposta da linguagem para essa variação são os [[fixed-width-integer|inteiros de largura fixa]] de `<cstdint>`. A resposta da Unreal são nomes próprios para a mesma ideia: `int8`, `int16`, `int32`, `int64`, `uint8`, `uint16`, `uint32` e `uint64`. O [padrão de código da Epic](https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine?application_version=5.8) aceita `int` e `unsigned int` onde a largura não importa, e exige tipos de tamanho explícito em qualquer formato serializado ou replicado. Nesta formação, os exemplos de C++ padrão usam os nomes `std::`; os de Unreal usam os da engine."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Bits",
+                "Padrões possíveis",
+                "Com sinal",
+                "Sem sinal"
+              ],
+              "rows": [
+                [
+                  "8",
+                  "256",
+                  "−128 … 127",
+                  "0 … 255"
+                ],
+                [
+                  "16",
+                  "65 536",
+                  "−32 768 … 32 767",
+                  "0 … 65 535"
+                ],
+                [
+                  "32",
+                  "4 294 967 296",
+                  "−2 147 483 648 … 2 147 483 647",
+                  "0 … 4 294 967 295"
+                ],
+                [
+                  "64",
+                  "≈ 1,8 × 10^19",
+                  "≈ ±9,2 × 10^18",
+                  "0 … ≈ 1,8 × 10^19"
+                ]
+              ],
+              "caption": "N bits formam 2^N padrões distintos. O tipo só decide a que valores esses padrões correspondem."
+            },
+            {
+              "type": "h",
+              "text": "Em que ordem os bytes ficam"
+            },
+            {
+              "type": "p",
+              "text": "Um valor de mais de um byte levanta uma pergunta: qual byte vai no endereço mais baixo? A resposta é a [[endianness]] da arquitetura. Processadores *little-endian* — os x86-64 de PCs e consoles atuais — guardam primeiro o byte **menos** significativo: o `std::uint32_t` de valor `0x0A0B0C0D` aparece na memória como `0D 0C 0B 0A`. Isso importa em duas situações: quando você lê memória crua no debugger, e quando bytes gravados em arquivo ou enviados pela rede são lidos por uma máquina de outra arquitetura."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-patterns",
+                "kind": "predict",
+                "skill": "explain",
+                "concepts": [
+                  "integer-representation"
+                ],
+                "prompt": "Quantos valores diferentes um tipo de 16 bits consegue representar?",
+                "accept": [
+                  "65536",
+                  "65 536",
+                  "65.536",
+                  "65,536",
+                  "2^16"
+                ],
+                "placeholder": "um número",
+                "explanation": "São 2^16 = 65 536 padrões de bits. Com sinal eles cobrem −32 768 … 32 767; sem sinal, 0 … 65 535. A quantidade é a mesma; muda a leitura."
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "Valor não é representação",
+              "text": "O valor 1 pode ter representações diferentes dependendo do tipo. Um byte em C++ tem CHAR_BIT bits; nestas máquinas é 8. A ordem dos bytes na memória é uma propriedade do alvo. Cópia de bytes de um inteiro para um array não converte seu valor para outro tipo numérico."
+            }
+          ]
+        },
+        {
+          "id": "laboratorio-bits",
+          "title": "Laboratório: um padrão de bits, várias leituras",
+          "kind": "lab",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Antes de seguir para ponto flutuante, mexa nos bits. O laboratório mantém um único padrão de bits e mostra todas as leituras dele ao mesmo tempo. Faça os experimentos na ordem e **escreva sua previsão antes de conferir**."
+            },
+            {
+              "type": "lab",
+              "labId": "bit-inspector"
+            },
+            {
+              "type": "p",
+              "text": "O laboratório reinterpreta padrões como um modelo visual. Uma conversão numérica real, como `static_cast<float>(1065353216u)`, calcula um novo valor; não conserva necessariamente os bits. Para inspecionar a representação de um tipo trivialmente copiável, use `std::memcpy` para um array de unsigned char ou `std::bit_cast` entre tipos adequados de mesmo tamanho. Não leia arbitrariamente um objeto através de um ponteiro para tipo incompatível."
+            }
+          ]
+        },
+        {
+          "id": "inicializacao-e-conversoes",
+          "title": "Inicialização e conversões: onde os valores se perdem",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "C++ tem mais de uma sintaxe para inicializar uma variável, e a diferença entre elas é exatamente o que nos interessa: quais aceitam perder informação em silêncio."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Formas de inicialização",
+              "code": "int a;\nint b = 3.7;\nint c(3.7);\nint d{3};\nint e{};\nint f{3.7};",
+              "highlight": [
+                6
+              ],
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "Sem inicializador, uma variável local de tipo básico tem **valor indeterminado**: os bits que já estavam naquela memória. Ler `a` antes de atribuir é undefined behavior."
+                },
+                {
+                  "line": 2,
+                  "text": "Inicialização por cópia. A conversão de `double` para `int` é feita em silêncio: `b` vale 3."
+                },
+                {
+                  "line": 3,
+                  "text": "Inicialização direta, com parênteses. Mesma conversão silenciosa."
+                },
+                {
+                  "line": 4,
+                  "text": "Inicialização por lista, com chaves. Aceita, porque 3 cabe em `int`."
+                },
+                {
+                  "line": 5,
+                  "text": "Chaves vazias: zero. É a forma mais curta de garantir um valor inicial."
+                },
+                {
+                  "line": 6,
+                  "text": "Erro de compilação: com chaves, uma conversão que pode perder informação é proibida."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "GCC",
+              "code": "error: narrowing conversion of '3.7000000000000002e+0' from 'double' to 'int' [-Wnarrowing]"
+            },
+            {
+              "type": "p",
+              "text": "A [[list-initialization|inicialização por lista]] recusa [[narrowing-conversion|conversões de estreitamento]]: de ponto flutuante para inteiro, de `double` para `float`, de um inteiro para outro em que nem todo valor cabe. Há uma exceção sensata: se o valor é uma **constante** e cabe no destino, a conversão é aceita. Por isso `std::uint8_t team{3};` compila e `std::uint8_t team{300};` não."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Os compiladores não são igualmente rígidos",
+              "text": "Para uma variável comum (`int n = 3; std::uint8_t team{n};`), o padrão manda recusar. O Clang e o MSVC recusam (no MSVC, erro `C2397`). O GCC emite apenas um warning quando o valor não é uma constante. Não conte com o erro em todo lugar; conte com a intenção que as chaves deixam registrada."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "A regra prática",
+              "text": "Toda variável nasce com um valor. Em C++ padrão, prefira chaves quando houver conversão envolvida, para que o compilador a examine. Em código Unreal você verá principalmente `=` com literais do tipo certo (`float Health = 100.0f;`), o que também é seguro: o perigo não está na sintaxe, está em inicializar com um valor de **outro** tipo — ou em não inicializar."
+            },
+            {
+              "type": "h",
+              "text": "Conversões implícitas que você precisa reconhecer de vista"
+            },
+            {
+              "type": "p",
+              "text": "Uma [[implicit-conversion|conversão implícita]] é feita pelo compilador sem que você peça. O tipo de uma expressão é decidido **pelos operandos**, nunca pela variável que vai receber o resultado."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Expressão",
+                "Resultado",
+                "Por quê"
+              ],
+              "rows": [
+                [
+                  "`7 / 2`",
+                  "3",
+                  "Dois `int`: divisão inteira, que descarta a fração."
+                ],
+                [
+                  "`-7 / 2`",
+                  "−3",
+                  "A divisão inteira trunca em direção a zero; não arredonda para baixo."
+                ],
+                [
+                  "`7 / 2.0`",
+                  "3.5",
+                  "Um operando é `double`; o outro é convertido para `double`."
+                ],
+                [
+                  "`50 * (30 / 100)`",
+                  "0",
+                  "`30 / 100` é 0 antes de a multiplicação acontecer."
+                ],
+                [
+                  "`50 * 30 / 100`",
+                  "15",
+                  "Multiplica primeiro; a divisão inteira vem depois."
+                ],
+                [
+                  "`static_cast<int>(3.9f)`",
+                  "3",
+                  "Ponto flutuante para inteiro: trunca, não arredonda."
+                ],
+                [
+                  "`static_cast<int>(-3.9f)`",
+                  "−3",
+                  "Trunca em direção a zero."
+                ],
+                [
+                  "`-1 < 100u`",
+                  "`false`",
+                  "O −1 é convertido para `unsigned int`."
+                ]
+              ],
+              "caption": "O sufixo `u` faz do literal um `unsigned int`. Todos os resultados foram conferidos no GCC."
+            },
+            {
+              "type": "p",
+              "text": "Duas conversões são piores que “perder a fração”: converter para inteiro um ponto flutuante **fora da faixa** do tipo de destino, ou um NaN, é undefined behavior. `static_cast<std::uint8_t>(300.0f)` não vale 44 nem 255: não tem valor garantido. Limite o valor à faixa antes de converter."
+            },
+            {
+              "type": "p",
+              "text": "`static_cast<T>(expressão)` é a conversão explícita de C++. Ela diz ao compilador e a quem lê: “esta perda é intencional”. Use-a no ponto exato em que a informação se perde, depois de garantir a faixa. A sintaxe herdada de C, `(int)valor`, também compila, mas faz conversões bem mais perigosas com a mesma aparência; a formação não a usa."
+            },
+            {
+              "type": "compare",
+              "left": {
+                "label": "Sempre zero",
+                "context": "cpp-standard",
+                "code": "int applyPercent(int damage, int percent) {\n    return damage * (percent / 100);\n}\n// applyPercent(50, 30) vale 0"
+              },
+              "right": {
+                "label": "Multiplica antes de dividir",
+                "context": "cpp-standard",
+                "code": "int applyPercent(int damage, int percent) {\n    return damage * percent / 100;\n}\n// applyPercent(50, 30) vale 15"
+              },
+              "note": "A correção troca um defeito por um risco menor: `damage * percent` pode passar do limite de `int` com valores grandes. Quando a fração importa, converta para ponto flutuante de forma explícita e escolha o arredondamento."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-conversion-before-storage",
+                "kind": "choice",
+                "concepts": [
+                  "type-conversions"
+                ],
+                "skill": "explain",
+                "prompt": "Em uma expressão com dois operandos `int`, 7 / 2 é atribuído a um `double`. Qual valor chega ao destino?",
+                "options": [
+                  {
+                    "text": "3.0",
+                    "correct": true,
+                    "why": "A divisão inteira produz 3 e só depois ocorre a conversão."
+                  },
+                  {
+                    "text": "3.5",
+                    "correct": false,
+                    "why": "O destino não altera o tipo da divisão já calculada."
+                  },
+                  {
+                    "text": "A expressão não compila.",
+                    "correct": false,
+                    "why": "A conversão de int para double é permitida."
+                  }
+                ],
+                "explanation": "Para preservar a parte fracionária, converta um operando antes da divisão."
+              }
+            }
+          ]
+        },
+        {
+          "id": "alinhamento-e-padding",
+          "title": "Structs, alinhamento e padding",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um `struct` agrupa vários valores sob um tipo novo. Para quem vem de TypeScript, parece um tipo de objeto — com uma diferença de fundo: uma variável desse tipo **é** os bytes dos membros, um depois do outro. Não há mapa de propriedades nem referência escondida."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "EnemyState, como foi escrito",
+              "code": "#include <cstdint>\n\nstruct EnemyState {\n    bool          isAlive;\n    double        health;\n    std::uint8_t  team;\n    std::int32_t  level;\n    bool          isStunned;\n    float         speed;\n    std::uint16_t flags;\n};\n\nEnemyState boss{true, 5000.0, 2, 40, false, 320.0f, 0};",
+              "notes": [
+                {
+                  "line": 3,
+                  "text": "`struct Nome { … };` declara um tipo. Cada linha interna é um **membro**: um tipo e um nome."
+                },
+                {
+                  "line": 11,
+                  "text": "O ponto e vírgula depois da chave é obrigatório — esquecê-lo gera erros confusos nas linhas seguintes."
+                },
+                {
+                  "line": 13,
+                  "text": "Chaves inicializam os membros na ordem em que foram declarados. O acesso é com ponto: `boss.health`."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Some os membros: 1 + 8 + 1 + 4 + 1 + 4 + 2 = **21 bytes**. Agora pergunte ao compilador: `sizeof(EnemyState)` é **40**. Os 19 bytes de diferença não guardam nada."
+            },
+            {
+              "type": "p",
+              "text": "A causa é o [[alignment|alinhamento]]. Cada tipo tem um requisito: o endereço de um valor desse tipo precisa ser múltiplo de um certo número. Para os tipos básicos em x86-64, esse número é o próprio tamanho: 1 para `bool` e `std::uint8_t`, 2 para `std::int16_t`, 4 para `std::int32_t` e `float`, 8 para `std::int64_t` e `double`. O operador `alignof(T)` informa o valor. O requisito vem do hardware — o processador lê um valor de N bytes com mais eficiência, e em alguns casos só consegue ler, quando ele começa em um endereço múltiplo de N — e é fixado pelas convenções de cada plataforma, que o compilador obedece."
+            },
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "title": "Cada membro vai para o próximo offset válido",
+                  "text": "O membro é colocado no menor offset, a partir do fim do anterior, que seja múltiplo do seu alinhamento. Os bytes pulados são [[padding]]."
+                },
+                {
+                  "title": "O alinhamento do struct é o do membro mais exigente",
+                  "text": "Um struct que contém um `double` tem alinhamento 8, mesmo que os outros membros sejam todos de 1 byte."
+                },
+                {
+                  "title": "O tamanho é arredondado para um múltiplo do alinhamento",
+                  "text": "Se sobrar espaço no fim, entra padding final. Sem ele, o segundo elemento de um array desses structs começaria desalinhado."
+                },
+                {
+                  "title": "O compilador não reordena os membros",
+                  "text": "A ordem na memória é a ordem de declaração. Outros arquivos, bibliotecas e dados gravados dependem desse layout; mudá-lo é uma decisão sua."
+                }
+              ]
+            },
+            {
+              "type": "figure",
+              "keep": "alinhamento-e-padding#1",
+              "wide": true,
+              "caption": "Os mesmos sete membros em duas ordens. Declarar do maior alinhamento para o menor elimina o padding interno: de 40 para 24 bytes.",
+              "simplified": "Layout de x86-64 para um struct simples, só com membros de dados. Herança, funções virtuais e diretivas de empacotamento acrescentam regras que ainda não vimos."
+            },
+            {
+              "type": "p",
+              "text": "Quando o tamanho de um struct importa, registre a expectativa no código. Assim, quem acrescentar um membro no lugar errado descobre na compilação, não em um relatório de memória."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "EnemyState, reordenado e vigiado",
+              "code": "#include <cstddef>\n#include <cstdint>\n\nstruct EnemyState {\n    double        health;\n    std::int32_t  level;\n    float         speed;\n    std::uint16_t flags;\n    bool          isAlive;\n    std::uint8_t  team;\n    bool          isStunned;\n};\n\nstatic_assert(sizeof(EnemyState) == 24, \"EnemyState cresceu: revise a ordem dos membros\");\nstatic_assert(alignof(EnemyState) == 8);\nstatic_assert(offsetof(EnemyState, flags) == 16);",
+              "notes": [
+                {
+                  "line": 14,
+                  "text": "`static_assert(condição, mensagem)` é verificado pelo compilador. Se a condição for falsa, o build falha com a mensagem. Não gera código nem custa nada em tempo de execução."
+                },
+                {
+                  "line": 15,
+                  "text": "A mensagem é opcional."
+                },
+                {
+                  "line": 16,
+                  "text": "`offsetof(Tipo, membro)`, de `<cstddef>`, dá a distância em bytes do início do struct até o membro."
+                }
+              ]
+            },
+            {
+              "type": "lab",
+              "labId": "struct-layout"
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Não elimine padding à força",
+              "text": "Existem diretivas para proibir o padding (`#pragma pack`). Elas produzem membros desalinhados: o acesso fica mais lento em algumas CPUs e é inválido para certas instruções. Reordenar resolve quase sempre, sem esse custo. Reserve o empacotamento para formatos binários definidos por terceiros."
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "memoria/layout",
+              "text": "Modele um registro com membros de tamanhos e alinhamentos diferentes. Preveja os offsets e o padding final; altere a ordem dos membros e compare. O modelo de ABI é uma simplificação: confirme na bancada real com sizeof e alignof, não suponha que todo compilador usa o mesmo layout."
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "arrays-memoria",
+              "text": "Pare antes do primeiro for e abra scores na memória. Identifique os quatro bytes que representam 256. Depois avance até bag e compare o deslocamento de price dentro de cada Slot com sizeof(Slot). Não atribua valor de gameplay aos bytes de padding."
+            },
+            {
+              "type": "p",
+              "text": "Para a próxima prática, `std::memcpy(destino, origem, quantidade)` de `<cstring>` copia bytes entre regiões válidas e não sobrepostas. `&value` fornece o endereço da origem. `for (unsigned char byte : bytes)` percorre o array elemento por elemento, copiando cada byte para a variável `byte`. Usaremos uint32_t e bytes de 8 bits, disponíveis nos alvos da Cerne; a contagem de bytes não nulos independe de little-endian ou big-endian."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-array-tail-padding",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "alignment-padding"
+                ],
+                "prompt": "Por que um struct de alinhamento 4 pode ocupar 12 bytes mesmo com dados até o byte de índice 8?",
+                "options": [
+                  {
+                    "text": "O padding final permite que o próximo elemento de um array também esteja alinhado.",
+                    "correct": true,
+                    "why": "O stride do array é sizeof do tipo."
+                  },
+                  {
+                    "text": "O compilador guarda o nome de cada campo depois dos dados.",
+                    "correct": false,
+                    "why": "Os nomes não precisam fazer parte da representação."
+                  },
+                  {
+                    "text": "Todo struct tem exatamente 3 bytes extras.",
+                    "correct": false,
+                    "why": "O padding depende do layout e alinhamento."
+                  }
+                ],
+                "explanation": "O tamanho total precisa permitir o alinhamento de cada elemento em arrays; confira a ABI real."
+              }
+            }
+          ]
+        },
+        {
+          "id": "custo",
+          "title": "Custo: bytes viram orçamento",
+          "kind": "cost",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "O tamanho de um tipo pesa duas vezes. Uma é óbvia: memória é um orçamento fixo em um console. A outra é velocidade. O processador não busca bytes soltos na memória; busca blocos, as *linhas de cache*, tipicamente de 64 bytes. Percorrer 100 000 structs de 40 bytes toca 62 500 linhas; com 24 bytes, 37 500. Quanto isso rende em tempo depende de como os dados são percorridos e precisa ser medido — é assunto das aulas de cache e profiling. O que esta aula entrega é a conta de bytes, que vem antes."
+            },
+            {
+              "type": "list",
+              "items": [
+                "**Escolha o tipo pela faixa de valores, com margem, e deixe a faixa escrita** — em um `static_assert`, em um limite aplicado na entrada ou no nome de uma constante.",
+                "**Calcule em `int32` e `float`; use tipos compactos só para armazenar.** Limite o valor e converta de forma explícita no momento de guardar.",
+                "**Em structs com muitas instâncias, declare do maior alinhamento para o menor** e vigie o `sizeof`.",
+                "**Tudo o que é gravado em disco ou enviado pela rede usa tipos de largura fixa.** Nunca `long`. E nunca os bytes crus de um struct: o padding tem conteúdo indeterminado e o layout muda entre compiladores e plataformas.",
+                "**`float` por padrão; `double` para posições de mundo e acumulações longas.** Somar 1/60 de segundo em um `float` durante uma hora de jogo (216 000 frames) resulta em 3597,2 em vez de 3600."
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "industry",
+              "title": "O que um revisor experiente pergunta",
+              "text": "Em um estúdio AAA, um pull request que acrescenta um membro numérico costuma receber as mesmas perguntas: qual é a faixa desse valor, e o que acontece no limite? Ele é salvo ou replicado — e, nesse caso, por que o tipo não tem largura explícita? Quantas instâncias existem? Sistemas de replicação e de save vão além: *quantizam* valores, guardando uma posição ou um ângulo em poucos bits, com um erro máximo escolhido de propósito. Precisão vira decisão de projeto, com orçamento. O desafio aberto desta aula é um exercício desse tipo."
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "memoria/padding",
+              "text": "Antes de rodar, formule uma hipótese sobre tamanho e número de objetos por região de memória. Compare variantes no mesmo alvo e compilador, anotando sizeof e o resultado medido. Não transforme redução de tamanho em uma promessa de redução proporcional do tempo: a carga de trabalho também importa."
+            }
+          ]
+        },
+        {
+          "id": "na-unreal",
+          "title": "Na Unreal: os mesmos bytes, com outros nomes",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Código Unreal é C++: tudo o que você viu até aqui vale sem alteração. O que muda são os nomes dos tipos e algumas convenções da engine."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Unreal",
+                "C++ padrão",
+                "Bytes",
+                "Uso típico"
+              ],
+              "rows": [
+                [
+                  "`bool`",
+                  "`bool`",
+                  "1",
+                  "Estados e opções."
+                ],
+                [
+                  "`uint8`",
+                  "`std::uint8_t`",
+                  "1",
+                  "Bytes crus, enums pequenos, flags."
+                ],
+                [
+                  "`int32`",
+                  "`std::int32_t`",
+                  "4",
+                  "O inteiro padrão da engine: quantidades, índices, contadores."
+                ],
+                [
+                  "`int64`",
+                  "`std::int64_t`",
+                  "8",
+                  "Identificadores, marcas de tempo, valores que passam de 2 bilhões."
+                ],
+                [
+                  "`float`",
+                  "`float`",
+                  "4",
+                  "A maioria dos valores de gameplay."
+                ],
+                [
+                  "`double`",
+                  "`double`",
+                  "8",
+                  "Posições no mundo e tempo acumulado."
+                ]
+              ],
+              "caption": "Também existem `int8`, `int16`, `uint16`, `uint32` e `uint64`, usados sobretudo para armazenamento compacto e formatos binários."
+            },
+            {
+              "type": "p",
+              "text": "Um struct simples, no estilo da engine, fica assim:"
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "EnemyState.h — ilustrativo, não compilado nesta revisão",
+              "code": "#pragma once\n\n#include \"CoreMinimal.h\"\n\nenum class EEnemyTeam : uint8\n{\n    Neutral,\n    Hostile,\n    Friendly,\n};\n\nstruct FEnemyState\n{\n    double Health = 100.0;\n    int32 Level = 1;\n    float Speed = 300.0f;\n    EEnemyTeam Team = EEnemyTeam::Neutral;\n    uint8 bIsAlive : 1 = true;\n    uint8 bIsStunned : 1 = false;\n};\n\nstatic_assert(sizeof(FEnemyState) == 24, \"FEnemyState: revise a ordem dos membros\");",
+              "notes": [
+                {
+                  "line": 3,
+                  "text": "`CoreMinimal.h` é onde `int32`, `uint8` e os demais tipos básicos da engine ficam disponíveis."
+                },
+                {
+                  "line": 5,
+                  "text": "`enum class` declara um tipo cujos valores são nomes (`EEnemyTeam::Hostile`). O `: uint8` fixa o tipo usado para guardá-lo: 1 byte em vez dos 4 de um `int`, que seria o padrão. O prefixo `E` é a convenção da engine para enums."
+                },
+                {
+                  "line": 12,
+                  "text": "O prefixo `F` é a convenção para structs. Nomes de membros em PascalCase, também por convenção da Epic."
+                },
+                {
+                  "line": 14,
+                  "text": "Cada membro tem um inicializador padrão: um `FEnemyState` nunca nasce com valores indeterminados."
+                },
+                {
+                  "line": 18,
+                  "text": "`uint8 bIsAlive : 1` é um **bitfield**: um membro que ocupa 1 bit. Nos compiladores usuais, bitfields vizinhos do mesmo tipo dividem o mesmo byte; o padrão deixa esse empacotamento a cargo da implementação. O custo: ler e escrever exige operações de máscara. O prefixo `b` é obrigatório para booleanos no padrão de código da Epic. Dar um valor inicial a um bitfield na própria declaração é sintaxe de C++20."
+                },
+                {
+                  "line": 22,
+                  "text": "Layout nos compiladores e ABIs usuais: `Health` em 0, `Level` em 8, `Speed` em 12, `Team` em 16, os dois bits em 17. São 18 bytes de dados, arredondados para 24."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "unreal",
+              "title": "Reflexão fica para depois",
+              "text": "Este struct é C++ puro: o editor, os Blueprints e o sistema de save não sabem que ele existe. Para isso servem as macros de reflexão da engine, assunto de uma aula própria. Elas não mudam as regras de tamanho e alinhamento que você acabou de ver."
+            },
+            {
+              "type": "h",
+              "text": "float e double na engine: Large World Coordinates"
+            },
+            {
+              "type": "p",
+              "text": "O tipo que representa uma posição ou direção na Unreal é `FVector`, com três componentes: `X`, `Y` e `Z`. A partir da Unreal 5, com o recurso [Large World Coordinates](https://dev.epicgames.com/documentation/en-us/unreal-engine/large-world-coordinates-in-unreal-engine-5?application_version=5.8), esses componentes são `double`. Um `FVector` ocupa 24 bytes; a variante de precisão simples, `FVector3f`, ocupa 12. A 100 km da origem, onde um `float` anda de 1 em 1 centímetro, um `double` anda em passos de cerca de 0,000000002 cm."
+            },
+            {
+              "type": "p",
+              "text": "O `float` não desapareceu: ele continua sendo o tipo da maior parte dos valores de gameplay. O bug da plataforma volta sempre que alguém converte uma posição de mundo para `float` — ao construir um `FVector3f` a partir de um `FVector`, ao copiar `X` para uma variável `float`, ao passar a posição para um sistema que trabalha em precisão simples. Copiar um `double` para um `float` compila (no máximo com um warning); a precisão se perde no momento da cópia."
+            },
+            {
+              "type": "h",
+              "text": "Comparar e converter com as funções da engine"
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "code": "const float Progress = ComputeProgress();\n\nif (FMath::IsNearlyEqual(Progress, 1.0f, UE_KINDA_SMALL_NUMBER))\n{\n    CompleteObjective();\n}\n\nconst int32 WholeSeconds = FMath::FloorToInt(RemainingTime);",
+              "notes": [
+                {
+                  "line": 1,
+                  "text": "`const` declara que o valor não muda depois de inicializado. `ComputeProgress` e `CompleteObjective` são funções hipotéticas deste exemplo, e `RemainingTime` é uma variável `float`."
+                },
+                {
+                  "line": 3,
+                  "text": "`FMath` reúne as funções matemáticas da engine. `IsNearlyEqual(A, B, Tolerância)` compara a distância entre os valores com a tolerância. `UE_KINDA_SMALL_NUMBER` é uma das constantes de tolerância da engine. A referência da API mostra a assinatura com três parâmetros, mas não lista o valor das constantes nem o argumento padrão: no header `Math/UnrealMathUtility.h` do código-fonte, `UE_KINDA_SMALL_NUMBER` vale 0,0001 e a tolerância usada quando você omite o terceiro argumento, `UE_SMALL_NUMBER`, vale 0,00000001 — confira na sua versão. Esse padrão é menor que o passo de um `float` perto de 1, o que o torna quase um `==` para valores dessa ordem. Escolha a tolerância de propósito."
+                },
+                {
+                  "line": 8,
+                  "text": "`FMath::FloorToInt`, `RoundToInt`, `CeilToInt` e `TruncToInt` convertem para inteiro dizendo **como** arredondar. Prefira-as a um `static_cast` solto: o nome documenta a intenção."
+                }
+              ],
+              "title": "Trecho Unreal — ilustrativo, não compilado nesta revisão"
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-float-far",
+          "kind": "choice",
+          "skill": "trace",
+          "concepts": [
+            "floating-point"
+          ],
+          "prompt": "Considere float IEEE 754 binary32, arredondamento ao mais próximo e valor armazenado a cada frame. Uma variável vale 20 000 000; some 0,5 a cada frame. Quanto vale depois de 600 frames?",
+          "options": [
+            {
+              "text": "20 000 300",
+              "why": "Seria o resultado com precisão infinita — ou com `double`."
+            },
+            {
+              "text": "20 000 000",
+              "correct": true,
+              "why": "Nessa magnitude o passo do `float` é 2. Somar 0,5 dá um resultado que é arredondado de volta para o valor anterior, todas as vezes."
+            },
+            {
+              "text": "20 000 600",
+              "why": "O arredondamento é para o vizinho mais próximo, que é o próprio valor; ele não sobe de 1 em 1."
+            },
+            {
+              "text": "É undefined behavior.",
+              "why": "Aritmética de ponto flutuante com arredondamento é bem definida. O resultado é previsível — e errado para o propósito."
+            }
+          ],
+          "explanation": "Nessa faixa de binary32, a distância entre valores adjacentes é 2. O valor 20 000 000 + 0,5 arredonda para 20 000 000. Esta conclusão depende do formato e do modo de arredondamento assumidos."
+        },
+        {
+          "id": "c-sizeof-sandwich",
+          "kind": "predict",
+          "skill": "trace",
+          "concepts": [
+            "alignment-padding"
+          ],
+          "prompt": "No modelo x86-64 usual (char de 1 byte, int de 4 bytes alinhado a 4, sem empacotamento), qual é o sizeof deste struct?",
+          "code": {
+            "context": "cpp-standard",
+            "code": "struct Sample {\n    char a;\n    int  b;\n    char c;\n};"
+          },
+          "accept": [
+            "12"
+          ],
+          "placeholder": "bytes",
+          "explanation": "`a` fica no offset 0. `b` precisa de um offset múltiplo de 4: entram 3 bytes de padding e ele fica em 4. `c` fica em 8. O tamanho, 9, é arredondado para 12, o próximo múltiplo do alinhamento do struct."
+        }
+      ]
+    }
+  ],
+  "examples": []
+}

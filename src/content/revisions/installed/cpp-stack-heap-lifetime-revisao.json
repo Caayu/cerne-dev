@@ -1,0 +1,947 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-stack-heap-lifetime-revisao",
+  "release": "1.0.0",
+  "title": "Stack, heap e lifetime — observar sem confundir",
+  "summary": "Distingue escopo, armazenamento, lifetime, frames físicos e limites do sanitizer.",
+  "authors": [
+    "ChatGPT"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-stack-heap-lifetime",
+      "reason": "Revisão de mérito focada em precisão, experimentação e transferência de conhecimento.",
+      "expects": {
+        "sections/quem-decide": "e485722561f3a986",
+        "sections/call-stack": "fba2d9e13b4aa2c6",
+        "sections/storage-vs-lifetime": "9ae45fabce935f59",
+        "sections/heap": "62a3f30763347e73",
+        "sections/diagnostico": "00b10878545c758f",
+        "unrealTasks/t-asan": "e9094dcee8c1c245",
+        "summary": "77229a778409b74a",
+        "sections/unreal": "cd6a271edf206361",
+        "comprehension/c-after-delete": "8ea98513509902b2",
+        "comprehension/c-heap-cost": "4f37b34e6500ae88",
+        "comprehension/c-what-decides": "401f63356f4309c5",
+        "glossary/stack": "76139a030eade54c",
+        "glossary/stack-frame": "bc04cd585d014d0f",
+        "glossary/static-storage": "c1050e914654a5dc",
+        "flashcards/f-storage-durations": "f19a9d0513f7906f",
+        "flashcards/f-frame-contents": "602f04ba4c4d68bf",
+        "flashcards/f-return-clears": "7833fe0bbdc56f3a"
+      },
+      "unrealTasks": [
+        {
+          "id": "t-asan",
+          "env": "toolchain",
+          "title": "Registro histórico (opcional): Fazer o AddressSanitizer apontar um use-after-free",
+          "goal": "Registro da prática anterior. Use a prática revisada Investigar use-after-free com ASan em processo isolado; não é necessário executar a variante com comportamento indefinido sem instrumentação.",
+          "steps": [
+            "Leia os passos da prática revisada, indicada no objetivo.",
+            "Preserve as evidências antigas, caso já tenham sido registradas.",
+            "Não execute código inválido para tentar confirmar uma saída."
+          ],
+          "evidence": [
+            "Sem o sanitizer, o programa terminou sem relatar erro algum.",
+            "Com `/fsanitize=address`, a execução parou com `heap-use-after-free` e o relatório apontou a linha de `*alias = 0;`.",
+            "Identifiquei no relatório a linha do `delete` e a linha do `new`.",
+            "O compilador emitiu o warning C4172 para `return &weakest;`."
+          ],
+          "optional": true
+        },
+        {
+          "id": "field-asan-isolated",
+          "env": "toolchain",
+          "title": "Investigar use-after-free com ASan em processo isolado",
+          "goal": "Fazer uma ferramenta relatar, com arquivo e linha, um defeito de memória que o programa sozinho não anuncia.",
+          "steps": [
+            "Use uma pasta de testes vazia, sem projeto de jogo. Abra o arquivo uaf.cpp indicado na seção de diagnóstico.",
+            "Compile com `cl /std:c++20 /EHsc /W4 /Zi /fsanitize=address uaf.cpp` ou `clang++ -std=c++20 -g -fsanitize=address uaf.cpp -o uaf` (no Windows, `-o uaf.exe`) em ambiente isolado.",
+            "Execute apenas o binário instrumentado. Se a plataforma não reportar o erro, registre a configuração e trate a evidência como indisponível.",
+            "Compare as pilhas do acesso, da liberação e da alocação. Não execute a versão sem instrumentação."
+          ],
+          "evidence": [
+            "Registrei o compilador e as opções reais.",
+            "O relatório instrumentado identificou heap-use-after-free e a localização do acesso.",
+            "Identifiquei onde o recurso foi alocado e liberado."
+          ],
+          "optional": false
+        }
+      ],
+      "summary": [
+        "Quatro categorias de storage duration: automática, estática, thread e dinâmica. A duração de vida do objeto não é necessariamente igual à duração do armazenamento.",
+        "Frames descrevem chamadas; na implementação podem usar pilha e registradores ou ser eliminados por otimização. O Workbench mostra uma execução concreta.",
+        "O **heap** atende ao que precisa sobreviver à função ou tem tamanho decidido em execução. Cada `new` e cada `delete` é trabalho para o allocator; por isso código de jogo conta alocações por frame e reutiliza buffers.",
+        "**Scope** é do nome, **storage** é a memória, **lifetime** é o intervalo em que há um objeto válido nela. Um endereço pode sair do scope e sobreviver ao lifetime.",
+        "Ponteiro e alvo têm lifetimes independentes. Perder a última forma de liberar recurso pode causar leak; usar o alvo após seu lifetime pode ser UB. Use-after-free é o caso após liberação de armazenamento.",
+        "Warnings, sanitizers e raciocínio de posse/lifetime se complementam; nenhum teste isolado prova ausência de comportamento indefinido.",
+        "A correção padrão para \"devolver o endereço de um local\" é **devolver por valor**. `new` e `delete` à mão são raros em C++ moderno; RAII e smart pointers, nas próximas aulas, automatizam a liberação.",
+        "Na Unreal, objetos da engine têm lifecycle próprio. Use as APIs de criação e referências adequadas; IsValid não torna seguro um ponteiro cru que já ficou dangling."
+      ],
+      "sections": [
+        {
+          "id": "quem-decide",
+          "title": "Quem decide quando um objeto morre",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Em JavaScript, objetos fortemente alcançáveis normalmente permanecem vivos; objetos inalcançáveis ficam elegíveis para coleta, sem prazo garantido. Isso não gerencia automaticamente recursos como sockets. C++ separa duração do armazenamento, duração de vida do objeto e posse do recurso."
+            },
+            {
+              "type": "p",
+              "text": "C++ padrão não tem garbage collector. No lugar dele, a linguagem oferece regras diferentes, e cada objeto segue exatamente uma. O nome técnico dessa escolha é [[storage-duration]]:"
+            },
+            {
+              "type": "table",
+              "head": [
+                "Storage duration",
+                "Como se declara",
+                "Nasce",
+                "Morre",
+                "Quem decide"
+              ],
+              "rows": [
+                [
+                  "**Automática**",
+                  "local comum e parâmetro",
+                  "ao iniciar o armazenamento do local",
+                  "ao sair do bloco, no caso usual",
+                  "estrutura do código"
+                ],
+                [
+                  "**Estática**",
+                  "global ou local static",
+                  "armazenamento durante a execução; inicialização pode ocorrer mais tarde",
+                  "armazenamento dura o programa",
+                  "regras de inicialização e encerramento"
+                ],
+                [
+                  "**Thread**",
+                  "thread_local (antecipação)",
+                  "uma instância de armazenamento por thread",
+                  "fim da thread",
+                  "regras da thread"
+                ],
+                [
+                  "**Dinâmica**",
+                  "new T(...)",
+                  "alocação e construção na execução",
+                  "liberação explícita ou por objeto dono",
+                  "contrato de posse"
+                ]
+              ],
+              "caption": "`thread_local` (uma cópia do objeto por thread) aparece aqui só como antecipação e volta em Concurrency. As outras três cobrem quase todo o código de gameplay."
+            },
+            {
+              "type": "p",
+              "text": "Stack e heap descrevem implementações comuns. Storage duration é uma categoria da linguagem. Um local automático pode estar em registrador ou desaparecer com otimização; um objeto dinâmico pode vir de um allocator personalizado. O endereço observado não é prova da categoria."
+            },
+            {
+              "type": "figure",
+              "keep": "quem-decide#1",
+              "caption": "As regiões de memória de um processo típico e a storage duration que cada uma atende. Endereços altos em cima.",
+              "simplified": "O padrão C++ não define este layout; ele é o arranjo usual em sistemas desktop e consoles. Cada thread tem a sua própria stack, o sistema operacional embaralha os endereços a cada execução (ASLR) e um processo real tem várias outras regiões, como as bibliotecas carregadas."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Ponte com TypeScript — e onde ela quebra",
+              "text": "Pense na stack como as variáveis locais de uma função e no heap como o lugar onde vivem os objetos criados com `new`. Até aí a ponte funciona. Ela quebra em três pontos:",
+              "items": [
+                "Em TypeScript, `const info = { id: 1 }` cria o objeto no heap e a variável guarda uma referência. Em C++, `EnemyInfo info{1, 40};` coloca o objeto **inteiro** dentro do frame da função, sem alocação nenhuma.",
+                "Em TypeScript, devolver um objeto criado dentro da função é seguro porque ele vive enquanto houver referência. Em C++, um local morre ao final do bloco **mesmo que alguém ainda guarde o endereço dele**.",
+                "Em TypeScript, esquecer um objeto é a forma correta de liberá-lo. Em C++, esquecer o endereço de um objeto criado com `new` é um vazamento permanente."
+              ]
+            },
+            {
+              "type": "compare",
+              "left": {
+                "label": "TypeScript: o objeto sobrevive à função",
+                "context": "typescript",
+                "code": "interface EnemyInfo { id: number; distance: number }\n\nfunction findClosest(a: number, b: number): EnemyInfo {\n  const closest = { id: 1, distance: a };\n  if (b < a) {\n    closest.id = 2;\n    closest.distance = b;\n  }\n  return closest; // referência: o objeto continua vivo\n}"
+              },
+              "right": {
+                "label": "C++: o local morre no fecha-chaves",
+                "context": "cpp-standard",
+                "code": "struct EnemyInfo { int id; int distance; };\n\nEnemyInfo* findClosest(int a, int b) {\n    EnemyInfo closest{1, a};\n    if (b < a) {\n        closest = EnemyInfo{2, b};\n    }\n    return &closest; // endereço: o objeto morre aqui\n}"
+              },
+              "note": "As duas funções parecem equivalentes. A diferença está em quem controla o lifetime. À esquerda, o garbage collector mantém o objeto vivo enquanto a referência existir. À direita, `closest` tem storage automático: deixa de existir quando a função retorna, e o endereço devolvido passa a indicar memória que não contém mais objeto nenhum."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Notação mínima de ponteiros para esta aula",
+              "text": "Ponteiros e referências têm uma aula própria, a próxima. Aqui você só precisa ler cinco formas:",
+              "items": [
+                "`int* p` declara `p`, uma variável que guarda **o endereço** de um `int`.",
+                "`&x` é o endereço da variável `x`.",
+                "`*p` é o objeto que está no endereço guardado em `p`: serve para ler e para escrever através do ponteiro.",
+                "`p->membro` é o mesmo que `(*p).membro`: o membro do objeto apontado.",
+                "`nullptr` é o valor de ponteiro que significa \"nenhum objeto\"."
+              ]
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-automatic-count",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "storage-duration"
+                ],
+                "prompt": "No trecho abaixo, quantos objetos têm storage automático?",
+                "code": {
+                  "context": "cpp-standard",
+                  "code": "int g_score = 0;\n\nvoid addKill(int points) {\n    static int kills = 0;\n    int bonus = points / 2;\n    int* total = new int(points + bonus);\n    kills = kills + 1;\n    g_score = g_score + *total;\n    delete total;\n}"
+                },
+                "options": [
+                  {
+                    "text": "Um: `bonus`",
+                    "why": "Parâmetros também são objetos automáticos, e a variável `total` é um local como qualquer outro."
+                  },
+                  {
+                    "text": "Dois: `points` e `bonus`",
+                    "why": "Faltou `total`. O ponteiro é uma variável local: quem está no heap é o `int` para o qual ele aponta."
+                  },
+                  {
+                    "text": "Três: `points`, `bonus` e `total`",
+                    "correct": true,
+                    "why": "O parâmetro e os dois locais. `g_score` e `kills` são estáticos; o `int` criado por `new` é dinâmico."
+                  },
+                  {
+                    "text": "Quatro: os três anteriores e o `int` criado por `new`",
+                    "why": "O `int` criado por `new` tem storage dinâmico: só deixa de existir no `delete`."
+                  }
+                ],
+                "explanation": "Esta linha de `new` cria **dois** objetos: o `int` no heap (dinâmico) e o ponteiro `total` na stack (automático). Separar os dois é o passo mais importante da aula."
+              }
+            }
+          ]
+        },
+        {
+          "id": "call-stack",
+          "title": "A call stack: memória que se organiza sozinha",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Em plataformas usuais, uma thread tem uma região de pilha virtual e um stack pointer, registrador que participa da administração dessa região. Um frame é o estado associado a uma chamada, como endereço de retorno, locais e informações preservadas. A ABI e o código gerado decidem o que fica em registradores ou na pilha. Uma função embutida pelo compilador pode não ter frame próprio; não há exigência C++ de reservar um frame físico para cada chamada."
+            },
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "title": "Chamada",
+                  "text": "O endereço da instrução seguinte à chamada é guardado (o **endereço de retorno**) e a execução salta para a função."
+                },
+                {
+                  "title": "Entrada na função",
+                  "text": "No caso típico, sem otimização, o stack pointer é ajustado **uma vez**, pelo tamanho total do frame. Parâmetros e todos os locais da função ganham storage nesse instante."
+                },
+                {
+                  "title": "Corpo",
+                  "text": "Cada local é inicializado quando a execução chega à sua declaração. Antes disso, o storage existe mas contém o que estava ali antes."
+                },
+                {
+                  "title": "Retorno",
+                  "text": "O valor de retorno é copiado para onde o chamador espera encontrá-lo (um registrador, para tipos pequenos), o stack pointer volta à posição anterior e a execução salta para o endereço de retorno."
+                }
+              ]
+            },
+            {
+              "type": "figure",
+              "keep": "call-stack#1",
+              "wide": true,
+              "caption": "A stack durante a cadeia de chamadas `main → strike → armor` e logo depois que `armor` retorna. Retornar apenas move o stack pointer: os bytes do frame antigo continuam lá, sem pertencer a ninguém.",
+              "simplified": "O layout dentro de um frame é decisão do compilador e da ABI da plataforma, não do padrão C++. Em x86-64, os primeiros parâmetros viajam em registradores, vários locais nunca chegam a ter endereço na memória, e com otimização um frame inteiro pode desaparecer (inlining). A stack crescer para endereços menores vale para x86-64 e ARM64, as arquiteturas de PCs e consoles atuais."
+            },
+            {
+              "type": "p",
+              "text": "Três consequências saem direto desse mecanismo, e as três importam para um jogo:"
+            },
+            {
+              "type": "list",
+              "items": [
+                "**Alocar na stack é praticamente gratuito.** Não há busca por espaço livre: reservar o frame é uma subtração no stack pointer, liberar é uma soma. O custo não depende de quantos locais a função tem.",
+                "**A destruição é determinística.** Um local morre exatamente no fecha-chaves do bloco em que foi declarado, sempre, na ordem inversa da declaração. Não existe \"mais tarde\".",
+                "**Nada é limpo.** O frame seguinte é empilhado sobre os bytes do anterior. Um local sem inicialização contém o que a última função deixou naquele endereço. Isso é o que a máquina costuma fazer; para a linguagem, o valor é indeterminado e lê-lo é comportamento indefinido. É também por isso que o sintoma do início da aula pode mudar quando você acrescenta um log."
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "scope.cpp",
+              "code": "#include <iostream>\n\nint main() {\n    int health = 100;\n    {\n        int shield = 25;\n        health = health + shield;\n    }\n    // shield não existe mais aqui: nem o nome, nem o objeto\n    for (int wave = 1; wave <= 2; ++wave) {\n        int spawned = wave * 3;\n        std::cout << \"onda \" << wave << \": \" << spawned << \" inimigos\\n\";\n    }\n    std::cout << health << '\\n';\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "Um par de chaves sozinho abre um bloco. Serve exatamente para isto: limitar o [[scope]] e o lifetime de um local."
+                },
+                {
+                  "line": 8,
+                  "text": "Aqui termina o lifetime de `shield`. Usar o nome depois desta linha é erro de **compilação**: o compilador conhece os escopos."
+                },
+                {
+                  "line": 11,
+                  "text": "`spawned` nasce e morre uma vez por iteração. Isso não custa nada: é o mesmo espaço dentro do frame de `main`, reutilizado."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "[[scope]] e [[lifetime]] são coisas diferentes, e confundi-las é a origem do dangling pointer. Scope é uma propriedade do **nome**: a região do código-fonte em que o compilador aceita que você escreva `shield`. Lifetime é uma propriedade do **objeto**: o intervalo de tempo, durante a execução, em que ele existe. Para um local comum, os dois terminam no mesmo fecha-chaves, e o compilador impede o uso do nome fora do scope. Mas um endereço não é um nome: ele pode ser copiado para fora do scope, e o compilador, em geral, não tem como acompanhá-lo."
+            },
+            {
+              "type": "callout",
+              "tone": "cost",
+              "title": "Quanto cabe na stack",
+              "text": "A stack tem tamanho fixo, decidido quando a thread é criada. Com o linker do MSVC, o padrão é 1 MB; em Linux, o limite usual da thread principal é 8 MB. Threads criadas pelo programa (e pela engine) podem ter outros tamanhos. Ultrapassar o limite — com recursão profunda demais ou com um array local grande, como `int grid[1024 * 1024];`, que pede 4 MB — é um [[stack-overflow]]: o sistema operacional encerra o programa. Dados grandes, ou de tamanho desconhecido, não pertencem à stack."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-frames-during-armor",
+                "kind": "predict",
+                "skill": "trace",
+                "concepts": [
+                  "stack-frames"
+                ],
+                "prompt": "No programa da figura, quantos frames existem na stack enquanto `armor` executa?",
+                "accept": [
+                  "3",
+                  "três",
+                  "tres"
+                ],
+                "placeholder": "um número",
+                "explanation": "Três: `main`, `strike` e `armor`. Os frames de quem chamou não desaparecem durante a chamada: ficam embaixo, intactos, esperando o retorno. É por isso que é seguro passar o endereço de um local para uma função que você chama."
+              }
+            },
+            {
+              "type": "activity",
+              "kind": "debugger",
+              "id": "recursao",
+              "text": "Pare no caso base de factorial(5). Compare os parâmetros n dos frames de factorial e selecione o frame de main: o resultado ainda aguarda o retorno. Avance no retorno e observe os frames desaparecerem. A pilha física e os endereços são dados observados em -O0, não garantias da linguagem."
+            }
+          ]
+        },
+        {
+          "id": "storage-vs-lifetime",
+          "title": "Storage não é lifetime",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Storage é memória reservada; lifetime é o período em que um objeto existe segundo as regras da linguagem. No caso comum, começa quando há armazenamento adequado e a inicialização termina; termina, para classe, quando a chamada do destrutor começa, ou quando o armazenamento é liberado ou reutilizado por outro objeto, conforme as regras. Durante construção e destruição há regras especiais de acesso. O modelo não equipara o fim de uma variável ao apagamento de bytes."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Em uma implementação típica, um local tem storage desde a entrada na função, mas o lifetime só começa na declaração. Entre os dois momentos, os bytes existem e não há objeto.",
+                "Depois que uma função retorna, os bytes do frame continuam fisicamente na stack. Os lifetimes acabaram.",
+                "Depois de `delete`, o bloco volta ao allocator. Os bytes antigos podem continuar lá, no todo ou em parte, mas nada garante: o allocator ou o runtime de Debug podem escrever sobre eles."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Um debugger pode mostrar bytes antigos sem que exista um objeto válido ali. A leitura de valor por um ponteiro dangling não é uma forma de verificar lifetime: pode produzir comportamento indefinido. Não execute a leitura para descobrir se o endereço ainda funciona."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "A ideia que organiza todos os erros de memória",
+              "text": "Um ponteiro é um objeto com o seu próprio lifetime, separado do lifetime daquilo para o qual aponta. Nada na linguagem mantém os dois sincronizados. Se o ponteiro morre primeiro (e era o único), o objeto fica inalcançável: [[memory-leak]]. Se o objeto morre primeiro, o ponteiro fica pendurado: [[dangling-pointer]]. Todo o resto — use-after-free, double free — é o que acontece quando alguém usa um ponteiro pendurado."
+            },
+            {
+              "type": "figure",
+              "keep": "storage-vs-lifetime#1",
+              "caption": "As três relações possíveis entre o lifetime de um objeto no heap e o do ponteiro que guarda seu endereço. Só a primeira é correta.",
+              "simplified": "Com mais de um ponteiro para o mesmo objeto, a condição vale para cada um deles: o objeto precisa sobreviver a todos os usos, e exatamente um caminho do programa deve liberá-lo."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Erro",
+                "O que aconteceu",
+                "Sintoma típico"
+              ],
+              "rows": [
+                [
+                  "[[memory-leak]]",
+                  "O último ponteiro para um bloco vivo foi perdido antes do `delete`.",
+                  "Nenhum no curto prazo. A memória cresce com o tempo de sessão."
+                ],
+                [
+                  "[[dangling-pointer]]",
+                  "O objeto morreu; o ponteiro continua guardando o endereço.",
+                  "Nenhum, até o ponteiro ser usado."
+                ],
+                [
+                  "[[use-after-free]]",
+                  "Leitura ou escrita através de um dangling pointer.",
+                  "Valor \"impossível\", corrupção de um objeto sem relação, crash longe da causa."
+                ],
+                [
+                  "[[double-free]]",
+                  "`delete` aplicado duas vezes ao mesmo endereço.",
+                  "Crash dentro do allocator, às vezes muito depois."
+                ],
+                [
+                  "[[stack-overflow]]",
+                  "A stack da thread acabou.",
+                  "Encerramento imediato, em geral com a call stack cheia da mesma função."
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "E os objetos estáticos?"
+            },
+            {
+              "type": "p",
+              "text": "Objetos com armazenamento estático têm memória reservada durante a execução. Um local static pode ser inicializado na primeira passagem pela declaração e destruído no encerramento normal; não suponha que esteja vivo em toda fase do programa. Seu nome continua limitado ao bloco. Globais mutáveis escondem dependências, e inicialização dinâmica entre TUs tem regras de ordenação e exceções: não dependa de uma ordem arbitrária. Antecipação: thread_local tem instância separada por thread."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-static-name-lifetime",
+                "kind": "choice",
+                "concepts": [
+                  "storage-duration",
+                  "object-lifetime"
+                ],
+                "skill": "explain",
+                "prompt": "Uma função retorna o endereço de um `static int` local já inicializado. Após o retorno normal, o nome local está fora do escopo. O objeto ainda existe?",
+                "options": [
+                  {
+                    "text": "Sim, durante a execução normal antes de seu encerramento.",
+                    "correct": true,
+                    "why": "O armazenamento estático não termina com o bloco."
+                  },
+                  {
+                    "text": "Não, toda variável local morre no retorno.",
+                    "correct": false,
+                    "why": "static altera a duração do armazenamento."
+                  },
+                  {
+                    "text": "Só existe se os bytes ainda tiverem o mesmo valor.",
+                    "correct": false,
+                    "why": "Lifetime não depende do conteúdo observado."
+                  }
+                ],
+                "explanation": "Escopo é propriedade do nome; duração de armazenamento e lifetime descrevem o objeto e sua memória."
+              }
+            }
+          ]
+        },
+        {
+          "id": "heap",
+          "title": "O heap: memória sob encomenda",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A stack resolve o caso em que o objeto pode morrer junto com a função que o criou. Ela não resolve dois casos que aparecem o tempo todo em um jogo: o objeto precisa **sobreviver** à função (um inimigo criado por `spawnWave` continua existindo depois que ela retorna) ou o **tamanho** só é conhecido em tempo de execução (quantos inimigos há nesta onda?). Para esses existe o storage dinâmico."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "heap.cpp",
+              "code": "#include <iostream>\n\nint main() {\n    int* health = new int(100);\n    *health = *health - 30;\n    std::cout << *health << '\\n';\n    delete health;\n    health = nullptr;\n\n    int count = 3;\n    int* damage = new int[count];\n    for (int i = 0; i < count; ++i) {\n        damage[i] = (i + 1) * 10;\n    }\n    std::cout << damage[2] << '\\n';\n    delete[] damage;\n}",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "`new int(100)` faz três coisas: pede ao [[allocator]] um bloco onde caiba um `int`, constrói nele o valor 100 e devolve o endereço. A variável `health` é um local comum, na stack; o `int` vive no heap."
+                },
+                {
+                  "line": 7,
+                  "text": "`delete` encerra o lifetime do objeto e devolve o bloco ao allocator. **Não altera `health`**, que continua guardando o mesmo endereço."
+                },
+                {
+                  "line": 8,
+                  "text": "Anular o ponteiro não é obrigatório. É uma defesa: usar `nullptr` por engano falha de forma imediata e reconhecível."
+                },
+                {
+                  "line": 11,
+                  "text": "`new int[count]` aloca `count` objetos contíguos; o tamanho pode ser calculado em tempo de execução. `damage[i]` acessa o elemento de índice `i`, contando a partir de 0."
+                },
+                {
+                  "line": 16,
+                  "text": "O que foi alocado com `new[]` é liberado com `delete[]`. Trocar as formas é comportamento indefinido."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "O que acontece dentro de `new`? O [[allocator]] é uma biblioteca — código comum, não um recurso do processador — que administra grandes regiões de memória obtidas do sistema operacional e as reparte em blocos. A cada pedido, ele precisa **encontrar** um bloco livre do tamanho certo, **registrar** que o bloco está em uso e, em programas com várias threads, **coordenar** o acesso às próprias estruturas. A cada `delete`, precisa devolver o bloco às suas listas e, quando possível, fundi-lo com vizinhos livres."
+            },
+            {
+              "type": "table",
+              "head": [
+                "",
+                "Stack (automático)",
+                "Heap (dinâmico)",
+                "Estático"
+              ],
+              "rows": [
+                [
+                  "Custo de criar",
+                  "ajuste do stack pointer, feito uma vez por chamada",
+                  "busca no allocator; no pior caso, um pedido ao sistema operacional",
+                  "nenhuma alocação; a inicialização dinâmica, quando houver, tem custo"
+                ],
+                [
+                  "Custo de destruir",
+                  "nenhum além de mover o stack pointer",
+                  "devolver o bloco e atualizar as estruturas do allocator",
+                  "nenhum durante a execução normal"
+                ],
+                [
+                  "Tamanho",
+                  "fixo, conhecido em compilação; total limitado a poucos MB",
+                  "qualquer, decidido em execução",
+                  "fixo, conhecido em compilação"
+                ],
+                [
+                  "Fim do lifetime",
+                  "no fim do bloco",
+                  "no `delete`",
+                  "depois de `main`"
+                ],
+                [
+                  "Localidade de cache",
+                  "excelente: o topo da stack está sempre em uso",
+                  "depende de onde o allocator colocou cada bloco",
+                  "boa, mas é memória compartilhada pelo programa todo"
+                ],
+                [
+                  "Erro típico",
+                  "devolver endereço de local; stack overflow",
+                  "leak, use-after-free, double free",
+                  "estado global escondido; ordem de inicialização"
+                ]
+              ]
+            },
+            {
+              "type": "figure",
+              "keep": "heap#1",
+              "caption": "Fragmentação: há 48 bytes livres no total, mas nenhum trecho contíguo de 32. O pedido não pode ser atendido com os blocos existentes.",
+              "simplified": "Allocators reais agrupam blocos por faixas de tamanho justamente para reduzir este efeito, e guardam metadados que a figura omite. O problema não desaparece: em sessões longas, o padrão de alocações do jogo determina quanta memória fica presa em buracos."
+            },
+            {
+              "type": "callout",
+              "tone": "cost",
+              "title": "Por que jogos contam alocações",
+              "text": "Um frame a 60 fps dura 16,6 ms; a 120 fps, 8,3 ms. Uma alocação isolada é barata. O problema é a combinação de três fatores:",
+              "items": [
+                "**Quantidade:** código que roda para cada inimigo ou cada projétil transforma uma alocação inocente em milhares por frame.",
+                "**Imprevisibilidade:** a maioria das alocações é rápida, mas algumas esperam um lock ou pedem páginas ao sistema operacional, e aparecem como um pico no tempo do frame.",
+                "**Dispersão:** objetos relacionados, alocados em momentos diferentes, ficam espalhados pela memória; percorrê-los custa cache misses."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Por isso times de gameplay tratam \"alocações por frame\" como uma métrica com orçamento — idealmente zero nos caminhos mais executados. Esta aula não traz números absolutos de custo de propósito: eles dependem do allocator, da plataforma e do padrão de uso. O desafio 1 pede que você meça."
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "memoria/heap",
+              "text": "Preveja quais espaços ficam livres depois de uma sequência de alocações e liberações. Teste uma solicitação que caiba na soma dos espaços mas não no maior intervalo contíguo. O modelo demonstra fragmentação, não reproduz a estratégia de todos os allocators reais."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-allocation-vs-use",
+                "kind": "choice",
+                "skill": "explain",
+                "concepts": [
+                  "heap-allocation"
+                ],
+                "prompt": "Um buffer dinâmico é alocado uma vez antes do loop de 60 frames e liberado depois. Quantas alocações o loop precisa fazer se só reutiliza o buffer?",
+                "options": [
+                  {
+                    "text": "Nenhuma.",
+                    "correct": true,
+                    "why": "O tamanho e a posse foram decididos fora do loop."
+                  },
+                  {
+                    "text": "60.",
+                    "correct": false,
+                    "why": "Acessar elementos não exige uma nova alocação."
+                  },
+                  {
+                    "text": "Uma por elemento.",
+                    "correct": false,
+                    "why": "O bloco existente já contém os elementos."
+                  }
+                ],
+                "explanation": "Separe custo da alocação e custo de processar os elementos. Reutilização não é garantia de velocidade; meça."
+              }
+            }
+          ]
+        },
+        {
+          "id": "diagnostico",
+          "title": "Diagnóstico: do sintoma à causa",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Erros de memória são caros por uma razão: o sintoma aparece longe da causa — em outra função, em outro sistema, minutos depois. Investigar por tentativa e erro não funciona. O método é reconhecer o padrão do sintoma e usar a ferramenta que aponta a causa."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Sintoma",
+                "Hipótese mais provável",
+                "Como confirmar"
+              ],
+              "rows": [
+                [
+                  "Valor absurdo em um objeto que \"ninguém alterou\"",
+                  "Use-after-free, ou escrita por dangling pointer em outro lugar",
+                  "AddressSanitizer; data breakpoint no endereço corrompido"
+                ],
+                [
+                  "Funciona sem otimização, falha com ela; muda quando se acrescenta um log",
+                  "Leitura de um local morto ou não inicializado",
+                  "Warnings do compilador (`-Wall -Wextra`, `/W4`); AddressSanitizer"
+                ],
+                [
+                  "Crash dentro de `delete` ou do allocator",
+                  "Double free, ou escrita fora dos limites de um bloco, ocorridos **antes**",
+                  "AddressSanitizer, que para na primeira operação inválida, e não no crash"
+                ],
+                [
+                  "Memória cresce de forma constante durante a sessão",
+                  "Leak, ou um container que só cresce",
+                  "Ferramentas de leak; na Unreal, Memory Insights. O comando de console `memreport -full` é usado para o mesmo fim, mas não consta na documentação da 5.8 que consultei: confira no console da sua versão"
+                ],
+                [
+                  "Crash com a mesma função repetida centenas de vezes na call stack",
+                  "Stack overflow por recursão sem condição de parada",
+                  "A própria call stack, no debugger"
+                ],
+                [
+                  "Picos periódicos no tempo de frame",
+                  "Alocações em caminhos muito executados",
+                  "Profiler (Unreal Insights) e contagem de alocações por frame"
+                ]
+              ]
+            },
+            {
+              "type": "h",
+              "text": "AddressSanitizer"
+            },
+            {
+              "type": "p",
+              "text": "AddressSanitizer (ASan) instrumenta acessos de memória e usa um runtime para detectar classes de erros, como acessos fora dos limites e uso após liberação. Algumas verificações dependem da plataforma, opções e código instrumentado, inclusive stack-use-after-return. Não detecta todos os erros de lifetime e não prova ausência de UB. Use `-fsanitize=address` no GCC/Clang ou `/fsanitize=address` no MSVC; não execute deliberadamente o acesso inválido fora de um teste isolado instrumentado."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "uaf.cpp",
+              "code": "int main() {\n    int* potion = new int(50);\n    int* alias = potion;\n    delete potion;\n    *alias = 0;\n    return 0;\n}"
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Relatório real do AddressSanitizer (GCC 16.2; linhas internas da biblioteca omitidas)",
+              "code": "==2==ERROR: AddressSanitizer: heap-use-after-free on address 0x7959a2fe0010\nWRITE of size 4 at 0x7959a2fe0010 thread T0\n    #0 0x000000401223 in main /app/example.cpp:5\n\n0x7959a2fe0010 is located 0 bytes inside of 4-byte region [0x7959a2fe0010,0x7959a2fe0014)\nfreed by thread T0 here:\n    #0 0x7d39a45dc17f in operator delete(void*, unsigned long)\n    #1 0x0000004011ec in main /app/example.cpp:4\n\npreviously allocated by thread T0 here:\n    #0 0x7d39a45db2bf in operator new(unsigned long)\n    #1 0x000000401177 in main /app/example.cpp:2\n\nSUMMARY: AddressSanitizer: heap-use-after-free /app/example.cpp:5 in main"
+            },
+            {
+              "type": "p",
+              "text": "Leia o relatório de baixo para cima: onde o bloco foi **alocado** (linha 2), onde foi **liberado** (linha 4) e onde foi **usado depois** (linha 5). São exatamente os três eventos de lifetime desta aula, com arquivo e linha. Sem a ferramenta, este programa normalmente termina em silêncio."
+            },
+            {
+              "type": "h",
+              "text": "O que o compilador e o runtime de Debug já fazem"
+            },
+            {
+              "type": "p",
+              "text": "Para o caso direto, `return &local;`, os compiladores avisam: o GCC emite `address of local variable returned` (`-Wreturn-local-addr`) e o MSVC, o warning C4172. Trate esses avisos como erros. Eles cobrem o caso de livro; basta guardar o endereço em um membro de outro objeto ou em um container para o aviso desaparecer, e é essa versão indireta que chega à produção."
+            },
+            {
+              "type": "p",
+              "text": "Com o MSVC, o runtime de Debug preenche memória com padrões reconhecíveis, e vale a pena saber lê-los em um debugger: `0xCD` em memória do heap recém-alocada, `0xDD` em blocos do heap já liberados, `0xFD` nas bordas de cada bloco (para detectar escritas fora dos limites) e, em locais não inicializados quando as verificações de runtime (`/RTC1`) estão ativas, um valor diferente de zero — a documentação do `/RTC` não diz qual; o que se observa no depurador é `0xCC`. Um ponteiro com valor `0xDDDDDDDDDDDDDDDD` conta a história sozinho. Isso é específico do runtime de Debug da Microsoft: não existe em builds otimizados nem em outras plataformas, e a memória que a engine aloca para os objetos dela passa pelos allocators da própria Unreal."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "\"Funcionou\" não é evidência",
+              "text": "Um programa com use-after-free pode passar em todos os testes, em todas as máquinas do time, por meses. O comportamento é indefinido: nada garante o crash. A única evidência de que um código está correto em relação a lifetime é o raciocínio — \"este objeto vive mais do que todos os ponteiros para ele, porque...\" — apoiado por ferramentas que verificam cada acesso."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Na Unreal: três regimes de lifetime",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A Unreal é escrita em C++, então tudo o que você viu continua valendo: locais vivem na stack, `static` existe, e há um allocator por baixo de tudo. O que muda é que a engine acrescenta um regime próprio, com garbage collector, para os objetos dela — e proíbe você de usar `new` neles."
+            },
+            {
+              "type": "table",
+              "head": [
+                "O que é",
+                "Exemplos",
+                "Como se cria",
+                "Quem decide o fim"
+              ],
+              "rows": [
+                [
+                  "Valores comuns",
+                  "`FVector`, `FRotator`, `FHitResult`, structs com prefixo `F`, `int32`, `float`",
+                  "como local, membro ou elemento de container",
+                  "o scope ou o objeto que os contém: regras de C++ padrão"
+                ],
+                [
+                  "Objetos `UObject`",
+                  "componentes, data assets, classes com prefixo `U`",
+                  "`NewObject<T>()`",
+                  "o garbage collector da engine, quando nenhuma referência conhecida por ele restar"
+                ],
+                [
+                  "Actors",
+                  "classes com prefixo `A`: personagens, projéteis, itens no mundo",
+                  "`GetWorld()->SpawnActor<T>(...)`",
+                  "`Destroy()` marca o fim; a memória é recuperada em uma coleta posterior"
+                ]
+              ]
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "EnemySpawner.cpp (trecho) — ilustrativo, não compilado nesta revisão",
+              "code": "void AEnemySpawner::SpawnWave(int32 Count)\n{\n    const FVector Origin = GetActorLocation();\n\n    for (int32 Index = 0; Index < Count; ++Index)\n    {\n        const FVector Location = Origin + FVector(Index * 200.0, 0.0, 0.0);\n        AEnemy* Enemy = GetWorld()->SpawnActor<AEnemy>(AEnemy::StaticClass(), Location, FRotator::ZeroRotator);\n        if (IsValid(Enemy))\n        {\n            SpawnedEnemies.Add(Enemy);\n        }\n    }\n}",
+              "notes": [
+                {
+                  "line": 3,
+                  "text": "`Origin` é um `FVector`: três `double`, 24 bytes, direto no frame desta função. Nenhuma alocação, destruição automática no fecha-chaves. Structs `F` são valores comuns de C++."
+                },
+                {
+                  "line": 8,
+                  "text": "O Actor é criado pela engine, em memória que ela administra. `Enemy` é só um ponteiro local: quando a função retornar, o ponteiro morre e o Actor **continua no mundo**. Aqui isso não é um leak: o mundo mantém a sua própria lista de Actors."
+                },
+                {
+                  "line": 9,
+                  "text": "`SpawnActor` pode falhar e devolver `nullptr`. `IsValid` cobre esse caso e também o de objetos já marcados para destruição."
+                },
+                {
+                  "line": 11,
+                  "text": "`SpawnedEnemies` é um membro do spawner (um `TArray` de ponteiros para `AEnemy`) declarado com `UPROPERTY()`. É assim que o garbage collector fica sabendo que este objeto referencia aqueles Actors. O porquê e o como estão na aula sobre o modelo de objetos da engine."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Quatro regras saem daqui, e você vai aplicá-las em todo código Unreal:"
+            },
+            {
+              "type": "list",
+              "items": [
+                "**Nunca use `new` ou `delete` em classes `U` ou `A`.** A engine precisa registrar cada objeto no sistema de reflexão e no garbage collector; `NewObject` e `SpawnActor` fazem isso.",
+                "**`Destroy()` não libera a memória na hora.** O Actor sai do mundo e é marcado como inválido; a memória volta em uma coleta posterior. Nesse intervalo, um ponteiro para ele ainda aponta para memória legível, mas para um objeto que não deve mais ser usado. A pergunta correta é `IsValid(Ponteiro)`, não `Ponteiro != nullptr`. Isso não salva um ponteiro cru para memória que já foi liberada: o lifetime da referência ainda precisa ser garantido.",
+                "**Um ponteiro C++ comum para um UObject, guardado em um membro sem `UPROPERTY()`, é invisível para o garbage collector.** O objeto pode ser coletado, e o membro vira um dangling pointer exatamente como os desta aula. É um dos erros de memória mais comuns em código de gameplay.",
+                "**Structs `F` e tipos básicos seguem C++ padrão.** Um `FHitResult` local morre no fecha-chaves; devolver o endereço dele é o mesmo defeito de `findClosest`."
+              ]
+            },
+            {
+              "type": "h",
+              "text": "TArray: o mesmo padrão do std::vector"
+            },
+            {
+              "type": "p",
+              "text": "`TArray` é o array dinâmico da Unreal. Como o `std::vector`, é um objeto pequeno — na configuração padrão, um ponteiro e dois inteiros, o que dá 16 bytes em uma plataforma de 64 bits (a documentação não cita o número; a prática de campo desta aula manda medir com `sizeof`) — que administra um bloco de elementos no heap da engine. Declarar um `TArray` local é barato; **enchê-lo** aloca."
+            },
+            {
+              "type": "compare",
+              "left": {
+                "label": "Aloca a cada frame",
+                "context": "unreal",
+                "code": "void AEnemyManager::Tick(float DeltaSeconds)\n{\n    Super::Tick(DeltaSeconds);\n\n    TArray<AEnemy*> Nearby;\n    CollectEnemiesInRange(Nearby);\n    for (AEnemy* Enemy : Nearby)\n    {\n        Enemy->UpdateThreat(DeltaSeconds);\n    }\n}"
+              },
+              "right": {
+                "label": "Reutiliza o bloco",
+                "context": "unreal",
+                "code": "void AEnemyManager::Tick(float DeltaSeconds)\n{\n    Super::Tick(DeltaSeconds);\n\n    NearbyScratch.Reset();\n    CollectEnemiesInRange(NearbyScratch);\n    for (AEnemy* Enemy : NearbyScratch)\n    {\n        Enemy->UpdateThreat(DeltaSeconds);\n    }\n}"
+              },
+              "note": "`CollectEnemiesInRange` e `UpdateThreat` são funções do seu projeto; `for (AEnemy* Enemy : Nearby)` percorre os elementos, como um `for...of`. À esquerda, o array nasce vazio a cada `Tick`: o primeiro `Add` aloca um bloco, o crescimento pode realocar, e o fecha-chaves libera tudo — 60 vezes por segundo. À direita, `NearbyScratch` é um membro do Actor, e `Reset()` zera a contagem mantendo o bloco: depois dos primeiros frames, o `Tick` não aloca mais. O custo: o bloco fica reservado enquanto o Actor existir, e o membro passa a guardar ponteiros para Actors entre um frame e outro — o que exige `UPROPERTY()` ou esvaziá-lo ao final do `Tick`."
+            },
+            {
+              "type": "callout",
+              "tone": "unreal",
+              "title": "Quando o tamanho máximo é pequeno e conhecido",
+              "text": "A engine permite trocar o allocator de um container. `TInlineAllocator` não aparece no guia de arrays da documentação: ele é declarado no código-fonte, em `Containers/ContainerAllocationPolicies.h`, e vale ler o comentário do header antes de usar. `TArray<AEnemy*, TInlineAllocator<16>>` guarda até 16 elementos **dentro do próprio objeto** — na stack, se o array for um local — e só recorre ao heap se passar disso. É a versão Unreal de \"use a stack quando couber\". O custo é um objeto maior, caro de copiar ou de guardar aos milhares."
+            },
+            {
+              "type": "p",
+              "text": "Por fim, a explicação de por que o defeito do início aparece em um build e não em outro. As configurações de build da Unreal diferem em otimização: em **DebugGame**, o código do seu módulo é compilado sem otimizações; em **Development**, com elas. Sem otimização, o compilador mantém cada local em um endereço fixo do frame e raramente reaproveita espaço, então os bytes de um objeto morto tendem a sobreviver mais tempo. Com otimização, locais vão para registradores, frames são fundidos por inlining e a memória é reutilizada de forma agressiva. O defeito é o mesmo nos dois builds; muda apenas por quanto tempo o acaso o esconde."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-after-delete",
+          "kind": "choice",
+          "skill": "explain",
+          "concepts": [
+            "heap-allocation"
+          ],
+          "prompt": "Depois de executar `delete p;` sobre um ponteiro para um int alocado com new, qual afirmação descreve p?",
+          "options": [
+            {
+              "text": "`nullptr`: o `delete` anula o ponteiro",
+              "why": "`delete` não altera o ponteiro. Se você quer `nullptr`, precisa atribuir."
+            },
+            {
+              "text": "A variável p continua viva, mas seu valor de ponteiro não deve mais ser usado para acessar o objeto.",
+              "correct": true,
+              "why": "Delete não atribui nullptr à variável. O alvo foi destruído e seu armazenamento liberado. Não é necessário ler o valor inválido para testar isso."
+            },
+            {
+              "text": "Zero, porque a memória liberada é zerada",
+              "why": "Nem o ponteiro nem o bloco são zerados. Os bytes antigos costumam continuar lá."
+            },
+            {
+              "text": "`p` deixa de existir",
+              "why": "`p` é uma variável local, com o seu próprio lifetime; ela continua existindo até o fim do bloco."
+            }
+          ],
+          "explanation": "O delete destrói o alvo e libera armazenamento; não altera a variável p por atribuição. Depois disso, não desreferencie nem dependa da representação do ponteiro inválido. Atribuir nullptr é uma forma de reinicializá-lo."
+        },
+        {
+          "id": "c-heap-cost",
+          "kind": "choice",
+          "skill": "explain",
+          "concepts": [
+            "heap-allocation"
+          ],
+          "prompt": "Por que uma alocação dinâmica comum pode custar mais do que reservar espaço para um local automático?",
+          "options": [
+            {
+              "text": "Porque a memória do heap é fisicamente mais lenta que a da stack",
+              "why": "É a mesma memória RAM. A diferença está no trabalho para administrá-la."
+            },
+            {
+              "text": "Porque o allocator precisa encontrar um bloco livre e manter suas estruturas, enquanto a stack só move um ponteiro",
+              "correct": true,
+              "why": "Em muitos alvos, espaço para locais é reservado ajustando o stack pointer, enquanto o allocator mantém metadados. Otimizações e allocators especiais podem alterar o custo."
+            },
+            {
+              "text": "Porque `new` sempre faz uma chamada ao sistema operacional",
+              "why": "Só de vez em quando. O allocator pede regiões grandes e as reparte; a maioria dos pedidos é atendida sem o sistema operacional."
+            },
+            {
+              "text": "Porque objetos no heap são copiados ao serem acessados",
+              "why": "Acessar através de um ponteiro não copia o objeto."
+            }
+          ],
+          "explanation": "É uma diferença típica de gerenciamento, não de velocidade intrínseca da RAM. Compare trabalho equivalente em um benchmark representativo antes de concluir."
+        },
+        {
+          "id": "c-what-decides",
+          "kind": "choice",
+          "skill": "explain",
+          "concepts": [
+            "storage-duration"
+          ],
+          "prompt": "O que determina a storage duration de um objeto?",
+          "options": [
+            {
+              "text": "O tipo do objeto: `int`, struct, ponteiro",
+              "why": "Um `int` pode ser automático, estático ou dinâmico. O tipo não decide."
+            },
+            {
+              "text": "A categoria de armazenamento associada à declaração ou à forma de criação, como local comum, static, thread_local ou new",
+              "correct": true,
+              "why": "A mesma classe pode ter qualquer uma das quatro categorias, conforme o uso."
+            },
+            {
+              "text": "O tamanho: objetos pequenos na stack, grandes no heap",
+              "why": "É uma boa diretriz de projeto, mas quem decide é você, pela forma de criar. Um array local enorme vai para a stack — e a estoura."
+            },
+            {
+              "text": "O compilador, de acordo com o nível de otimização",
+              "why": "A otimização muda onde os bytes ficam fisicamente, mas não quando o lifetime começa e termina."
+            }
+          ],
+          "explanation": "Storage duration é uma propriedade semântica do armazenamento. Onde e como o compilador o implementa não é a mesma pergunta."
+        }
+      ],
+      "glossary": [
+        {
+          "id": "stack",
+          "term": "Stack",
+          "pt": "pilha",
+          "definition": "Região usada pela implementação para estado de chamadas e armazenamento de alguns objetos. Locais podem ficar em registradores ou ser eliminados; o padrão C++ não exige pilha física.",
+          "usage": "Small, short-lived objects belong on the stack.",
+          "aliases": [
+            "call stack"
+          ],
+          "see": [
+            "stack-frame",
+            "heap"
+          ]
+        },
+        {
+          "id": "stack-frame",
+          "term": "Stack frame",
+          "pt": "frame",
+          "definition": "Estado de uma ativação de função na implementação, potencialmente distribuído entre pilha e registradores. Inlining pode eliminar um frame físico.",
+          "usage": "Each recursive call pushes a new stack frame.",
+          "aliases": [
+            "frame",
+            "activation record"
+          ],
+          "see": [
+            "stack"
+          ]
+        },
+        {
+          "id": "static-storage",
+          "term": "Static storage",
+          "pt": "armazenamento estático",
+          "definition": "Categoria de armazenamento que dura a execução do programa. O lifetime de um objeto nesse armazenamento depende da inicialização e destruição; um local static conserva escopo de bloco.",
+          "usage": "A function-local static has static storage but block scope.",
+          "see": [
+            "storage-duration"
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-storage-durations",
+          "front": "Quais são as quatro categorias de storage duration?",
+          "back": "Automática, estática, de thread e dinâmica. Elas descrevem armazenamento, não garantem início e fim idênticos do lifetime de todos os objetos. Um local static pode nascer apenas na primeira passagem pela declaração.",
+          "concepts": [
+            "storage-duration"
+          ]
+        },
+        {
+          "id": "f-frame-contents",
+          "front": "O que há em um stack frame, e quanto custa criá-lo?",
+          "back": "Em geral, endereço de retorno e o que a chamada precisa guardar: parâmetros, locais e registradores preservados. No código típico, o custo de criar e destruir é um ajuste do stack pointer; a ABI e o otimizador podem deixar valores em registradores ou eliminar o frame.",
+          "concepts": [
+            "stack-frames"
+          ]
+        },
+        {
+          "id": "f-return-clears",
+          "front": "O que acontece com os bytes de um frame quando a função retorna?",
+          "back": "Os objetos locais deixam de existir. A linguagem não manda apagar os bytes, e na prática eles costumam ficar até uma chamada seguinte escrever por cima; lê-los não é permitido.",
+          "concepts": [
+            "stack-frames",
+            "object-lifetime"
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": []
+}
