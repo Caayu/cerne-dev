@@ -45,6 +45,7 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
   const record = useStore((s) => s.lessons[lessonId]?.exercises[exercise.id]);
   const setDraft = useStore((s) => s.setDraft);
   const recordExercise = useStore((s) => s.recordExercise);
+  const noteAssist = useStore((s) => s.noteAssist);
 
   const code = draft ?? exercise.starter;
   const [hints, setHints] = useState(0);
@@ -86,7 +87,7 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
       const report = await compilerExplorer.run(exerciseSubject(lessonId, exercise), exerciseRequest(exercise, code), signal);
       if (signal.aborted) return;
       setRun({ status: 'done', report, source: code });
-      recordExercise(lessonId, exercise.id, { status: report.status === 'passed' ? 'verified' : 'attempted' });
+      recordExercise(lessonId, exercise.id, { status: report.status === 'passed' ? 'verified' : 'attempted', assist: { hints, solution: solution === 'shown' } });
     } catch (err) {
       if (signal.aborted) return;
       setRun({ status: 'failed', message: err instanceof Error ? err.message : String(err) });
@@ -159,7 +160,17 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
             <Bug size={13} aria-hidden /> Depurar
           </Link>
         ) : null}
-        <Button variant="ghost" size="sm" onClick={() => setHints((h) => Math.min(exercise.hints.length, h + 1))} disabled={hints >= exercise.hints.length}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            const next = Math.min(exercise.hints.length, hints + 1);
+            setHints(next);
+            // Registrado na hora (recarregar não apaga a ajuda usada), sem criar registro do exercício.
+            noteAssist(lessonId, exercise.id, { hints: next, solution: solution === 'shown' });
+          }}
+          disabled={hints >= exercise.hints.length}
+        >
           <Lightbulb size={13} aria-hidden /> {hints === 0 ? 'Dica' : hints < exercise.hints.length ? `Próxima dica (${hints}/${exercise.hints.length})` : `Dicas (${hints}/${exercise.hints.length})`}
         </Button>
         <Button variant="ghost" size="sm" disabled={!changed} onClick={() => setDraft(id, null)} title="Descarta suas alterações e volta ao código inicial">
@@ -198,7 +209,13 @@ export function ExerciseView({ lessonId, exercise, number }: { lessonId: string;
           <p className="min-w-0 flex-1">
             Ler a solução não é praticar. Se ainda não tentou de verdade{exercise.hints.length > hints ? ' nem usou todas as dicas' : ''}, tente antes — depois reescreva a solução sem olhar e {compilable ? 'compile' : 'teste no seu projeto'}.
           </p>
-          <Button size="sm" onClick={() => setSolution('shown')}>
+          <Button
+            size="sm"
+            onClick={() => {
+              setSolution('shown');
+              noteAssist(lessonId, exercise.id, { hints, solution: true });
+            }}
+          >
             Mostrar mesmo assim
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setSolution('hidden')}>

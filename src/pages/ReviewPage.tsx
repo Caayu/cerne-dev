@@ -7,6 +7,8 @@ import type { Flashcard, Lesson } from '@/content/schema';
 import { PracticeQuestion } from '@/features/assessment/PracticeQuestion';
 import { cumulativePool, drawCumulative, dueCards, type PoolQuestion } from '@/learning/recommend';
 import { isRetained, previewIntervals, type Rating } from '@/learning/srs';
+import { focusPool } from '@/learning/adaptive/retrieval';
+import { interleave } from '@/learning/adaptive/session';
 import { useStore } from '@/storage/store';
 import { Button, EmptyState, Kbd, Meter, PageHeader, Segmented } from '@/ui/primitives';
 import { RichText } from '@/ui/RichText';
@@ -162,21 +164,31 @@ function Flashcards() {
 
 const SET_SIZE = 8;
 
-function Cumulative() {
+function Cumulative({ focus }: { focus: string[] }) {
   const snapshot = useSnapshot(useMemo(() => Date.now(), []));
   const logCumulative = useStore((s) => s.logCumulative);
   const [set, setSet] = useState<PoolQuestion[] | null>(null);
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<boolean[]>([]);
 
-  const pool = useMemo(() => cumulativePool(snapshot), [snapshot]);
+  // O conjunto é fixado ao iniciar; responder não reembaralha o que já está na tela.
+  const pool = useMemo(() => focusPool(cumulativePool(snapshot), focus, snapshot.attempts, snapshot.now), [snapshot, focus]);
   const lessonsInPool = new Set(pool.map((p) => p.lessonId)).size;
 
   const start = () => {
-    setSet(drawCumulative(pool, SET_SIZE, Math.floor(Math.random() * 1e9) + 1));
+    // Intercala as aulas: duas questões seguidas da mesma aula só quando não há alternativa.
+    setSet(interleave(drawCumulative(pool, SET_SIZE, Math.floor(Math.random() * 1e9) + 1), (q) => q.lessonId));
     setIndex(0);
     setResults([]);
   };
+
+  if (pool.length === 0 && focus.length) {
+    return (
+      <EmptyState title="Nenhuma questão disponível para estes conceitos">
+        As questões de um conceito entram aqui depois que a aula que o avalia foi percorrida; as da avaliação de domínio, só depois que a aula foi dominada.
+      </EmptyState>
+    );
+  }
 
   if (pool.length === 0) {
     return (
@@ -253,9 +265,22 @@ function Cumulative() {
   );
 }
 
+function FocusBanner({ focus }: { focus: string[] }) {
+  return (
+    <p className="mb-4 max-w-3xl rounded-md border border-line bg-panel px-4 py-2.5 text-[0.88rem] text-muted" role="note">
+      Recuperação dirigida: <span className="text-fg">{focus.map(conceptName).join(', ')}</span>. Questões acertadas nas últimas 24 horas ficam de fora enquanto houver outras.{' '}
+      <Link to="/aprendizado" className="link">
+        Voltar ao aprendizado adaptativo
+      </Link>
+    </p>
+  );
+}
+
 export default function ReviewPage() {
   const [params, setParams] = useSearchParams();
   const mode: Mode = params.get('modo') === 'cumulativo' ? 'cumulativo' : 'cartoes';
+  const focusParam = params.get('conceitos') ?? '';
+  const focus = useMemo(() => focusParam.split(',').filter((id) => id && conceptName(id) !== id), [focusParam]);
   return (
     <Page>
       <PageHeader
@@ -276,7 +301,8 @@ export default function ReviewPage() {
       >
         Repetição espaçada para não esquecer, e prática cumulativa para misturar aulas — recuperar da memória, não reler.
       </PageHeader>
-      {mode === 'cartoes' ? <Flashcards /> : <Cumulative />}
+      {mode === 'cumulativo' && focus.length ? <FocusBanner focus={focus} /> : null}
+      {mode === 'cartoes' ? <Flashcards /> : <Cumulative key={focusParam} focus={focus} />}
     </Page>
   );
 }

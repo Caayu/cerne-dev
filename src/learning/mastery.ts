@@ -25,11 +25,29 @@ export interface AnswerRecord {
   attempts: number;
 }
 
+/** Dicas abertas e se a solução foi mostrada. Só cresce. */
+export interface ExerciseAssist {
+  hints: number;
+  solution: boolean;
+}
+
+export function mergeAssist(a: ExerciseAssist | undefined, b: ExerciseAssist | undefined): ExerciseAssist | undefined {
+  if (!a || !b) return a ?? b;
+  return { hints: Math.max(a.hints, b.hints), solution: a.solution || b.solution };
+}
+
 export interface ExerciseRecord {
   /** verified: saída conferida por compilação real. self: autoavaliado contra os requisitos. */
   status: 'verified' | 'self' | 'attempted';
   at: number;
   criteria?: boolean[];
+  /**
+   * Ajuda usada até este registro: dicas abertas e se a solução foi mostrada. Ausente em registros anteriores à
+   * Fase 4 — nesse caso a independência é desconhecida, e não presumida.
+   */
+  assist?: ExerciseAssist;
+  /** Já houve uma verificação real sem dica e sem solução vista. Nunca volta a `false`. */
+  independent?: boolean;
 }
 
 export interface TaskRecord {
@@ -54,6 +72,11 @@ export interface LessonProgress {
   /** Última resposta a cada questão de verificação/compreensão (id local). */
   answers: Record<string, AnswerRecord>;
   exercises: Record<string, ExerciseRecord>;
+  /**
+   * Ajuda aberta por exercício (Fase 4), registrada no momento em que é aberta, mesmo sem nenhuma execução. Não é
+   * um registro do exercício: só entra em `exercises[id].assist` quando chega um resultado real.
+   */
+  assists?: Record<string, ExerciseAssist>;
   tasks: Record<string, TaskRecord>;
   masteryAttempts: MasteryAttempt[];
 }
@@ -175,7 +198,8 @@ export function masteredByDiagnostic(lesson: Lesson, progress: LessonProgress | 
 /* Competência por conceito                                            */
 /* ------------------------------------------------------------------ */
 
-export type AttemptContext = 'check' | 'comprehension' | 'mastery' | 'diagnostic' | 'cumulative';
+/** `investigation`: previsão e verificação de uma investigação dos Workbenches (id `workbench:…`). */
+export type AttemptContext = 'check' | 'comprehension' | 'mastery' | 'diagnostic' | 'cumulative' | 'investigation';
 
 export interface Attempt {
   at: number;

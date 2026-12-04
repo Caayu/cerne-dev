@@ -151,3 +151,85 @@ describe('persistência', () => {
     expect(backupFileName(new Date('2026-12-03T10:00:00Z'))).toBe('cerne-progresso-2026-12-03.json');
   });
 });
+
+describe('Fase 4: sessão adaptativa, ajuda nos exercícios e migração', () => {
+  beforeEach(freshStore);
+
+  it('a ajuda usada fica registrada e a independência, uma vez demonstrada, não volta atrás', async () => {
+    const s = useStore.getState();
+    const e = lesson.exercises[0].id;
+    s.recordExercise(lesson.id, e, { status: 'attempted', assist: { hints: 1, solution: false } });
+    s.recordExercise(lesson.id, e, { status: 'verified', assist: { hints: 0, solution: false } });
+    // A dica aberta antes continua contando: a verificação foi com ajuda.
+    expect(useStore.getState().lessons[lesson.id].exercises[e]).toMatchObject({ status: 'verified', assist: { hints: 1, solution: false } });
+    expect(useStore.getState().lessons[lesson.id].exercises[e].independent).toBeUndefined();
+
+    const other = lesson.exercises[1].id;
+    s.recordExercise(lesson.id, other, { status: 'verified', assist: { hints: 0, solution: false } });
+    s.recordExercise(lesson.id, other, { status: 'verified', assist: { hints: 2, solution: true } });
+    await reopen();
+    expect(useStore.getState().lessons[lesson.id].exercises[other]).toMatchObject({ independent: true, assist: { hints: 2, solution: true } });
+  });
+
+  it('abrir dica ou solução não cria registro do exercício; a ajuda entra no próximo resultado real, mesmo depois de recarregar', async () => {
+    const s = useStore.getState();
+    const e = lesson.exercises[0].id;
+    s.noteAssist(lesson.id, e, { hints: 2, solution: false });
+    s.noteAssist(lesson.id, e, { hints: 1, solution: true });
+    await reopen();
+    const p = useStore.getState().lessons[lesson.id];
+    expect(p.exercises[e]).toBeUndefined();
+    expect(p.assists?.[e]).toEqual({ hints: 2, solution: true });
+    // O componente recarregado não sabe das dicas abertas antes: o registro persistido é que conta.
+    useStore.getState().recordExercise(lesson.id, e, { status: 'verified', assist: { hints: 0, solution: false } });
+    const record = useStore.getState().lessons[lesson.id].exercises[e];
+    expect(record).toMatchObject({ status: 'verified', assist: { hints: 2, solution: true } });
+    expect(record.independent).toBeUndefined();
+  });
+
+  it('a sessão de estudo sobrevive a recarregar; encerrar guarda só o resumo', async () => {
+    const s = useStore.getState();
+    const plan = { mode: 'auto' as const, minutes: 30, createdAt: 1, estimated: 10, notes: [], items: [{ id: 'cards', kind: 'cards' as const, title: 'Cartões', minutes: 10, reason: 'r', to: '/revisao', concepts: [] }] };
+    s.startSession(plan);
+    s.toggleSessionItem('cards');
+    await reopen();
+    const session = useStore.getState().adaptive.session!;
+    expect(session.items).toEqual(plan.items);
+    expect(Object.keys(session.done)).toEqual(['cards']);
+    useStore.getState().endSession();
+    await reopen();
+    expect(useStore.getState().adaptive.session).toBeUndefined();
+    expect(useStore.getState().adaptive.history).toEqual([expect.objectContaining({ mode: 'auto', minutes: 30, planned: 1, done: 1 })]);
+  });
+
+  it('um banco anterior à Fase 4 (sem a fatia adaptive) abre com ela vazia e o resto intacto', async () => {
+    const s = useStore.getState();
+    s.setDraft(`${lesson.id}/${lesson.exercises[0].id}`, '// meu rascunho');
+    s.recordExercise(lesson.id, lesson.exercises[0].id, { status: 'verified' });
+    await useStore.getState().flush();
+    // Simula o banco antigo: a fatia não existe.
+    const { writeSlice } = await import('./db');
+    await writeSlice('adaptive', undefined);
+    await reopen();
+    const after = useStore.getState();
+    expect(after.adaptive).toEqual({ history: [] });
+    expect(after.drafts[`${lesson.id}/${lesson.exercises[0].id}`]).toBe('// meu rascunho');
+    // Registro antigo, sem `assist`: continua verificado; a independência fica desconhecida.
+    expect(after.lessons[lesson.id].exercises[lesson.exercises[0].id]).toEqual({ status: 'verified', at: expect.any(Number) });
+  });
+
+  it('backup da versão 1 é importado e migrado; o da versão 2 leva a sessão', () => {
+    const v1 = JSON.stringify({ app: 'cerne', version: 1, exportedAt: 'x', data: { lessons: {}, drafts: { a: 'b' } }, attempts: [] });
+    const parsed = parseBackup(v1);
+    expect(parsed.version).toBe(2);
+    expect(parsed.data.adaptive).toEqual({ history: [] });
+    expect(parsed.data.drafts).toEqual({ a: 'b' });
+
+    const data = { ...emptyPersisted(), adaptive: { history: [], session: { createdAt: 1, mode: 'due' as const, minutes: 15, items: [], done: {} } } };
+    const round = parseBackup(JSON.stringify(createBackup(data, [{ at: 1, lessonId: 'workbench:memoria/pilha', questionId: 'workbench:memoria/pilha/i#verify', concepts: ['stack-frames'], score: 1, correct: true, context: 'investigation' }])));
+    expect(round.data.adaptive.session?.mode).toBe('due');
+    expect(round.attempts[0].context).toBe('investigation');
+    expect(() => parseBackup(JSON.stringify({ app: 'cerne', version: 2, data: { adaptive: { history: 'x' } }, attempts: [] }))).toThrow(/adaptive/);
+    expect(() => parseBackup(JSON.stringify({ app: 'cerne', version: 3, data: {}, attempts: [] }))).toThrow(/não suportada/);
+  });
+});

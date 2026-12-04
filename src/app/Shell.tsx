@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   BookOpenText,
   Briefcase,
+  Compass,
   Bug,
   FlaskConical,
   Gauge,
@@ -30,6 +31,7 @@ import { Kbd } from '@/ui/primitives';
 const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: '/', label: 'Painel', icon: LayoutDashboard, end: true },
   { to: '/trilha', label: 'Trilha', icon: Route },
+  { to: '/aprendizado', label: 'Aprendizado', icon: Compass },
   { to: '/revisao', label: 'Revisão', icon: Repeat },
   { to: '/mapa', label: 'Mapa de conceitos', icon: Waypoints },
   { to: '/laboratorios', label: 'Laboratórios', icon: FlaskConical },

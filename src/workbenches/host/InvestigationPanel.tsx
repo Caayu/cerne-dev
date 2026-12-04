@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Check, CircleDashed, RotateCcw, Upload } from 'lucide-react';
+import { workbenchActivity } from '@/content/activities';
 import { useStore } from '@/storage/store';
 import { Button } from '@/ui/primitives';
 import { RichText } from '@/ui/RichText';
@@ -71,6 +72,13 @@ function One({ experiment, inv, state, observation, onSetup }: { experiment: Exp
   useEffect(() => setExplanation(saved), [saved]);
 
   const update = (p: Progress) => setProgress(key, p);
+  const logCumulative = useStore((s) => s.logCumulative);
+  // Só a previsão conferida pelo modelo e a verificação em situação nova contam como evidência; a explicação, não.
+  const activity = workbenchActivity(`${experiment.workbench}/${experiment.id}`);
+  const logEvidence = (stage: 'predict' | 'verify', correct: boolean) => {
+    if (!activity?.concepts.length) return;
+    logCumulative([{ lessonId: `workbench:${activity.id}`, questionId: `workbench:${activity.id}/${inv.id}#${stage}`, concepts: activity.concepts, score: correct ? 1 : 0, correct, context: 'investigation' }]);
+  };
   const order = [...STAGES.map((s) => s.id), 'done'] as const;
   const at = order.indexOf(progress.stage);
   const row = (i: number): 'done' | 'now' | 'later' => (i < at ? 'done' : i === at ? 'now' : 'later');
@@ -107,7 +115,16 @@ function One({ experiment, inv, state, observation, onSetup }: { experiment: Exp
                     <Upload size={13} aria-hidden /> Carregar configuração
                   </Button>
                 ) : null}
-                <Button size="sm" variant="primary" disabled={!reached} onClick={() => update(capture(progress, inv, observation, state))}>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  disabled={!reached}
+                  onClick={() => {
+                    const next = capture(progress, inv, observation, state);
+                    update(next);
+                    if (next.observed && !progress.observed) logEvidence('predict', next.observed.confirmed);
+                  }}
+                >
                   Registrar observação
                 </Button>
                 <span className={`text-[0.78rem] ${reached ? 'text-ok' : 'text-faint'}`} role="status">
@@ -181,7 +198,9 @@ function One({ experiment, inv, state, observation, onSetup }: { experiment: Exp
                   submit="Conferir"
                   label={`Verificação: ${inv.title}`}
                   onAnswer={(a) => {
-                    update(verify(progress, inv, a));
+                    const next = verify(progress, inv, a);
+                    update(next);
+                    if (next.verification) logEvidence('verify', next.verification.correct);
                     setAskNonce((n) => n + 1);
                   }}
                 />

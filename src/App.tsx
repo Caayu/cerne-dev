@@ -8,6 +8,7 @@ const Dashboard = lazy(() => import('@/pages/DashboardPage'));
 const Roadmap = lazy(() => import('@/pages/RoadmapPage'));
 const Lesson = lazy(() => import('@/features/lesson/LessonPage'));
 const Review = lazy(() => import('@/pages/ReviewPage'));
+const Learning = lazy(() => import('@/pages/LearningPage'));
 const KnowledgeMap = lazy(() => import('@/pages/KnowledgeMapPage'));
 const Glossary = lazy(() => import('@/pages/GlossaryPage'));
 const Labs = lazy(() => import('@/pages/LabsPage'));
@@ -76,6 +77,7 @@ export function App() {
             ['/trilha', <Roadmap />],
             ['/aula/:lessonId', <Lesson />],
             ['/revisao', <Review />],
+            ['/aprendizado', <Learning />],
             ['/mapa', <KnowledgeMap />],
             ['/glossario', <Glossary />],
             ['/laboratorios', <Labs />],

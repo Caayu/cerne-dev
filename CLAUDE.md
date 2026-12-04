@@ -114,6 +114,7 @@ src/
     concepts.ts     conceitos e seus pré-requisitos (grafo acíclico)
     baseline.ts     versões e URLs oficiais verificadas
     debugDemos/     programas demonstrativos do debugger (dados; os breakpoints são achados por trecho único)
+    activities.ts   Workbenches, Debugger e Performance Lab → conceitos (curado; o teste confere com os catálogos)
     lessons/<id>/   lesson.ts (+ figures.tsx) de cada aula produzida; index.ts é o registro
     glossary.ts     derivado das aulas     projects.ts, career.ts
   debug/          contrato do Debugger Workbench: estados, operações, validação, comparação de paradas — puro, usado pelo serviço e pela interface
@@ -124,10 +125,13 @@ src/
                   programas C++ que levam o estado à execução real (programs/)
   performance/    Fase 3: contrato, estatística, análise, moldura de medição (C++), validação e os 31 experimentos — puro, usado pelo CLI
   learning/       lógica pura e testada: grading, srs (SM-2), mastery (evidências), recommend
+    adaptive/       Fase 4: grafo de conhecimento, competências por conceito, retenção, lacunas, sessões — recalculado do
+                    registro a cada leitura, nunca gravado (só a sessão em andamento e o resumo das encerradas)
   storage/        db.ts (IndexedDB) · store.ts (zustand, gravação com debounce) · backup.ts (exportar/importar)
   features/       debugger/ (Workbench: conexão, estado efêmero da sessão, editor e painéis) · lesson/ (página e blocos) · assessment/ (questões, avaliação de domínio) · editor/ (CodeMirror,
                   ExerciseView, compilerExplorer.ts e seu executor, LocalRuntime, ExecutionResult)
-  pages/          painel, trilha, revisão, mapa, glossário, laboratórios, projeto, carreira, caderno, configurações
+  pages/          painel, trilha, aprendizado (adaptativo), revisão, mapa, glossário, laboratórios, projeto, carreira, caderno,
+                  configurações
   app/            Shell (navegação), CommandPalette + searchIndex (busca global), progress (hooks e marcas de domínio)
   ui/             primitives, RichText (marcação em linha), CodeBlock + highlight, diagram, BlueprintGraph
 ```
@@ -149,7 +153,9 @@ esperada e das afirmações do roteiro conferidas em `cli/debugger.verify.test.t
 `src/workbenches` separa modelo (`model.ts`, puro e testado), contrato (`experiment.ts`: estado, `observe`, investigações) e
 apresentação (`View.tsx`, que lê o estado e pede outro; todo parâmetro vive no estado, para reiniciar, navegar e comparar
 A/B). Todo valor na tela leva uma das quatro origens de `provenance.ts`. O estado é efêmero; só o texto das explicações é
-gravado, em rascunhos `workbench/…`, e nada altera progresso. Um experimento novo entra no catálogo, em
+gravado, em rascunhos `workbench/…`. A única evidência é a previsão conferida e a verificação em situação nova de uma
+investigação: viram tentativas de contexto `investigation` (id `workbench:…`), ligadas aos conceitos de
+`content/activities.ts`; nenhuma aula, cartão ou domínio muda. Um experimento novo entra no catálogo, em `activities.ts`, em
 `contract.test.ts` (o estado que resolve cada investigação) e em `scripts/browser/experiments.mjs`; um programa novo é
 verificado por `cli/workbenches.verify.test.ts`.
 
@@ -169,7 +175,7 @@ IndexedDB); componentes leem o estado persistido só pelo `useStore`.
 Marcação em linha (`Inline`): `` `código` ``, `**forte**`, `*ênfase*`, `[rótulo](https://…)`, `[[termo-id]]`,
 `[[termo-id|rótulo]]`. Strings de código usam a template tag `code` de `content/helpers.ts`.
 
-Persistência: fatias em `kv` (lessons, cards, notes, favorites, history, milestones, interview, drafts) e log
+Persistência: fatias em `kv` (lessons, cards, notes, favorites, history, milestones, interview, drafts, adaptive) e log
 append-only `attempts`. Mudou o formato persistido? Aumente a versão em `backup.ts`/`db.ts` e escreva a migração.
 
 ## Design

@@ -40,6 +40,7 @@ export const pages: { title: string; to: string; detail: string }[] = [
   { title: 'Projeto', to: '/projeto', detail: 'Vertical slice de RPG 3D — marcos e portfólio' },
   { title: 'Carreira', to: '/carreira', detail: 'Competências de vagas AAA, entrevistas e code review' },
   { title: 'Caderno', to: '/caderno', detail: 'Anotações, favoritos e histórico de estudo' },
+  { title: 'Aprendizado adaptativo', to: '/aprendizado', detail: 'Competências demonstradas, lacunas, revisões vencidas e sessões de estudo' },
   { title: 'Configurações', to: '/configuracoes', detail: 'Exportar, importar e baseline técnica' },
 ];
 

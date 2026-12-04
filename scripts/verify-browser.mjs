@@ -120,11 +120,11 @@ const slices = () =>
           const out = {};
           const keys = tx.objectStore('kv').getAllKeys();
           const all = tx.objectStore('kv').getAll();
-          const count = tx.objectStore('attempts').count();
+          const list = tx.objectStore('attempts').getAll();
           tx.oncomplete = () => {
             keys.result.forEach((k, i) => (out[k] = all.result[i]));
             db.close();
-            resolve({ ...out, attempts: count.result });
+            resolve({ ...out, attempts: list.result.length, attemptList: list.result });
           };
         };
       }),
@@ -536,11 +536,16 @@ if (measuring) {
 /* ---------- persistência ---------- */
 
 console.log('\nProgresso e persistência');
-await check('nenhuma tentativa, aula, cartão ou domínio foi gravado', async () => {
+await check('nenhuma aula, cartão ou domínio foi gravado; as únicas tentativas novas são previsões e verificações de investigação', async () => {
   await sleep(1200);
   const now = await slices();
-  same(now.attempts, before.attempts, 'tentativas');
+  // Fase 4: a previsão conferida e a verificação de uma investigação são evidência por conceito (contexto
+  // `investigation`, id `workbench:…`). Nada mais pode entrar, e nenhuma aula, cartão ou domínio muda.
+  const added = now.attemptList.slice(before.attempts);
+  const strange = added.filter((a) => a.context !== 'investigation' || !a.lessonId.startsWith('workbench:') || !/#(predict|verify)$/.test(a.questionId) || !a.concepts.length);
+  same(strange, [], 'tentativas fora de investigação');
   for (const key of ['lessons', 'cards', 'milestones', 'interview']) same(now[key] ?? null, before[key] ?? null, key);
+  return `${added.length} tentativas de investigação`;
 });
 await check('rascunhos de exercícios intactos; só o texto das explicações foi guardado', async () => {
   const { drafts } = await slices();

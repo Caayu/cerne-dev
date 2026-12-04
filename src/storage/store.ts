@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { appendAttempts, readAttempts, readSlice, replaceAll, writeSlice } from './db';
-import { emptyProgress, type Attempt, type ExerciseRecord, type LessonProgress, type MasteryAttempt } from '@/learning/mastery';
+import { emptyProgress, mergeAssist, type Attempt, type ExerciseAssist, type ExerciseRecord, type LessonProgress, type MasteryAttempt } from '@/learning/mastery';
 import { newCard, review as reviewCardState, type CardState, type Rating } from '@/learning/srs';
+import type { SessionItem, SessionMode, SessionPlan } from '@/learning/adaptive/session';
 import { globalId } from '@/content/helpers';
 import type { Lesson } from '@/content/schema';
 
@@ -46,6 +47,33 @@ export interface InterviewRecord {
   at: number;
 }
 
+/** Sessão de estudo adaptativa: o plano fica fixo enquanto a sessão dura, mesmo que o modelo mude. */
+export interface StoredSession {
+  createdAt: number;
+  mode: SessionMode;
+  minutes: number;
+  items: SessionItem[];
+  /** Itens que o aluno marcou como feitos (organização; não é evidência). */
+  done: Record<string, number>;
+}
+
+export interface SessionSummary {
+  createdAt: number;
+  endedAt: number;
+  mode: SessionMode;
+  minutes: number;
+  planned: number;
+  done: number;
+}
+
+export interface AdaptiveState {
+  session?: StoredSession;
+  /** Sessões encerradas, da mais recente à mais antiga (até 50). */
+  history: SessionSummary[];
+}
+
+export const emptyAdaptive = (): AdaptiveState => ({ history: [] });
+
 export interface PersistedState {
   lessons: Record<string, LessonProgress>;
   cards: Record<string, CardState>;
@@ -56,9 +84,10 @@ export interface PersistedState {
   interview: Record<string, InterviewRecord>;
   /** Código em edição por exercício (id global). */
   drafts: Record<string, string>;
+  adaptive: AdaptiveState;
 }
 
-const SLICES = ['lessons', 'cards', 'notes', 'favorites', 'history', 'milestones', 'interview', 'drafts'] as const;
+const SLICES = ['lessons', 'cards', 'notes', 'favorites', 'history', 'milestones', 'interview', 'drafts', 'adaptive'] as const;
 type SliceKey = (typeof SLICES)[number];
 
 export const emptyPersisted = (): PersistedState => ({
@@ -70,6 +99,7 @@ export const emptyPersisted = (): PersistedState => ({
   milestones: {},
   interview: {},
   drafts: {},
+  adaptive: emptyAdaptive(),
 });
 
 /* ------------------------------------------------------------------ */
@@ -82,6 +112,8 @@ interface Actions {
   markSectionSeen: (lessonId: string, sectionId: string) => void;
   recordAnswer: (lesson: Lesson, questionId: string, concepts: string[], score: number, correct: boolean, context: Attempt['context']) => void;
   recordExercise: (lessonId: string, exerciseId: string, record: Omit<ExerciseRecord, 'at'>) => void;
+  /** Registra a ajuda aberta (dica, solução) sem criar registro do exercício. */
+  noteAssist: (lessonId: string, exerciseId: string, assist: ExerciseAssist) => void;
   setTaskEvidence: (lessonId: string, taskId: string, evidence: boolean[]) => void;
   recordMastery: (lesson: Lesson, attempt: Omit<MasteryAttempt, 'at'>, answers: Omit<Attempt, 'at' | 'lessonId'>[]) => void;
   logCumulative: (attempts: Omit<Attempt, 'at'>[]) => void;
@@ -93,6 +125,9 @@ interface Actions {
   setDraft: (exerciseId: string, code: string | null) => void;
   setMilestone: (key: string, record: Omit<MilestoneRecord, 'at'>) => void;
   rateInterview: (questionId: string, rating: 0 | 1 | 2) => void;
+  startSession: (plan: SessionPlan) => void;
+  toggleSessionItem: (itemId: string) => void;
+  endSession: () => void;
   replaceEverything: (data: PersistedState, attempts: Attempt[]) => Promise<void>;
   flush: () => Promise<void>;
 }
@@ -162,6 +197,8 @@ export const useStore = create<StoreState & Actions>((set, get) => {
             if (value) (loaded[key] as PersistedState[typeof key]) = value;
           }),
         );
+        // Bancos anteriores à Fase 4 não têm a fatia `adaptive`: ela começa vazia, sem tocar nas demais.
+        loaded.adaptive = { ...emptyAdaptive(), ...loaded.adaptive };
         const attempts = await readAttempts();
         set({ ...loaded, attempts, ready: true });
       } catch (err) {
@@ -199,8 +236,16 @@ export const useStore = create<StoreState & Actions>((set, get) => {
         if (previous?.status === 'verified' && record.status !== 'verified') return p;
         // Uma tentativa de compilação que falhou não apaga uma autoavaliação já feita.
         if (previous?.status === 'self' && record.status === 'attempted') return p;
-        return { ...p, exercises: { ...p.exercises, [exerciseId]: { ...record, at: Date.now() } } };
+        // A ajuda só cresce: a aberta antes (assists), a do registro anterior e a deste se somam.
+        const assist = mergeAssist(mergeAssist(p.assists?.[exerciseId], previous?.assist), record.assist);
+        // Independência é cumulativa: uma verificação sem ajuda continua valendo depois de outra com ajuda.
+        const independent = previous?.independent || (record.status === 'verified' && assist !== undefined && assist.hints === 0 && !assist.solution) || undefined;
+        return { ...p, exercises: { ...p.exercises, [exerciseId]: { ...record, ...(assist ? { assist } : {}), ...(independent ? { independent } : {}), at: Date.now() } } };
       });
+    },
+
+    noteAssist: (lessonId, exerciseId, assist) => {
+      patchLesson(lessonId, (p) => ({ ...p, assists: { ...p.assists, [exerciseId]: mergeAssist(p.assists?.[exerciseId], assist)! } }));
     },
 
     setTaskEvidence: (lessonId, taskId, evidence) => {
@@ -288,6 +333,33 @@ export const useStore = create<StoreState & Actions>((set, get) => {
     rateInterview: (questionId, rating) => {
       set((s) => ({ interview: { ...s.interview, [questionId]: { rating, at: Date.now() } } }));
       schedule('interview');
+    },
+
+    startSession: (plan) => {
+      set((s) => ({ adaptive: { ...s.adaptive, session: { createdAt: Date.now(), mode: plan.mode, minutes: plan.minutes, items: plan.items, done: {} } } }));
+      schedule('adaptive');
+    },
+
+    toggleSessionItem: (itemId) => {
+      set((s) => {
+        const session = s.adaptive.session;
+        if (!session) return s;
+        const done = { ...session.done };
+        if (done[itemId]) delete done[itemId];
+        else done[itemId] = Date.now();
+        return { adaptive: { ...s.adaptive, session: { ...session, done } } };
+      });
+      schedule('adaptive');
+    },
+
+    endSession: () => {
+      set((s) => {
+        const session = s.adaptive.session;
+        if (!session) return s;
+        const summary: SessionSummary = { createdAt: session.createdAt, endedAt: Date.now(), mode: session.mode, minutes: session.minutes, planned: session.items.length, done: session.items.filter((i) => session.done[i.id]).length };
+        return { adaptive: { history: [summary, ...s.adaptive.history].slice(0, 50) } };
+      });
+      schedule('adaptive');
     },
 
     replaceEverything: async (data, attempts) => {

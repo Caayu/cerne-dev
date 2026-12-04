@@ -1,17 +1,27 @@
 import type { Attempt } from '@/learning/mastery';
-import { emptyPersisted, SLICE_KEYS, type PersistedState } from './store';
+import { emptyAdaptive, emptyPersisted, SLICE_KEYS, type PersistedState } from './store';
 
-/** Arquivo de exportação do progresso. */
+/**
+ * Arquivo de exportação do progresso.
+ *
+ *   versão 1  fatias até a Fase 3
+ *   versão 2  + `adaptive` (sessão de estudo e histórico de sessões, Fase 4). Exercícios podem trazer `assist` e
+ *             `independent`; tentativas podem ter o contexto `investigation`.
+ *
+ * Um backup da versão 1 é migrado ao importar: `adaptive` começa vazia e nada mais muda.
+ */
+export const BACKUP_VERSION = 2;
+
 export interface Backup {
   app: 'cerne';
-  version: 1;
+  version: typeof BACKUP_VERSION;
   exportedAt: string;
   data: PersistedState;
   attempts: Attempt[];
 }
 
 export function createBackup(data: PersistedState, attempts: Attempt[], now = new Date()): Backup {
-  return { app: 'cerne', version: 1, exportedAt: now.toISOString(), data, attempts };
+  return { app: 'cerne', version: BACKUP_VERSION, exportedAt: now.toISOString(), data, attempts };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -30,7 +40,7 @@ export function parseBackup(text: string): Backup {
     throw new Error('O arquivo não é um JSON válido.');
   }
   if (!isRecord(raw) || raw.app !== 'cerne') throw new Error('Este arquivo não é um backup do Cerne.');
-  if (raw.version !== 1) throw new Error(`Versão de backup não suportada: ${String(raw.version)}.`);
+  if (raw.version !== 1 && raw.version !== BACKUP_VERSION) throw new Error(`Versão de backup não suportada: ${String(raw.version)}.`);
   if (!isRecord(raw.data)) throw new Error('Backup sem dados de progresso.');
   if (!Array.isArray(raw.attempts)) throw new Error('Backup sem o registro de respostas.');
 
@@ -41,6 +51,11 @@ export function parseBackup(text: string): Backup {
     if (!isRecord(slice)) throw new Error(`Seção "${key}" do backup está corrompida.`);
     (data[key] as Record<string, unknown>) = slice;
   }
+  // Migração da versão 1 e conferência da fatia adaptativa.
+  if (raw.version === 1 || raw.data.adaptive === undefined) data.adaptive = emptyAdaptive();
+  else if (!Array.isArray(data.adaptive.history) || (data.adaptive.session !== undefined && (!isRecord(data.adaptive.session) || !Array.isArray(data.adaptive.session.items)))) {
+    throw new Error('Seção "adaptive" do backup está corrompida.');
+  }
 
   const attempts = raw.attempts.filter(
     (a): a is Attempt =>
@@ -48,7 +63,7 @@ export function parseBackup(text: string): Backup {
   );
   if (attempts.length !== raw.attempts.length) throw new Error('O registro de respostas do backup contém entradas inválidas.');
 
-  return { app: 'cerne', version: 1, exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '', data, attempts };
+  return { app: 'cerne', version: BACKUP_VERSION, exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '', data, attempts };
 }
 
 export function backupFileName(now = new Date()): string {

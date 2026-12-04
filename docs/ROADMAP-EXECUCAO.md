@@ -6,18 +6,18 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | 3 — integração na main (aprovação provisória) |
-| Branch atual | `feat/cerne-performance` |
-| main antes da integração | `aa4691d` |
-| Atualizado em | 2026-12-04 05:25 (horário local do Windows) |
+| Fase atual | 4 — integração na main (aprovação provisória) |
+| Branch atual | `feat/cerne-adaptive-learning` |
+| main antes da integração | `c95ea4f` |
+| Atualizado em | 2026-12-04 06:05 (horário local do Windows) |
 
 ## Fases
 
 | Fase | Branch | Estado |
 | --- | --- | --- |
 | 1A, 1B, 1C, 2 | — | integradas na main |
-| 3 Performance Lab | `feat/cerne-performance` | aprovada no macOS ARM64 e no Windows x64; integração provisória (pendências do Mac) |
-| 4 Adaptive Learning 2.0 | `feat/cerne-adaptive-learning` | não iniciada (rascunhos fora do repositório) |
+| 3 Performance Lab | `feat/cerne-performance` | integrada na main (`c95ea4f`); aprovação provisória (pendências do Mac) |
+| 4 Adaptive Learning 2.0 | `feat/cerne-adaptive-learning` | aprovada no Windows x64; integração provisória (repetição no Mac pendente) |
 | 5 Content Manager | `feat/cerne-content-manager` | não iniciada |
 | 6 Unreal Bridge | `feat/cerne-unreal-bridge` | não iniciada |
 | 7 Revisão pedagógica | `feat/cerne-pedagogical-revision` | não iniciada |
@@ -35,11 +35,18 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Investigação de colisões repetida no Ryzen (Clang, MSVC e Sandbox GCC), resultados em `docs/fase-3/resultados/`.
 - Limitação registrada: a linha de cache não é detectada no Windows ("não informada").
 
+## Fase 4 — concluído no Windows
+
+- Modelo por conceito e competência, lacunas, retenção, sessões de estudo e página Aprendizado (`docs/fase-4/RELATORIO.md`).
+- Investigações dos Workbenches viram tentativas de contexto `investigation`; ajuda em exercício (dica, solução) registrada sem
+  criar registro de exercício. Backup v2 com migração do v1.
+- typecheck, `npm test` (1867 aprovados), build e `verify:browser` (185/0) aprovados.
+
 ## Próxima ação exata
 
-1. Commit dos documentos da Fase 3; push da branch.
-2. `git fetch`; merge `--ff-only` da `feat/cerne-performance` na `main`; push da `main`; conferir o hash remoto.
-3. Criar `feat/cerne-adaptive-learning` a partir da `main` atualizada e aplicar os rascunhos da Fase 4.
+1. Commit da Fase 4; push da branch; `git fetch`; merge `--ff-only` na `main`; push da `main`; conferir o hash remoto.
+2. Criar `feat/cerne-content-manager` a partir da `main` atualizada e aplicar os rascunhos da Fase 5 (formato, validação,
+   plano, CLI `content`, pacote de demonstração).
 
 ## Pendências no Mac (acumuladas)
 
@@ -47,6 +54,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
   builds iniciais do MSVC, inatividade do Debugger, teste de SIGINT, registro da validação, aviso de pasta).
 - Importar no Mac os resultados medidos no Windows (`docs/fase-3/resultados/*-win32-x64*`, `*-linux-x64*`).
 - Backup entre as máquinas, nos dois sentidos.
+- Fase 4: `npm test`, build e `verify:browser` no Mac; backup v2 Windows → Mac e Mac → Windows.
 
 ## Decisões
 
