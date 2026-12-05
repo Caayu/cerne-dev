@@ -1,0 +1,281 @@
+
+== VS2026 MSVC 14.52.37025
+cpp-generic-design
+  ok   exemplo "Requisito simples" "1 0\n"
+  ok   exemplo "Tipo de retorno" "1 0\n"
+  ok   exemplo "SFINAE legado" "5 7\n"
+  ok   exemplo "Restrições compostas" "0 20 25\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 2/3 sem Werror; com Werror 2/3
+  ok   ex-2 solução 3/3 
+  ok   ex-2 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-constrained-score solução 5/5 
+  ok   ex-constrained-score inicial 1/5 sem Werror; com Werror 1/5
+  ok   ex-constrained-score errada "requisito sem tipo exato (Estimate vira candidato)": 4/5
+  ok   ex-constrained-score errada "sem overload composto": 3/5
+  ok   ex-constrained-score errada "composto ignora a defesa": 3/5
+cpp-metaprogramming
+  ok   exemplo "Consultar tipos" "1 0\n"
+  ok   exemplo "Ramo por tipo" "1 2\n"
+  ok   exemplo "Tabela constante" "4\n"
+  ok   exemplo "Ramos dependentes de tipo" "7 23\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-2 solução 4/4 
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-dependent-branch solução 5/5 
+  ok   ex-dependent-branch inicial 1/5 sem Werror; com Werror não compila
+  ok   ex-dependent-branch errada "classifica T sem remove_cvref": não compila: main.cpp
+main.cpp(12): error C2228: esquerda de '.health' deve possuir class/struct/union
+main.cpp(12): note: o tipo � ''const int''
+main.cpp(12): note: o contexto de instancia��o do modelo (o mais
+  ok   ex-dependent-branch errada "sem limite inferior": 4/5
+  ok   ex-dependent-branch errada "bônus esquecido": 3/5
+  ok   ex-dependent-branch errada "limite estrito errado": 4/5
+cpp-memory-layout
+  ok   exemplo "Medir, não adivinhar" "24 16\n"
+  nota  exemplo "Alinhamento explícito": MSVC /W4 emite C4324 (preenchimento por alignas); compilado sem /WX
+  ok   exemplo "Alinhamento explícito" "1 1\n"
+  ok   exemplo "Linhas hipotéticas" "2\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 2/3 sem Werror; com Werror 2/3
+  ok   ex-2 solução 4/4 
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-line-intervals solução 6/6 
+  ok   ex-line-intervals inicial 1/6 sem Werror; com Werror 1/6
+  ok   ex-line-intervals errada "ignora a largura": 4/6
+  ok   ex-line-intervals errada "último byte exclusivo": 5/6
+  ok   ex-line-intervals errada "soma por acesso, sem união": 3/6
+  ok   ex-line-intervals errada "conta lacunas": 5/6
+  ok   ex-line-intervals errada "ignora a base": 4/6
+negativos e conferências
+  ok   restrições compostas 0 20 25
+  ok   main.cpp(28): error C2668: 'inspect': chamada amb�gua a fun��o sobrecarregada
+  ok   main.cpp(1): error C2228: esquerda de '.health' deve possuir class/struct/union
+  ok   falha na assinatura: fallback escolhido
+  ok   ramos dependentes 7 23
+  ok   main.cpp(8): error C2228: esquerda de '.health' deve possuir class/struct/union
+  ok   T = const int& (lvalue const) e Stats (temporário)
+  ok   main.cpp(9): error C3892: "value": atribui��o a vari�vel qualificado por const do tipo "T"
+  ok   oráculo de bytes: 214/214 
+  ok   domínio recusado -1,1,1,1,0
+  ok   domínio recusado 1001,1,1,1,0
+  ok   domínio recusado 1,0,1,1,0
+  ok   domínio recusado 1,1,1,0,0
+  ok   domínio recusado 1,1,1,1,-1
+  ok   roundUp(2147483646, 8) = 2147483648
+  ok   roundUp(2147483647, 2147483647) = 2147483647
+  ok   roundUp(1, 2147483647) = 2147483647
+  ok   cobertura com produto acima de int: 100000 (esperado 100000)
+
+== VS2026 Clang
+cpp-generic-design
+  ok   exemplo "Requisito simples" "1 0\n"
+  ok   exemplo "Tipo de retorno" "1 0\n"
+  ok   exemplo "SFINAE legado" "5 7\n"
+  ok   exemplo "Restrições compostas" "0 20 25\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 2/3 sem Werror; com Werror 2/3
+  ok   ex-2 solução 3/3 
+  ok   ex-2 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-constrained-score solução 5/5 
+  ok   ex-constrained-score inicial 1/5 sem Werror; com Werror 1/5
+  ok   ex-constrained-score errada "requisito sem tipo exato (Estimate vira candidato)": 4/5
+  ok   ex-constrained-score errada "sem overload composto": 3/5
+  ok   ex-constrained-score errada "composto ignora a defesa": 3/5
+cpp-metaprogramming
+  ok   exemplo "Consultar tipos" "1 0\n"
+  ok   exemplo "Ramo por tipo" "1 2\n"
+  ok   exemplo "Tabela constante" "4\n"
+  ok   exemplo "Ramos dependentes de tipo" "7 23\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-2 solução 4/4 
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-dependent-branch solução 5/5 
+  ok   ex-dependent-branch inicial 1/5 sem Werror; com Werror não compila
+  ok   ex-dependent-branch errada "classifica T sem remove_cvref": não compila: main.cpp:12:21: error: member reference base type 'const int' is not a structure or union
+   12 |         return value.health() + 3;
+      |                ~~~~~^~~~~~~
+main.cpp:22:33: note: in ins
+  ok   ex-dependent-branch errada "sem limite inferior": 4/5
+  ok   ex-dependent-branch errada "bônus esquecido": 3/5
+  ok   ex-dependent-branch errada "limite estrito errado": 4/5
+cpp-memory-layout
+  ok   exemplo "Medir, não adivinhar" "24 16\n"
+  ok   exemplo "Alinhamento explícito" "1 1\n"
+  ok   exemplo "Linhas hipotéticas" "2\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 2/3 sem Werror; com Werror 2/3
+  ok   ex-2 solução 4/4 
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-line-intervals solução 6/6 
+  ok   ex-line-intervals inicial 1/6 sem Werror; com Werror 1/6
+  ok   ex-line-intervals errada "ignora a largura": 4/6
+  ok   ex-line-intervals errada "último byte exclusivo": 5/6
+  ok   ex-line-intervals errada "soma por acesso, sem união": 3/6
+  ok   ex-line-intervals errada "conta lacunas": 5/6
+  ok   ex-line-intervals errada "ignora a base": 4/6
+negativos e conferências
+  ok   restrições compostas 0 20 25
+  ok   main.cpp:28:25: error: call to 'inspect' is ambiguous
+  ok   main.cpp:1:50: error: member reference base type 'const int' is not a structure or union
+  ok   falha na assinatura: fallback escolhido
+  ok   ramos dependentes 7 23
+  ok   main.cpp:8:21: error: member reference base type 'const int' is not a structure or union
+  ok   T = const int& (lvalue const) e Stats (temporário)
+  ok   main.cpp:9:15: error: cannot assign to variable 'value' with const-qualified type 'const int &'
+  ok   oráculo de bytes: 214/214 
+  ok   domínio recusado -1,1,1,1,0
+  ok   domínio recusado 1001,1,1,1,0
+  ok   domínio recusado 1,0,1,1,0
+  ok   domínio recusado 1,1,1,0,0
+  ok   domínio recusado 1,1,1,1,-1
+  ok   roundUp(2147483646, 8) = 2147483648
+  ok   roundUp(2147483647, 2147483647) = 2147483647
+  ok   roundUp(1, 2147483647) = 2147483647
+  ok   cobertura com produto acima de int: 100000 (esperado 100000)
+
+== VS2022 MSVC 14.38.33130
+cpp-generic-design
+  ok   exemplo "Requisito simples" "1 0\n"
+  ok   exemplo "Tipo de retorno" "1 0\n"
+  ok   exemplo "SFINAE legado" "5 7\n"
+  ok   exemplo "Restrições compostas" "0 20 25\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 2/3 sem Werror; com Werror 2/3
+  ok   ex-2 solução 3/3 
+  ok   ex-2 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-constrained-score solução 5/5 
+  ok   ex-constrained-score inicial 1/5 sem Werror; com Werror 1/5
+  ok   ex-constrained-score errada "requisito sem tipo exato (Estimate vira candidato)": 4/5
+  ok   ex-constrained-score errada "sem overload composto": 3/5
+  ok   ex-constrained-score errada "composto ignora a defesa": 3/5
+cpp-metaprogramming
+  ok   exemplo "Consultar tipos" "1 0\n"
+  ok   exemplo "Ramo por tipo" "1 2\n"
+  ok   exemplo "Tabela constante" "4\n"
+  ok   exemplo "Ramos dependentes de tipo" "7 23\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-2 solução 4/4 
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-dependent-branch solução 5/5 
+  ok   ex-dependent-branch inicial 1/5 sem Werror; com Werror não compila
+  ok   ex-dependent-branch errada "classifica T sem remove_cvref": não compila: main.cpp
+main.cpp(12): error C2228: esquerda de '.health' deve possuir class/struct/union
+main.cpp(12): note: tipo � 'const int'
+main.cpp(12): note: o contexto de instancia��o do modelo (o mais ant
+  ok   ex-dependent-branch errada "sem limite inferior": 4/5
+  ok   ex-dependent-branch errada "bônus esquecido": 3/5
+  ok   ex-dependent-branch errada "limite estrito errado": 4/5
+cpp-memory-layout
+  ok   exemplo "Medir, não adivinhar" "24 16\n"
+  nota  exemplo "Alinhamento explícito": MSVC /W4 emite C4324 (preenchimento por alignas); compilado sem /WX
+  ok   exemplo "Alinhamento explícito" "1 1\n"
+  ok   exemplo "Linhas hipotéticas" "2\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 2/3 sem Werror; com Werror 2/3
+  ok   ex-2 solução 4/4 
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-line-intervals solução 6/6 
+  ok   ex-line-intervals inicial 1/6 sem Werror; com Werror 1/6
+  ok   ex-line-intervals errada "ignora a largura": 4/6
+  ok   ex-line-intervals errada "último byte exclusivo": 5/6
+  ok   ex-line-intervals errada "soma por acesso, sem união": 3/6
+  ok   ex-line-intervals errada "conta lacunas": 5/6
+  ok   ex-line-intervals errada "ignora a base": 4/6
+negativos e conferências
+  ok   restrições compostas 0 20 25
+  ok   main.cpp(28): error C2668: 'inspect': chamada amb�gua a fun��o sobrecarregada
+  ok   main.cpp(1): error C2228: esquerda de '.health' deve possuir class/struct/union
+  ok   falha na assinatura: fallback escolhido
+  ok   ramos dependentes 7 23
+  ok   main.cpp(8): error C2228: esquerda de '.health' deve possuir class/struct/union
+  ok   T = const int& (lvalue const) e Stats (temporário)
+  ok   main.cpp(9): error C3892: 'value': n�o � poss�vel atribuir a uma vari�vel que seja const
+  ok   oráculo de bytes: 214/214 
+  ok   domínio recusado -1,1,1,1,0
+  ok   domínio recusado 1001,1,1,1,0
+  ok   domínio recusado 1,0,1,1,0
+  ok   domínio recusado 1,1,1,0,0
+  ok   domínio recusado 1,1,1,1,-1
+  ok   roundUp(2147483646, 8) = 2147483648
+  ok   roundUp(2147483647, 2147483647) = 2147483647
+  ok   roundUp(1, 2147483647) = 2147483647
+  ok   cobertura com produto acima de int: 100000 (esperado 100000)
+
+== VS2022 Clang
+cpp-generic-design
+  ok   exemplo "Requisito simples" "1 0\n"
+  ok   exemplo "Tipo de retorno" "1 0\n"
+  ok   exemplo "SFINAE legado" "5 7\n"
+  ok   exemplo "Restrições compostas" "0 20 25\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 2/3 sem Werror; com Werror 2/3
+  ok   ex-2 solução 3/3 
+  ok   ex-2 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-constrained-score solução 5/5 
+  ok   ex-constrained-score inicial 1/5 sem Werror; com Werror 1/5
+  ok   ex-constrained-score errada "requisito sem tipo exato (Estimate vira candidato)": 4/5
+  ok   ex-constrained-score errada "sem overload composto": 3/5
+  ok   ex-constrained-score errada "composto ignora a defesa": 3/5
+cpp-metaprogramming
+  ok   exemplo "Consultar tipos" "1 0\n"
+  ok   exemplo "Ramo por tipo" "1 2\n"
+  ok   exemplo "Tabela constante" "4\n"
+  ok   exemplo "Ramos dependentes de tipo" "7 23\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-2 solução 4/4 
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-dependent-branch solução 5/5 
+  ok   ex-dependent-branch inicial 1/5 sem Werror; com Werror não compila
+  ok   ex-dependent-branch errada "classifica T sem remove_cvref": não compila: main.cpp:12:21: error: member reference base type 'const int' is not a structure or union
+   12 |         return value.health() + 3;
+      |                ~~~~~^~~~~~~
+main.cpp:22:33: note: in ins
+  ok   ex-dependent-branch errada "sem limite inferior": 4/5
+  ok   ex-dependent-branch errada "bônus esquecido": 3/5
+  ok   ex-dependent-branch errada "limite estrito errado": 4/5
+cpp-memory-layout
+  ok   exemplo "Medir, não adivinhar" "24 16\n"
+  ok   exemplo "Alinhamento explícito" "1 1\n"
+  ok   exemplo "Linhas hipotéticas" "2\n"
+  ok   ex-1 solução 3/3 
+  ok   ex-1 inicial 2/3 sem Werror; com Werror 2/3
+  ok   ex-2 solução 4/4 
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-line-intervals solução 6/6 
+  ok   ex-line-intervals inicial 1/6 sem Werror; com Werror 1/6
+  ok   ex-line-intervals errada "ignora a largura": 4/6
+  ok   ex-line-intervals errada "último byte exclusivo": 5/6
+  ok   ex-line-intervals errada "soma por acesso, sem união": 3/6
+  ok   ex-line-intervals errada "conta lacunas": 5/6
+  ok   ex-line-intervals errada "ignora a base": 4/6
+negativos e conferências
+  ok   restrições compostas 0 20 25
+  ok   main.cpp:28:25: error: call to 'inspect' is ambiguous
+  ok   main.cpp:1:50: error: member reference base type 'const int' is not a structure or union
+  ok   falha na assinatura: fallback escolhido
+  ok   ramos dependentes 7 23
+  ok   main.cpp:8:21: error: member reference base type 'const int' is not a structure or union
+  ok   T = const int& (lvalue const) e Stats (temporário)
+  ok   main.cpp:9:15: error: cannot assign to variable 'value' with const-qualified type 'const int &'
+  ok   oráculo de bytes: 214/214 
+  ok   domínio recusado -1,1,1,1,0
+  ok   domínio recusado 1001,1,1,1,0
+  ok   domínio recusado 1,0,1,1,0
+  ok   domínio recusado 1,1,1,0,0
+  ok   domínio recusado 1,1,1,1,-1
+  ok   roundUp(2147483646, 8) = 2147483648
+  ok   roundUp(2147483647, 2147483647) = 2147483647
+  ok   roundUp(1, 2147483647) = 2147483647
+  ok   cobertura com produto acima de int: 100000 (esperado 100000)
+
+falhas: 0
+
+== O que a saída não prova (requisito descumprido, todos os casos passam)
+VS2026 Clang | score com overloads não template, sem concepts | 5/5
+VS2026 Clang | score sem if constexpr nem T&&: duas sobrecargas | 5/5
+VS2026 Clang | linhas por enumeração de bytes em std::set | 6/6

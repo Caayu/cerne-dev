@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lotes editoriais 01 a 06 integrados (27 das 38 aulas com revisão; 8 ainda em 79 na rubrica); sem tag `v1.0` |
+| Fase atual | Lotes editoriais 01 a 07 integrados (30 das 38 aulas com revisão; 5 ainda em 79 na rubrica); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | `feat/cerne-editorial-lote-06` integrada por fast-forward |
+| main | `feat/cerne-editorial-lote-07` integrada por fast-forward |
 | Atualizado em | 2026-12-04 (horário local do Windows) |
 
 ## Fases
@@ -156,13 +156,24 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Pendência de cobertura: `cpp-lambdas-callables-c1` tem só 2 questões de domínio.
 - Relatório e pendências em `docs/editorial/lote-06/`.
 
+## Lote editorial 07 — integrado no Windows (2026-12-04)
+
+- `cpp-generic-design`, `-metaprogramming` e `-memory-layout` revisadas: 79 → 100 nas três (rubrica estrutural; média das
+  38 aulas 95,3 → 96,9).
+- Revisão integral: 30 das 38 aulas.
+- Correções na integração (SFINAE que a saída não demonstrava, etiquetas forçadas, definição de false sharing); práticas
+  com MSVC e Clang, preservação de progresso e navegador aprovados. Nenhum benchmark executado.
+- Pendência das 10 aulas de Modern C++: a resposta modelo da questão aberta de domínio aparece no texto da aula.
+- Relatório e pendências em `docs/editorial/lote-07/`.
+
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
-2. Revisão editorial das 8 aulas ainda em 79 (`perf-frame-anatomy`, `perf-methodology`, `cpp-generic-design`,
-   `cpp-metaprogramming`, `cpp-memory-layout`, `cpp-allocators`, `cpp-data-oriented`, `cpp-concurrency`), por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na ordem dos
-   achados de `docs/fase-7/RELATORIO.md`, com revisão de mérito contra as fontes. O próximo lote só começa quando os
-   JSONs chegarem.
+2. Revisão editorial das 8 aulas que faltam das 38: `perf-frame-anatomy`, `perf-methodology`, `cpp-allocators`,
+   `cpp-data-oriented` e `cpp-concurrency` (em 79) e `ue-project-anatomy`, `ue-actors-components` e
+   `ue-blueprint-cpp-bridge` (97 e 98), por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na
+   ordem dos achados de `docs/fase-7/RELATORIO.md`, com revisão de mérito contra as fontes. O próximo lote só começa
+   quando os JSONs chegarem.
 3. `npm run verify:cpp` inteiro, em lotes.
 4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
 

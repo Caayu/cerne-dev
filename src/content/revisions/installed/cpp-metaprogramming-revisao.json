@@ -1,0 +1,888 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-metaprogramming-revisao",
+  "release": "1.0.0",
+  "title": "Metaprogramação e compile-time — revisão de mérito",
+  "summary": "Verificações contextualizadas, exercícios com entradas variadas, ponte com TypeScript e investigação verificável.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-metaprogramming",
+      "reason": "Aprofundar o raciocínio, verificar contratos e associar avaliações aos conceitos efetivamente cobrados.",
+      "expects": {
+        "summary": "a0e4bb36ad91a275",
+        "references": "de595ac5d7ff5f26",
+        "sections/intuition": "ec5a024ad7d92982",
+        "sections/model": "e461dde3d13e5e25",
+        "sections/deep": "b7e31e4d34ddbf52",
+        "sections/cpp": "4a99b3c2cbc4e0d7",
+        "sections/unreal": "445dc963c0efd1c6",
+        "sections/debug": "6dcba3344a4c77a4",
+        "comprehension/c-2": "a60017d05c2557d7",
+        "comprehension/c-3": "4d49fc6ef01bac3b",
+        "comprehension/c-4": "506f1e21dcb46e55",
+        "comprehension/c-5": "dc3eafc2ca220757",
+        "mastery/m-choice-1": "a9c725437b65e06f",
+        "mastery/m-choice-2": "7dd67c08fd79a8dd",
+        "mastery/m-choice-3": "1a873acd6cb7fd25",
+        "mastery/m-predict": "3573a9b194422d3d",
+        "mastery/m-multi": "5015bcef01397207",
+        "mastery/m-order": "d2610eb339fb2f0d",
+        "mastery/m-debug": "eb90f494b47f9f0d",
+        "mastery/m-open": "183cd6cd2c06272e",
+        "flashcards/f-3": "00e157d7998baee6",
+        "flashcards/f-4": "016af4458429552b",
+        "flashcards/f-5": "eaeffacc0df55d31",
+        "flashcards/f-7": "b7a6275e5abccb8d",
+        "flashcards/f-8": "ef9ce8c524e1a6bf"
+      },
+      "summary": [
+        "Consultar propriedades de tipos durante compilação.",
+        "Selecionar ramo em template e distinguir de if comum.",
+        "Usar constexpr, consteval e static_assert para gerar e verificar dados.",
+        "Trade-offs dependem de workload.",
+        "Concepts descrevem requisitos de template.",
+        "Normalize cv/ref apenas quando essa for a propriedade desejada.",
+        "A formação de uma especialização e a otimização do código emitido são fenômenos distintos."
+      ],
+      "references": [
+        {
+          "title": "Type support",
+          "url": "https://en.cppreference.com/w/cpp/meta",
+          "source": "cppreference"
+        },
+        {
+          "title": "is_integral",
+          "url": "https://en.cppreference.com/w/cpp/types/is_integral",
+          "source": "cppreference"
+        },
+        {
+          "title": "remove_cvref",
+          "url": "https://en.cppreference.com/w/cpp/types/remove_cvref",
+          "source": "cppreference"
+        },
+        {
+          "title": "if constexpr",
+          "url": "https://en.cppreference.com/w/cpp/language/if",
+          "source": "cppreference"
+        },
+        {
+          "title": "constexpr",
+          "url": "https://en.cppreference.com/w/cpp/language/constexpr",
+          "source": "cppreference"
+        },
+        {
+          "title": "consteval",
+          "url": "https://en.cppreference.com/w/cpp/language/consteval",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "C++20 — categorias primárias de tipos",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/meta.unary.cat",
+          "source": "ISO C++"
+        },
+        {
+          "title": "C++20 — if constexpr",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/stmt.if",
+          "source": "ISO C++"
+        },
+        {
+          "title": "C++20 — constexpr e consteval",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/dcl.constexpr",
+          "source": "ISO C++"
+        },
+        {
+          "title": "C++20 — expressões constantes",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/expr.const",
+          "source": "ISO C++"
+        },
+        {
+          "title": "TArray — Unreal Engine 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TArray?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "C++20 — transformações de tipos",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/meta.trans.other",
+          "source": "ISO C++"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Da intuição à linguagem",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`std::is_integral_v<T>` consulta uma propriedade de tipo; `std::is_integral<T>::value` é a forma tradicional equivalente. Inclua <type_traits>. `std::remove_cvref_t<T>` remove referências e qualificadores const/volatile de nível superior. O resultado é um tipo, não valor. O sufixo `_v` normalmente oferece valor, `_t` alias de tipo."
+            },
+            {
+              "type": "p",
+              "text": "`if constexpr (condição)` exige condição constante. Num template, depois de substituição, o ramo descartado não é instanciado nas condições previstas. Um if comum com condição conhecida pode ser otimizado, mas seus ramos precisam passar as regras usuais de formação. Não use if constexpr como forma de esconder qualquer erro sintático; mesmo ramo descartado precisa ser analisado e regras para nomes não dependentes continuam importantes."
+            },
+            {
+              "type": "p",
+              "text": "`std::is_integral_v<int&>` é false: referência é categoria de tipo distinta de inteiro. Se você quer classificar o tipo referido, aplique `std::remove_cvref_t<T>` antes do trait. `bool` pertence aos tipos integrais; isso não significa que seja aceitável como identificador de entidade. Exclua-o explicitamente se o domínio exigir."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "Em TypeScript, conditional types decidem tipos durante a checagem e não emitem uma estratégia de execução por si. Em C++20, um trait fornece informação de tipo que pode guiar a formação de um corpo especializado; `if constexpr` não é reflexão de um valor JavaScript em runtime."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l07-trait",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "cpp-metaprogramming-c1"
+                ],
+                "prompt": "Qual o valor de std::is_integral_v<int&> antes de remover a referência?",
+                "explanation": "A referência altera a categoria consultada pelo trait; remove_cvref_t<int&> produz int.",
+                "options": [
+                  {
+                    "text": "false",
+                    "correct": true,
+                    "why": "int& é um tipo de referência, não um tipo integral."
+                  },
+                  {
+                    "text": "true",
+                    "correct": false,
+                    "why": "O trait não remove a referência automaticamente."
+                  },
+                  {
+                    "text": "Depende do valor referido.",
+                    "correct": false,
+                    "why": "O trait consulta o tipo e não lê o objeto."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e contratos",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`constexpr int square(int n){return n*n;}` permite avaliação constante quando argumento e operações satisfazem requisitos. `constexpr int x=square(4);` exige expressão constante. `square(runtimeValue)` pode executar em runtime. `consteval` define função imediata, exigindo avaliação constante nas chamadas imediatas relevantes. `static_assert` rejeita configuração que viola condição em compilação."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Representação dos parâmetros e resultados do modelo de Metaprogramação e compile-time.",
+              "simplified": "Modelo de três tipos e tabela pequena, não executa compilador nem representa todas as categorias de tipos."
+            },
+            {
+              "type": "figure",
+              "figure": {
+                "kind": "trace",
+                "title": "Do tipo ao ramo válido",
+                "steps": [
+                  [
+                    "T = int",
+                    "is_integral_v<T> é true; seleciona o ramo integral"
+                  ],
+                  [
+                    "T = FHealth",
+                    "is_integral_v<T> é false; seleciona o ramo que usa health()"
+                  ],
+                  [
+                    "Entrada do jogador",
+                    "O valor chega em runtime; a especialização já foi formada"
+                  ]
+                ]
+              },
+              "caption": "O tipo determina qual ramo é instanciado; o valor recebido ainda pode variar em execução.",
+              "simplified": "Exemplo de template com dois tipos conhecidos; não mostra todas as regras de instantiation."
+            },
+            {
+              "type": "p",
+              "text": "Uma função `constexpr` chamada com dados lidos de `std::cin` não fornece por isso uma expressão constante. Já `static_assert` precisa de uma condição constante e uma função `consteval` exige avaliação constante nas chamadas imediatas. Isso não promete uma determinada seção de memória nem a ausência de instruções no executável."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“Discarded statement” é o ramo descartado. “Constant expression” é uma expressão que satisfaz as regras de avaliação constante. “Constant folding” é uma transformação do otimizador; não substitui o requisito da linguagem."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l07-constant",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "cpp-metaprogramming-c3"
+                ],
+                "prompt": "Qual operação exige que a chamada a square(4) possa ser avaliada como expressão constante?",
+                "explanation": "A declaração constexpr da variável exige um inicializador constante; apenas marcar a função não torna toda chamada constante.",
+                "options": [
+                  {
+                    "text": "constexpr int cost = square(4);",
+                    "correct": true,
+                    "why": "O inicializador de variável constexpr deve satisfazer o requisito constante."
+                  },
+                  {
+                    "text": "int cost = square(input);",
+                    "correct": false,
+                    "why": "Pode ser avaliada em execução com entrada variável."
+                  },
+                  {
+                    "text": "std::cout << square(input);",
+                    "correct": false,
+                    "why": "Imprimir resultado não cria contexto de avaliação constante."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Limites, custos e decisões",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Para gerar tabela de consulta, use `std::array<int,N>` (array de tamanho fixo da biblioteca padrão) e função constexpr com laço. Se N e valores são pequenos, pode inicializar objeto constexpr antes de runtime. Isso pode trocar cálculo por leitura e aumentar tamanho de dados; custo real depende de cache, compilador e uso. Não gere milhares de especializações sem medir tempo de build."
+            },
+            {
+              "type": "p",
+              "text": "Prefira código explícito: concepts para restringir domínio, if constexpr para estratégia por tipo, traits para propriedades. Metaprogramação recursiva clássica é útil para ler legado, mas C++20 tem alternativas mais legíveis. Erros de domínio devem virar diagnóstico local; testes static_assert e runtime verificam caminhos distintos."
+            },
+            {
+              "type": "p",
+              "text": "Um `if` comum com condição constante ainda precisa formar ambos os ramos da especialização. Em `if constexpr`, a chamada dependente `value.health()` no ramo descartado para `T=int` não é instanciada. A sintaxe permanece sujeita à análise e os nomes não dependentes não ganham imunidade a erros."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l07-discarded",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "cpp-metaprogramming-c2"
+                ],
+                "prompt": "Em um template com if constexpr(is_integral_v<T>), o else chama value.health(). Para T=int, o que explica a compilação?",
+                "explanation": "Para esta especialização, o ramo dependente que chamaria health é descartado pelas regras de if constexpr, não por mera otimização.",
+                "options": [
+                  {
+                    "text": "O ramo dependente descartado não é instanciado.",
+                    "correct": true,
+                    "why": "A condição não depende mais de T depois da instanciação."
+                  },
+                  {
+                    "text": "int ganha um método health().",
+                    "correct": false,
+                    "why": "A linguagem não acrescenta membros a int."
+                  },
+                  {
+                    "text": "O compilador precisa executar health() para decidir.",
+                    "correct": false,
+                    "why": "A condição é um trait conhecido em compilação."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Código C++20: experimente",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Consultar tipos",
+              "code": "#include <iostream>\n#include <type_traits>\n#include <array>\nint main() {\n    std::cout<<std::is_integral_v<int><<\" \"\n             <<std::is_integral_v<double><<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "Inclua <type_traits>. Saída 1 0."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Ramo por tipo",
+              "code": "#include <iostream>\n#include <type_traits>\n#include <array>\ntemplate<class T>int kind(T) {\n    if constexpr(std::is_integral_v<T>)return 1;\n    else return 2;\n}\nint main() {\n    std::cout<<kind(1)<<\" \"<<kind(1.5)<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 9,
+                  "text": "Inclua <type_traits>. Cada especialização escolhe um ramo. Saída 1 2."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Tabela constante",
+              "code": "#include <iostream>\n#include <type_traits>\n#include <array>\nconstexpr std::array<int,4> make() {\n    std::array<int,4>a{};\n    for(int i=0;i<4;++i)a[i]=i*i;\n    return a;\n}\nconstexpr auto table=make();\nstatic_assert(table[3]==9);\nint main() {\n    std::cout<<table[2]<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 12,
+                  "text": "Inclua <array>. static_assert verifica dado conhecido antes de runtime. Saída 4."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Entrada dos exercícios",
+              "text": "std::cin lê valores da entrada padrão. `std::cin >> x` tenta ler x; `if (!(std::cin >> x)) return 1;` encerra com falha se não houver valor válido. A Cerne fornece entradas separadas para cada caso. Não imprima prompts; compare saída e código de retorno."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Ramos dependentes de tipo",
+              "code": "#include <iostream>\n#include <type_traits>\nstruct Health { int value; int health() const { return value; } };\ntemplate<class T> int readHealth(const T& value) {\n    if constexpr (std::is_integral_v<T>) {\n        return value;\n    } else {\n        return value.health();\n    }\n}\nint main() {\n    std::cout << readHealth(7) << ' ' << readHealth(Health{23})\n              << '\\n';\n}\n",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "O tipo, não o valor recebido, seleciona a especialização do ramo."
+                },
+                {
+                  "line": 8,
+                  "text": "Para int, esta expressão dependente não é instanciada."
+                },
+                {
+                  "line": 12,
+                  "text": "Saída 7 23; os dois tipos usam operações válidas distintas."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação à Unreal (prática local)",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Inspecione traits ou helpers de compilação da Unreal e compare finalidade com type_traits de C++ padrão. Não presuma que os nomes ou garantias da engine são os mesmos. Aplique cálculo constante a tabela C++ comum e compare código emitido em configuração de produção."
+            },
+            {
+              "type": "p",
+              "text": "Uma tabela C++ padrão pode ser usada em `.cpp` de um módulo. O desconto vem de `TArray<int>` e é um dado dinâmico; `Num()` fornece a contagem, enquanto `operator[]` acessa por índice. Valide limites e domínio antes do acesso. A tabela fixa é só uma escolha para configuração conhecida em compilação; conteúdo editável por designers requer outra representação. O trecho não é uma API da engine."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Tabela pequena para habilidades de um módulo — ilustrativo, não compilado pelo UBT",
+              "code": "#include \"Containers/Array.h\"\n#include <array>\nconstexpr std::array<int, 3> SkillCosts{5, 10, 20};\nstatic_assert(SkillCosts[2] == 20);\nint ReadSkillCost(int Index, const TArray<int>& Discounts) {\n    if (Index < 0 || Index >= 3 || Index >= Discounts.Num()) {\n        return -1;\n    }\n    // O módulo define descontos válidos no intervalo [0, 20].\n    const int Discount = Discounts[Index];\n    if (Discount < 0 || Discount > 20) return -1;\n    const int Cost = SkillCosts[Index] - Discount;\n    return Cost < 0 ? 0 : Cost;\n}\n"
+            }
+          ]
+        },
+        {
+          "id": "debug",
+          "title": "Diagnóstico e revisão",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ao comparar os diagnósticos de dois templates, lembre: Otimização não substitui regras de instanciação."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Verifique o contrato",
+              "text": "Gero std::array constexpr com fórmula definida, static_assert verifica limites de configuração e runtime valida índice. Uso traits para selecionar tipos compatíveis, não para esconder contratos. Comparo código e desempenho com cálculo direto se custo for relevante."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo",
+                "Definição"
+              ],
+              "rows": [
+                [
+                  "Type trait",
+                  "Template que expõe propriedade ou transformação de tipo."
+                ],
+                [
+                  "if constexpr",
+                  "Seleção em que o ramo descartado tem regras especiais de instanciação."
+                ],
+                [
+                  "Discarded statement",
+                  "Ramo de if constexpr que não é instanciado em contexto de template nas condições previstas."
+                ],
+                [
+                  "Constant expression",
+                  "Expressão que satisfaz requisitos da linguagem para avaliação constante."
+                ],
+                [
+                  "Constexpr",
+                  "Especificador que permite uso em avaliação constante quando condições são satisfeitas."
+                ],
+                [
+                  "Consteval",
+                  "Especificador de função imediata que exige avaliação constante em chamadas relevantes."
+                ],
+                [
+                  "Static assertion",
+                  "Verificação de condição constante em compilação."
+                ],
+                [
+                  "Integral constant",
+                  "Wrapper de valor constante com tipo associado, base de vários traits."
+                ]
+              ]
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "compilador/constantes",
+              "text": "Compare as variantes do experimento de divisão por constante. Preveja se conhecer o divisor permite outra sequência de instruções; verifique resultado e Assembly antes de interpretar tempo. Isso investiga otimização com informação conhecida, não demonstra por si só que uma função é consteval. Não conclua ganho de FPS a partir de um microbenchmark."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-2",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-metaprogramming-c1"
+          ],
+          "prompt": "remove_cvref_t<T> fornece?",
+          "options": [
+            {
+              "text": "Endereço de objeto"
+            },
+            {
+              "text": "Tipo transformado",
+              "correct": true,
+              "why": "Alias _t representa tipo."
+            },
+            {
+              "text": "Valor inteiro"
+            }
+          ],
+          "explanation": "Alias _t representa tipo."
+        },
+        {
+          "id": "c-3",
+          "kind": "choice",
+          "skill": "trace",
+          "concepts": [
+            "cpp-metaprogramming-c2"
+          ],
+          "prompt": "Qual diferença de if constexpr no template?",
+          "options": [
+            {
+              "text": "Ramo descartado não é instanciado nas condições previstas",
+              "correct": true,
+              "why": "Seleção ocorre sob condição constante."
+            },
+            {
+              "text": "Todo erro sintático é ignorado"
+            },
+            {
+              "text": "Executa ambos os ramos"
+            }
+          ],
+          "explanation": "Seleção ocorre sob condição constante."
+        },
+        {
+          "id": "c-4",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-metaprogramming-c3"
+          ],
+          "prompt": "constexpr em função garante sempre execução no build?",
+          "options": [
+            {
+              "text": "Sim"
+            },
+            {
+              "text": "Só no Windows"
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "Chamadas runtime continuam possíveis."
+            }
+          ],
+          "explanation": "Chamadas runtime continuam possíveis."
+        },
+        {
+          "id": "c-5",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-metaprogramming-c3"
+          ],
+          "prompt": "consteval expressa?",
+          "options": [
+            {
+              "text": "Variável global"
+            },
+            {
+              "text": "Função imediata",
+              "correct": true,
+              "why": "Chamadas relevantes devem formar expressão constante."
+            },
+            {
+              "text": "Função virtual"
+            }
+          ],
+          "explanation": "Chamadas relevantes devem formar expressão constante."
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice-1",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-metaprogramming-c3"
+          ],
+          "prompt": "Por que não gerar tabela enorme sempre?",
+          "options": [
+            {
+              "text": "É proibido em C++20"
+            },
+            {
+              "text": "Elimina todos os testes"
+            },
+            {
+              "text": "Pode aumentar dados e custos de cache/build",
+              "correct": true,
+              "why": "Trade-offs dependem de workload."
+            }
+          ],
+          "explanation": "Trade-offs dependem de workload."
+        },
+        {
+          "id": "m-choice-2",
+          "kind": "choice",
+          "skill": "review",
+          "concepts": [
+            "cpp-metaprogramming-c1"
+          ],
+          "prompt": "Um trait consulta uma propriedade de tipo. Qual técnica expressa essa propriedade como restrição nomeada de interface?",
+          "options": [
+            {
+              "text": "Somente throw"
+            },
+            {
+              "text": "Concept",
+              "correct": true,
+              "why": "O trait fornece o valor da propriedade; o concept nomeia a restrição que participa da seleção de candidatos."
+            },
+            {
+              "text": "Sempre macro"
+            }
+          ],
+          "explanation": "O trait fornece o valor da propriedade; o concept nomeia a restrição que participa da seleção de candidatos."
+        },
+        {
+          "id": "m-choice-3",
+          "kind": "choice",
+          "skill": "explain",
+          "concepts": [
+            "cpp-metaprogramming-c2"
+          ],
+          "prompt": "Um if comum com condição constante tem as mesmas regras de formação de ramos?",
+          "options": [
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "Otimização não substitui regras de instanciação."
+            },
+            {
+              "text": "Sim"
+            },
+            {
+              "text": "Só com int"
+            }
+          ],
+          "explanation": "Otimização não substitui regras de instanciação."
+        },
+        {
+          "id": "m-predict",
+          "kind": "predict",
+          "skill": "trace",
+          "concepts": [
+            "cpp-metaprogramming-c3"
+          ],
+          "prompt": "Para tabela i*i, índice 3 vale quanto?",
+          "accept": [
+            "9"
+          ],
+          "explanation": "3 multiplicado por 3.",
+          "placeholder": "resposta"
+        },
+        {
+          "id": "m-multi",
+          "kind": "multi",
+          "skill": "review",
+          "concepts": [
+            "cpp-metaprogramming-c3"
+          ],
+          "prompt": "Selecione as afirmações corretas: Metaprogramação e compile-time.",
+          "options": [
+            {
+              "text": "Verificação em compile-time complementa testes runtime",
+              "correct": true,
+              "why": "Verifique propriedades estáticas e comportamento dinâmico."
+            },
+            {
+              "text": "constexpr elimina todos os bugs"
+            },
+            {
+              "text": "Uma função constexpr pode ser chamada em runtime.",
+              "correct": true,
+              "why": "Uma função constexpr pode ser chamada em runtime. Esse contrato está explicado no modelo mental."
+            },
+            {
+              "text": "Type trait mede custo da CPU"
+            }
+          ],
+          "explanation": "Verifique propriedades estáticas e comportamento dinâmico. Uma função constexpr pode ser chamada em runtime."
+        },
+        {
+          "id": "m-order",
+          "kind": "order",
+          "skill": "trace",
+          "concepts": [
+            "cpp-metaprogramming-c1",
+            "cpp-metaprogramming-c3"
+          ],
+          "prompt": "Organize a sequência de trabalho para Metaprogramação e compile-time conforme o procedimento praticado.",
+          "items": [
+            "Identificar informação conhecida durante compilação",
+            "Escolher trait ou constexpr conforme contrato",
+            "Validar com static_assert",
+            "Inspecionar código emitido e medir se necessário"
+          ],
+          "explanation": "A sequência começa por identificar informação conhecida durante compilação e termina por inspecionar código emitido e medir se necessário."
+        },
+        {
+          "id": "m-debug",
+          "kind": "lines",
+          "skill": "debug",
+          "concepts": [
+            "cpp-metaprogramming-c3"
+          ],
+          "prompt": "O resultado precisa estar disponível em compilação para inicializar x. Marque a declaração que impede isso.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Revisão independente — trecho, não programa completo",
+            "code": "int square(int x) { return x*x; }\nconstexpr int x = square(3);\nstatic_assert(x == 9);"
+          },
+          "correctLines": [
+            1
+          ],
+          "explanation": "Uma função comum não é elegível para esta avaliação constante. Declare constexpr int square(int x) quando o corpo atende aos requisitos."
+        },
+        {
+          "id": "m-open",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-metaprogramming-c1",
+            "cpp-metaprogramming-c3"
+          ],
+          "prompt": "Projete uma tabela constante de custos de 8 habilidades e um trait para escolher representação de valores. Explique limites e testes.",
+          "rubric": [
+            "Distingue informação estática de runtime",
+            "Inclui static_assert e teste de índice",
+            "Não promete ganho sem medir"
+          ],
+          "modelAnswer": "Gero std::array constexpr com fórmula definida, static_assert verifica limites de configuração e runtime valida índice. Uso traits para selecionar tipos compatíveis, não para esconder contratos. Comparo código e desempenho com cálculo direto se custo for relevante.",
+          "explanation": "Gero std::array constexpr com fórmula definida, static_assert verifica limites de configuração e runtime valida índice. Uso traits para selecionar tipos compatíveis, não para esconder contratos. Comparo código e desempenho com cálculo direto se custo for relevante."
+        },
+        {
+          "id": "m-l07-trait-normalization",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-metaprogramming-c1"
+          ],
+          "prompt": "Você recebe T=int& num template. Como distinguir a propriedade do tipo original da propriedade do tipo referido?",
+          "explanation": "Consulte is_integral_v<T> para o tipo original, que é referência. Para classificar o valor referido sem qualificação de nível superior, use is_integral_v<remove_cvref_t<T>>. A escolha é uma decisão de contrato; remover const para classificação não autoriza escrever no objeto.",
+          "rubric": [
+            "Explica o resultado do trait original.",
+            "Aplica remove_cvref_t à classificação.",
+            "Não confunde classificação com mutação."
+          ],
+          "modelAnswer": "Consulte is_integral_v<T> para o tipo original, que é referência. Para classificar o valor referido sem qualificação de nível superior, use is_integral_v<remove_cvref_t<T>>. A escolha é uma decisão de contrato; remover const para classificação não autoriza escrever no objeto."
+        },
+        {
+          "id": "m-l07-branch-formation",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-metaprogramming-c2"
+          ],
+          "prompt": "Por que substituir if constexpr por if comum pode quebrar readHealth<int> mesmo que a condição seja conhecida?",
+          "explanation": "O if comum ainda exige formar o ramo que chama health() para int, que não tem esse membro. O ramo dependente descartado pelo if constexpr não é instanciado. Compare compilações isoladas; não atribua a diferença somente a -O2.",
+          "rubric": [
+            "Identifica o ramo dependente.",
+            "Distingue instanciação de otimização.",
+            "Propõe compilação negativa."
+          ],
+          "modelAnswer": "O if comum ainda exige formar o ramo que chama health() para int, que não tem esse membro. O ramo dependente descartado pelo if constexpr não é instanciado. Compare compilações isoladas; não atribua a diferença somente a -O2."
+        },
+        {
+          "id": "m-l07-dependent-versus-fixed",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-metaprogramming-c2"
+          ],
+          "prompt": "Uma expressão não dependente com nome inexistente aparece num ramo de if constexpr. É seguro esperar que o ramo a esconda?",
+          "explanation": "Não. O descarte não torna nomes não dependentes inexistentes válidos; a análise do template continua aplicável. Escreva operações dependentes de T nos ramos que variam por tipo e confirme com especializações representativas.",
+          "rubric": [
+            "Explica a dependência de T.",
+            "Não afirma que toda sintaxe descartada é ignorada.",
+            "Propõe teste de especializações."
+          ],
+          "modelAnswer": "Não. O descarte não torna nomes não dependentes inexistentes válidos; a análise do template continua aplicável. Escreva operações dependentes de T nos ramos que variam por tipo e confirme com especializações representativas."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-dependent-branch",
+          "title": "Escolha de operação por tipo",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-metaprogramming-c1",
+            "cpp-metaprogramming-c2"
+          ],
+          "prompt": "Implemente score: se o tipo sem cv e referência é integral, devolva o valor menos a penalidade de 2, limitado inferiormente a zero. Para Stats, devolva health() mais bônus de 3. Use if constexpr. O main escolhe a entrada em runtime; modo 0 passa const int, modo 1 passa Stats. Valores entre 0 e 1000.",
+          "requirements": [
+            "Mantenha o parâmetro T&& e classifique remove_cvref_t<T>.",
+            "Use if constexpr com operações dependentes de T.",
+            "Não altere o main nem crie teste do modo dentro de score."
+          ],
+          "starter": "#include <iostream>\n#include <type_traits>\nstruct Stats { int hp; int health() const { return hp; } };\ntemplate<class T> int score(T&& value) {\n    // Derive o tipo usado para classificação sem perder a referência do parâmetro.\n\n    // Selecione em compilação o ramo integral e aplique a penalidade com limite.\n\n    // No outro ramo, leia a vida pelo método e acrescente o bônus.\n\n    return 0;\n}\nint main() {\n    int mode{}, value{};\n    if (!(std::cin >> mode >> value)) return 1;\n    if (mode < 0 || mode > 1 || value < 0 || value > 1000) return 1;\n    const int fixed = value;\n    if (mode == 0) std::cout << score(fixed);\n    else std::cout << score(Stats{value});\n    std::cout << '\\n';\n}\n",
+          "hints": [
+            "O tipo deduzido de um argumento const lvalue contém referência.",
+            "A expressão value.health() depende de T e só deve ser formada no ramo apropriado."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <type_traits>\nstruct Stats { int hp; int health() const { return hp; } };\ntemplate<class T> int score(T&& value) {\n    // Só a classificação remove cv/ref; o parâmetro mantém seu tipo deduzido.\n    using ValueType = std::remove_cvref_t<T>;\n    if constexpr (std::is_integral_v<ValueType>) {\n        // Evita valor negativo, sem alterar o const int recebido.\n        return value < 2 ? 0 : value - 2;\n    } else {\n        // Esta chamada só é instanciada para Stats neste programa.\n        return value.health() + 3;\n    }\n}\nint main() {\n    // Entrada incompleta ou fora do domínio encerra com falha.\n    int mode{}, value{};\n    if (!(std::cin >> mode >> value)) return 1;\n    if (mode < 0 || mode > 1 || value < 0 || value > 1000) return 1;\n    // Passado como argumento, este lvalue const faz T ser deduzido como const int&.\n    const int fixed = value;\n    if (mode == 0) std::cout << score(fixed);\n    // Aqui o argumento é um temporário: T é deduzido como Stats.\n    else std::cout << score(Stats{value});\n    std::cout << '\\n';\n}\n",
+            "explanation": "O trait é aplicado ao tipo normalizado, mas não converte nem copia o objeto recebido. O ramo integral usa aritmética; o ramo de Stats usa seu método. A seleção estática permite operações incompatíveis entre tipos sem despacho virtual. O domínio de entrada limita toda aritmética usada."
+          },
+          "expectedStdout": "16\n",
+          "testCases": [
+            {
+              "label": "Integral",
+              "stdin": "0 18\n",
+              "expectedStdout": "16\n"
+            },
+            {
+              "label": "Limite",
+              "stdin": "0 1\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "label": "Stats",
+              "stdin": "1 18\n",
+              "expectedStdout": "21\n"
+            },
+            {
+              "label": "Stats zero",
+              "stdin": "1 0\n",
+              "expectedStdout": "3\n"
+            },
+            {
+              "label": "Maior",
+              "stdin": "0 1000\n",
+              "expectedStdout": "998\n"
+            }
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-3",
+          "front": "Explique Discarded statement.",
+          "back": "Ramo de if constexpr que não é instanciado em contexto de template nas condições previstas.",
+          "concepts": [
+            "cpp-metaprogramming-c2"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "Explique Constant expression.",
+          "back": "Expressão que satisfaz requisitos da linguagem para avaliação constante.",
+          "concepts": [
+            "cpp-metaprogramming-c3"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "Explique Constexpr.",
+          "back": "Especificador que permite uso em avaliação constante quando condições são satisfeitas.",
+          "concepts": [
+            "cpp-metaprogramming-c3"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "Explique Static assertion.",
+          "back": "Verificação de condição constante em compilação.",
+          "concepts": [
+            "cpp-metaprogramming-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "Explique Integral constant.",
+          "back": "Wrapper de valor constante com tipo associado, base de vários traits.",
+          "concepts": [
+            "cpp-metaprogramming-c1"
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-metaprogramming",
+      "title": "Ramos dependentes de tipo",
+      "code": "#include <iostream>\n#include <type_traits>\nstruct Health { int value; int health() const { return value; } };\ntemplate<class T> int readHealth(const T& value) {\n    if constexpr (std::is_integral_v<T>) {\n        return value;\n    } else {\n        return value.health();\n    }\n}\nint main() {\n    std::cout << readHealth(7) << ' ' << readHealth(Health{23})\n              << '\\n';\n}\n",
+      "stdout": "7 23\n"
+    },
+    {
+      "lessonId": "cpp-metaprogramming",
+      "title": "Consultar tipos",
+      "code": "#include <iostream>\n#include <type_traits>\n#include <array>\nint main() {\n    std::cout<<std::is_integral_v<int><<\" \"\n             <<std::is_integral_v<double><<\"\\n\";\n}\n",
+      "stdout": "1 0\n"
+    },
+    {
+      "lessonId": "cpp-metaprogramming",
+      "title": "Ramo por tipo",
+      "code": "#include <iostream>\n#include <type_traits>\n#include <array>\ntemplate<class T>int kind(T) {\n    if constexpr(std::is_integral_v<T>)return 1;\n    else return 2;\n}\nint main() {\n    std::cout<<kind(1)<<\" \"<<kind(1.5)<<\"\\n\";\n}\n",
+      "stdout": "1 2\n"
+    },
+    {
+      "lessonId": "cpp-metaprogramming",
+      "title": "Tabela constante",
+      "code": "#include <iostream>\n#include <type_traits>\n#include <array>\nconstexpr std::array<int,4> make() {\n    std::array<int,4>a{};\n    for(int i=0;i<4;++i)a[i]=i*i;\n    return a;\n}\nconstexpr auto table=make();\nstatic_assert(table[3]==9);\nint main() {\n    std::cout<<table[2]<<\"\\n\";\n}\n",
+      "stdout": "4\n"
+    }
+  ]
+}

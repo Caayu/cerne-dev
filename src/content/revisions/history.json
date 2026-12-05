@@ -241,5 +241,32 @@
     "sha256": "6903a2901e47c8d3923b22aacaa02eac163d07f1cef0ff6f39b2343e0ce36dc1",
     "verification": "vitest run src/content e tsc --noEmit aprovados; 9 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
     "backup": ".cerne/content-backups/2026-12-04T22-56-15-275Z-revisao"
+  },
+  {
+    "at": "2026-12-05T01:14:44.039Z",
+    "revisionId": "cpp-generic-design-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "073cd6c0857b269bb7e38ed9b6a0abe35508eabbbd922f2efa03cd195ee81357",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 6 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T01-14-44-039Z-revisao"
+  },
+  {
+    "at": "2026-12-05T01:15:12.632Z",
+    "revisionId": "cpp-metaprogramming-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "933de598109c1da69b6f371dfa9f7becc3ac5e8be6a5ec52488c0147cced2702",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 6 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T01-15-12-632Z-revisao"
+  },
+  {
+    "at": "2026-12-05T01:15:41.304Z",
+    "revisionId": "cpp-memory-layout-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "55f628e29550e5f10598015ca7a7808ed224d8609feee1b998840c113d94ed96",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 8 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T01-15-41-304Z-revisao"
   }
 ]

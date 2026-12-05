@@ -1,0 +1,117 @@
+GCC 14.2.0, Clang 17.0.0; Linux x86_64; C++20 -O1 -Wall -Wextra -Werror para soluções e exemplos. Starters sem Werror, exigência: pelo menos um caso não passa. Oracle adicional sob UBSan. Não é validação oficial da Cerne.
+g++ | cpp-generic-design | Restrições compostas | example | 1/1 | PASS
+g++ | cpp-generic-design | Requisito simples | example | 1/1 | PASS
+g++ | cpp-generic-design | Tipo de retorno | example | 1/1 | PASS
+g++ | cpp-generic-design | SFINAE legado | example | 1/1 | PASS
+g++ | cpp-generic-design | ex-1 | solution | 3/3 | PASS
+g++ | cpp-generic-design | ex-1 | starter | 2/3 | PASS
+g++ | cpp-generic-design | ex-2 | solution | 3/3 | PASS
+g++ | cpp-generic-design | ex-2 | starter | 1/3 | PASS
+g++ | cpp-generic-design | ex-constrained-score | solution | 5/5 | PASS
+g++ | cpp-generic-design | ex-constrained-score | starter | 1/5 | PASS
+g++ | cpp-generic-design | restrição independente ambígua | negative | exit=1 | /tmp/tmpikq_6_g5/main.cpp: In function ‘int main()’:
+/tmp/tmpikq_6_g5/main.cpp:28:32: error: call of overloaded ‘inspect(Guard)’ is ambiguous
+   28 |               << ' ' << inspect(Guard{}) << '\n';
+      |                         ~~~~~~~^~~~~~~~~
+/tmp/tmpikq_6_g5/main.cpp:11:23: note: candidate: ‘
+g++ | cpp-generic-design | falha no corpo selecionado | negative | exit=1 | /tmp/tmpxeb1f8hy/main.cpp: In instantiation of ‘int read(const T&) [with T = int]’:
+/tmp/tmpxeb1f8hy/main.cpp:2:25:   required from here
+    2 | int main() { return read(7); }
+      |                     ~~~~^~~
+/tmp/tmpxeb1f8hy/main.cpp:1:51: error: request for member ‘health’ in ‘t’, which is of n
+g++ | cpp-memory-layout | Alinhamento explícito | example | 1/1 | PASS
+g++ | cpp-memory-layout | Linhas hipotéticas | example | 1/1 | PASS
+g++ | cpp-memory-layout | ABI observada, não contrato universal | example | 1/1 | PASS
+g++ | cpp-memory-layout | ex-1 | solution | 3/3 | PASS
+g++ | cpp-memory-layout | ex-1 | starter | 2/3 | PASS
+g++ | cpp-memory-layout | ex-2 | solution | 4/4 | PASS
+g++ | cpp-memory-layout | ex-2 | starter | 2/4 | PASS
+g++ | cpp-memory-layout | ex-line-intervals | solution | 6/6 | PASS
+g++ | cpp-memory-layout | ex-line-intervals | starter | 1/6 | PASS
+g++ | cpp-memory-layout | ex-line-intervals | oracle | 50/50 | PASS
+g++ | cpp-metaprogramming | Ramos dependentes de tipo | example | 1/1 | PASS
+g++ | cpp-metaprogramming | Consultar tipos | example | 1/1 | PASS
+g++ | cpp-metaprogramming | Ramo por tipo | example | 1/1 | PASS
+g++ | cpp-metaprogramming | Tabela constante | example | 1/1 | PASS
+g++ | cpp-metaprogramming | ex-1 | solution | 3/3 | PASS
+g++ | cpp-metaprogramming | ex-1 | starter | 1/3 | PASS
+g++ | cpp-metaprogramming | ex-2 | solution | 4/4 | PASS
+g++ | cpp-metaprogramming | ex-2 | starter | 2/4 | PASS
+g++ | cpp-metaprogramming | ex-dependent-branch | solution | 5/5 | PASS
+g++ | cpp-metaprogramming | ex-dependent-branch | starter | 1/5 | PASS
+g++ | cpp-metaprogramming | if comum vs constexpr | negative | exit=1 | /tmp/tmp8vvzikk9/main.cpp: In instantiation of ‘int readHealth(const T&) [with T = int]’:
+/tmp/tmp8vvzikk9/main.cpp:12:28:   required from here
+   12 |     std::cout << readHealth(7) << ' ' << readHealth(Health{23})
+      |                  ~~~~~~~~~~^~~
+/tmp/tmp8vvzikk9/main.cpp:8:22: error: reques
+clang++ | cpp-generic-design | Restrições compostas | example | 1/1 | PASS
+clang++ | cpp-generic-design | Requisito simples | example | 1/1 | PASS
+clang++ | cpp-generic-design | Tipo de retorno | example | 1/1 | PASS
+clang++ | cpp-generic-design | SFINAE legado | example | 1/1 | PASS
+clang++ | cpp-generic-design | ex-1 | solution | 3/3 | PASS
+clang++ | cpp-generic-design | ex-1 | starter | 2/3 | PASS
+clang++ | cpp-generic-design | ex-2 | solution | 3/3 | PASS
+clang++ | cpp-generic-design | ex-2 | starter | 1/3 | PASS
+clang++ | cpp-generic-design | ex-constrained-score | solution | 5/5 | PASS
+clang++ | cpp-generic-design | ex-constrained-score | starter | 1/5 | PASS
+clang++ | cpp-generic-design | restrição independente ambígua | negative | exit=1 | /tmp/tmp3dkmpv8z/main.cpp:28:25: error: call to 'inspect' is ambiguous
+   28 |               << ' ' << inspect(Guard{}) << '\n';
+      |                         ^~~~~~~
+/tmp/tmp3dkmpv8z/main.cpp:14:27: note: candidate function [with T = Guard]
+   14 | template<HasHealth T> int inspect(const T& t) {
+
+clang++ | cpp-generic-design | falha no corpo selecionado | negative | exit=1 | /tmp/tmprupl486e/main.cpp:1:50: error: member reference base type 'const int' is not a structure or union
+    1 | template<class T> int read(const T& t) { return t.health(); }
+      |                                                 ~^~~~~~~
+/tmp/tmprupl486e/main.cpp:2:21: note: in instantiation of f
+clang++ | cpp-memory-layout | Alinhamento explícito | example | 1/1 | PASS
+clang++ | cpp-memory-layout | Linhas hipotéticas | example | 1/1 | PASS
+clang++ | cpp-memory-layout | ABI observada, não contrato universal | example | 1/1 | PASS
+clang++ | cpp-memory-layout | ex-1 | solution | 3/3 | PASS
+clang++ | cpp-memory-layout | ex-1 | starter | 2/3 | PASS
+clang++ | cpp-memory-layout | ex-2 | solution | 4/4 | PASS
+clang++ | cpp-memory-layout | ex-2 | starter | 2/4 | PASS
+clang++ | cpp-memory-layout | ex-line-intervals | solution | 6/6 | PASS
+clang++ | cpp-memory-layout | ex-line-intervals | starter | 1/6 | PASS
+clang++ | cpp-memory-layout | ex-line-intervals | oracle | 50/50 | PASS
+clang++ | cpp-metaprogramming | Ramos dependentes de tipo | example | 1/1 | PASS
+clang++ | cpp-metaprogramming | Consultar tipos | example | 1/1 | PASS
+clang++ | cpp-metaprogramming | Ramo por tipo | example | 1/1 | PASS
+clang++ | cpp-metaprogramming | Tabela constante | example | 1/1 | PASS
+clang++ | cpp-metaprogramming | ex-1 | solution | 3/3 | PASS
+clang++ | cpp-metaprogramming | ex-1 | starter | 1/3 | PASS
+clang++ | cpp-metaprogramming | ex-2 | solution | 4/4 | PASS
+clang++ | cpp-metaprogramming | ex-2 | starter | 2/4 | PASS
+clang++ | cpp-metaprogramming | ex-dependent-branch | solution | 5/5 | PASS
+clang++ | cpp-metaprogramming | ex-dependent-branch | starter | 1/5 | PASS
+clang++ | cpp-metaprogramming | if comum vs constexpr | negative | exit=1 | /tmp/tmp4hh65dmc/main.cpp:8:21: error: member reference base type 'const int' is not a structure or union
+    8 |         return value.health();
+      |                ~~~~~^~~~~~~
+/tmp/tmp4hh65dmc/main.cpp:12:18: note: in instantiation of function template specialization 'readHealth<int>' requested
+{
+  "example": {
+    "jobs": 22,
+    "passes": 22,
+    "executions_pass": 22
+  },
+  "negative": {
+    "jobs": 6,
+    "passes": 6,
+    "executions_pass": 0
+  },
+  "oracle": {
+    "jobs": 2,
+    "passes": 2,
+    "executions_pass": 100
+  },
+  "solution": {
+    "jobs": 18,
+    "passes": 18,
+    "executions_pass": 72
+  },
+  "starter": {
+    "jobs": 18,
+    "passes": 18,
+    "executions_pass": 26
+  }
+}

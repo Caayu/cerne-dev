@@ -1,0 +1,917 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-memory-layout-revisao",
+  "release": "1.0.0",
+  "title": "Layout de memória e cache — revisão de mérito",
+  "summary": "Verificações contextualizadas, exercícios com entradas variadas, ponte com TypeScript e investigação verificável.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-memory-layout",
+      "reason": "Aprofundar o raciocínio, verificar contratos e associar avaliações aos conceitos efetivamente cobrados.",
+      "expects": {
+        "summary": "f44829d62ccc94d2",
+        "references": "f890c960ec89072d",
+        "sections/intuition": "6ed93866ab4820da",
+        "sections/model": "fe2d5f7521109028",
+        "sections/deep": "1f05f72adf9f5a5d",
+        "sections/unreal": "8eeac09257027b51",
+        "sections/debug": "24e31a95dcfa6129",
+        "comprehension/c-2": "f6791252b0a0435f",
+        "comprehension/c-3": "fcccbcf3cb9cdf94",
+        "comprehension/c-4": "636f8d752922ac43",
+        "comprehension/c-5": "741a362b031a1525",
+        "comprehension/c-6": "6ceda55e2909b183",
+        "mastery/m-choice-1": "c47d35021c6a1648",
+        "mastery/m-choice-3": "04e44a7a71b65e66",
+        "mastery/m-multi": "bbe5081c480afa5a",
+        "mastery/m-order": "b2a28eb7a073bd0a",
+        "mastery/m-debug": "5fe687690d6f36cc",
+        "flashcards/f-2": "1daa28e14f8a2eca",
+        "flashcards/f-3": "902fc0f4f30ad7f8",
+        "flashcards/f-4": "a033f8f980fa4d38",
+        "flashcards/f-6": "5f24eaa5f1fbacd2",
+        "flashcards/f-7": "c3edc2e74bc1adc0",
+        "exercises/ex-1": "75c15c9f3de00691",
+        "exercises/ex-2": "9b7e241c8b1ec089",
+        "glossary/cpp-memory-layout-term-7": "bf951ebdbdae33b5",
+        "sections/cpp": "dbef2076d5f4abc9"
+      },
+      "summary": [
+        "Calcular alinhamento e padding num modelo e medir sizeof/alignof reais.",
+        "Relacionar padrão de acesso a linhas de cache e tráfego estimado.",
+        "Explicar interferência entre threads e distinguir modelo de medição.",
+        "Mais padding pode prejudicar localidade.",
+        "Controle outras variáveis e meça.",
+        "Cobertura de linhas conta a união dos intervalos de acesso; não é contagem de misses.",
+        "False sharing depende de acessos e coerência, não somente de sizeof."
+      ],
+      "references": [
+        {
+          "title": "alignas",
+          "url": "https://en.cppreference.com/w/cpp/language/alignas",
+          "source": "cppreference"
+        },
+        {
+          "title": "alignof",
+          "url": "https://en.cppreference.com/w/cpp/language/alignof",
+          "source": "cppreference"
+        },
+        {
+          "title": "sizeof",
+          "url": "https://en.cppreference.com/w/cpp/language/sizeof",
+          "source": "cppreference"
+        },
+        {
+          "title": "offsetof",
+          "url": "https://en.cppreference.com/w/cpp/types/offsetof",
+          "source": "cppreference"
+        },
+        {
+          "title": "Interference sizes",
+          "url": "https://en.cppreference.com/w/cpp/thread/hardware_destructive_interference_size",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "Epic C++ Coding Standard",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "C++20 — requisitos de alinhamento",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/basic.align",
+          "source": "ISO C++"
+        },
+        {
+          "title": "C++20 — sizeof e arrays",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/expr.sizeof",
+          "source": "ISO C++"
+        },
+        {
+          "title": "TArray — Unreal Engine 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TArray?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "C++20 — tipos fundamentais e limites",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/basic.fundamental",
+          "source": "ISO C++"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Da intuição à linguagem",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Bytes são endereçados; alinhamento é a condição sobre o endereço inicial de um objeto. No modelo de campos com tamanho e alinhamento 1,4,8, cada membro começa no menor endereço disponível que satisfaz seu alinhamento. O tamanho total é arredondado para respeitar alinhamento da estrutura em arrays. `sizeof` mede o tamanho em bytes C++; `alignof` a exigência de alinhamento. A fórmula pedagógica roundUp(x,a) = ((x+a-1)/a)*a usa divisão inteira para valores não negativos e alinhamento positivo; cuidado com overflow em código real."
+            },
+            {
+              "type": "p",
+              "text": "Exemplo hipotético: char (1), double (8), char (1). Offsets 0,8,16, tamanho 24 em ABI com double alinhado a 8. Reordenando double,char,char: offsets 0,8,9, tamanho 16. O layout real deve ser medido no compilador e configuração usados. `offsetof` é indicado para tipos standard-layout; não presuma layout de classe polimórfica. `alignas` pode aumentar exigência de alinhamento, não ignorar alinhamento natural."
+            },
+            {
+              "type": "p",
+              "text": "O arredondamento descreve um modelo usual, não obriga a implementação a usar o menor padding possível. `sizeof` retorna o tamanho do tipo completo, incluindo padding para arrays; não mede a memória indireta possuída por um membro. Para evitar o overflow intermediário de `x+a-1`, calcule o resto e, se ele não for zero, some `a-resto` após verificar se a soma cabe no tipo. Use tamanhos pequenos nos exercícios de modelo."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "Em TypeScript, reorganizar propriedades de um objeto não oferece um contrato de tamanho ou offset como `sizeof` e `alignof`. O runtime JavaScript escolhe representações. Em C++ a ABI e o compilador determinam o layout concreto; medir é necessário antes de associá-lo ao desempenho."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l07-layout",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "cpp-memory-layout-c1"
+                ],
+                "prompt": "Se sizeof(A) vale 24 no seu compilador, quanto mede um array A[4] em bytes C++?",
+                "explanation": "O tamanho de um array de objetos completos é o produto entre a quantidade e o tamanho do elemento.",
+                "options": [
+                  {
+                    "text": "96",
+                    "correct": true,
+                    "why": "Arrays de quatro objetos completos ocupam quatro vezes sizeof(A)."
+                  },
+                  {
+                    "text": "24",
+                    "correct": false,
+                    "why": "Esse é o tamanho de um elemento, não de quatro."
+                  },
+                  {
+                    "text": "Depende do número de membros inicializados.",
+                    "correct": false,
+                    "why": "O tamanho do tipo de array não muda com os valores."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e contratos",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Caches mantêm dados próximos aos núcleos e transferem blocos (linhas). Modelo: linhas de 64 bytes, base alinhada, entidades com stride 32, leitura de 4 bytes no início de cada entidade. Dois objetos cabem por linha; percorrer 64 entidades toca 32 linhas (2048 bytes de cobertura). Isso não mede misses nem bandwidth real: prefetch, cache já quente, associatividade, hierarquia e acessos cruzando linha alteram resultado. Temporal locality é reutilizar dado; spatial locality é acessar vizinhos."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Representação dos parâmetros e resultados do modelo de Layout de memória e cache.",
+              "simplified": "Base alinhada, leitura de um byte por elemento em percurso crescente; não representa caches reais, misses, prefetch ou tempo."
+            },
+            {
+              "type": "p",
+              "text": "Para um acesso de largura W bytes iniciado em endereço x, com linha L, o intervalo inclusivo de linhas é `[x/L, (x+W-1)/L]` usando divisão inteira e valores não negativos. Conte a união dos intervalos, sem contar duas vezes a mesma linha. Exemplo: base 60, stride 16, largura 8, linha 64: o primeiro acesso toca linhas 0 e 1; o seguinte começa em 76 e toca só a linha 1. São duas linhas distintas, não três."
+            },
+            {
+              "type": "figure",
+              "figure": {
+                "kind": "trace",
+                "title": "Acessos que cruzam a fronteira",
+                "steps": [
+                  [
+                    "Linha 0",
+                    "bytes 0 a 63"
+                  ],
+                  [
+                    "Linha 1",
+                    "bytes 64 a 127"
+                  ],
+                  [
+                    "Acesso 60..67",
+                    "toca 0 e 1"
+                  ],
+                  [
+                    "Acesso 76..83",
+                    "toca 1, já contada"
+                  ]
+                ]
+              },
+              "caption": "A união dos intervalos cobre duas linhas no modelo; somar as linhas de cada acesso contaria uma duas vezes.",
+              "simplified": "Endereços relativos hipotéticos, sem simulação de cache, prefetch ou latência."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l07-lines",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "cpp-memory-layout-c2"
+                ],
+                "prompt": "Com linhas de 64 bytes, um acesso de 8 bytes começa no endereço 60. Quantas linhas distintas ele toca?",
+                "explanation": "A divisão inteira dos endereços inicial e final fornece índices 0 e 1; o intervalo inclui ambos.",
+                "options": [
+                  {
+                    "text": "Duas",
+                    "correct": true,
+                    "why": "Os bytes 60 a 67 cruzam o limite 64."
+                  },
+                  {
+                    "text": "Uma",
+                    "correct": false,
+                    "why": "Considerar só o endereço inicial perde os quatro bytes seguintes."
+                  },
+                  {
+                    "text": "Oito",
+                    "correct": false,
+                    "why": "Um byte não equivale a uma linha de cache."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Limites, custos e decisões",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Em false sharing, threads escrevem em objetos distintos que compartilham linha coerente. Mesmo sem data race entre objetos separados, transferência/invalidação de linha pode custar caro. Separação via padding/alinhamento ou acumulação local pode ajudar. `std::hardware_destructive_interference_size` é uma constante de implementação quando disponível, não leitura universal do hardware em runtime. Não ensine 64 bytes como lei do C++."
+            },
+            {
+              "type": "p",
+              "text": "Para medir, mantenha mesmo conjunto de dados e operações, varie layout ou stride isoladamente, compare tempo e eventos de hardware disponíveis. Controle aquecimento e otimizador: resultado deve ser observável. Reduzir sizeof pode melhorar localidade, mas alinhar tudo a 64 pode aumentar working set e piorar cache. Preserve contratos de serialização: nunca mude layout binário externo por acidente."
+            },
+            {
+              "type": "p",
+              "text": "False sharing não exige que duas threads escrevam o mesmo objeto: uma escrita pode interferir na leitura ou escrita de outro objeto na mesma unidade de coerência. Não é por si só uma data race. Para a comparação, use objetos distintos e um escritor por contador; leia os totais depois de sincronizar a conclusão das threads. Alterar alinhamento pode separar contadores, mas também aumenta o espaço ocupado. O número de linhas e o custo dependem da máquina."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“Cache-line coverage” é cobertura de linhas no modelo; “cache miss” é falta no nível observado; “false sharing” é interferência de coerência entre dados distintos. Em uma revisão, peça a medição e a descrição do workload antes de atribuir um ganho ao layout."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l07-sharing",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "cpp-memory-layout-c3"
+                ],
+                "prompt": "Dois núcleos escrevem objetos distintos que ocupam a mesma linha coerente. Qual conclusão é adequada?",
+                "explanation": "A unidade de coerência pode ser compartilhada por objetos distintos; medir é necessário para atribuir custo.",
+                "options": [
+                  {
+                    "text": "Pode haver false sharing mesmo sem data race.",
+                    "correct": true,
+                    "why": "A coerência é gerenciada em unidades maiores que cada objeto."
+                  },
+                  {
+                    "text": "Há necessariamente uma data race C++.",
+                    "correct": false,
+                    "why": "Objetos separados e acesso devidamente sincronizado podem ser livres de data race."
+                  },
+                  {
+                    "text": "O tempo será exatamente duas vezes maior.",
+                    "correct": false,
+                    "why": "O efeito depende do hardware e do padrão de acesso."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação à Unreal (prática local)",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Inspecione tamanho e alinhamento de uma struct C++ comum em módulo Unreal instalado. Use sizeof/alignof no debugger e compare dois layouts. Para propriedades refletidas e dados persistentes, não altere ordem como otimização automática; verifique compatibilidade e profiling."
+            },
+            {
+              "type": "p",
+              "text": "Estes são tipos C++ comuns para um `.cpp` de módulo, sem reflexão nem serialização. `Num()` conta elementos; `sizeof(FCombatStateA)` descreve o tamanho de cada objeto, não toda a capacidade alocada pelo TArray. `(void)Variavel` descarta explicitamente o valor; use um breakpoint antes da saída da função em build de diagnóstico para inspecionar locais. Os valores podem ser eliminados em build otimizado. Não trate os tamanhos como universais."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Comparar duas representações de estado em módulo — ilustrativo, não compilado pelo UBT",
+              "code": "#include \"Containers/Array.h\"\nstruct FCombatStateA {\n    char Status;\n    double PositionX;\n    char Team;\n};\nstruct FCombatStateB {\n    double PositionX;\n    char Status;\n    char Team;\n};\nvoid InspectLayout(const TArray<FCombatStateA>& States) {\n    const auto Count = States.Num();\n    const auto BytesPerElement = sizeof(FCombatStateA);\n    const auto Alternative = sizeof(FCombatStateB);\n    // Compare os valores no debugger em build de diagnóstico.\n    (void)Count;\n    (void)BytesPerElement;\n    (void)Alternative;\n}\n"
+            }
+          ]
+        },
+        {
+          "id": "debug",
+          "title": "Diagnóstico e revisão",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Antes de reordenar campos de um tipo já utilizado, lembre: Mudanças de layout podem quebrar dados externos."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Verifique o contrato",
+              "text": "Primeiro garanto que cada contador possui escritor único e leitura sincronizada. Comparo layout junto com layout separado e acumulação local, usando mesmas operações, threads, afinidade quando viável e repetição. Só atribuo ganho a false sharing com evidências adicionais, não ao tamanho isolado."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo",
+                "Definição"
+              ],
+              "rows": [
+                [
+                  "Alignment",
+                  "Restrição de endereço de armazenamento para um tipo ou objeto."
+                ],
+                [
+                  "Padding",
+                  "Bytes de preenchimento entre membros ou ao final do objeto."
+                ],
+                [
+                  "Stride",
+                  "Distância em bytes entre posições consecutivas de um percurso."
+                ],
+                [
+                  "Cache line",
+                  "Unidade de transferência ou armazenamento típica do cache, dependente da arquitetura."
+                ],
+                [
+                  "Spatial locality",
+                  "Tendência de acessar endereços próximos."
+                ],
+                [
+                  "Temporal locality",
+                  "Tendência de reutilizar dados em intervalo curto."
+                ],
+                [
+                  "False sharing",
+                  "Interferência de coerência entre núcleos que acessam dados distintos na mesma linha, quando ao menos um deles escreve."
+                ],
+                [
+                  "Working set",
+                  "Conjunto de dados ativos durante intervalo de processamento."
+                ]
+              ]
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "memoria/layout",
+              "text": "Preveja offsets e tamanho para char, double, char no modelo. Reordene os campos e anote o padding previsto. Compare com sizeof e alignof no compilador real; se divergir, registre a ABI em vez de ajustar o resultado esperado à força."
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "paralelo/false-sharing",
+              "text": "Antecipe se separar contadores muda a interferência de coerência; mantenha quantidade de trabalho e número de threads. Compare resultados validados e variabilidade em máquina ociosa. Uma diferença de tempo isolada não comprova eventos de coerência; se contadores não estiverem disponíveis, registre a limitação."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Código C++20: experimente",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Medir, não adivinhar",
+              "code": "#include <iostream>\nstruct A {\n    char a;\n    double b;\n    char c;\n};\nstruct B {\n    double b;\n    char a,c;\n};\nint main() {\n    std::cout<<sizeof(A)<<\" \"<<sizeof(B)<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 12,
+                  "text": "Em x64 comum, 24 16; confirme na máquina. O padrão não impõe esses números."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Alinhamento explícito",
+              "code": "#include <iostream>\nstruct alignas(32) Block {int v;\n};\nint main() {\n    std::cout<<(alignof(Block)>=32)<<\" \"\n             <<(sizeof(Block)%alignof(Block)==0)<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "Saída 1 1 se alinhamento 32 for suportado. Tamanho de array deve preservar alinhamento dos elementos. No MSVC com /W4, o preenchimento causado por alignas gera o aviso C4324."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Linhas hipotéticas",
+              "code": "#include <iostream>\nint main() {\n    int touched=0,previous=-1;\n    for(int i=0;i<8;++i) {\n        int line=i*16/64;\n        if(line!=previous) {\n            ++touched;\n            previous=line;\n        }\n    }\n    std::cout<<touched<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 11,
+                  "text": "Saída 2 no modelo de leitura de um byte por elemento. Não é contador de cache miss."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Entrada dos exercícios",
+              "text": "std::cin lê valores da entrada padrão. `std::cin >> x` tenta ler x; `if (!(std::cin >> x)) return 1;` encerra com falha se não houver valor válido. A Cerne fornece entradas separadas para cada caso. Não imprima prompts; compare saída e código de retorno."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-2",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-memory-layout-c1"
+          ],
+          "prompt": "Por que há padding final?",
+          "options": [
+            {
+              "text": "Preservar alinhamento dos elementos em array",
+              "correct": true,
+              "why": "O stride de objetos em array deve respeitar alinhamento."
+            },
+            {
+              "text": "Guardar automaticamente um ponteiro"
+            },
+            {
+              "text": "Eliminar cache misses"
+            }
+          ],
+          "explanation": "O stride de objetos em array deve respeitar alinhamento."
+        },
+        {
+          "id": "c-3",
+          "kind": "choice",
+          "skill": "trace",
+          "concepts": [
+            "cpp-memory-layout-c1"
+          ],
+          "prompt": "O que alignof informa?",
+          "options": [
+            {
+              "text": "Tamanho de VRAM"
+            },
+            {
+              "text": "Contagem de membros"
+            },
+            {
+              "text": "Exigência de alinhamento",
+              "correct": true,
+              "why": "Alinhamento restringe posição inicial."
+            }
+          ],
+          "explanation": "Alinhamento restringe posição inicial."
+        },
+        {
+          "id": "c-4",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-memory-layout-c2"
+          ],
+          "prompt": "Por que stride alto pode desperdiçar cobertura?",
+          "options": [
+            {
+              "text": "Toda linha fica vazia"
+            },
+            {
+              "text": "Linhas carregadas incluem bytes não usados",
+              "correct": true,
+              "why": "O acesso usa apenas parte das linhas cobertas."
+            },
+            {
+              "text": "O C++ deixa de compilar"
+            }
+          ],
+          "explanation": "O acesso usa apenas parte das linhas cobertas."
+        },
+        {
+          "id": "c-5",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-memory-layout-c3"
+          ],
+          "prompt": "O que é false sharing?",
+          "options": [
+            {
+              "text": "Escritas em dados distintos na mesma linha coerente",
+              "correct": true,
+              "why": "Coerência opera em granularidade de linha, não só em objetos."
+            },
+            {
+              "text": "Dois ponteiros iguais"
+            },
+            {
+              "text": "Leitura do mesmo const int"
+            }
+          ],
+          "explanation": "Coerência opera em granularidade de linha, não só em objetos."
+        },
+        {
+          "id": "c-6",
+          "kind": "choice",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-memory-layout-c2"
+          ],
+          "prompt": "Linhas tocadas equivalem a cache misses?",
+          "options": [
+            {
+              "text": "Sim em todo processador"
+            },
+            {
+              "text": "Apenas no PS5"
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "Cache quente, prefetch e reutilização afetam misses."
+            }
+          ],
+          "explanation": "Cache quente, prefetch e reutilização afetam misses."
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice-1",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-memory-layout-c1",
+            "cpp-memory-layout-c2"
+          ],
+          "prompt": "Qual problema de alignas(64) em todas as entidades?",
+          "options": [
+            {
+              "text": "Impede construção"
+            },
+            {
+              "text": "Pode aumentar working set",
+              "correct": true,
+              "why": "Mais padding pode prejudicar localidade."
+            },
+            {
+              "text": "Sempre reduz memória"
+            }
+          ],
+          "explanation": "Mais padding pode prejudicar localidade."
+        },
+        {
+          "id": "m-choice-3",
+          "kind": "choice",
+          "skill": "explain",
+          "concepts": [
+            "cpp-memory-layout-c1"
+          ],
+          "prompt": "Qual cuidado ao reordenar estrutura persistida?",
+          "options": [
+            {
+              "text": "Sempre gravar bytes crus"
+            },
+            {
+              "text": "Ignorar versões"
+            },
+            {
+              "text": "Verificar contrato de serialização",
+              "correct": true,
+              "why": "Mudanças de layout podem quebrar dados externos."
+            }
+          ],
+          "explanation": "Mudanças de layout podem quebrar dados externos."
+        },
+        {
+          "id": "m-multi",
+          "kind": "multi",
+          "skill": "review",
+          "concepts": [
+            "cpp-memory-layout-c1",
+            "cpp-memory-layout-c2"
+          ],
+          "prompt": "Ao modelar cache com linhas de 64 bytes, selecione as afirmações corretas sobre essa hipótese e o layout C++.",
+          "options": [
+            {
+              "text": "É hipótese útil, não garantia do padrão",
+              "correct": true,
+              "why": "O tamanho da linha depende do alvo, não do padrão C++."
+            },
+            {
+              "text": "É garantido pelo C++",
+              "why": "O padrão C++ não define a geometria de caches."
+            },
+            {
+              "text": "sizeof de uma struct pode incluir padding.",
+              "correct": true,
+              "why": "sizeof de uma struct pode incluir padding. Esse contrato está explicado no modelo mental."
+            },
+            {
+              "text": "Toda GPU usa igual",
+              "why": "Não há garantia de uma geometria comum entre GPUs."
+            }
+          ],
+          "explanation": "Arquitetura e implementação determinam o valor real. sizeof de uma struct pode incluir padding."
+        },
+        {
+          "id": "m-order",
+          "kind": "order",
+          "skill": "trace",
+          "concepts": [
+            "cpp-memory-layout-c1",
+            "cpp-memory-layout-c2"
+          ],
+          "prompt": "Organize a sequência de trabalho para Layout de memória e cache conforme o procedimento praticado.",
+          "items": [
+            "Identificar tamanho e alinhamento de cada campo",
+            "Calcular offsets e padding no modelo",
+            "Medir sizeof/alignof no alvo",
+            "Comparar tráfego e desempenho em workload controlado"
+          ],
+          "explanation": "A sequência começa por identificar tamanho e alinhamento de cada campo e termina por comparar tráfego e desempenho em workload controlado."
+        },
+        {
+          "id": "m-debug",
+          "kind": "lines",
+          "skill": "debug",
+          "concepts": [
+            "cpp-memory-layout-c1"
+          ],
+          "prompt": "A função deve arredondar 5 para alinhamento 8, nunca para baixo. Marque a linha de cálculo incorreta.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Revisão independente — trecho, não programa completo",
+            "code": "int alignUp(int offset, int alignment) {\n    return offset / alignment * alignment;\n}"
+          },
+          "correctLines": [
+            2
+          ],
+          "explanation": "A expressão trunca para baixo. Calcule o resto e some alignment-resto se necessário; domínio deve garantir alinhamento positivo e ausência de overflow."
+        },
+        {
+          "id": "m-l07-coherence-read",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-memory-layout-c3"
+          ],
+          "prompt": "Um núcleo escreve seu contador; outro só lê um objeto distinto na mesma linha. Por que ainda pode existir interferência?",
+          "explanation": "A escrita pode exigir exclusividade ou invalidar a linha em outro cache, afetando a leitura do outro objeto mesmo sem acessar o mesmo endereço. Isso não prova uma data race e a intensidade depende da implementação e do padrão. Meça com objetos separados e controle o trabalho.",
+          "rubric": [
+            "Distingue objetos de unidade de coerência.",
+            "Explica interferência entre leitura e escrita.",
+            "Evita afirmar speedup fixo."
+          ],
+          "modelAnswer": "A escrita pode exigir exclusividade ou invalidar a linha em outro cache, afetando a leitura do outro objeto mesmo sem acessar o mesmo endereço. Isso não prova uma data race e a intensidade depende da implementação e do padrão. Meça com objetos separados e controle o trabalho."
+        },
+        {
+          "id": "m-l07-coherence-control",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-memory-layout-c3",
+            "cpp-memory-layout-c2"
+          ],
+          "prompt": "Separar contadores aumentou sizeof e reduziu o tempo. Que controle adicional você faria antes de atribuir ganho a false sharing?",
+          "explanation": "Confirme resultados e operações equivalentes, mesma quantidade de threads e condições, repita a medição e compare variante de acumulação local. Se houver contadores de coerência pertinentes, registre-os com a metodologia; se não houver, descreva o resultado como compatível com a hipótese, não prova definitiva. O maior working set também pode mudar outros custos.",
+          "rubric": [
+            "Controla workload e valida resultados.",
+            "Considera variabilidade e hipótese alternativa.",
+            "Distingue evidência de atribuição causal."
+          ],
+          "modelAnswer": "Confirme resultados e operações equivalentes, mesma quantidade de threads e condições, repita a medição e compare variante de acumulação local. Se houver contadores de coerência pertinentes, registre-os com a metodologia; se não houver, descreva o resultado como compatível com a hipótese, não prova definitiva. O maior working set também pode mudar outros custos."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-line-intervals",
+          "title": "Cobertura de linhas com acessos largos",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-memory-layout-c2"
+          ],
+          "prompt": "Leia n, stride, largura do acesso, tamanho da linha e endereço-base. Cada acesso i lê width bytes consecutivos a partir de base+i*stride. Conte as linhas distintas tocadas pela união dos intervalos, não cache misses. Use o domínio validado no main (n e base de 0 a 1000; outros de 1 a 1000).",
+          "requirements": [
+            "Conte acessos que cruzam a fronteira de linha.",
+            "Não conte a mesma linha duas vezes, inclusive quando acessos se sobrepõem.",
+            "Não conte linhas nos espaços entre acessos; n=0 retorna 0.",
+            "Não aloque um array de bytes para representar a memória."
+          ],
+          "starter": "#include <iostream>\nlong long countLines(int n, int stride, int width, int line, int base) {\n    // Prepare o total e o limite superior de linhas já cobertas.\n\n    // Para cada acesso, calcule o intervalo inclusivo de índices de linha.\n\n    // Some somente as linhas novas, inclusive se houver um espaço entre intervalos.\n\n    // Retorne a cobertura acumulada.\n    (void)n; (void)stride; (void)width; (void)line; (void)base;\n    return 0;\n}\nint main() {\n    int n{}, stride{}, width{}, line{}, base{};\n    if (!(std::cin >> n >> stride >> width >> line >> base)) return 1;\n    if (n < 0 || n > 1000 || stride < 1 || stride > 1000 ||\n        width < 1 || width > 1000 || line < 1 || line > 1000 ||\n        base < 0 || base > 1000) return 1;\n    std::cout << countLines(n, stride, width, line, base) << '\\n';\n}\n",
+          "hints": [
+            "Divida o primeiro e o último byte de cada acesso pelo tamanho da linha.",
+            "Como os começos e fins crescem, compare o início atual com a última linha já contada; uma lacuna não é cobertura."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nlong long countLines(int n, int stride, int width, int line, int base) {\n    // -1 é menor que qualquer índice possível no modelo.\n    long long total = 0, last = -1;\n    for (int i = 0; i < n; ++i) {\n        // Aritmética alargada antes da multiplicação; os limites evitam overflow.\n        // `1LL` é o número 1 do tipo long long: a conta que começa por ele é feita nesse tipo.\n        const long long begin = base + 1LL * i * stride;\n        const long long first = begin / line;\n        // Último byte inclusivo evita contar uma linha a mais na fronteira.\n        const long long end = (begin + width - 1) / line;\n        // Acessos começam em ordem crescente; só a cauda pode ser nova.\n        const long long next = first > last ? first : last + 1;\n        if (end >= next) {\n            total += end - next + 1;\n            last = end;\n        }\n    }\n    // Memória auxiliar constante: não armazenamos todos os endereços.\n    return total;\n}\nint main() {\n    // Lê os cinco valores; entrada incompleta encerra com falha.\n    int n{}, stride{}, width{}, line{}, base{};\n    if (!(std::cin >> n >> stride >> width >> line >> base)) return 1;\n    // Limites do enunciado, que mantêm os cálculos dentro dos tipos usados.\n    if (n < 0 || n > 1000 || stride < 1 || stride > 1000 ||\n        width < 1 || width > 1000 || line < 1 || line > 1000 ||\n        base < 0 || base > 1000) return 1;\n    // Exibe a cobertura calculada pelo modelo.\n    std::cout << countLines(n, stride, width, line, base) << '\\n';\n}\n",
+            "explanation": "O último índice já coberto é suficiente porque os intervalos são ordenados e têm largura fixa. A soma inclui apenas a parte nova de cada intervalo, sem preencher lacunas. O algoritmo tem custo O(n) e memória auxiliar O(1); não mede misses nem largura de banda. Os valores de entrada são limitados e a multiplicação é feita em long long."
+          },
+          "expectedStdout": "2\n",
+          "testCases": [
+            {
+              "label": "Cruza e repete",
+              "stdin": "2 16 8 64 60\n",
+              "expectedStdout": "2\n"
+            },
+            {
+              "label": "Lacunas",
+              "stdin": "3 128 4 64 0\n",
+              "expectedStdout": "3\n"
+            },
+            {
+              "label": "Largo",
+              "stdin": "2 64 100 64 0\n",
+              "expectedStdout": "3\n"
+            },
+            {
+              "label": "Vazio",
+              "stdin": "0 16 8 64 0\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "label": "Fronteira exata",
+              "stdin": "2 64 64 64 0\n",
+              "expectedStdout": "2\n"
+            },
+            {
+              "label": "Sobreposição de três linhas",
+              "stdin": "3 3 10 4 1\n",
+              "expectedStdout": "5\n"
+            }
+          ]
+        },
+        {
+          "id": "ex-1",
+          "title": "Arredondar offset",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-memory-layout-c1",
+            "cpp-memory-layout-c3"
+          ],
+          "prompt": "Leia offset não negativo e alinhamento positivo; implemente roundUp com a menor posição múltipla de a que não seja menor que x. Entradas pequenas. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Preserve offset já alinhado.",
+            "Não arredonde para baixo."
+          ],
+          "starter": "#include <iostream>\nint roundUp(int x,int a) {\n    // Descubra se x já está em um múltiplo de a.\n\n    // Se não estiver, avance até o próximo múltiplo; o cálculo abaixo recua.\n    return x/a*a;\n}\nint main() {\n    int x{},a{};\n    if(!(std::cin>>x>>a)||x<0||a<=0)return 1;\n    std::cout<<roundUp(x,a)<<\"\\n\";\n}\n",
+          "expectedStdout": "8\n",
+          "testCases": [
+            {
+              "label": "Desalinhado",
+              "stdin": "5 8\n",
+              "expectedStdout": "8\n"
+            },
+            {
+              "label": "Já alinhado",
+              "stdin": "16 8\n",
+              "expectedStdout": "16\n"
+            },
+            {
+              "label": "Zero",
+              "stdin": "0 4\n",
+              "expectedStdout": "0\n"
+            }
+          ],
+          "hints": [
+            "Calcule o resto com %.",
+            "Se resto é zero, não some nada."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nlong long roundUp(int x,int a) {\n    // O resto é a distância desde o múltiplo anterior.\n    int r=x%a;\n    // Alinhado fica como está; senão, soma o que falta. Em alocadores, é este passo\n    // que cria o padding antes de um objeto. Amplie antes da soma para evitar\n    // overflow de int na toolchain de int de 32 bits.\n    return r==0?x:static_cast<long long>(x)+(a-r);\n}\nint main() {\n    int x{},a{};\n    // Rejeita alinhamento zero, que causaria divisão por zero.\n    if(!(std::cin>>x>>a)||x<0||a<=0)return 1;\n    // Exibe o offset alinhado.\n    std::cout<<roundUp(x,a)<<\"\\n\";\n}\n",
+            "explanation": "O resto informa o quanto já avançamos dentro do múltiplo. Somar a diferença somente quando necessária preserva alinhamento e evita padding extra; domínio de entrada limita overflow. A soma usa long long antes de acrescentar o complemento; isso evita overflow intermediário de int na toolchain de 32 bits."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Cobertura de linhas",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-memory-layout-c2",
+            "cpp-memory-layout-c3"
+          ],
+          "prompt": "Leia n, stride e lineSize positivos (n pode ser zero). Modelo de um byte por elemento a partir de endereço zero. Conte linhas distintas no percurso crescente. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Retorne zero para n=0.",
+            "Conte mudança de índice de linha, não cada elemento."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int n{},s{},l{};\n    if(!(std::cin>>n>>s>>l)||n<0||s<=0||l<=0)return 1;\n    // Prepare o que precisa ser lembrado entre um elemento e o próximo.\n\n    // Para cada elemento, descubra em qual linha de cache o endereço dele cai.\n\n    // Conte uma linha apenas quando ela ainda não tiver sido contada.\n\n    // Exiba a contagem no lugar do valor abaixo.\n    std::cout<<n<<\"\\n\";\n}\n",
+          "expectedStdout": "2\n",
+          "testCases": [
+            {
+              "label": "Contíguo",
+              "stdin": "8 16 64\n",
+              "expectedStdout": "2\n"
+            },
+            {
+              "label": "Esparso",
+              "stdin": "4 128 64\n",
+              "expectedStdout": "4\n"
+            },
+            {
+              "label": "Vazio",
+              "stdin": "0 4 64\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "label": "Cruza limite",
+              "stdin": "5 20 64\n",
+              "expectedStdout": "2\n"
+            }
+          ],
+          "hints": [
+            "Endereço do elemento i = i*stride.",
+            "Compare line com previous iniciado em -1."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    int n{},s{},l{};\n    if(!(std::cin>>n>>s>>l)||n<0||s<=0||l<=0)return 1;\n    // previous começa com um índice impossível, para a primeira linha ser contada.\n    int count=0;\n    long long previous=-1;\n    // Percorre os elementos em endereços crescentes; com n zero, não executa.\n    for(int i=0;i<n;++i) {\n        // Amplie antes de multiplicar; com int de 32 bits, o produto cabe em long long.\n        // A divisão inteira fornece o índice da linha no modelo.\n        // `1LL` é o número 1 do tipo long long: a conta que começa por ele é feita nesse tipo.\n        long long line=1LL*i*s/l;\n        // Como os endereços só crescem, basta comparar com a linha anterior.\n        if(line!=previous) {\n            // Nova linha tocada.\n            ++count;\n            // Memoriza para os próximos elementos da mesma linha, que não somam.\n            previous=line;\n        }\n    }\n    // Estimativa do modelo, não uma medição de cache real.\n    std::cout<<count<<\"\\n\";\n}\n",
+            "explanation": "A divisão inteira mapeia cada endereço para índice de linha. Como o acesso cresce monotonamente, contar mudanças basta. A métrica é cobertura, não quantidade de faltas de cache. Amplie a multiplicação antes de calcular o endereço relativo; não há ponteiro real sendo dereferenciado."
+          }
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-2",
+          "front": "Explique Padding.",
+          "back": "Bytes de preenchimento entre membros ou ao final do objeto.",
+          "concepts": [
+            "cpp-memory-layout-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "Explique Stride.",
+          "back": "Distância em bytes entre posições consecutivas de um percurso.",
+          "concepts": [
+            "cpp-memory-layout-c2"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "Explique Cache line.",
+          "back": "Unidade de transferência ou armazenamento típica do cache, dependente da arquitetura.",
+          "concepts": [
+            "cpp-memory-layout-c2"
+          ]
+        },
+        {
+          "id": "f-6",
+          "front": "Explique Temporal locality.",
+          "back": "Tendência de reutilizar dados em intervalo curto.",
+          "concepts": [
+            "cpp-memory-layout-c2"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "Explique False sharing.",
+          "back": "Interferência de coerência entre núcleos que acessam dados distintos na mesma linha, quando ao menos um deles escreve.",
+          "concepts": [
+            "cpp-memory-layout-c3"
+          ]
+        }
+      ],
+      "glossary": [
+        {
+          "id": "cpp-memory-layout-term-7",
+          "term": "False sharing",
+          "definition": "Interferência de coerência entre núcleos que acessam dados distintos na mesma linha, quando ao menos um deles escreve.",
+          "usage": "Separate hot counters to reduce false sharing."
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-memory-layout",
+      "title": "Alinhamento explícito",
+      "code": "#include <iostream>\nstruct alignas(32) Block {int v;\n};\nint main() {\n    std::cout<<(alignof(Block)>=32)<<\" \"\n             <<(sizeof(Block)%alignof(Block)==0)<<\"\\n\";\n}\n",
+      "stdout": "1 1\n"
+    },
+    {
+      "lessonId": "cpp-memory-layout",
+      "title": "Linhas hipotéticas",
+      "code": "#include <iostream>\nint main() {\n    int touched=0,previous=-1;\n    for(int i=0;i<8;++i) {\n        int line=i*16/64;\n        if(line!=previous) {\n            ++touched;\n            previous=line;\n        }\n    }\n    std::cout<<touched<<\"\\n\";\n}\n",
+      "stdout": "2\n"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+navegador: Chrome/158.0.8127.108
+semeado no conteúdo antigo: 42 tentativas, 24 cartões, 6 rascunhos, 3 notas
+ok    preservado ao abrir o conteúdo novo: attempts
+ok    preservado ao abrir o conteúdo novo: lessons
+ok    preservado ao abrir o conteúdo novo: cards
+ok    preservado ao abrir o conteúdo novo: notes
+ok    preservado ao abrir o conteúdo novo: drafts
+ok    preservado ao abrir o conteúdo novo: favorites
+ok    preservado ao abrir o conteúdo novo: milestones
+ok    preservado ao abrir o conteúdo novo: interview
+      cpp-generic-design nível: mastered  =>  mastered
+      cpp-generic-design studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-generic-design understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  false · 86% em compreensão (6/7 respondidas; mínimo 80%)
+      cpp-generic-design practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      cpp-generic-design mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-metaprogramming nível: mastered  =>  mastered
+      cpp-metaprogramming studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-metaprogramming understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-metaprogramming practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      cpp-metaprogramming mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-memory-layout nível: mastered  =>  mastered
+      cpp-memory-layout studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-memory-layout understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  true · 100% em compreensão (6/6 respondidas; mínimo 80%)
+      cpp-memory-layout practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      cpp-memory-layout mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+ok    desktop cpp-generic-design: página, figura, editores, práticas e largura — figuras declarativas: 3 estados; 16 blocos de código, fonte mínima 11.25px, largura mínima 403px; 3 editores, 1 atividade(s)
+ok    desktop cpp-generic-design: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    desktop cpp-generic-design: sem erros de página
+ok    desktop cpp-metaprogramming: página, figura, editores, práticas e largura — figuras declarativas: 3 estados; 17 blocos de código, fonte mínima 11.25px, largura mínima 403px; 3 editores, 1 atividade(s)
+ok    desktop cpp-metaprogramming: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    desktop cpp-metaprogramming: sem erros de página
+ok    desktop cpp-memory-layout: página, figura, editores, práticas e largura — figuras declarativas: 4 estados; 17 blocos de código, fonte mínima 11.25px, largura mínima 403px; 3 editores, 2 atividade(s)
+ok    desktop cpp-memory-layout: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    desktop cpp-memory-layout: sem erros de página
+ok    mobile cpp-generic-design: página, figura, editores, práticas e largura — figuras declarativas: 3 estados; 16 blocos de código, fonte mínima 11.25px, largura mínima 304px; 3 editores, 1 atividade(s), 5 bloco(s) de código com rolagem própria
+ok    mobile cpp-generic-design: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    mobile cpp-generic-design: sem erros de página
+ok    mobile cpp-metaprogramming: página, figura, editores, práticas e largura — figuras declarativas: 3 estados; 17 blocos de código, fonte mínima 11.25px, largura mínima 304px; 3 editores, 1 atividade(s), 4 bloco(s) de código com rolagem própria
+ok    mobile cpp-metaprogramming: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    mobile cpp-metaprogramming: sem erros de página
+ok    mobile cpp-memory-layout: página, figura, editores, práticas e largura — figuras declarativas: 4 estados; 17 blocos de código, fonte mínima 11.25px, largura mínima 304px; 3 editores, 2 atividade(s), 3 bloco(s) de código com rolagem própria
+ok    mobile cpp-memory-layout: laboratório — 3 conjuntos conferidos com o modelo; teclado e restaurar
+ok    mobile cpp-memory-layout: sem erros de página
+ok    cpp-generic-design: 3 verificações rápidas respondidas com o mouse
+ok    cpp-generic-design: respostas persistem após recarregar — check-l07-compound, check-l07-subsumption, check-l07-sfinae
+ok    cpp-generic-design: nota e rascunhos antigos visíveis — nota no caderno (conferida no banco)
+ok    cpp-metaprogramming: 3 verificações rápidas respondidas com o mouse
+ok    cpp-metaprogramming: respostas persistem após recarregar — check-l07-trait, check-l07-constant, check-l07-discarded
+ok    cpp-metaprogramming: nota e rascunhos antigos visíveis — nota no caderno (conferida no banco)
+ok    cpp-memory-layout: 3 verificações rápidas respondidas com o mouse
+ok    cpp-memory-layout: respostas persistem após recarregar — check-l07-layout, check-l07-lines, check-l07-sharing
+ok    cpp-memory-layout: nota e rascunhos antigos visíveis — nota no caderno (conferida no banco)
+ok    cpp-generic-design: atividade performance compilador/abstracoes — /performance/compilador/abstracoes · variantes Laço por índice, std::inner_product, Tipo com operadores presentes; nada medido · voltou a #debug
+ok    cpp-metaprogramming: atividade performance compilador/constantes — /performance/compilador/constantes · variantes Divisor lido em execução, Divisor constante presentes; nada medido · voltou a #debug
+ok    cpp-memory-layout: atividade workbench memoria/layout — /workbenches/memoria/layout · char,double,char: char a; nos bytes 0 a 0; padding nos bytes 1 a 7; double b; nos bytes 8 a 15; char c; nos bytes 16 a 16; padding nos bytes 17 a 23 | double,char,char: double a; nos bytes 0 a 7; char b; nos bytes 8 a 8; char c; nos bytes 9 a 9; padding nos bytes 10 a 15 · voltou a #debug
+ok    cpp-memory-layout: atividade performance paralelo/false-sharing — /performance/paralelo/false-sharing · variantes Contadores vizinhos, Um por bloco de 256 bytes, Contador local, publicado no fim presentes; nada medido · voltou a #debug
+ok    cpp-generic-design/ex-constrained-score: starter reprovado e solução aprovada (Compiler Explorer) — inicial: attempted; solução: verified; rascunho gravado
+ok    cpp-metaprogramming/ex-dependent-branch: starter reprovado e solução aprovada (Compiler Explorer) — inicial: attempted; solução: verified; rascunho gravado
+ok    cpp-memory-layout/ex-line-intervals: starter reprovado e solução aprovada (Compiler Explorer) — inicial: attempted; solução: verified; rascunho gravado
+ok    tentativas antigas intactas ao fim (nenhuma recalculada)
+ok    intacto ao fim: cards
+ok    intacto ao fim: notes
+ok    intacto ao fim: favorites
+ok    intacto ao fim: milestones
+ok    intacto ao fim: interview
+ok    rascunhos antigos intactos ao fim
+ok    nenhum erro de página no total
+
+Falhas: 0

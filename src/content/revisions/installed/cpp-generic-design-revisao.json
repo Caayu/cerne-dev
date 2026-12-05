@@ -1,0 +1,839 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-generic-design-revisao",
+  "release": "1.0.0",
+  "title": "Concepts e design genérico — revisão de mérito",
+  "summary": "Verificações contextualizadas, exercícios com entradas variadas, ponte com TypeScript e investigação verificável.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-generic-design",
+      "reason": "Aprofundar o raciocínio, verificar contratos e associar avaliações aos conceitos efetivamente cobrados.",
+      "expects": {
+        "summary": "44543d18915d7df5",
+        "references": "646da8d67078a5ba",
+        "sections/intuition": "6a3de2f9d3fa213b",
+        "sections/model": "b28df32d1b4f2221",
+        "sections/deep": "f9ba4b38d3d21d51",
+        "sections/cpp": "82f3ee920f3c60ac",
+        "sections/unreal": "6f96b27133242543",
+        "sections/debug": "7e5e96b8cc33ee08",
+        "comprehension/c-2": "824a792d017389be",
+        "comprehension/c-3": "8efaedf00ea26387",
+        "comprehension/c-5": "a1507362599162e9",
+        "comprehension/c-6": "526735fab301a373",
+        "mastery/m-multi": "53736764237fa569",
+        "mastery/m-order": "6f365af3a08f11c6",
+        "mastery/m-debug": "6f5d2323a5f17614",
+        "mastery/m-open": "d14abef111265a27",
+        "flashcards/f-2": "37c3c68551d2d445",
+        "flashcards/f-3": "aef783561f2665bf",
+        "flashcards/f-5": "e5f496d6413a8744",
+        "flashcards/f-6": "4d32c88af60b4ab2",
+        "flashcards/f-7": "ff32b1c2a9997dd8",
+        "flashcards/f-8": "632610c4b91f8f6e"
+      },
+      "summary": [
+        "Usar concepts para expressar requisitos sintáticos e semânticos.",
+        "Entender quando uma restrição elimina candidato e como restrições mais específicas participam da seleção.",
+        "Ler substituição inválida no contexto imediato em código legado.",
+        "Conversibilidade admite outros tipos.",
+        "Subsumption usa normalização de restrições.",
+        "Subsumption depende de restrições normalizadas compartilhadas; equivalência intuitiva não basta.",
+        "Falha no corpo selecionado não é o mesmo que falha de substituição no contexto imediato."
+      ],
+      "references": [
+        {
+          "title": "Constraints and concepts",
+          "url": "https://en.cppreference.com/w/cpp/language/constraints",
+          "source": "cppreference"
+        },
+        {
+          "title": "Requires expression",
+          "url": "https://en.cppreference.com/w/cpp/language/requires",
+          "source": "cppreference"
+        },
+        {
+          "title": "SFINAE",
+          "url": "https://en.cppreference.com/w/cpp/language/sfinae",
+          "source": "cppreference"
+        },
+        {
+          "title": "std::same_as",
+          "url": "https://en.cppreference.com/w/cpp/concepts/same_as",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++20 — templates",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/temp",
+          "source": "ISO C++"
+        },
+        {
+          "title": "Epic C++ Coding Standard",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "C++20 — requires-expression",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/expr.prim.req",
+          "source": "ISO C++"
+        },
+        {
+          "title": "C++20 — ordenação de restrições",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/temp.constr.order",
+          "source": "ISO C++"
+        },
+        {
+          "title": "C++20 — dedução e falhas de substituição",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/temp.deduct",
+          "source": "ISO C++"
+        },
+        {
+          "title": "TArray — Unreal Engine 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TArray?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "C++20 — concepts aritméticos",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/concepts.arithmetic",
+          "source": "ISO C++"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Da intuição à linguagem",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um concept é uma restrição nomeada. `template<class T> concept HasHealth = requires(const T& t) { t.health(); };` verifica se a expressão é válida para uma referência const de T. O parâmetro t da requires-expression serve à verificação, não cria objeto em runtime. Use `template<HasHealth T>` ou `template<class T> requires HasHealth<T>` para restringir uma função."
+            },
+            {
+              "type": "p",
+              "text": "O requisito simples `t.health();` apenas verifica se a chamada é bem formada. Para exigir tipo de retorno, use `{ t.health() } -> std::same_as<int>;` com <concepts>. As chaves aqui delimitam um requisito composto, não um bloco executado. `std::same_as` exige igualdade do tipo relevante; `std::convertible_to<int>` expressa outro contrato, conversão. Não escolha um mais restritivo só para parecer sofisticado."
+            },
+            {
+              "type": "p",
+              "text": "`std::same_as<int>` no requisito composto restringe `decltype((t.health()))`: um retorno `int&` também falha, mesmo que possa ser convertido para int. A expressão não é chamada. O contrato aceita uma operação chamável com `const T&`, o que não implica ausência de efeitos externos."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "text": "Em TypeScript, um contrato estrutural como `health(): number` ajuda a verificar a forma de um argumento, mas o tipo é apagado na emissão de JavaScript. Em C++20, a restrição interfere na seleção de overload e na formação da especialização; não é uma checagem do objeto em execução."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l07-compound",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "cpp-generic-design-c1"
+                ],
+                "prompt": "Um método health() devolve int&. Satisfaz o requisito composto que exige std::same_as<int>?",
+                "explanation": "O resultado da expressão possui referência; a igualdade exigida por same_as não a remove.",
+                "options": [
+                  {
+                    "text": "Não: o tipo da expressão é int&.",
+                    "correct": true,
+                    "why": "O requisito composto compara decltype((expressão)), incluindo referência."
+                  },
+                  {
+                    "text": "Sim, pois a referência pode fornecer um int.",
+                    "correct": false,
+                    "why": "Uma conversão possível não equivale à igualdade de tipos."
+                  },
+                  {
+                    "text": "Depende do valor retornado.",
+                    "correct": false,
+                    "why": "A verificação é sobre a expressão, sem executar o método."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e contratos",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um overload restrito não participa como candidato viável se a restrição não for satisfeita. Quando sobrecargas têm restrições, a ordenação pode usar subsumption formal, não qualquer equivalência matemática que você imagine. Reutilize concepts nomeados na composição: `HasHealth<T> && ...` em vez de duplicar expressões aparentemente equivalentes."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Representação dos parâmetros e resultados do modelo de Concepts e design genérico.",
+              "simplified": "Modelo de três propriedades declaradas; não é parser de C++ nem implementa subsumption completa."
+            },
+            {
+              "type": "p",
+              "text": "Suponha duas funções com parâmetros idênticos: uma exige `HasHealth<T>`; outra exige `HasHealth<T> && HasArmor<T>`. Para um tipo que satisfaz ambas, a segunda é mais restrita nessa comparação: as restrições compartilham o átomo proveniente de HasHealth. Se escrever duas requires-expressions independentes, ainda que o texto seja parecido, não presuma essa ordenação. Outras regras de overload, como conversões dos argumentos, continuam valendo."
+            },
+            {
+              "type": "figure",
+              "figure": {
+                "kind": "trace",
+                "title": "Candidatos para um mesmo argumento",
+                "steps": [
+                  [
+                    "Tipo sem health()",
+                    "Fallback sem restrição"
+                  ],
+                  [
+                    "Tipo com health()",
+                    "HasHealth satisfeito; versão restrita vence"
+                  ],
+                  [
+                    "Tipo com health() e armor()",
+                    "HasHealth e HasArmor satisfeitos; versão composta vence"
+                  ]
+                ]
+              },
+              "caption": "Três decisões de overload com parâmetros idênticos e restrições compartilhadas; não é busca em runtime.",
+              "simplified": "Modelo de três overloads do exemplo abaixo; não representa todas as regras de overload resolution."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l07-subsumption",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "cpp-generic-design-c2"
+                ],
+                "prompt": "Com parâmetros idênticos, qual versão vence se HasHealth e HasArmor forem satisfeitos?",
+                "explanation": "Para estes overloads equivalentes nos parâmetros, a restrição composta subsume a restrição simples.",
+                "options": [
+                  {
+                    "text": "A que exige HasHealth<T> && HasArmor<T>.",
+                    "correct": true,
+                    "why": "O átomo compartilhado permite a comparação formal de restrições."
+                  },
+                  {
+                    "text": "A primeira que aparece no arquivo.",
+                    "correct": false,
+                    "why": "Ordem de escrita não é critério de preferência nesse caso."
+                  },
+                  {
+                    "text": "A que tem menos requisitos.",
+                    "correct": false,
+                    "why": "A versão composta é mais restrita quando as demais regras empatam."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Limites, custos e decisões",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Em código anterior a C++20, SFINAE é técnica comum. Por exemplo, `template<class T> auto read(const T& x) -> decltype(x.health())` tenta formar o tipo de retorno. Quando essa substituição falha no contexto imediato, o candidato pode ser descartado. Um erro no corpo após seleção não é magicamente SFINAE. `decltype` examina o tipo de uma expressão sem executá-la nesse contexto."
+            },
+            {
+              "type": "p",
+              "text": "Concepts verificam a forma que o compilador pode analisar; não provam a semântica de toda operação. Uma função `health()` que retorna int pode retornar -100. A API precisa documentar invariantes, testar entradas e não confundir satisfação de restrição com aprovação comportamental. Para depurar, reduza o tipo, teste com static_assert e examine a primeira restrição falha."
+            },
+            {
+              "type": "p",
+              "text": "Compare a falha do `decltype(t.health())` no tipo de retorno com a mesma expressão dentro do corpo de um template de retorno explícito `int`. No primeiro caso, a formação do candidato pode falhar por substituição; no segundo, o candidato pode ser selecionado e só depois o corpo se revelar inválido. O erro do corpo não vira fallback automaticamente."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "text": "“The constraint is not satisfied” = a restrição não foi satisfeita. “Substitution failure in the immediate context” = falha de substituição no contexto imediato. Em review, indique a expressão que falhou e a fase, não apenas “template error”."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l07-sfinae",
+                "kind": "choice",
+                "skill": "read",
+                "concepts": [
+                  "cpp-generic-design-c3"
+                ],
+                "prompt": "Uma função template de retorno int é selecionada e só no corpo tenta acessar um membro ausente. O que ocorre?",
+                "explanation": "A formação do candidato e a instanciação do corpo são etapas distintas; erro no corpo não é automaticamente SFINAE.",
+                "options": [
+                  {
+                    "text": "Erro de compilação do corpo.",
+                    "correct": true,
+                    "why": "O corpo não é o contexto imediato da substituição na assinatura."
+                  },
+                  {
+                    "text": "A função sempre é descartada e o fallback executa.",
+                    "correct": false,
+                    "why": "SFINAE não recupera erros arbitrários no corpo selecionado."
+                  },
+                  {
+                    "text": "A chamada compila e retorna zero.",
+                    "correct": false,
+                    "why": "Não há regra de retorno substituto."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Código C++20: experimente",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Requisito simples",
+              "code": "#include <iostream>\n#include <concepts>\ntemplate<class T> concept HasHealth=requires(const T& t) {\n    t.health();\n};\nstruct Hero {\n    int health()const{return 9;\n    }\n};\nint main() {\n    std::cout<<HasHealth<Hero><<\" \"<<HasHealth<int><<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 11,
+                  "text": "Saída 1 0; int não tem função-membro health."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Tipo de retorno",
+              "code": "#include <iostream>\n#include <concepts>\ntemplate<class T> concept HealthInt=requires(const T& t) {\n    {\n        t.health()\n    }\n    ->std::same_as<int>;\n};\nstruct A {\n    int health()const{return 1;\n    }\n};\nstruct B {\n    double health()const{return 1;\n    }\n};\nint main() {\n    std::cout<<HealthInt<A><<\" \"<<HealthInt<B><<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 18,
+                  "text": "Inclua <concepts>. Saída 1 0; conversibilidade não é identidade."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "SFINAE legado",
+              "code": "#include <iostream>\n#include <concepts>\ntemplate<class T>auto inspect(const T& t)->decltype(t.health()) {\n    return t.health();\n}\nint inspect(int x) {\n    return x;\n}\nstruct H {\n    int health()const{return 5;\n    }\n};\nint main() {\n    std::cout<<inspect(H{})<<\" \"<<inspect(7)<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 14,
+                  "text": "Saída 5 7. Para int, o tipo de retorno não pode ser formado e o template sai da disputa. A saída sozinha não prova isso: mesmo viável, o template perderia o empate para o overload não template. Para observar o descarte, troque `int inspect(int x)` por um fallback `int inspect(...)`, que aceita qualquer argumento e é o último na preferência, devolvendo -1."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Entrada dos exercícios",
+              "text": "std::cin lê valores da entrada padrão. `std::cin >> x` tenta ler x; `if (!(std::cin >> x)) return 1;` encerra com falha se não houver valor válido. A Cerne fornece entradas separadas para cada caso. Não imprima prompts; compare saída e código de retorno."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Restrições compostas",
+              "code": "#include <iostream>\n#include <concepts>\ntemplate<class T>\nconcept HasHealth = requires(const T& t) {\n    { t.health() } -> std::same_as<int>;\n};\ntemplate<class T>\nconcept HasArmor = requires(const T& t) {\n    { t.armor() } -> std::same_as<int>;\n};\ntemplate<class T> int inspect(const T&) {\n    return 0;\n}\ntemplate<HasHealth T> int inspect(const T& t) {\n    return t.health();\n}\ntemplate<class T> requires HasHealth<T> && HasArmor<T>\nint inspect(const T& t) {\n    return t.health() + t.armor();\n}\nstruct Hero { int health() const { return 20; } };\nstruct Guard {\n    int health() const { return 20; }\n    int armor() const { return 5; }\n};\nint main() {\n    std::cout << inspect(7) << ' ' << inspect(Hero{})\n              << ' ' << inspect(Guard{}) << '\\n';\n}\n",
+              "notes": [
+                {
+                  "line": 17,
+                  "text": "Reutilizar HasHealth permite comparar a restrição composta com a simples."
+                },
+                {
+                  "line": 27,
+                  "text": "Cada chamada seleciona uma versão diferente; saída 0 20 25."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação à Unreal (prática local)",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Use C++20 conforme a baseline e confira a toolchain da Unreal antes de adotar concepts em um módulo. Restrinja helpers C++ comuns, não presuma suporte arbitrário do UHT para declarações genéricas refletidas. Inspecione um helper do projeto e escreva teste de compilação para tipo aceito e rejeitado."
+            },
+            {
+              "type": "p",
+              "text": "Em um `.cpp` de módulo com C++20, `TArray::Num()` retorna a quantidade de elementos como `SizeType`. `std::integral` (de `<concepts>`) aceita tipos integrais; não fixa um único tipo de tamanho. `auto` preserva o tipo retornado por valor neste helper. Não exponha este template como função refletida sem confirmar as regras do UHT. O helper não mede custo de memória."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Contrato de contagem em helper de módulo — ilustrativo, não compilado pelo UBT",
+              "code": "#include \"Containers/Array.h\"\n#include <concepts>\ntemplate<class T>\nconcept CCountable = requires(const T& Items) {\n    { Items.Num() } -> std::integral;\n};\ntemplate<CCountable T>\nauto CountForBudget(const T& Items) {\n    return Items.Num();\n}\nstatic_assert(CCountable<TArray<int>>);\n"
+            }
+          ]
+        },
+        {
+          "id": "debug",
+          "title": "Diagnóstico e revisão",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ao investigar por que um candidato não foi selecionado, lembre: O contexto imediato é uma limitação central."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Verifique o contrato",
+              "text": "O concept exige { s.damage() } -> std::same_as<int> sobre const T&. static_assert testa tipos compatíveis e incompatíveis; testes de runtime verificam valores válidos, pois o retorno int não garante dano não negativo."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo",
+                "Definição"
+              ],
+              "rows": [
+                [
+                  "Concept",
+                  "Predicado nomeado sobre argumentos de template, avaliado em compilação."
+                ],
+                [
+                  "Requires expression",
+                  "Expressão booleana que testa se requisitos são válidos."
+                ],
+                [
+                  "Constraint",
+                  "Condição que limita a participação de declaração parametrizada."
+                ],
+                [
+                  "Simple requirement",
+                  "Requisito de que uma expressão seja bem formada."
+                ],
+                [
+                  "Compound requirement",
+                  "Requisito que pode testar expressão, noexcept e restrição sobre o resultado."
+                ],
+                [
+                  "Subsumption",
+                  "Relação formal usada na ordenação de restrições normalizadas."
+                ],
+                [
+                  "SFINAE",
+                  "Falha de substituição no contexto imediato que remove candidato em vez de causar erro imediato."
+                ],
+                [
+                  "Semantic requirement",
+                  "Contrato de comportamento que pode não ser verificável só pelo compilador."
+                ]
+              ]
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "compilador/abstracoes",
+              "text": "Observe as variantes Laço por índice, std::inner_product e Tipo com operadores. Antes de medir, formule a hipótese de que especialização estática pode permitir integração das operações. Compare Assembly e resultado validado; a bancada não testa subsumption nem garante código idêntico. Execute medição curta somente se a máquina estiver ociosa."
+            },
+            {
+              "type": "p",
+              "text": "Para diagnosticar seleção de candidato, registre separadamente um teste positivo de compilação, um tipo rejeitado por `static_assert(!Concept<T>)` e um caso de execução com valores diferentes. A ausência de alocação não é efeito necessário de um concept."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-2",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-generic-design-c1"
+          ],
+          "prompt": "Requisito t.health(); garante retorno int?",
+          "options": [
+            {
+              "text": "Sim"
+            },
+            {
+              "text": "Só no MSVC"
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "O requisito simples verifica validade, não identidade do tipo."
+            }
+          ],
+          "explanation": "O requisito simples verifica validade, não identidade do tipo."
+        },
+        {
+          "id": "c-3",
+          "kind": "choice",
+          "skill": "trace",
+          "concepts": [
+            "cpp-generic-design-c1"
+          ],
+          "prompt": "Que cabeçalho declara std::same_as?",
+          "options": [
+            {
+              "text": "<thread>"
+            },
+            {
+              "text": "<concepts>",
+              "correct": true,
+              "why": "É parte dos concepts da biblioteca."
+            },
+            {
+              "text": "<iostream>"
+            }
+          ],
+          "explanation": "É parte dos concepts da biblioteca."
+        },
+        {
+          "id": "c-5",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-generic-design-c3"
+          ],
+          "prompt": "O que SFINAE trata?",
+          "options": [
+            {
+              "text": "Qualquer erro dentro da função"
+            },
+            {
+              "text": "Qualquer crash"
+            },
+            {
+              "text": "Falhas de substituição no contexto imediato",
+              "correct": true,
+              "why": "Falhas fora do contexto imediato podem continuar sendo erros."
+            }
+          ],
+          "explanation": "Falhas fora do contexto imediato podem continuar sendo erros."
+        },
+        {
+          "id": "c-6",
+          "kind": "choice",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-generic-design-c1"
+          ],
+          "prompt": "Como testar tipo rejeitado sem quebrar build?",
+          "options": [
+            {
+              "text": "Executar método inexistente"
+            },
+            {
+              "text": "static_assert(!HasHealth<int>)",
+              "correct": true,
+              "why": "Valide o resultado da restrição."
+            },
+            {
+              "text": "Instanciar int.health()"
+            }
+          ],
+          "explanation": "Valide o resultado da restrição."
+        },
+        {
+          "id": "c-l07-fallback",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-generic-design-c2"
+          ],
+          "prompt": "No exemplo de overloads, por que inspect(7) usa a versão sem restrição?",
+          "explanation": "A restrição não satisfeita exclui os overloads restritos; o fallback restante é viável.",
+          "options": [
+            {
+              "text": "Porque int não satisfaz HasHealth.",
+              "correct": true,
+              "why": "A versão restrita não é viável para int."
+            },
+            {
+              "text": "Porque int é menor que Hero.",
+              "correct": false,
+              "why": "Tamanho do tipo não é a regra da seleção."
+            },
+            {
+              "text": "Porque o fallback foi escrito antes.",
+              "correct": false,
+              "why": "Ordem textual não determina esse resultado."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-multi",
+          "kind": "multi",
+          "skill": "review",
+          "concepts": [
+            "cpp-generic-design-c1"
+          ],
+          "prompt": "Selecione as afirmações corretas: Concepts e design genérico.",
+          "options": [
+            {
+              "text": "Concepts complementam testes semânticos",
+              "correct": true,
+              "why": "São requisitos de compilação, não prova geral de comportamento."
+            },
+            {
+              "text": "Concepts provam todos os invariantes"
+            },
+            {
+              "text": "Um requisito simples verifica se uma expressão é bem formada.",
+              "correct": true,
+              "why": "Um requisito simples verifica se uma expressão é bem formada. Esse contrato está explicado no modelo mental."
+            },
+            {
+              "text": "Concepts são verificados apenas em runtime"
+            }
+          ],
+          "explanation": "São requisitos de compilação, não prova geral de comportamento. Um requisito simples verifica se uma expressão é bem formada."
+        },
+        {
+          "id": "m-order",
+          "kind": "order",
+          "skill": "trace",
+          "concepts": [
+            "cpp-generic-design-c1"
+          ],
+          "prompt": "Organize a sequência de trabalho para Concepts e design genérico conforme o procedimento praticado.",
+          "items": [
+            "Definir requisito do domínio",
+            "Expressar concept e testar tipos aceitos/rejeitados",
+            "Restringir a declaração",
+            "Testar comportamento e diagnóstico da chamada"
+          ],
+          "explanation": "A sequência começa por definir requisito do domínio e termina por testar comportamento e diagnóstico da chamada."
+        },
+        {
+          "id": "m-debug",
+          "kind": "lines",
+          "skill": "debug",
+          "concepts": [
+            "cpp-generic-design-c1"
+          ],
+          "prompt": "HealthInt deve exigir retorno int exato, não mera existência da expressão. Marque o requisito insuficiente.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Revisão independente — trecho, não programa completo",
+            "code": "template<class T>\nconcept HealthInt = requires(const T& t) {\n    t.health();\n};"
+          },
+          "correctLines": [
+            3
+          ],
+          "explanation": "O requisito simples não verifica o tipo do retorno. Use { t.health() } -> std::same_as<int>; e inclua <concepts>."
+        },
+        {
+          "id": "m-open",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-generic-design-c1"
+          ],
+          "prompt": "Projete concept DamageSource que exige damage() const retornando int e descreva um teste de semântica que o concept não garante.",
+          "rubric": [
+            "Escreve requisito composto",
+            "Distingue type check de comportamento",
+            "Inclui casos aceito, rejeitado e valor fora do domínio"
+          ],
+          "modelAnswer": "O concept exige { s.damage() } -> std::same_as<int> sobre const T&. static_assert testa tipos compatíveis e incompatíveis; testes de runtime verificam valores válidos, pois o retorno int não garante dano não negativo.",
+          "explanation": "O concept exige { s.damage() } -> std::same_as<int> sobre const T&. static_assert testa tipos compatíveis e incompatíveis; testes de runtime verificam valores válidos, pois o retorno int não garante dano não negativo."
+        },
+        {
+          "id": "m-l07-ordering",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-generic-design-c2"
+          ],
+          "prompt": "Explique por que reutilizar HasHealth em dois overloads ajuda a selecionar a versão que também exige HasArmor.",
+          "explanation": "Para parâmetros equivalentes, a composição que reutiliza HasHealth compartilha a restrição atômica e é mais restrita quando HasArmor também é satisfeito. Duas requires-expressions escritas separadamente não são necessariamente átomos idênticos. Não é uma prova matemática geral de equivalência.",
+          "rubric": [
+            "Identifica a restrição compartilhada.",
+            "Limita a conclusão a overloads comparáveis.",
+            "Não atribui seleção à ordem textual."
+          ],
+          "modelAnswer": "Para parâmetros equivalentes, a composição que reutiliza HasHealth compartilha a restrição atômica e é mais restrita quando HasArmor também é satisfeito. Duas requires-expressions escritas separadamente não são necessariamente átomos idênticos. Não é uma prova matemática geral de equivalência."
+        },
+        {
+          "id": "m-l07-sfinae-signature",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-generic-design-c3"
+          ],
+          "prompt": "Um template tenta formar decltype(x.health()) no retorno; outro tenta chamar health() só no corpo. Compare os diagnósticos para int.",
+          "explanation": "No tipo de retorno dependente, a falha de substituição no contexto imediato pode retirar o candidato. Se o segundo for selecionado, a chamada inválida em seu corpo causa erro; não há fallback por SFINAE nesse ponto. Um teste de compilação separado distingue os casos.",
+          "rubric": [
+            "Distingue assinatura e corpo.",
+            "Explica retirada de candidato.",
+            "Propõe teste negativo de compilação."
+          ],
+          "modelAnswer": "No tipo de retorno dependente, a falha de substituição no contexto imediato pode retirar o candidato. Se o segundo for selecionado, a chamada inválida em seu corpo causa erro; não há fallback por SFINAE nesse ponto. Um teste de compilação separado distingue os casos."
+        },
+        {
+          "id": "m-l07-sfinae-fallback",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-generic-design-c3"
+          ],
+          "prompt": "Como provar que uma função de fallback foi selecionada por SFINAE, e não por uma condição em runtime?",
+          "explanation": "O fallback precisa perder para o template quando este é viável: por exemplo `int inspect(...)`, que aceita qualquer argumento e é o último na preferência. Com `-> decltype(t.health())` no template, um tipo com health() usa o template e int usa o fallback, o que só acontece se o template foi retirado. Um `int inspect(int)` não prova nada, pois já venceria o empate. Como controle, troque o retorno por `int` mantendo o corpo: a chamada com int escolhe o template e a compilação falha no corpo.",
+          "rubric": [
+            "Usa um fallback menos preferido que o template viável.",
+            "Coloca a expressão dependente na assinatura.",
+            "Propõe o controle com retorno fixo e trata o resultado como diagnóstico de compilação."
+          ],
+          "modelAnswer": "O fallback precisa perder para o template quando este é viável: por exemplo `int inspect(...)`, que aceita qualquer argumento e é o último na preferência. Com `-> decltype(t.health())` no template, um tipo com health() usa o template e int usa o fallback, o que só acontece se o template foi retirado. Um `int inspect(int)` não prova nada, pois já venceria o empate. Como controle, troque o retorno por `int` mantendo o corpo: a chamada com int escolhe o template e a compilação falha no corpo."
+        },
+        {
+          "id": "m-l07-elimination",
+          "kind": "predict",
+          "skill": "read",
+          "concepts": [
+            "cpp-generic-design-c2"
+          ],
+          "prompt": "Considere os três overloads de inspect do exemplo \"Restrições compostas\". Um tipo Scout tem `int health() const`, que devolve 20, e `double armor() const`, que devolve 5.0. Qual número `inspect(Scout{})` devolve?",
+          "accept": [
+            "20"
+          ],
+          "explanation": "armor() não devolve int, então HasArmor<Scout> é falso e o overload composto deixa de ser candidato. Restam o geral e o restrito a HasHealth; o restrito vence e devolve apenas a vida.",
+          "placeholder": "número"
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-constrained-score",
+          "title": "Seleção estática de pontuação",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-generic-design-c1",
+            "cpp-generic-design-c2"
+          ],
+          "prompt": "Leia modo, vida e defesa (valores de 0 a 1000). Modo 0 usa Hero, 1 usa Guard, 2 usa Estimate. Retorne vida para Hero, vida mais defesa para Guard, e -1 para Estimate, usando overloads restritos em vez de testar o tipo em execução. O main já seleciona o argumento conforme a entrada.",
+          "requirements": [
+            "Exija retorno int exato em health() e armor() sobre const T&.",
+            "Use fallback geral e dois overloads que compartilham a restrição de vida.",
+            "Não mude main nem codifique resultados por modo dentro de score."
+          ],
+          "starter": "#include <iostream>\n#include <concepts>\nstruct Hero { int hp; int health() const { return hp; } };\nstruct Guard {\n    int hp, defense;\n    int health() const { return hp; }\n    int armor() const { return defense; }\n};\nstruct Estimate { double health() const { return 2.5; } };\n// Defina o requisito de vida, com o tipo exato do resultado.\n\n// Defina o requisito de defesa, com o tipo exato do resultado.\n\n// Mantenha uma versão geral para tipos que não satisfazem o requisito.\ntemplate<class T> int score(const T&) { return -1; }\n// Acrescente o overload para a capacidade de vida.\n\n// Acrescente o overload composto; reaproveite o requisito de vida.\n\nint main() {\n    int mode{}, hp{}, armor{};\n    if (!(std::cin >> mode >> hp >> armor)) return 1;\n    if (mode < 0 || mode > 2 || hp < 0 || hp > 1000 ||\n        armor < 0 || armor > 1000) return 1;\n    if (mode == 0) std::cout << score(Hero{hp});\n    else if (mode == 1) std::cout << score(Guard{hp, armor});\n    else std::cout << score(Estimate{});\n    std::cout << '\\n';\n}\n",
+          "hints": [
+            "O fallback não precisa ler o argumento.",
+            "Compare a forma do requisito composto com HealthInt e reutilize o concept de vida na terceira função."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <concepts>\nstruct Hero { int hp; int health() const { return hp; } };\nstruct Guard {\n    int hp, defense;\n    int health() const { return hp; }\n    int armor() const { return defense; }\n};\nstruct Estimate { double health() const { return 2.5; } };\n// A expressão deve ser chamável sobre const T& e retornar int.\ntemplate<class T> concept CHealth = requires(const T& t) {\n    { t.health() } -> std::same_as<int>;\n};\n// Um requisito separado pode ser combinado sem duplicar CHealth.\ntemplate<class T> concept CArmor = requires(const T& t) {\n    { t.armor() } -> std::same_as<int>;\n};\n// Fallback: Estimate não satisfaz CHealth, apesar de ter health().\ntemplate<class T> int score(const T&) { return -1; }\n// O requisito permite chamar health() com tipo de retorno conhecido.\ntemplate<CHealth T> int score(const T& t) { return t.health(); }\n// Compartilha CHealth, e a defesa é um requisito adicional.\ntemplate<class T> requires CHealth<T> && CArmor<T>\nint score(const T& t) {\n    // A entrada limitada mantém a soma representável em int.\n    return t.health() + t.armor();\n}\nint main() {\n    // Lê modo, vida e defesa; entrada incompleta encerra com falha.\n    int mode{}, hp{}, armor{};\n    if (!(std::cin >> mode >> hp >> armor)) return 1;\n    // Recusa valores fora do domínio do enunciado, o que mantém a soma representável.\n    if (mode < 0 || mode > 2 || hp < 0 || hp > 1000 ||\n        armor < 0 || armor > 1000) return 1;\n    // O modo só escolhe o tipo do argumento; quem escolhe o overload é o compilador.\n    if (mode == 0) std::cout << score(Hero{hp});\n    else if (mode == 1) std::cout << score(Guard{hp, armor});\n    else std::cout << score(Estimate{});\n    std::cout << '\\n';\n}\n",
+            "explanation": "A seleção é feita sobre o tipo estático do argumento, não sobre o modo recebido no main. O requisito composto exclui Estimate por tipo de retorno; a restrição adicional escolhe a variante Guard. A saída não depende de RTTI nem de alocação dinâmica. Os limites da entrada tornam a soma segura."
+          },
+          "expectedStdout": "73\n",
+          "testCases": [
+            {
+              "label": "Herói",
+              "stdin": "0 73 9\n",
+              "expectedStdout": "73\n"
+            },
+            {
+              "label": "Guarda",
+              "stdin": "1 12 8\n",
+              "expectedStdout": "20\n"
+            },
+            {
+              "label": "Estimativa",
+              "stdin": "2 100 99\n",
+              "expectedStdout": "-1\n"
+            },
+            {
+              "label": "Guarda sem defesa",
+              "stdin": "1 17 0\n",
+              "expectedStdout": "17\n"
+            },
+            {
+              "label": "Limites",
+              "stdin": "1 1000 1000\n",
+              "expectedStdout": "2000\n"
+            }
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-2",
+          "front": "Explique Requires expression.",
+          "back": "Expressão booleana que testa se requisitos são válidos.",
+          "concepts": [
+            "cpp-generic-design-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "Explique Constraint.",
+          "back": "Condição que limita a participação de declaração parametrizada.",
+          "concepts": [
+            "cpp-generic-design-c1"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "Explique Compound requirement.",
+          "back": "Requisito que pode testar expressão, noexcept e restrição sobre o resultado.",
+          "concepts": [
+            "cpp-generic-design-c1"
+          ]
+        },
+        {
+          "id": "f-6",
+          "front": "Explique Subsumption.",
+          "back": "Relação formal usada na ordenação de restrições normalizadas.",
+          "concepts": [
+            "cpp-generic-design-c2"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "Explique SFINAE.",
+          "back": "Falha de substituição no contexto imediato que remove candidato em vez de causar erro imediato.",
+          "concepts": [
+            "cpp-generic-design-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "Explique Semantic requirement.",
+          "back": "Contrato de comportamento que pode não ser verificável só pelo compilador.",
+          "concepts": [
+            "cpp-generic-design-c1"
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-generic-design",
+      "title": "Restrições compostas",
+      "code": "#include <iostream>\n#include <concepts>\ntemplate<class T>\nconcept HasHealth = requires(const T& t) {\n    { t.health() } -> std::same_as<int>;\n};\ntemplate<class T>\nconcept HasArmor = requires(const T& t) {\n    { t.armor() } -> std::same_as<int>;\n};\ntemplate<class T> int inspect(const T&) {\n    return 0;\n}\ntemplate<HasHealth T> int inspect(const T& t) {\n    return t.health();\n}\ntemplate<class T> requires HasHealth<T> && HasArmor<T>\nint inspect(const T& t) {\n    return t.health() + t.armor();\n}\nstruct Hero { int health() const { return 20; } };\nstruct Guard {\n    int health() const { return 20; }\n    int armor() const { return 5; }\n};\nint main() {\n    std::cout << inspect(7) << ' ' << inspect(Hero{})\n              << ' ' << inspect(Guard{}) << '\\n';\n}\n",
+      "stdout": "0 20 25\n"
+    },
+    {
+      "lessonId": "cpp-generic-design",
+      "title": "Requisito simples",
+      "code": "#include <iostream>\n#include <concepts>\ntemplate<class T> concept HasHealth=requires(const T& t) {\n    t.health();\n};\nstruct Hero {\n    int health()const{return 9;\n    }\n};\nint main() {\n    std::cout<<HasHealth<Hero><<\" \"<<HasHealth<int><<\"\\n\";\n}\n",
+      "stdout": "1 0\n"
+    },
+    {
+      "lessonId": "cpp-generic-design",
+      "title": "Tipo de retorno",
+      "code": "#include <iostream>\n#include <concepts>\ntemplate<class T> concept HealthInt=requires(const T& t) {\n    {\n        t.health()\n    }\n    ->std::same_as<int>;\n};\nstruct A {\n    int health()const{return 1;\n    }\n};\nstruct B {\n    double health()const{return 1;\n    }\n};\nint main() {\n    std::cout<<HealthInt<A><<\" \"<<HealthInt<B><<\"\\n\";\n}\n",
+      "stdout": "1 0\n"
+    },
+    {
+      "lessonId": "cpp-generic-design",
+      "title": "SFINAE legado",
+      "code": "#include <iostream>\n#include <concepts>\ntemplate<class T>auto inspect(const T& t)->decltype(t.health()) {\n    return t.health();\n}\nint inspect(int x) {\n    return x;\n}\nstruct H {\n    int health()const{return 5;\n    }\n};\nint main() {\n    std::cout<<inspect(H{})<<\" \"<<inspect(7)<<\"\\n\";\n}\n",
+      "stdout": "5 7\n"
+    }
+  ]
+}
