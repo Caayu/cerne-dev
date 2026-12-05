@@ -1,0 +1,25 @@
+Executing up to 4 actions based on MaxProcessorCount override
+UbaServer - Listening on 0.0.0.0:1345
+Invalidating makefile for CerneLote10Editor (working set of source files changed)
+Building CerneLote10Editor...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Program Files\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2)
+Using Visual Studio 14.50.35740 toolchain (C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.50.35717) and Windows 10.0.22621.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+[Adaptive Build] Excluded from Lote10Game unity file: Lote10Stock.cpp
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 5 action(s)
+  CPU 8 physical cores, 16 logical cores
+  Memory 31.93 GB physical, 39.69 GB/47.93 GB committed
+  UBA Storage capacity 40 GB
+[1/5] Compile [x64] Lote10Stock.cpp
+[2/5] Compile [x64] Module.Lote10Game.cpp
+[3/5] Link [x64] UnrealEditor-Lote10Game.lib
+   Criando biblioteca <PROJETO>/Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Game/UnrealEditor-Lote10Game.lib e objeto <PROJETO>/Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Game/UnrealEditor-Lote10Game.exp
+[4/5] Link [x64] UnrealEditor-Lote10Game.dll
+[5/5] WriteMetadata CerneLote10Editor.target [NoUba]
+Total time in Unreal Build Accelerator local executor: 5.80 seconds
+Output binary: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+Result: Succeeded
+Total execution time: 7.86 seconds
+EXIT 0 (8 s)

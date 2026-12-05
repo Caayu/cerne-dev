@@ -1,0 +1,7 @@
+Executing up to 4 actions based on MaxProcessorCount override
+Creating makefile for CerneLote10 (no existing makefile)
+UbaServer - Listening on 0.0.0.0:1345
+Targets cannot be built in the Test configuration with this engine distribution.
+Result: Failed (OtherCompilationError)
+Total execution time: 1.59 seconds
+EXIT 6 (2 s)

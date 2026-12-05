@@ -1,0 +1,8 @@
+Executing up to 4 actions based on MaxProcessorCount override
+UbaServer - Listening on 0.0.0.0:1345
+Invalidating makefile for CerneLote10 (Lote10Game.Build.cs modified)
+Unable to instantiate module 'UnrealEd': Unable to instantiate UnrealEd module for non-editor targets.
+(referenced via CerneLote10 -> Lote10Game.Build.cs)
+Result: Failed (RulesError)
+Total execution time: 1.19 seconds
+EXIT 8 (2 s)

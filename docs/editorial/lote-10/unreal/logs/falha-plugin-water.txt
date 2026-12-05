@@ -1,0 +1,48 @@
+LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
+LogInit: Compatible Engine Version: 5.8.0-55116800+++UE5+Release-5.8
+LogInit: Command Line: -ExecCmds="Automation RunTests Cerne.Lote10;Quit" -unattended -nullrhi -nosplash -nosound -nopause -stdout -FullStdOutLogOutput -ReportExportPath=<HOME>\AppData\Local\Cerne\lote10\logs\02-automation
+[2026.12.05-15.20.06:594][  0]LogFab: Plugin initialized. VersionName: 0.0.23 (Version: 23) - Engine Version 5.8.4-58902052+++UE5+Release-5.8
+[2026.12.05-15.20.21:591][590]LogAutomationController: Display: Test Started. Name={ClassDefaultObject} Path={Cerne.Lote10.Actors.ClassDefaultObject}
+[2026.12.05-15.20.21:606][591]LogAutomationController: Display: Test Completed. Result={Success} Name={ClassDefaultObject} Path={Cerne.Lote10.Actors.ClassDefaultObject}
+[2026.12.05-15.20.21:606][591]LogAutomationController: OBS CDO=Default__Lote10Tracer construtor rodou 1 vez(es) antes de qualquer spawn
+[2026.12.05-15.20.21:607][592]LogAutomationController: OBS dois spawns somaram 2 construção(ões)
+[2026.12.05-15.20.21:608][592]LogAutomationController: Display: Test Started. Name={ComponentClassHierarchy} Path={Cerne.Lote10.Actors.ComponentClassHierarchy}
+[2026.12.05-15.20.21:617][593]LogAutomationController: Display: Test Completed. Result={Success} Name={ComponentClassHierarchy} Path={Cerne.Lote10.Actors.ComponentClassHierarchy}
+[2026.12.05-15.20.21:618][594]LogAutomationController: Display: Test Started. Name={DynamicDelegate} Path={Cerne.Lote10.Actors.DynamicDelegate}
+[2026.12.05-15.20.21:697][595]LogAutomationController: Display: Test Completed. Result={Success} Name={DynamicDelegate} Path={Cerne.Lote10.Actors.DynamicDelegate}
+[2026.12.05-15.20.21:697][596]LogAutomationController: OBS delegate dinamico com ouvinte coletado: ouvinte vivo=0 IsBound=1
+[2026.12.05-15.20.21:698][596]LogAutomationController: Display: Test Started. Name={LifecycleDependsOnPath} Path={Cerne.Lote10.Actors.LifecycleDependsOnPath}
+[2026.12.05-15.20.21:733][597]LogAutomationController: Display: Test Completed. Result={Success} Name={LifecycleDependsOnPath} Path={Cerne.Lote10.Actors.LifecycleDependsOnPath}
+[2026.12.05-15.20.21:734][598]LogAutomationController: OBS A spawn em jogo: PostActorCreated > OnConstruction > PreInitializeComponents > PostInitializeComponents > BeginPlay
+[2026.12.05-15.20.21:734][598]LogAutomationController: OBS A destroy: Destroyed > EndPlay:EEndPlayReason::Destroyed
+[2026.12.05-15.20.21:735][598]LogAutomationController: OBS B spawn antes do jogo: PostActorCreated > OnConstruction > PreInitializeComponents > PostInitializeComponents
+[2026.12.05-15.20.21:735][598]LogAutomationController: OBS B mundo começa: BeginPlay
+[2026.12.05-15.20.21:736][598]LogAutomationController: OBS C antes de FinishSpawning: PostActorCreated
+[2026.12.05-15.20.21:736][598]LogAutomationController: OBS C depois de FinishSpawning: OnConstruction > PreInitializeComponents > PostInitializeComponents > BeginPlay
+[2026.12.05-15.20.21:738][598]LogAutomationController: Display: Test Started. Name={RetentionAndWeakPointers} Path={Cerne.Lote10.Actors.RetentionAndWeakPointers}
+[2026.12.05-15.20.21:806][599]LogAutomationController: Display: Test Completed. Result={Success} Name={RetentionAndWeakPointers} Path={Cerne.Lote10.Actors.RetentionAndWeakPointers}
+[2026.12.05-15.20.21:807][599]LogAutomationController: OBS apos GC: UPROPERTY=1 ponteiro cru=0 so Outer=0 componente com Outer=Actor=1
+[2026.12.05-15.20.21:807][600]LogAutomationController: OBS logo apos Destroy: Destroy()=1 ponteiro nulo=0 IsValid=0 weak.IsValid=0 weak.Get nulo=1 weak.IsValid(even pending)=1
+[2026.12.05-15.20.21:807][600]LogAutomationController: OBS apos GC: UPROPERTY para o Actor destruido nulo=1 weak.IsStale=1
+[2026.12.05-15.20.21:808][600]LogAutomationController: Display: Test Started. Name={TickAndTimer} Path={Cerne.Lote10.Actors.TickAndTimer}
+[2026.12.05-15.20.21:834][617]LogAutomationController: Display: Test Completed. Result={Success} Name={TickAndTimer} Path={Cerne.Lote10.Actors.TickAndTimer}
+[2026.12.05-15.20.21:834][617]LogAutomationController: OBS Tick desligado: 0 chamadas de Tick, 1 disparo(s) do timer em 10 frames
+[2026.12.05-15.20.21:835][618]LogAutomationController: OBS 3 frames ligado -> 3; mais 3 desligado -> 3
+[2026.12.05-15.20.21:836][618]LogAutomationController: Display: Test Started. Name={TransformsAndAttachment} Path={Cerne.Lote10.Actors.TransformsAndAttachment}
+[2026.12.05-15.20.21:851][619]LogAutomationController: Display: Test Completed. Result={Success} Name={TransformsAndAttachment} Path={Cerne.Lote10.Actors.TransformsAndAttachment}
+[2026.12.05-15.20.21:851][619]LogAutomationController: OBS Arm mundo=X=100.000 Y=10.000 Z=0.000 Tip mundo=X=95.000 Y=10.000 Z=0.000
+[2026.12.05-15.20.21:851][620]LogAutomationController: OBS com escala 2 no Arm: Tip mundo=X=90.000 Y=10.000 Z=0.000 relativo=X=0.000 Y=5.000 Z=0.000
+[2026.12.05-15.20.21:853][620]LogAutomationController: OBS componente nativo sem SetupAttachment: pai=nenhum mundo=X=0.000 Y=0.000 Z=0.000
+[2026.12.05-15.20.21:853][620]LogAutomationController: OBS NewObject: dono=Lote10Rig_0 registrado=0 anexado=0 na lista do Actor=1
+[2026.12.05-15.20.21:853][620]LogAutomationController: OBS depois de anexar com KeepRelativeTransform: mundo=X=100.000 Y=0.000 Z=0.000
+[2026.12.05-15.20.21:854][620]LogAutomationController: Display: Test Started. Name={ClampIsEditorMetadata} Path={Cerne.Lote10.Blueprint.ClampIsEditorMetadata}
+[2026.12.05-15.20.21:862][621]LogAutomationController: Display: Test Completed. Result={Success} Name={ClampIsEditorMetadata} Path={Cerne.Lote10.Blueprint.ClampIsEditorMetadata}
+[2026.12.05-15.20.21:863][622]LogAutomationController: OBS metadata ClampMax=180.0
+[2026.12.05-15.20.21:863][622]LogAutomationController: OBS apos escrita por reflexao: 400.0
+[2026.12.05-15.20.21:863][622]LogAutomationController: OBS apos ImportText: 500.0
+[2026.12.05-15.20.21:864][622]LogAutomationController: Display: Test Started. Name={CoreRedirectsResolve} Path={Cerne.Lote10.Blueprint.CoreRedirectsResolve}
+[2026.12.05-15.20.21:886][624]LogAutomationController: Display: Test Completed. Result={Success} Name={CoreRedirectsResolve} Path={Cerne.Lote10.Blueprint.CoreRedirectsResolve}
+[2026.12.05-15.20.21:887][624]LogAutomationController: OBS funcao /Script/Lote10Game.Lote10Vault:Open -> /Script/Lote10Game.Lote10Vault:TryOpen; propriedade /Script/Lote10Game.Lote10Vault:SwingAngle -> /Script/Lote10Game.Lote10Vault:OpenAngle
+[2026.12.05-15.20.21:888][625]LogAutomationController: Display: Test Started. Name={NativeRuleSurvivesOverride} Path={Cerne.Lote10.Blueprint.NativeRuleSurvivesOverride}
+[2026.12.05-15.20.21:910][625]LogBlueprint: Compiling Blueprint '/Engine/Transient.BP_VaultYes'
+[2026.12.05-15.20.27:120][625]LogWindows: Error: Unhandled Exception: EXCEPTION_ACCESS_VIOLATION 0x0000000000000000

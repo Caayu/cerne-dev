@@ -1,0 +1,1480 @@
+{
+ "format": "cerne-content-revision",
+ "version": 1,
+ "id": "ue-project-anatomy-lote10",
+ "release": "1.0.0",
+ "title": "Anatomia de um projeto: módulos, build e investigação verificada",
+ "summary": "Aprofunda dependências, exportação, UnrealEd, UHT, unity build e distribuição de binários com resultados reais da 5.8.4, e separa os exemplos da aula dos cenários avaliados.",
+ "authors": [
+  "Claude (lote editorial 10)"
+ ],
+ "lessons": [
+  {
+   "lessonId": "ue-project-anatomy",
+   "reason": "Aprofundar build e módulos com evidência compilada na 5.8.4 e corrigir ocorrências de integridade da etapa 08.2.",
+   "expects": {
+    "duration": "48449a14a4ff7d79",
+    "objectives": "e6e56bb29549bc67",
+    "sections/modulos": "255088e43e0e618b",
+    "sections/modulo-em-cpp": "6b1cf5ed8d712032",
+    "sections/targets-e-configuracoes": "a97ff6b9fca3d5ff",
+    "sections/ciclo-de-iteracao": "cb68882aa2d3eaa1",
+    "sections/industria": "1fa2b354f3ac9a07",
+    "sections/diagnostico": "b8b9d964ff7520f1",
+    "sectionOrder": "c4274acd15b497cb",
+    "mistakes": "6970c9637f1b768d",
+    "mastery/m-invalidated": "5e14434a89e99c3f",
+    "mastery/m-commit-binaries": "836fe62ef4398717",
+    "flashcards/f-what-rebuilds": "6cf7c141d0285e74",
+    "flashcards/f-live-coding": "42136f4a2d852c57",
+    "summary": "48d4a0e5e7f909f9",
+    "references": "0ad1dc97240553b1",
+    "mastery/m-target-class-name": "3d163fc88b61e824",
+    "mastery/m-visible-headers": "b9be739204925fe8",
+    "comprehension/c-explain-artist": "00cdb65af2868e4e"
+   },
+   "duration": 100,
+   "objectives": [
+    "Classificar cada pasta e arquivo de um projeto Unreal como fonte, derivado ou estado local, e decidir o que vai para o controle de versão.",
+    "Ler um `.uproject`, um `.Build.cs` e um `.Target.cs` e dizer o que cada linha muda no build.",
+    "Explicar o que é um módulo e escolher entre dependência pública e privada com um critério defensável.",
+    "Distinguir target de configuração de build e escolher a combinação certa para cada tarefa.",
+    "Prever quais etapas do build uma mudança aciona e qual é o caminho mais curto para vê-la funcionando.",
+    "Diagnosticar, pelo sintoma, erros de dependência ausente, target errado e derivados desatualizados.",
+    "Inspecionar o que o UBT gerou — macros de exportação, pastas de include e bibliotecas de importação — para explicar um erro entre módulos."
+   ],
+   "sections": [
+    {
+     "id": "modulos",
+     "title": "Módulos: a unidade de compilação e de linking",
+     "kind": "deep",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Na aula anterior, a unidade era a [[translation-unit]]: um `.cpp` vira um [[object-file]]. Um projeto real tem milhares deles, e a engine, dezenas de milhares. A Unreal os agrupa em [[module|módulos]]: cada módulo é um conjunto de arquivos compilados juntos e linkados em **uma biblioteca**. A engine inteira é feita de módulos (`Core`, `Engine`, `UMG`, `AIModule`…), e o seu jogo é mais um, ou alguns."
+      },
+      {
+       "type": "p",
+       "text": "Fisicamente, um módulo é um diretório dentro de `Source/` que contém um arquivo `NomeDoModulo.Build.cs`. A disposição recomendada pela documentação é esta:"
+      },
+      {
+       "type": "code",
+       "lang": "text",
+       "context": "config",
+       "title": "Source/",
+       "code": "Source/\n├── MyGame.Target.cs\n├── MyGameEditor.Target.cs\n└── MyGame/\n    ├── MyGame.Build.cs\n    ├── Public/\n    │   └── Enemy.h\n    └── Private/\n        ├── Enemy.cpp\n        └── MyGameModule.cpp",
+       "notes": [
+        {
+         "line": 4,
+         "text": "O nome do diretório é o nome do módulo — o mesmo que aparece no `.uproject` e no nome do `.Build.cs`."
+        },
+        {
+         "line": 6,
+         "text": "Headers que outros módulos podem incluir."
+        },
+        {
+         "line": 8,
+         "text": "Arquivos `.cpp` e headers de uso interno."
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "simplification",
+       "title": "O seu projeto pode estar arrumado de outro jeito",
+       "text": "O template de projeto costuma criar os primeiros arquivos (`MyGame.h`, `MyGame.cpp`) diretamente na raiz do módulo, e o assistente de novas classes do editor pergunta onde colocar cada arquivo. O UBT aceita as duas formas. Esta formação usa `Public/` e `Private/` desde o início, porque é a disposição que dá significado à fronteira do módulo."
+      },
+      {
+       "type": "h",
+       "text": "Lendo um .Build.cs"
+      },
+      {
+       "type": "p",
+       "text": "As regras de um módulo ficam em um arquivo [[build-cs|.Build.cs]]. Ele é escrito em **C#**, não em C++, porque o UBT é um programa C# que carrega esses arquivos como código. Você não precisa aprender C#: precisa reconhecer quatro construções, todas com equivalente direto em TypeScript."
+      },
+      {
+       "type": "code",
+       "lang": "csharp",
+       "context": "build",
+       "title": "Source/Dialogue/Dialogue.Build.cs",
+       "code": "using UnrealBuildTool;\n\npublic class Dialogue : ModuleRules\n{\n    public Dialogue(ReadOnlyTargetRules Target) : base(Target)\n    {\n        PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;\n\n        PublicDependencyModuleNames.AddRange(new string[] {\n            \"Core\", \"CoreUObject\", \"Engine\", \"GameplayTags\" });\n\n        PrivateDependencyModuleNames.AddRange(new string[] { \"UMG\" });\n    }\n}",
+       "highlight": [
+        9,
+        11
+       ],
+       "notes": [
+        {
+         "line": 1,
+         "text": "`using` traz os nomes de um namespace para o arquivo — o papel de um `import`. `ModuleRules` vem daqui."
+        },
+        {
+         "line": 3,
+         "text": "Uma classe com **o nome do módulo**, derivada de `ModuleRules`. Em C#, `: Base` é o `extends Base` do TypeScript. Este exemplo é de um módulo de diálogo; o do seu jogo tem a mesma forma."
+        },
+        {
+         "line": 5,
+         "text": "O construtor: em C#, tem o nome da classe. `: base(Target)` repassa o argumento à classe base, como `super(Target)`. `Target` descreve para qual target e plataforma o módulo está sendo compilado."
+        },
+        {
+         "line": 7,
+         "text": "Linha que o template gera; define como o módulo usa *precompiled headers*, uma otimização de tempo de build que fica para a aula de UBT e UHT a fundo. O valor exato pode diferir na sua versão."
+        },
+        {
+         "line": 9,
+         "text": "`PublicDependencyModuleNames` é uma lista de strings. `AddRange(new string[] { … })` acrescenta vários itens de uma vez: o equivalente a `lista.push(...[\"Core\", \"CoreUObject\"])`. `GameplayTags` está aqui porque, neste exemplo, um header público de `Dialogue` usa um tipo dele."
+        },
+        {
+         "line": 12,
+         "text": "A outra lista: neste exemplo, só os `.cpp` de `Dialogue` incluem headers de `UMG`. A diferença entre as duas listas é o assunto do resto desta seção."
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "Citar um módulo em uma dessas listas faz o UBT tomar **duas** providências ao compilar o módulo que a cita, uma para cada metade do build que você já conhece:"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Providência",
+        "Etapa que ela atende",
+        "Se faltar"
+       ],
+       "rows": [
+        [
+         "Acrescenta o diretório `Public/` do outro módulo aos caminhos em que o [[preprocessor|pré-processador]] procura headers.",
+         "Compilação",
+         "`C1083: Cannot open include file` — o arquivo existe, mas não em um lugar onde o compilador foi mandado procurar."
+        ],
+        [
+         "Entrega a biblioteca do outro módulo ao linker.",
+         "Linking",
+         "`LNK2019: unresolved external symbol` — a [[declaration|declaração]] foi vista, mas a [[definition|definição]] está em uma biblioteca que não foi entregue."
+        ]
+       ],
+       "caption": "Uma dependência de módulo é uma dependência de compilação e de linking ao mesmo tempo."
+      },
+      {
+       "type": "p",
+       "text": "Isso resolve o segundo tropeço do início: o arquivo `InventoryComponent.h` existia, o plugin estava habilitado no `.uproject`, mas `MyGame.Build.cs` não citava `MyInventory`. E explica por que a mesma falha às vezes aparece como `LNK2019`: se o header chegar por outro caminho — porque um terceiro módulo, do qual você depende, o expõe —, a compilação passa e é o linker que reclama."
+      },
+      {
+       "type": "h",
+       "text": "Public e Private: pastas, não palavras-chave"
+      },
+      {
+       "type": "p",
+       "text": "As [[public-private-folders|pastas Public e Private]] controlam o que **outros módulos** conseguem incluir. Um header em `Public/` faz parte da interface do módulo; um header em `Private/` só existe para os `.cpp` do próprio módulo. A documentação faz questão de avisar: essas pastas não têm relação com os especificadores de acesso `public` e `private` que você verá na aula de classes. Aquelas palavras controlam o acesso a membros de uma classe; estas pastas controlam a visibilidade de **arquivos** entre módulos."
+      },
+      {
+       "type": "callout",
+       "tone": "note",
+       "title": "A pasta organiza, não tranca",
+       "text": "A regra vale para o include escrito pelo nome do header. Em um teste na 5.8.4, com os módulos em `Source/` do projeto, um `.cpp` de outro módulo incluiu um header de `Private/` escrevendo o caminho inteiro a partir de `Source/`, e compilou; só pelo nome, o mesmo include deu `C1083`. A pasta diz o que o módulo oferece; respeitar isso continua sendo trabalho de quem escreve e de quem revisa."
+      },
+      {
+       "type": "p",
+       "text": "A mesma ideia vale para as dependências. A pergunta que decide a lista é: **onde, no meu módulo, os headers do outro módulo são incluídos?**"
+      },
+      {
+       "type": "table",
+       "head": [
+        "",
+        "`PublicDependencyModuleNames`",
+        "`PrivateDependencyModuleNames`"
+       ],
+       "rows": [
+        [
+         "Quando usar",
+         "Um header **público** seu inclui headers do outro módulo.",
+         "Só os seus `.cpp` (ou headers privados) incluem headers do outro módulo."
+        ],
+        [
+         "Quem depende de você…",
+         "…recebe também os **caminhos de include** do outro módulo. Precisa: ao incluir o seu header, inclui o dele. A biblioteca para o linker não vem junto.",
+         "…não recebe nada do outro módulo."
+        ],
+        [
+         "Custo",
+         "A dependência se propaga pelo grafo de módulos.",
+         "Fica contida. É a opção que a documentação recomenda sempre que possível, por reduzir tempos de compilação."
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "pitfall",
+       "title": "Pública propaga o include, não o link",
+       "text": "É fácil ler “pública” como “quem depende de mim ganha a dependência inteira”. No build do editor, em que cada módulo é uma biblioteca separada, o que atravessa é o caminho de include. Se o **seu** módulo chama uma função de um módulo, declare-o na **sua** lista — mesmo que ele já chegue, de carona, pela lista pública de outro. A investigação mais adiante mostra o erro que aparece quando isso é esquecido."
+      },
+      {
+       "type": "figure",
+       "keep": "modulos#1",
+       "wide": true,
+       "caption": "A fronteira de um módulo. `Public/` é o que os dependentes enxergam; uma dependência pública atravessa a fronteira junto com os seus headers, e uma privada fica do lado de dentro.",
+       "simplified": "A figura mostra apenas caminhos de include. Em um build do editor, cada módulo é também uma DLL, e os símbolos que atravessam a fronteira precisam ser exportados — o papel da macro `MYGAME_API`, na próxima seção."
+      },
+      {
+       "type": "callout",
+       "tone": "insight",
+       "title": "Forward declarations pagam aqui",
+       "text": "Na aula anterior, uma [[forward-declaration]] evitava colar um header dentro de outro. Na escala de módulos o ganho é maior: se o seu header público apenas menciona um tipo de outro módulo, sem precisar da definição completa, o `#include` pode ir para o `.cpp` — e a dependência passa de pública para privada. A documentação de módulos recomenda exatamente isso."
+      },
+      {
+       "type": "h",
+       "text": "O arquivo que registra o módulo"
+      },
+      {
+       "type": "p",
+       "text": "Uma biblioteca só é um módulo para a engine se contiver um registro. Ele é feito por uma macro, em um `.cpp` qualquer do módulo:"
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Plugins/MyInventory/Source/MyInventory/Private/MyInventoryModule.cpp",
+       "code": "#include \"Modules/ModuleManager.h\"\n\nIMPLEMENT_MODULE(FDefaultModuleImpl, MyInventory);",
+       "notes": [
+        {
+         "line": 1,
+         "text": "Header do módulo `Core` que declara a macro abaixo."
+        },
+        {
+         "line": 3,
+         "text": "Primeiro argumento: a classe que representa o módulo e pode reagir quando ele é carregado e descarregado. `FDefaultModuleImpl` é uma classe vazia da engine, suficiente quando não há nada a fazer. Segundo argumento: o nome do módulo, sem aspas. A documentação pede que a macro venha depois de todos os `#include`."
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "No módulo principal de um jogo, o template usa uma variante, `IMPLEMENT_PRIMARY_GAME_MODULE`, que também recebe o nome do jogo. A regra está na página [Gameplay Modules](https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-modules-in-unreal-engine?application_version=5.8): ao menos um módulo do jogo é registrado com ela, e os demais com `IMPLEMENT_GAME_MODULE`. O exemplo da página é abreviado; abra o `.cpp` do seu projeto que tem o nome do módulo e confira a lista de argumentos que o template gerou."
+      },
+      {
+       "type": "h",
+       "text": "Runtime e Editor"
+      },
+      {
+       "type": "p",
+       "text": "Nem todo código faz parte do jogo. Uma janela personalizada do editor, um validador de assets, um importador: isso só deve existir dentro do Unreal Editor. Esse código vai para um **módulo separado**, declarado no `.uproject` com `\"Type\": \"Editor\"`, que pode depender dos módulos de editor da engine. O módulo de jogo (`Runtime`) nunca depende dele — a seta aponta sempre do editor para o jogo."
+      },
+      {
+       "type": "h",
+       "text": "Para que serve o UnrealEd"
+      },
+      {
+       "type": "p",
+       "text": "O módulo mais citado do lado do editor se chama [[unrealed|UnrealEd]]. Ele é o próprio Unreal Editor visto como biblioteca: criar e compilar Blueprints por código, importar arquivos como assets, registrar uma operação para o **desfazer**, alcançar o objeto global do editor. Use-o quando o seu código é uma **ferramenta** — algo que um desenvolvedor ou designer usa para produzir o jogo, e que o jogador nunca executa."
+      },
+      {
+       "type": "p",
+       "text": "Ele só existe em targets de editor, os programas montados para rodar dentro do Unreal Editor (a seção sobre targets os apresenta). Por isso a organização é sempre a mesma: um módulo `Editor` que depende do módulo de jogo **e** de `UnrealEd`; o módulo de jogo não sabe que a ferramenta existe. Se `UnrealEd` aparecer nas dependências de um módulo `Runtime`, o target de editor continua compilando, e o do jogo é recusado ainda na leitura das regras, antes de compilar qualquer arquivo:"
+      },
+      {
+       "type": "code",
+       "context": "output",
+       "title": "Target Game, com UnrealEd na lista de um módulo Runtime (saída real, UE 5.8.4)",
+       "code": "Unable to instantiate module 'UnrealEd': Unable to instantiate UnrealEd module for non-editor targets.\nResult: Failed (RulesError)"
+      },
+      {
+       "type": "callout",
+       "tone": "warning",
+       "title": "Dependências em uma só direção",
+       "text": "Se `MyGame` depende de `MyInventory`, então `MyInventory` não inclui nada de `MyGame`. Quando dois módulos precisam um do outro, a fronteira está no lugar errado: ou são um módulo só, ou existe um terceiro, mais básico, do qual os dois dependem. O mesmo vale entre jogo e editor: um módulo `Runtime` que dependa de um módulo de editor compila enquanto você trabalha no editor e quebra no dia em que alguém gera o jogo."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "check-public-private",
+        "kind": "choice",
+        "skill": "trace",
+        "concepts": [
+         "ue-modules"
+        ],
+        "prompt": "`MyGame/Public/EnemyController.h` tem `#include \"AIController.h\"`, um header do módulo `AIModule` da engine. O módulo `MyGameEditor` depende de `MyGame` e inclui `EnemyController.h`. Em qual lista de `MyGame.Build.cs` deve estar `\"AIModule\"`?",
+        "options": [
+         {
+          "text": "`PublicDependencyModuleNames`",
+          "correct": true,
+          "why": "O include está em um header público: todo módulo que incluir `EnemyController.h` vai precisar encontrar `AIController.h`."
+         },
+         {
+          "text": "`PrivateDependencyModuleNames`",
+          "why": "`MyGame` compilaria, mas `MyGameEditor` falharia ao incluir `EnemyController.h`, sem saber onde está `AIController.h`."
+         },
+         {
+          "text": "Em nenhuma: `AIModule` é da engine e já está disponível.",
+          "why": "Estar instalado não é estar entre as dependências. Cada módulo declara as suas, inclusive as da engine."
+         }
+        ],
+        "explanation": "A lista é decidida pelo lugar do `#include`. Em header de `Public/`, a dependência é pública, porque vaza para quem depende de você."
+       }
+      }
+     ]
+    },
+    {
+     "id": "modulo-em-cpp",
+     "title": "O que isso é em C++ puro",
+     "kind": "cpp",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Nada do que você viu até aqui é sintaxe nova de C++. Módulos, targets e configurações são construídos com duas ferramentas da aula anterior: **bibliotecas** e **o pré-processador**. Vale ver as duas sem a Unreal em volta."
+      },
+      {
+       "type": "h",
+       "text": "Fronteira de biblioteca: a macro de API"
+      },
+      {
+       "type": "p",
+       "text": "Em um build do editor, cada módulo é uma [[dynamic-library|DLL]]. No Windows, uma DLL só expõe os [[symbol|símbolos]] marcados para exportação, e quem os usa precisa marcá-los para importação. O mesmo header é lido dos dois lados, então a marcação tem de mudar conforme quem está compilando. A solução é uma macro que o UBT define de duas formas:"
+      },
+      {
+       "type": "code",
+       "context": "pseudo",
+       "title": "O que MYGAME_API vale (forma simplificada, MSVC)",
+       "code": "// Ao compilar os .cpp do próprio módulo MyGame:\n#define MYGAME_API __declspec(dllexport)\n\n// Ao compilar qualquer outro módulo que inclua um header de MyGame:\n#define MYGAME_API __declspec(dllimport)",
+       "notes": [
+        {
+         "line": 2,
+         "text": "`#define NOME texto` manda o pré-processador trocar cada ocorrência de `NOME` por `texto`. `__declspec(dllexport)` é uma extensão do MSVC: “publique este símbolo na tabela de exportação da DLL”."
+        },
+        {
+         "line": 5,
+         "text": "O mesmo nome, outro texto: “este símbolo será fornecido por outra DLL”. Você nunca escreve estas linhas — o UBT as produz para cada módulo. A página [Module API Specifiers](https://dev.epicgames.com/documentation/en-us/unreal-engine/module-api-specifiers-in-unreal-engine?application_version=5.8) descreve os dois valores. O desafio 1 pede que você as encontre."
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "Daí a regra prática da [[module-api-macro|macro de API]]: tudo o que **outro módulo** precisa chamar leva `NOMEDOMODULO_API` na declaração. Sem ela, o header é visível, a compilação passa, e o linker do outro módulo não acha o símbolo — a terceira causa de `LNK2019` da aula anterior. Com ela em tudo, sem critério, a DLL exporta mais do que precisa e o linking fica mais lento. Em um jogo empacotado, o usual é linkar todos os módulos em um único executável; nesse caso a macro se expande para nada. Consequência prática: uma macro esquecida **só aparece no build modular**. O mesmo código, chamado de outro módulo, pode linkar no target `Game` e falhar no target de editor."
+      },
+      {
+       "type": "h",
+       "text": "Um código-fonte, vários programas"
+      },
+      {
+       "type": "p",
+       "text": "O mesmo `Enemy.cpp` é compilado para o editor, para o jogo de desenvolvimento e para o jogo final — e em cada um deles deve conter coisas diferentes. O mecanismo é a **compilação condicional**: as diretivas `#if` e `#endif` mandam o pré-processador manter ou **remover do texto** tudo o que está entre elas, conforme o valor de uma macro. Este programa é C++ padrão; compile-o e depois troque os valores das duas primeiras macros."
+      },
+      {
+       "type": "code",
+       "context": "cpp-standard",
+       "title": "configuracoes.cpp",
+       "code": "#include <iostream>\n\n#define WITH_EDITOR 0\n#define UE_BUILD_SHIPPING 1\n\nint main() {\n#if WITH_EDITOR\n    std::cout << \"ferramentas de editor\\n\";\n#endif\n\n#if !UE_BUILD_SHIPPING\n    std::cout << \"log de diagnostico\\n\";\n#endif\n\n    std::cout << \"jogo\\n\";\n}",
+       "highlight": [
+        7,
+        9,
+        11,
+        13
+       ],
+       "notes": [
+        {
+         "line": 3,
+         "text": "Aqui as macros são definidas à mão. Na Unreal, quem as define é o UBT, com valores que dependem do target e da configuração que você escolheu compilar."
+        },
+        {
+         "line": 7,
+         "text": "`#if X` mantém o trecho se `X` for diferente de zero. Com `WITH_EDITOR` valendo 0, a linha 8 **não chega ao compilador**: não é um `if` que deixa de executar, é texto que deixa de existir."
+        },
+        {
+         "line": 11,
+         "text": "`!` nega a condição: “se **não** for um build Shipping”. É assim que logs e ferramentas de diagnóstico desaparecem do jogo que vai para o jogador."
+        },
+        {
+         "line": 15,
+         "text": "Com os valores acima, a translation unit que o compilador recebe contém só esta linha dentro de `main`. A saída é `jogo`."
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "pitfall",
+       "title": "O código removido não é verificado",
+       "text": "O compilador nunca vê o que o pré-processador removeu — nem para procurar erros. Um trecho dentro de `#if WITH_EDITOR` pode estar quebrado há semanas sem que ninguém perceba, se todo o time só compila o target do editor… ou o contrário: algo definido só para o editor e usado fora do `#if` compila todos os dias e falha no build do jogo. O segundo exercício desta aula é exatamente esse defeito."
+      },
+      {
+       "type": "callout",
+       "tone": "bridge",
+       "title": "Ponte: process.env.NODE_ENV — e onde ela quebra",
+       "text": "Você já escreveu `if (process.env.NODE_ENV !== \"production\")` e deixou o bundler eliminar o bloco. A intenção é a mesma. A diferença: em JavaScript o bloco é código válido que uma otimização remove depois; em C++ a remoção acontece **antes** da compilação, sobre texto. O bloco removido pode nem ser C++ válido para aquela configuração."
+      }
+     ]
+    },
+    {
+     "id": "targets-e-configuracoes",
+     "title": "Targets e configurações: o que o build produz",
+     "kind": "unreal",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Um módulo é uma biblioteca; ainda falta dizer que **programa** será montado com as bibliotecas. Essa é a função de um **target**, descrito por um arquivo [[target-cs|.Target.cs]] na raiz de `Source/`. Um projeto C++ novo vem com dois:"
+      },
+      {
+       "type": "code",
+       "lang": "csharp",
+       "context": "build",
+       "title": "Source/MyGameEditor.Target.cs",
+       "code": "using UnrealBuildTool;\nusing System.Collections.Generic;\n\npublic class MyGameEditorTarget : TargetRules\n{\n    public MyGameEditorTarget(TargetInfo Target) : base(Target)\n    {\n        Type = TargetType.Editor;\n        ExtraModuleNames.Add(\"MyGame\");\n    }\n}",
+       "highlight": [
+        8,
+        9
+       ],
+       "notes": [
+        {
+         "line": 4,
+         "text": "A mesma forma do `.Build.cs`, com outra classe base. A regra do nome é documentada: o nome do arquivo (sem a extensão) seguido de `Target`. Para `MyGameEditor.Target.cs`, `MyGameEditorTarget`."
+        },
+        {
+         "line": 8,
+         "text": "O tipo do target. `Editor`: o seu código compilado como extensão do Unreal Editor. Em `MyGame.Target.cs`, esta linha diz `TargetType.Game`."
+        },
+        {
+         "line": 9,
+         "text": "Os módulos que entram no target. O UBT parte daqui e segue as dependências declaradas nos `.Build.cs`: só é compilado o que estiver nessa cadeia. O template também atribui duas propriedades de versão das regras de build, cujos valores mudam a cada versão da engine."
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "head": [
+        "Target",
+        "O que produz",
+        "Quando você usa"
+       ],
+       "rows": [
+        [
+         "**Editor**",
+         "O seu código como DLLs carregadas pelo Unreal Editor.",
+         "Todos os dias. É o [[editor-target|target do editor]] que faz o editor enxergar as suas mudanças."
+        ],
+        [
+         "**Game**",
+         "O jogo como executável independente. Precisa de conteúdo *cooked* (assets convertidos para a plataforma final).",
+         "Para testar e entregar o jogo fora do editor."
+        ],
+        [
+         "**Client** / **Server**",
+         "As duas metades de um jogo multiplayer com servidor dedicado.",
+         "Só existem se o projeto tiver os arquivos `.Target.cs` correspondentes."
+        ]
+       ]
+      },
+      {
+       "type": "p",
+       "text": "O target diz **o quê**. A [[build-configuration|configuração de build]] diz **como** compilar: com quanta otimização e com quais ferramentas de diagnóstico embutidas."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Configuração",
+        "Código da engine",
+        "Código do jogo",
+        "Para quê"
+       ],
+       "rows": [
+        [
+         "**Debug**",
+         "Sem otimização",
+         "Sem otimização",
+         "Depurar a própria engine. Lento."
+        ],
+        [
+         "**DebugGame**",
+         "Otimizado",
+         "Sem otimização",
+         "Depurar o **seu** código passo a passo, com a engine rápida."
+        ],
+        [
+         "**Development**",
+         "Otimizado, exceto as otimizações mais demoradas",
+         "Idem",
+         "O padrão do dia a dia, e o padrão do editor."
+        ],
+        [
+         "**Test**",
+         "Otimizado",
+         "Otimizado",
+         "Shipping com parte dos comandos de console, estatísticas e profiling de volta. Para medir desempenho."
+        ],
+        [
+         "**Shipping**",
+         "Otimizado",
+         "Otimizado",
+         "O que o jogador recebe: sem comandos de console, estatísticas nem ferramentas de profiling."
+        ]
+       ],
+       "caption": "As cinco configurações, segundo a referência de Build Configurations. O target Editor só existe em Debug, DebugGame e Development."
+      },
+      {
+       "type": "p",
+       "text": "No Visual Studio, a caixa **Solution Configurations** mostra as duas escolhas juntas: a primeira palavra é a configuração, a segunda é o target. `Development Editor` é a configuração Development do target Editor. Quando não há segunda palavra — `Development`, `Shipping` —, o target é o **Game**."
+      },
+      {
+       "type": "callout",
+       "tone": "note",
+       "title": "A engine do Launcher não monta todas as combinações",
+       "text": "No projeto de teste, o UBT recusou `Debug` e `Test` (`Targets cannot be built in the Debug configuration with this engine distribution.`). A configuração dessa instalação lista, para Windows, o target Editor em `Development` e `DebugGame`, e o target Game em `DebugGame`, `Development` e `Shipping`. As demais combinações, incluindo Client e Server, pedem uma engine compilada a partir do código-fonte."
+      },
+      {
+       "type": "callout",
+       "tone": "pitfall",
+       "title": "Um build verde de outro programa",
+       "text": "Cada combinação escreve os **seus** binários. Em um projeto de teste na 5.8.4, o build do target `Game` produziu um único executável, não compilou o módulo de tipo `Editor` e o log não mostra nenhuma DLL do editor sendo linkada. “Build succeeded” responde se **aquele** programa foi montado, e não se o programa que você vai abrir mudou."
+      },
+      {
+       "type": "p",
+       "text": "Cada combinação de target e configuração é um build separado, com object files e binários próprios: o código é compilado com outras opções e, como você viu na seção anterior, com **outras macros**. É por isso que trocar de `Development Editor` para `Shipping` recompila tudo mesmo sem nenhuma linha alterada. As macros de configuração da engine seguem o padrão do exemplo — `WITH_EDITOR`, `UE_BUILD_SHIPPING`, `UE_BUILD_DEVELOPMENT` e semelhantes. Esses nomes vêm do código-fonte e dos arquivos que o UBT gera: a página de configurações de build descreve as configurações, não as macros. O desafio 1 manda encontrá-las em `Intermediate/Build`."
+      },
+      {
+       "type": "p",
+       "text": "A diferença aparece no nome dos arquivos. No mesmo projeto, depois de compilar o editor em `Development` e em `DebugGame`, `Binaries/Win64/` tinha os dois conjuntos lado a lado:"
+      },
+      {
+       "type": "code",
+       "context": "output",
+       "title": "Binaries/Win64 (trecho; projeto de teste, UE 5.8.4)",
+       "code": "UnrealEditor-Lote10Game.dll\nUnrealEditor-Lote10Game-Win64-DebugGame.dll\nUnrealEditor-Lote10Inventory.dll\nUnrealEditor-Lote10Inventory-Win64-DebugGame.dll"
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "check-config-name",
+        "kind": "choice",
+        "skill": "read",
+        "concepts": [
+         "ue-build-chain"
+        ],
+        "prompt": "Você quer depurar passo a passo uma função sua, dentro do editor, sem que a engine fique lenta. Qual entrada da caixa Solution Configurations escolher?",
+        "options": [
+         {
+          "text": "`Debug Editor`",
+          "why": "Só existe com a engine compilada a partir do código-fonte; ali funciona, mas compila também a engine sem otimização — e, segundo a documentação, exige abrir o editor com a opção `-debug`."
+         },
+         {
+          "text": "`DebugGame Editor`",
+          "correct": true,
+          "why": "Só o código do jogo fica sem otimização; o target continua sendo o editor."
+         },
+         {
+          "text": "`DebugGame`",
+          "why": "Sem a segunda palavra, o target é o Game: você compilaria o jogo independente, não o que o editor carrega."
+         },
+         {
+          "text": "`Shipping Editor`",
+          "why": "Não existe: o target Editor só tem Debug, DebugGame e Development."
+         }
+        ],
+        "explanation": "Leia sempre as duas palavras: configuração (quanto otimizar e o que embutir) e target (qual programa montar)."
+       }
+      }
+     ]
+    },
+    {
+     "id": "investigacao-modulos",
+     "after": "targets-e-configuracoes",
+     "kind": "unreal",
+     "title": "Investigação: três módulos e o que o UBT fez com eles",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Regras sobre módulos são fáceis de repetir e difíceis de conferir de cabeça. Este projeto de teste, compilado de verdade na UE 5.8.4 com o MSVC 14.50, tem dois módulos `Runtime` e um `Editor`: um guarda dados, um é o jogo, um é a ferramenta."
+      },
+      {
+       "type": "code",
+       "context": "build",
+       "title": "As listas dos três .Build.cs (compilados na 5.8.4; reunidas em um bloco só para leitura)",
+       "code": "// Lote10Inventory.Build.cs  (Runtime: dados)\nPublicDependencyModuleNames.AddRange(new string[] { \"Core\" });\n\n// Lote10Game.Build.cs  (Runtime: jogo)\nPublicDependencyModuleNames.AddRange(new string[] {\n    \"Core\", \"CoreUObject\", \"Engine\" });\nPrivateDependencyModuleNames.AddRange(new string[] { \"Lote10Inventory\" });\n\n// Lote10Editor.Build.cs  (Editor: ferramenta)\nPrivateDependencyModuleNames.AddRange(new string[] {\n    \"Core\", \"CoreUObject\", \"Engine\",\n    \"UnrealEd\", \"BlueprintGraph\", \"Lote10Game\" });",
+       "notes": [
+        {
+         "line": 2,
+         "text": "`Core` é o único requisito do módulo de dados."
+        },
+        {
+         "line": 5,
+         "text": "Pública: tipos de `Core`, `CoreUObject` e `Engine` aparecem nos headers públicos do jogo."
+        },
+        {
+         "line": 7,
+         "text": "Privada: só um `.cpp` do jogo usa o inventário; o header público do jogo não menciona nenhum tipo dele."
+        },
+        {
+         "line": 12,
+         "text": "A seta aponta da ferramenta para o jogo. `BlueprintGraph` entrou porque o teste montava um grafo de Blueprint por código."
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "Depois do build do editor, três arquivos em `Intermediate/Build/Win64/x64/UnrealEditor/Development/<Módulo>/` mostram o que cada módulo recebeu. Os caminhos são detalhe desta versão; o hábito de abrir e ler vale para qualquer uma."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Arquivo gerado",
+        "O que ele diz",
+        "`Lote10Game`",
+        "`Lote10Editor`"
+       ],
+       "rows": [
+        [
+         "`Definitions.<Módulo>.h`",
+         "O valor de cada macro `_API`",
+         "`LOTE10GAME_API` é `DLLEXPORT`; `LOTE10INVENTORY_API` é `DLLIMPORT`",
+         "`LOTE10GAME_API` é `DLLIMPORT`; não há `LOTE10INVENTORY_API`"
+        ],
+        [
+         "`<Módulo>.Shared.rsp`",
+         "As pastas de include passadas ao compilador",
+         "Inclui `Source/Lote10Inventory/Public`",
+         "Inclui `Source/Lote10Game/Public`; nenhuma pasta do módulo de inventário"
+        ],
+        [
+         "`UnrealEditor-<Módulo>.dll.rsp`",
+         "As bibliotecas entregues ao linker",
+         "`UnrealEditor-Lote10Inventory.lib`",
+         "Só `UnrealEditor-Lote10Game.lib`"
+        ]
+       ],
+       "caption": "Cada macro troca de valor conforme o lado: quem define exporta, quem usa importa. A dependência privada do jogo não chegou ao editor em nenhum dos três arquivos."
+      },
+      {
+       "type": "p",
+       "text": "Três nomes da tabela: `DLLEXPORT` e `DLLIMPORT` são as palavras da engine para as duas formas de `__declspec` mostradas antes; um arquivo `.rsp` é a lista de argumentos que o UBT entrega ao compilador ou ao linker; e o `.lib` que acompanha uma DLL é a **biblioteca de importação**, o índice que o linker consulta para saber que o símbolo virá dela."
+      },
+      {
+       "type": "p",
+       "text": "Agora quatro mudanças, uma de cada vez. Leia a primeira coluna, escreva a sua previsão e só então leia a segunda."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Mudança",
+        "Resultado observado"
+       ],
+       "rows": [
+        [
+         "Um `.cpp` do editor passa a incluir `InventoryLedger.h`.",
+         "`C1083`: o arquivo não está em nenhuma pasta de include do módulo de editor."
+        ],
+        [
+         "A dependência do jogo vira **pública** e o editor chama um membro de `FInventoryLedger`.",
+         "O include passa a compilar; o **link** falha com `LNK2019` em um símbolo `__declspec(dllimport)`. Veio o caminho, não veio a biblioteca."
+        ],
+        [
+         "O editor declara `Lote10Inventory` na própria lista.",
+         "Compila e linka."
+        ],
+        [
+         "Um `.cpp` do jogo chama uma função do inventário declarada **sem** `LOTE10INVENTORY_API`.",
+         "Target de editor: `LNK2019`. Target `Game`, um executável só: compila e linka."
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "simplification",
+       "title": "O que esta investigação não mostra",
+       "text": "São módulos minúsculos, sem plugins, em uma plataforma e uma versão. Ela confere as regras desta aula; não é um retrato do grafo de módulos de um jogo grande, e os nomes e caminhos dos arquivos intermediários podem mudar entre versões."
+      }
+     ]
+    },
+    {
+     "id": "uht-e-unidades",
+     "after": "investigacao-modulos",
+     "kind": "unreal",
+     "title": "O que o UHT escreve e o que o compilador de fato compila",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Antes de o compilador rodar, o [[uht|UHT]] lê os headers que têm macros de reflexão. Para um `Door.h` ele escreve `Door.generated.h`, que o seu header inclui, e `Door.gen.cpp`, com o código que registra a classe e as funções expostas. Os dois ficam em `Intermediate/`: são derivados, e o `.gen.cpp` é compilado junto com o módulo. No projeto de teste, o build mostrou os arquivos gerados de um módulo reunidos em uma única compilação, `Module.Lote10Game.gen.cpp`."
+      },
+      {
+       "type": "p",
+       "text": "Depois vem o [[ubt|UBT]], que decide quais [[translation-unit|translation units]] existem. Nem sempre é “uma por `.cpp`”. No [[unity-build]], ele escreve um `.cpp` que inclui vários dos seus e compila esse conjunto: menos trabalho repetido com headers em um build completo, mais código recompilado quando um arquivo do conjunto muda."
+      },
+      {
+       "type": "list",
+       "items": [
+        "Um módulo de jogo pequeno **não** usa unity por padrão: o limite é a propriedade `MinGameModuleSourceFilesForUnityBuild`, que vale 32 arquivos na 5.8.4 instalada. Um módulo pode mudar isso no próprio `.Build.cs`.",
+        "Com o **unity adaptativo**, o UBT tira do conjunto os arquivos que você está editando. Para saber quais são, usa o controle de versão: o atributo somente leitura de um checkout do Perforce (um sistema de controle de versão), ou o estado do Git.",
+        "Por isso a unidade de recompilação depende do módulo, das configurações do time e do que você acabou de editar. Leia o log do build antes de afirmar o que recompilou."
+       ]
+      },
+      {
+       "type": "p",
+       "text": "No projeto de teste, com unity forçado no módulo de jogo e todos os fontes somente leitura:"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Momento",
+        "Compilações no módulo",
+        "Object files do módulo"
+       ],
+       "rows": [
+        [
+         "Build completo, nada em edição",
+         "`Module.Lote10Game.cpp`",
+         "Um só: `Module.Lote10Game.cpp.obj`"
+        ],
+        [
+         "Primeira edição de `Lote10Stock.cpp`",
+         "`Lote10Stock.cpp` **e** a unidade, agora sem ele",
+         "Dois"
+        ],
+        [
+         "Segunda edição do mesmo arquivo",
+         "Só `Lote10Stock.cpp`",
+         "Dois"
+        ]
+       ],
+       "caption": "Depois da compilação vem sempre o link do módulo; carregar o resultado é trabalho do editor ou do executável."
+      },
+      {
+       "type": "callout",
+       "tone": "note",
+       "title": "Compilar, linkar, carregar",
+       "text": "São três falhas diferentes. **Compilar** transforma cada translation unit em object file: erros `C…`. **Linkar** junta os objetos do módulo e resolve símbolos de outros: erros `LNK…`. **Carregar** acontece quando o programa já existe: o editor abre a DLL do módulo no momento indicado por `LoadingPhase` e registra as classes dele."
+      }
+     ]
+    },
+    {
+     "id": "ciclo-de-iteracao",
+     "title": "O ciclo de iteração: o que cada mudança exige",
+     "kind": "unreal",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Com o mapa completo, dá para responder à pergunta que você fará dezenas de vezes por dia: **mudei isto — o que precisa rodar para a mudança valer?** A resposta sai do modelo, não da memória: descubra quais derivados a mudança invalida."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Você mudou…",
+        "O que fica inválido",
+        "O caminho mais curto"
+       ],
+       "rows": [
+        [
+         "O corpo de uma função, em um `.cpp`",
+         "O código compilado da translation unit que o contém (o próprio arquivo, ou a unidade unity) e a DLL do módulo.",
+         "[[live-coding|Live Coding]], com o editor aberto."
+        ],
+        [
+         "Um header (novo membro, nova função, macro de reflexão)",
+         "O código gerado pelo UHT, o código compilado de **toda** translation unit que inclui o header, e a DLL.",
+         "Live Coding dá conta de boa parte; para mudanças estruturais, muitos times fecham o editor e compilam pela IDE."
+        ],
+        [
+         "Um `.Build.cs`, um `.Target.cs` ou a lista de módulos e plugins",
+         "O plano de build inteiro e os arquivos de projeto da IDE.",
+         "Fechar o editor, gerar os [[project-files|arquivos de projeto]] e compilar pela IDE."
+        ],
+        [
+         "Um `.ini` em `Config/`",
+         "Nada do build.",
+         "Reiniciar o editor (ou o jogo): a engine lê a configuração ao iniciar."
+        ],
+        [
+         "Um asset em `Content/`",
+         "Nada do build de C++. O editor atualiza o cache de dados derivados quando precisa.",
+         "Salvar."
+        ],
+        [
+         "A configuração ou o target",
+         "Nada — mas os derivados da outra combinação podem nem existir.",
+         "Um build completo, na primeira vez."
+        ]
+       ]
+      },
+      {
+       "type": "h",
+       "text": "Live Coding"
+      },
+      {
+       "type": "p",
+       "text": "O Live Coding recompila o código C++ alterado e aplica o resultado como um *patch* nos binários **com o editor em execução**. Vem habilitado por padrão e é acionado com `Ctrl+Alt+F11`, no editor ou na IDE. Continua sendo compilação e linking de verdade — a diferença é que o resultado é injetado no processo em vez de exigir que você o reinicie. A saída aparece em um console próprio, separado do log do editor, que só se mostra quando um build começa."
+      },
+      {
+       "type": "list",
+       "items": [
+        "**O que funciona bem:** mudar o corpo de funções. É o caso para o qual a ferramenta existe.",
+        "**Mudanças de estrutura** (novas variáveis e funções em uma classe): com o *reinstancing*, que vem habilitado, a engine substitui as instâncias existentes por instâncias novas da classe alterada. Sem ele, a documentação avisa que mudanças grandes são imprevisíveis e costumam derrubar o editor. Código que guarda ponteiros para essas instâncias precisa ser avisado da troca.",
+        "**Estado que já existe:** o patch muda o que as próximas chamadas farão. Se um `BeginPlay` que já rodou preencheu um contador com a fórmula antiga, o contador continua como está até algo escrevê-lo de novo. A página do Live Coding traz ainda regras sobre valores padrão de classes: leia-as antes de confiar no que vê e, na dúvida, reinicie o editor.",
+        "**Ao fechar:** a documentação avisa que o editor pode falhar ao encerrar quando sobram instâncias substituídas. **Onde não existe:** consoles e plataformas móveis."
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "unreal",
+       "title": "Hot Reload",
+       "text": "Antes do Live Coding, o mecanismo era o [[hot-reload|Hot Reload]]. A documentação do Live Coding diz que ele ainda existe como alternativa — é o que o editor usa quando o Live Coding está desabilitado — e que o Live Coding é mais rápido e flexível. Você vai encontrá-lo em tutoriais antigos, muitas vezes acompanhado de relatos de assets com problemas depois de uma recarga; são relatos de comunidade, não documentação. Prefira o Live Coding e, na dúvida sobre o estado do editor depois de uma mudança grande, feche-o e compile pela IDE."
+      },
+      {
+       "type": "p",
+       "text": "Com o editor aberto, as DLLs dos seus módulos estão em uso por ele. Por isso há dois caminhos, e eles não se misturam: **com o editor aberto**, Live Coding; **para um build completo pela IDE**, editor fechado."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "check-unity-edit",
+        "kind": "choice",
+        "skill": "trace",
+        "concepts": [
+         "ue-iteration-loop",
+         "ue-build-chain"
+        ],
+        "prompt": "Um módulo usa unity build, e o UBT já tirou `Door.cpp` do conjunto porque você o vinha editando. Você muda mais uma linha do corpo de uma função em `Door.cpp`. O que o próximo build compila nesse módulo?",
+        "options": [
+         {
+          "text": "Só `Door.cpp`; depois linka o módulo.",
+          "correct": true,
+          "why": "Ele já está fora do conjunto, que não mudou."
+         },
+         {
+          "text": "A unidade unity inteira, com todos os `.cpp` do módulo.",
+          "why": "Isso acontece quando a composição do conjunto muda, como na primeira edição de um arquivo."
+         },
+         {
+          "text": "Todos os módulos que dependem deste.",
+          "why": "O corpo de uma função em um `.cpp` não muda nada que outro módulo inclua."
+         }
+        ],
+        "explanation": "A pergunta é sempre “que translation units mudaram?”. O unity muda o que é uma translation unit; o unity adaptativo reduz esse custo para os arquivos em edição."
+       }
+      },
+      {
+       "type": "h",
+       "text": "Onde ler os erros"
+      },
+      {
+       "type": "list",
+       "items": [
+        "**No Visual Studio, a janela Output — não a Error List.** A própria documentação de configuração do Visual Studio recomenda isso: a Error List mistura erros reais com erros derivados e com falsos positivos do IntelliSense. A saída do build é o que o compilador e o linker realmente disseram, na ordem em que disseram.",
+        "**O primeiro erro, não o último.** Um erro em um header aparece de novo em cada translation unit que o inclui. Corrija o primeiro e compile outra vez.",
+        "**O prefixo.** `C…` com arquivo e linha: compilador. `LNK…` com `.obj` e símbolo: linker. Agora há um terceiro emissor: mensagens do próprio UBT e do UHT, antes de qualquer compilação, quando o erro está em um `.Build.cs` ou em uma macro de reflexão.",
+        "**O log do editor**, em `Saved/Logs/`, quando o problema acontece ao carregar o projeto ou durante o jogo."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "industria",
+     "title": "Em um time: custo e convenções",
+     "kind": "industry",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Em um projeto solo, a organização em módulos parece burocracia. Em um time com dezenas de engenheiros, ela é o que mantém o tempo de build — e portanto o ritmo do time — sob controle. O que muda quando o projeto cresce:"
+      },
+      {
+       "type": "callout",
+       "tone": "cost",
+       "title": "O custo de uma dependência pública",
+       "text": "Uma dependência pública transforma os headers de outro módulo em parte da **sua** interface. Quando um deles muda, recompilam-se não só arquivos do seu módulo, mas também os arquivos de módulos dependentes que incluem esses headers. Multiplique pelo número de pessoas que compilam várias vezes por dia. Por isso a recomendação da documentação — dependências privadas sempre que possível, com forward declarations nos headers — é tratada como regra de revisão de código em muitos times."
+      },
+      {
+       "type": "list",
+       "items": [
+        "**Fronteiras de módulo são decisões de arquitetura.** Um módulo por sistema com interface estável (inventário, diálogo, save game) permite que um time trabalhe nele sem recompilar o resto — e deixa explícito quem pode depender de quem.",
+        "**Código de editor separado desde o primeiro dia.** Ferramentas internas crescem; extraí-las de um módulo `Runtime` depois custa muito mais do que criar o módulo `Editor` no começo.",
+        "**Controle de versão pensado para binários.** Estúdios AAA usam majoritariamente Perforce, que permite travar um asset enquanto alguém o edita; projetos em Git usam Git LFS para os arquivos de `Content/`. Em ambos, a lista do que ignorar é a coluna da direita da primeira figura.",
+        "**Cache de dados derivados compartilhado.** Em vez de cada máquina reprocessar todos os assets, o time aponta o [[derived-data-cache|DDC]] para um armazenamento comum. É configuração de infraestrutura, não algo que se resolve pelo repositório.",
+        "**Builds automatizados de todos os targets.** O servidor de build compila também o target Game e a configuração Shipping a cada mudança, justamente porque ninguém faz isso na própria máquina no dia a dia."
+       ]
+      },
+      {
+       "type": "h",
+       "text": "Distribuir o que outra máquina compilou"
+      },
+      {
+       "type": "p",
+       "text": "Nem toda máquina que **executa** o editor precisa compilá-lo: uma estação de captura de vídeo, um parceiro externo de localização ou uma máquina de testes podem receber o resultado de outra. A pergunta de engenharia é de rastreabilidade: de qual revisão da fonte saíram esses binários, com qual combinação de target e configuração, e como quem os recebe confere que a cópia corresponde ao que sincronizou."
+      },
+      {
+       "type": "p",
+       "text": "A Epic documenta uma resposta para equipes em Perforce, o [UnrealGameSync](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-game-sync-ugs-for-unreal-engine?application_version=5.8): o servidor de integração contínua compila o editor do projeto, e quem não compila sincroniza um pacote compactado junto com o conteúdo. Outras ferramentas e processos caseiros existem; o que os torna aceitáveis são as respostas às três perguntas."
+      },
+      {
+       "type": "callout",
+       "tone": "english",
+       "title": "Vocabulário de trabalho",
+       "text": "Expressões que você vai ler e ouvir em um time que trabalha em inglês:",
+       "items": [
+        "**clean build** / **full rebuild** — compilar tudo do zero, descartando os intermediários. Oposto de **incremental build**.",
+        "**generate project files** — gerar de novo a solução da IDE a partir das regras de build.",
+        "**“Did you build the editor target?”** — a primeira pergunta quando uma mudança “não aparece”.",
+        "**module dependency**, **public/private dependency** — termos exatos para o conteúdo do `.Build.cs`.",
+        "**editor-only code**, **stripped in Shipping** — código que existe só no editor; código removido do build final.",
+        "**“You broke the build.”** — sua mudança não compila em algum target ou configuração. Costuma vir do servidor de build, com o log em anexo.",
+        "**stale binaries**, **nuke Intermediate** — binários desatualizados; apagar os intermediários para forçar a reconstrução."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "diagnostico",
+     "title": "Diagnóstico: do sintoma à pasta",
+     "kind": "debug",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Os problemas desta camada raramente são de lógica. Quase sempre são um **derivado desatualizado** ou uma **regra de build que não diz o que você pensa**. A tabela cobre os que você vai encontrar primeiro."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Sintoma",
+        "Causa mais provável",
+        "Como confirmar"
+       ],
+       "rows": [
+        [
+         "Ao abrir o projeto: módulos ausentes ou compilados com outra versão.",
+         "`Binaries/` não existe ou é antiga: clone novo, pull com mudanças de C++, troca de versão da engine.",
+         "Compile `Development Editor` pela IDE. Se o rebuild oferecido pelo diálogo falhar, é na IDE que você verá o erro real."
+        ],
+        [
+         "`C1083` ao incluir header de outro módulo.",
+         "Falta o módulo no `.Build.cs` — ou o header está em `Private/` do outro módulo.",
+         "Localize o arquivo no disco: a qual módulo pertence, e em qual pasta está?"
+        ],
+        [
+         "`LNK2019` para símbolo de outro módulo.",
+         "Dependência não declarada (o header chegou por outra via), ou a declaração não tem a macro `_API`.",
+         "O símbolo da mensagem pertence a qual módulo? Ele está no seu `.Build.cs`? A declaração tem `MODULO_API`?"
+        ],
+        [
+         "Compilação sem erros, mas o programa que você abre se comporta como antes.",
+         "Foi montado outro programa: outro target ou outra configuração.",
+         "Compare as duas palavras da combinação compilada com o programa que você abriu."
+        ],
+        [
+         "A IDE sublinha de vermelho o que compila.",
+         "Arquivos de projeto desatualizados: o IntelliSense trabalha com uma cópia das regras feita quando eles foram gerados.",
+         "O build passa na janela Output? Então gere os arquivos de projeto de novo."
+        ],
+        [
+         "Funciona no editor, falha ao compilar o jogo.",
+         "Código de editor em módulo `Runtime`: algo usado fora de `#if WITH_EDITOR`, ou dependência de um módulo de editor.",
+         "Compile o target Game (`Development`) localmente antes de enviar mudanças desse tipo."
+        ],
+        [
+         "Mudei um `.ini` em `Config/` e nada aconteceu.",
+         "O editor não foi reiniciado, ou um valor local mais específico em `Saved/Config/` está por cima.",
+         "Reinicie. Persistindo, procure a mesma chave em `Saved/Config/`."
+        ],
+        [
+         "O target `Game` linka e o de editor dá `LNK2019` ou o de editor compila e o `Game` é recusado.",
+         "No primeiro caso, símbolo sem macro `_API`; no segundo, dependência de módulo de editor em módulo `Runtime`.",
+         "Que módulos viram bibliotecas separadas em cada target? Qual deles é só de editor?"
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "warning",
+       "title": "Apagar Intermediate não é diagnóstico",
+       "text": "“Apaga `Binaries` e `Intermediate` e compila de novo” resolve, de fato, uma classe de problemas: derivados inconsistentes depois de trocar de branch ou de versão da engine. Mas custa um build completo e **não ensina nada**. Use quando tiver motivo para suspeitar dos derivados — não como primeiro reflexo diante de um erro que tem arquivo, linha e mensagem."
+      }
+     ]
+    }
+   ],
+   "sectionOrder": [
+    "problema",
+    "fonte-e-derivado",
+    "anatomia",
+    "laboratorio",
+    "modulos",
+    "modulo-em-cpp",
+    "targets-e-configuracoes",
+    "investigacao-modulos",
+    "uht-e-unidades",
+    "ciclo-de-iteracao",
+    "blueprint",
+    "diagnostico",
+    "industria"
+   ],
+   "mistakes": [
+    {
+     "title": "Versionar pastas derivadas",
+     "symptom": "O primeiro commit tem milhares de arquivos e gigabytes; a cada pull, conflitos em arquivos que ninguém editou.",
+     "cause": "O repositório foi criado sem lista de arquivos ignorados, e `Intermediate/`, `Binaries/`, `Saved/` e `DerivedDataCache/` entraram junto com a fonte.",
+     "fix": "Ignore tudo o que uma ferramenta reconstrói ou que é estado da sua máquina. Se já foi commitado, remova do índice (`git rm -r --cached`) além de acrescentar ao `.gitignore`.",
+     "code": {
+      "lang": "text",
+      "context": "config",
+      "title": ".gitignore (o mínimo para um projeto Unreal)",
+      "code": "Binaries/\nIntermediate/\nDerivedDataCache/\nSaved/\n.vs/\n*.sln"
+     }
+    },
+    {
+     "title": "Confundir os programas que o build produz",
+     "symptom": "Uma classe nova não aparece no Content Browser, embora a última compilação tenha terminado sem erros.",
+     "cause": "A combinação compilada não é a que escreve os binários carregados pelo programa aberto.",
+     "fix": "Leia as duas palavras da combinação antes de compilar. Para o dia a dia: `Development Editor`, ou `DebugGame Editor` quando for depurar o seu código."
+    },
+    {
+     "title": "Colocar toda dependência na lista pública",
+     "symptom": "Nada quebra. Os builds do time ficam mais lentos a cada mês, e mudar um header de um módulo recompila módulos sem relação com ele.",
+     "cause": "`PublicDependencyModuleNames` foi usada por padrão, propagando os headers de cada dependência para todos os módulos acima.",
+     "fix": "Comece pela lista privada. Promova a pública apenas quando um header de `Public/` precisar incluir headers do outro módulo — e verifique antes se uma forward declaration não resolve."
+    },
+    {
+     "title": "Tratar a solução do Visual Studio como fonte",
+     "symptom": "Um arquivo acrescentado “pelo Visual Studio” some, ou uma opção de compilação alterada nas propriedades do projeto não tem efeito nenhum no build.",
+     "cause": "A solução e os `.vcxproj` são gerados pelo UBT e sobrescritos a cada geração. O build não lê as propriedades de projeto da IDE.",
+     "fix": "Arquivos novos vão para as pastas do módulo no disco; opções de build vão para o `.Build.cs` ou o `.Target.cs`. Depois, gere os arquivos de projeto de novo."
+    },
+    {
+     "title": "Código de editor em módulo Runtime",
+     "symptom": "Tudo funciona por semanas; o build do jogo (target Game ou Shipping) falha com nomes não declarados ou módulos inexistentes.",
+     "cause": "O módulo de jogo depende de um módulo do editor, ou usa fora de `#if WITH_EDITOR` algo que só existe no editor. O target Editor, o único que o time compila no dia a dia, aceita.",
+     "fix": "Código de ferramenta vai para um módulo de tipo `Editor`. O pouco que precisar ficar no módulo de jogo fica sob `#if WITH_EDITOR` — definição **e** usos. Compile o target Game antes de enviar mudanças assim.",
+     "code": {
+      "context": "cpp-standard",
+      "title": "O defeito, em miniatura",
+      "code": "#if WITH_EDITOR\nint selectedActorCount() { return 3; }\n#endif\n\nint spawnBudget() {\n    return 10 + selectedActorCount();\n}",
+      "highlight": [
+       6
+      ]
+     }
+    },
+    {
+     "title": "Diagnosticar pela Error List",
+     "symptom": "Dezenas de erros listados, muitos em arquivos que você não tocou; corrigir os do topo da lista não muda nada.",
+     "cause": "A Error List reordena as mensagens e mistura a saída do build com diagnósticos do IntelliSense, que trabalha com arquivos de projeto possivelmente desatualizados.",
+     "fix": "Use a janela Output, como recomenda a documentação de configuração do Visual Studio, e trate o **primeiro** erro. Os seguintes costumam ser consequência dele."
+    },
+    {
+     "title": "Alcançar a pasta Private de outro módulo",
+     "symptom": "Um `#include` com caminho relativo cheio de `../` atravessando a pasta de outro módulo, ou uma configuração de build acrescentada só para alcançar um header interno.",
+     "cause": "O header necessário está em `Private/` do outro módulo, e contornar a fronteira pareceu mais rápido do que discutir a interface.",
+     "fix": "Se outro módulo precisa do header, ele faz parte da interface: mova-o para `Public/` (e exporte com a macro de API o que for chamado). Se não deveria fazer parte, o desenho está pedindo outra coisa — uma função pública que encapsule o uso."
+    },
+    {
+     "title": "Contar com a dependência de carona para o link",
+     "symptom": "O `#include` compila e o linker responde `LNK2019` para um símbolo de um módulo que o seu `.Build.cs` não cita.",
+     "cause": "O header chegou pela lista pública de um terceiro módulo, que propaga o caminho de include, não a biblioteca.",
+     "fix": "Declare no seu `.Build.cs` todo módulo cujas funções você chama."
+    }
+   ],
+   "mastery": [
+    {
+     "id": "m-invalidated",
+     "kind": "multi",
+     "skill": "investigate",
+     "concepts": [
+      "ue-build-chain",
+      "ue-iteration-loop"
+     ],
+     "prompt": "Você acrescentou a `Enemy.h` uma função nova, marcada com uma macro de reflexão, e compilou. O módulo é compilado sem unity build: cada `.cpp` tem o seu próprio object file. `Enemy.h` é incluído por `Enemy.cpp` e por `Spawner.cpp`. Quais destes arquivos foram **reescritos** pelo build?",
+     "options": [
+      {
+       "text": "`Enemy.generated.h`",
+       "correct": true,
+       "why": "O UHT regenera o código de reflexão do header alterado."
+      },
+      {
+       "text": "O object file de `Enemy.cpp`",
+       "correct": true,
+       "why": "A translation unit inclui o header alterado."
+      },
+      {
+       "text": "O object file de `Spawner.cpp`",
+       "correct": true,
+       "why": "Também inclui `Enemy.h`: o texto da translation unit mudou."
+      },
+      {
+       "text": "`UnrealEditor-MyGame.dll`",
+       "correct": true,
+       "why": "Object files novos exigem um novo linking do módulo. O nome segue o padrão dos binários do target Editor; confira em `Binaries/` no seu projeto."
+      },
+      {
+       "text": "`MyGame.Build.cs`",
+       "why": "É fonte: nenhuma ferramenta de build o escreve."
+      },
+      {
+       "text": "`Content/Blueprints/BP_Enemy.uasset`",
+       "why": "Assets não passam pelo build de C++. O editor pode recompilar o Blueprint ao carregar, mas o arquivo só muda quando alguém o salva."
+      }
+     ],
+     "explanation": "Siga a mudança pela cadeia: header → código gerado → toda translation unit que o inclui → biblioteca do módulo. Fonte e assets ficam intocados. É o mesmo raciocínio de “o que recompila?” da aula anterior, com o UHT na frente. Em um módulo com unity build a cadeia é a mesma, mas o que se refaz é a unidade que reúne esses `.cpp`."
+    },
+    {
+     "id": "m-commit-binaries",
+     "kind": "open",
+     "skill": "design",
+     "concepts": [
+      "ue-project-layout",
+      "ue-iteration-loop"
+     ],
+     "prompt": "Os artistas do time não têm Visual Studio. A cada pull com mudanças de C++, o projeto deixa de abrir na máquina deles. Um colega propõe: “vamos tirar `Binaries/` do `.gitignore` e commitar as DLLs”. Avalie a proposta: o que ela resolve, o que ela custa, e o que você proporia.",
+     "rubric": [
+      "Reconhece o problema real: quem não compila precisa receber binários correspondentes à fonte atual.",
+      "Aponta que binários são derivados e mudam a cada build, gerando conflitos sem resolução possível e histórico pesado.",
+      "Aponta o risco de inconsistência: binário commitado que não corresponde à fonte do mesmo commit, ou gerado em configuração/máquina diferente.",
+      "Propõe que os binários sejam produzidos por um processo único e confiável (servidor de build) e distribuídos por um canal próprio, separado do histórico de código.",
+      "Distingue a decisão de política (quem recebe binários prontos) do mecanismo (repositório de código não é o lugar)."
+     ],
+     "modelAnswer": "A proposta ataca um problema legítimo: artistas precisam de DLLs que correspondam ao código atual e não devem precisar de um compilador. Mas commitar `Binaries/` junto com a fonte mistura fonte e derivado: cada programador gera DLLs diferentes a cada build, todo commit de C++ passa a carregar dezenas de megabytes de binários, conflitos nesses arquivos não têm merge possível, e nada garante que a DLL de um commit foi gerada a partir da fonte desse mesmo commit. Eu manteria `Binaries/` ignorada e faria o servidor de build compilar o target Editor a cada mudança de C++ e publicar os binários em um local de onde os artistas os obtêm — um pacote por revisão. Assim existe uma única origem para os binários, sempre correspondente a uma revisão conhecida da fonte. Separo as duas decisões: *quem* recebe binários prontos é uma política do time, e pode ser “todos que não compilam”; *por onde* eles chegam é o mecanismo, e o histórico do código-fonte é o lugar errado para ele.",
+     "explanation": "Não há uma única ferramenta para isso: há times que publicam os pacotes em armazenamento próprio e há ferramentas, como o UnrealGameSync, que entregam o editor compilado pela integração contínua. O que a resposta precisa mostrar é o critério: derivados vêm de um processo reprodutível, correspondem a uma revisão conhecida da fonte e não fazem parte do histórico dela."
+    },
+    {
+     "id": "m-transitive-link",
+     "kind": "multi",
+     "skill": "trace",
+     "concepts": [
+      "ue-modules"
+     ],
+     "prompt": "O módulo `Dialogue` lista `Localization` como dependência pública e `Audio` como privada. O módulo `Quests` lista, além dos módulos da engine, só `Dialogue`. Considerando o build do target de editor, quais afirmações sobre um `.cpp` de `Quests` são corretas?",
+     "options": [
+      {
+       "text": "Consegue incluir um header de `Public/` de `Localization`.",
+       "correct": true,
+       "why": "A dependência pública de `Dialogue` propaga o caminho de include."
+      },
+      {
+       "text": "Consegue chamar uma função exportada de `Localization` sem mudar o `.Build.cs` de `Quests`.",
+       "why": "O caminho de include chega de carona; a biblioteca para o linker, não."
+      },
+      {
+       "text": "Consegue incluir um header de `Public/` de `Audio`.",
+       "why": "A dependência privada de `Dialogue` não se propaga para quem depende dele."
+      },
+      {
+       "text": "Consegue chamar uma função exportada de `Dialogue`.",
+       "correct": true,
+       "why": "A dependência é direta: include e biblioteca."
+      },
+      {
+       "text": "Para chamar funções de `Localization`, `Quests` deve declará-lo na própria lista.",
+       "correct": true,
+       "why": "Quem chama declara a dependência."
+      }
+     ],
+     "explanation": "São duas propagações diferentes. Include atravessa dependências públicas; o link considera o que o próprio módulo declara. Dependência privada não atravessa nada."
+    },
+    {
+     "id": "m-validator-module",
+     "kind": "choice",
+     "skill": "design",
+     "concepts": [
+      "ue-modules",
+      "ue-build-chain"
+     ],
+     "prompt": "O time quer um painel de editor que cria pontos de patrulha em lote. Ele usa `UnrealEd` e precisa ler classes do módulo `Patrol`, que vai no jogo. Qual organização funciona nos targets de editor e de jogo?",
+     "options": [
+      {
+       "text": "O painel dentro de `Patrol`, com `UnrealEd` na lista privada.",
+       "why": "Privada controla propagação; o target Game continua sem conseguir instanciar o módulo."
+      },
+      {
+       "text": "Um módulo `PatrolEditor`, de tipo `Editor`, dependendo de `Patrol` e `UnrealEd`; `Patrol` não depende dele.",
+       "correct": true,
+       "why": "A ferramenta só existe onde o editor existe, e a seta aponta dela para o jogo."
+      },
+      {
+       "text": "Um módulo `PatrolEditor`, e `Patrol` dependendo dele para registrar o painel.",
+       "why": "O módulo de jogo passaria a arrastar o de editor para o target Game."
+      },
+      {
+       "text": "O painel dentro de `Patrol`, com o `#include` do editor sob `#if WITH_EDITOR` e a lista como está.",
+       "why": "O pré-processador só age no texto do C++; a regra de build continua exigindo o módulo."
+      }
+     ],
+     "explanation": "Código de ferramenta vive em um módulo `Editor` que depende do jogo. O inverso nunca: o jogo precisa ser montável sem o editor."
+    },
+    {
+     "id": "m-target-class-name",
+     "kind": "predict",
+     "skill": "trace",
+     "concepts": [
+      "ue-build-chain"
+     ],
+     "prompt": "O time vai acrescentar um servidor dedicado e cria o arquivo `Source/MyGameServer.Target.cs`. Pela regra de nomes dos arquivos de target, qual deve ser o nome da classe declarada dentro dele?",
+     "accept": [
+      "MyGameServerTarget"
+     ],
+     "placeholder": "NomeDaClasse",
+     "explanation": "O nome do arquivo, sem a extensão `.Target.cs`, seguido de `Target`: `MyGameServerTarget`. Dentro dela, `Type = TargetType.Server;`. A existência do arquivo é o que faz o target Server aparecer entre as opções de build. Compilá-lo exige uma engine compilada a partir do código-fonte."
+    },
+    {
+     "id": "m-visible-headers",
+     "kind": "predict",
+     "skill": "trace",
+     "concepts": [
+      "ue-modules"
+     ],
+     "prompt": "O módulo `MyInventory` tem quatro arquivos: `Public/InventoryComponent.h`, `Public/ItemTypes.h`, `Private/ItemDatabase.h` e `Private/InventoryComponent.cpp`. `MyGame` declara `MyInventory` como dependência **privada**. Quantos desses arquivos um `.cpp` de `MyGame` consegue incluir pelo nome, sem escrever um caminho para dentro das pastas do outro módulo? Responda com um número.",
+     "accept": [
+      "2",
+      "dois",
+      "Dois"
+     ],
+     "placeholder": "número",
+     "explanation": "Dois: os que estão em `Public/`. Dependência privada não significa acesso à pasta `Private/` do outro módulo — significa que a dependência não se propaga para quem depende de `MyGame`. São dois eixos diferentes: a pasta decide o que o módulo **oferece**; a lista decide para quem a sua dependência **vaza**."
+    }
+   ],
+   "exercises": [
+    {
+     "id": "e-diagnose-ubt",
+     "title": "Três saídas de build, três causas",
+     "kind": "debug",
+     "target": "unreal",
+     "concepts": [
+      "ue-modules",
+      "ue-build-chain"
+     ],
+     "prompt": "Três falhas em um projeto com os módulos `HUD`, `Gameplay` e `Scoring`. Para cada uma, diga em que etapa do build ela nasce, por que ela aparece naquele target e corrija a linha mostrada. O arquivo reúne linhas de `.Build.cs` e uma declaração C++ entre comentários; a plataforma não o compila: reproduza no seu projeto os casos de que duvidar.",
+     "requirements": [
+      "Cada caso tem uma frase dizendo a etapa (regras de build, compilação ou link) e a causa.",
+      "Nenhuma correção alcança a pasta `Private/` de outro módulo nem torna pública uma dependência que não aparece em header público.",
+      "Nenhum módulo `Runtime` termina dependendo de um módulo de editor."
+     ],
+     "starter": "// CASO 1 — target de editor.\n//   HudWidget.cpp: fatal error C1083: Cannot open include file: 'ScoreTable.h'\n// HUD depende de Gameplay. Gameplay depende de Scoring, como dependência privada.\n// HudWidget.cpp inclui ScoreTable.h, que está em Scoring/Public/.\n// Descreva a etapa e a causa aqui, e corrija a linha de HUD.Build.cs:\nPrivateDependencyModuleNames.AddRange(new string[] { \"Gameplay\" });\n\n// CASO 2 — o editor compila; o target Game é recusado.\n//   Unable to instantiate UnrealEd module for non-editor targets.\n// Gameplay (Runtime) ganhou um comando de depuração que só faz sentido dentro do editor.\n// Descreva a causa e diga para onde vão o comando e a dependência:\nPrivateDependencyModuleNames.AddRange(new string[] { \"Core\", \"Engine\", \"UnrealEd\" }); // Gameplay.Build.cs\n\n// CASO 3 — o target Game linka; o target de editor falha.\n//   error LNK2019: unresolved external symbol \"int __cdecl ComputeScore(int)\"\n// HUD já declara Scoring. A função está definida em um .cpp de Scoring.\n// Explique por que só um dos targets reclama e corrija a declaração:\nint32 ComputeScore(int32 Kills); // Scoring/Public/ScoreTable.h",
+     "hints": [
+      "Pergunte, em cada caso, quais módulos viram bibliotecas separadas naquele target.",
+      "No caso 1, o que a dependência privada de `Gameplay` entrega a quem depende de `Gameplay`?",
+      "No caso 3, o header foi encontrado e a compilação passou. O que falta ao símbolo para sair da DLL?"
+     ],
+     "solution": {
+      "code": "// CASO 1 — compilação. A dependência privada de Gameplay não propaga o caminho de Scoring,\n// e HUD usa Scoring diretamente: quem usa declara. Não torne a de Gameplay pública.\nPrivateDependencyModuleNames.AddRange(new string[] { \"Gameplay\", \"Scoring\" });\n\n// CASO 2 — regras de build. UnrealEd não existe fora de targets de editor.\n// O comando vai para um módulo GameplayEditor (Type Editor), que depende de Gameplay e UnrealEd.\n// Gameplay volta a depender só do que existe no jogo:\nPrivateDependencyModuleNames.AddRange(new string[] { \"Core\", \"Engine\" });\n\n// CASO 3 — link. No target de editor cada módulo é uma DLL e o símbolo não é exportado.\n// No target Game tudo é linkado em um executável, e a falta da macro não aparece.\nSCORING_API int32 ComputeScore(int32 Kills);",
+      "explanation": "Os três erros vêm de perguntas diferentes: que pastas o compilador recebeu, que módulos existem no target e que símbolos cada biblioteca publica. Responder à pergunta certa evita a “correção” de tornar tudo público.",
+      "notes": [
+       {
+        "line": 3,
+        "text": "A dependência direta entrega include e biblioteca."
+       },
+       {
+        "line": 8,
+        "text": "O módulo `Runtime` fica montável sem o editor."
+       },
+       {
+        "line": 12,
+        "text": "A macro exporta na DLL de Scoring e importa em quem a usa; no executável único ela não produz nada."
+       }
+      ]
+     }
+    }
+   ],
+   "unrealTasks": [
+    {
+     "id": "t-two-modules",
+     "env": "unreal",
+     "title": "Dois módulos e a prova em Intermediate",
+     "goal": "Conferir no seu projeto o que cada lista de dependência entrega, lendo o que o UBT gerou em vez de supor.",
+     "steps": [
+      "Em um projeto de teste, crie um módulo `Runtime` de dados com um header em `Public/` contendo uma classe com a macro `_API` e uma função solta sem ela. Faça o módulo do jogo depender dele de forma privada.",
+      "Compile `Development Editor`. Abra `Definitions.<Módulo>.h` e o arquivo `.Shared.rsp` dos dois módulos em `Intermediate/Build/` e anote o valor das macros `_API` e as pastas de include.",
+      "Escreva a previsão e então chame, de um `.cpp` do jogo, a função sem macro. Compile o target de editor e depois o target `Game`.",
+      "Acrescente a macro, compile de novo e confira que o target de editor passa."
+     ],
+     "evidence": [
+      "Anotei o valor da macro de exportação nos dois módulos e sei dizer por que são diferentes.",
+      "Registrei o resultado dos dois targets para a chamada sem macro, com o código do erro quando houve.",
+      "Sei apontar no arquivo gerado a pasta `Public/` do módulo de dados nos includes do jogo."
+     ]
+    }
+   ],
+   "flashcards": [
+    {
+     "id": "f-what-rebuilds",
+     "front": "Mudar um header × mudar o corpo de uma função em um `.cpp`: o que cada um invalida?",
+     "back": "Corpo em `.cpp`: a translation unit que o contém (o arquivo ou a unidade unity) e o link do módulo. Header: o código gerado pelo UHT, toda translation unit que o inclui, e o link.",
+     "concepts": [
+      "ue-iteration-loop",
+      "ue-build-chain"
+     ]
+    },
+    {
+     "id": "f-live-coding",
+     "front": "O que o Live Coding faz, e o que perguntar antes de confiar no que se vê?",
+     "back": "Recompila o código alterado e aplica um patch com o editor rodando (`Ctrl+Alt+F11`). Pergunte que parte do estado já existente o código novo chegou a reescrever; na dúvida, reinicie.",
+     "concepts": [
+      "ue-iteration-loop"
+     ]
+    },
+    {
+     "id": "f-public-no-link",
+     "front": "O que uma dependência pública de um terceiro entrega a você?",
+     "back": "O caminho de include. Para chamar funções desse módulo, declare-o na sua própria lista.",
+     "concepts": [
+      "ue-modules"
+     ]
+    },
+    {
+     "id": "f-unity-adaptive",
+     "front": "Cada `.cpp` gera sempre o seu object file?",
+     "back": "Não. Com unity build o UBT compila vários juntos; o unity adaptativo tira do conjunto os arquivos em edição. Módulos de jogo pequenos não usam unity por padrão.",
+     "concepts": [
+      "ue-build-chain",
+      "ue-iteration-loop"
+     ]
+    },
+    {
+     "id": "f-unrealed",
+     "front": "Para que serve o `UnrealEd` e onde ele pode ser dependência?",
+     "back": "Ferramentas do editor: Blueprints por código, importação de assets, desfazer. Só em módulos de tipo `Editor`, que não entram em um target de jogo.",
+     "concepts": [
+      "ue-modules"
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "id": "unrealed",
+     "term": "UnrealEd",
+     "pt": "módulo do editor",
+     "definition": "Módulo da engine com a funcionalidade do Unreal Editor usada por ferramentas: criar e compilar Blueprints, importar assets, registrar operações para desfazer. Existe apenas em targets de editor.",
+     "usage": "Anything that depends on UnrealEd belongs in an editor module.",
+     "see": [
+      "module",
+      "editor-target"
+     ]
+    }
+   ],
+   "summary": [
+    "Todo arquivo do projeto é **fonte** (escrito por pessoas), **derivado** (produzido por ferramenta a partir da fonte) ou **estado local**. Versiona-se a fonte; o resto, cada máquina reconstrói.",
+    "Fonte: `.uproject`, `Source/`, `Config/`, `Content/`, `Plugins/`. Derivado ou local: `Binaries/`, `Intermediate/`, `DerivedDataCache/`, `Saved/`, a solução `.sln`.",
+    "O **módulo** é a unidade de compilação e de linking da Unreal: um diretório com um `.Build.cs`, que vira uma biblioteca.",
+    "Citar um módulo no `.Build.cs` abre a pasta `Public/` dele para os seus includes e entrega a biblioteca dele ao linker. Uma dependência **pública** propaga o include para quem depende de você, não o link. Faltando algo, o sintoma é `C1083` ou `LNK2019`.",
+    "`Public/` e `Private/` decidem o que o módulo oferece; dependência pública ou privada decide para quem a sua dependência se propaga. Prefira a privada.",
+    "O **target** (`.Target.cs`) diz qual programa montar — Editor, Game, Client, Server; a **configuração** diz como compilar — Debug, DebugGame, Development, Test, Shipping. `Development Editor` é o par do dia a dia.",
+    "Cada par target/configuração é um build separado, com macros diferentes (`WITH_EDITOR`, `UE_BUILD_SHIPPING`): o mesmo código-fonte vira programas diferentes por compilação condicional.",
+    "Para saber o que uma mudança exige, pergunte quais translation units ela invalida: corpo de `.cpp` → a unidade que o contém e o link; header → UHT e todas as TUs que o incluem; `.Build.cs` → o plano de build; `.ini` → nada, só reiniciar. Com unity build, uma TU reúne vários `.cpp`.",
+    "Live Coding compila e linka de verdade, e aplica o resultado no editor em execução. Leia erros na janela Output, começando pelo primeiro.",
+    "`UnrealEd` é a biblioteca do editor para ferramentas: vive em módulo `Editor`, que depende do jogo; o contrário quebra o target `Game`."
+   ],
+   "references": [
+    {
+     "title": "Unreal Engine Directory Structure",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-directory-structure?application_version=5.8",
+     "source": "Epic",
+     "note": "O papel de cada pasta da engine e do projeto; a origem das afirmações sobre `Intermediate` e `Saved`."
+    },
+    {
+     "title": "Unreal Engine Modules",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-modules?application_version=5.8",
+     "source": "Epic",
+     "note": "Estrutura de um módulo, pastas Public/Private, dependências e o registro com `IMPLEMENT_MODULE`."
+    },
+    {
+     "title": "Module Properties",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/module-properties-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Todas as propriedades que um `.Build.cs` pode definir."
+    },
+    {
+     "title": "Gameplay Modules",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-modules-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Módulos de jogo como DLLs e o registro com `IMPLEMENT_PRIMARY_GAME_MODULE`."
+    },
+    {
+     "title": "Module API Specifiers",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/module-api-specifiers-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "O que a macro `MODULO_API` vale em cada situação de compilação."
+    },
+    {
+     "title": "Configuration Files",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/configuration-files-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "A sintaxe `[/Script/Modulo.Classe]`, a hierarquia de arquivos `.ini` e o exemplo de `GameMapsSettings`."
+    },
+    {
+     "title": "Core Redirects",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/core-redirects-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "O mecanismo para renomear classes, propriedades e funções sem quebrar assets."
+    },
+    {
+     "title": "FProjectDescriptor",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Projects/FProjectDescriptor?application_version=5.8",
+     "source": "Epic",
+     "note": "Referência da API: os campos de um `.uproject` (`FileVersion`, `EngineAssociation`, `Modules`, `Plugins`)."
+    },
+    {
+     "title": "Unreal Build Tool Target Reference",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-build-tool-target-reference?application_version=5.8",
+     "source": "Epic",
+     "note": "Tipos de target e propriedades de um `.Target.cs`."
+    },
+    {
+     "title": "Build Configurations Reference",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configurations-reference-for-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "As cinco configurações, os targets e a tabela de combinações válidas."
+    },
+    {
+     "title": "Unreal Build Tool",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-build-tool-in-unreal-engine?application_version=5.8",
+     "source": "Epic"
+    },
+    {
+     "title": "Unreal Header Tool",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-header-tool-for-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "As duas fases da compilação: geração de código e compilação."
+    },
+    {
+     "title": "Using Live Coding",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/using-live-coding-to-recompile-unreal-engine-applications-at-runtime?application_version=5.8",
+     "source": "Epic",
+     "note": "O que o Live Coding atualiza, o que não atualiza, e a relação com o Hot Reload."
+    },
+    {
+     "title": "Setting Up Visual Studio",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-visual-studio-development-environment-for-cplusplus-projects-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Inclui a recomendação de ler erros na janela Output."
+    },
+    {
+     "title": "Conditional inclusion",
+     "url": "https://en.cppreference.com/w/cpp/preprocessor/conditional",
+     "source": "cppreference",
+     "note": "A definição formal de `#if`, `#else` e `#endif`."
+    },
+    {
+     "title": "Fatal Error C1083",
+     "url": "https://learn.microsoft.com/en-us/cpp/error-messages/compiler-errors-1/fatal-error-c1083",
+     "source": "Compilador",
+     "note": "As causas catalogadas pela Microsoft para “cannot open include file”."
+    },
+    {
+     "title": "Build Configuration",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/build-configuration-for-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Unity build, unity adaptativo e o limite de arquivos para módulos de jogo."
+    },
+    {
+     "title": "UnrealGameSync (UGS)",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-game-sync-ugs-for-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Entrega do editor compilado pela integração contínua a quem não compila."
+    }
+   ],
+   "comprehension": [
+    {
+     "id": "c-explain-artist",
+     "kind": "open",
+     "skill": "explain",
+     "concepts": [
+      "ue-project-layout",
+      "ue-iteration-loop"
+     ],
+     "prompt": "Uma artista do time leu em um fórum que “apagar `Intermediate` resolve tudo” e pergunta se pode apagar também `Content`, que está ocupando muito espaço. Explique a diferença em poucas frases, sem usar jargão de compilação.",
+     "rubric": [
+      "Diz que `Intermediate` é produzido por ferramentas a partir de outros arquivos do projeto e pode ser refeito.",
+      "Diz que `Content` contém trabalho feito por pessoas, que nenhuma ferramenta recria.",
+      "Menciona o custo de apagar `Intermediate` (tempo de reconstrução), em vez de tratá-lo como gratuito.",
+      "Aponta uma alternativa segura para liberar espaço (os derivados e caches) ou onde recuperar `Content` se algo for apagado (controle de versão)."
+     ],
+     "modelAnswer": "`Intermediate` é rascunho das ferramentas: elas o produzem a partir do código do projeto e conseguem refazê-lo sozinhas, ao custo de alguns minutos de espera na próxima vez. `Content` é o contrário: são os mapas, materiais e modelos que você e o time fizeram à mão. Se apagar, só o controle de versão traz de volta — e só o que já tinha sido enviado. Para liberar espaço, as candidatas são `Intermediate` e `DerivedDataCache`; `Saved` só depois de conferir, porque guarda autosaves, que podem ser o único registro de um trabalho ainda não salvo.",
+     "explanation": "A resposta boa não lista pastas: dá o critério (quem produziu o arquivo) e o custo de cada escolha, que é o que permite à pessoa decidir sozinha da próxima vez."
+    }
+   ]
+  }
+ ],
+ "examples": []
+}

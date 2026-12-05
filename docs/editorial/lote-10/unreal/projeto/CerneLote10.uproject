@@ -1,0 +1,11 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.8",
+  "Description": "Projeto descartável de validação do lote editorial 10 da Cerne.",
+  "Modules": [
+    { "Name": "Lote10Inventory", "Type": "Runtime", "LoadingPhase": "Default" },
+    { "Name": "Lote10Game", "Type": "Runtime", "LoadingPhase": "Default" },
+    { "Name": "Lote10Editor", "Type": "Editor", "LoadingPhase": "Default" }
+  ],
+  "DisableEnginePluginsByDefault": true
+}

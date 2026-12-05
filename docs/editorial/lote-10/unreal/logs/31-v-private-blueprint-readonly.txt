@@ -1,0 +1,9 @@
+Executing up to 4 actions based on MaxProcessorCount override
+UbaServer - Listening on 0.0.0.0:1345
+UHT compiled-in object format Default
+<PROJETO>\Source\Lote10Game\Public\Lote10Vault.h(41): Error: BlueprintReadOnly should not be used on private members
+<PROJETO>\Source\Lote10Game\Public\Lote10Vault.h(44): Error: BlueprintReadOnly should not be used on private members
+Unhandled 1 aggregate exceptions
+Result: Failed (OtherCompilationError)
+Total execution time: 1.61 seconds
+EXIT 6 (2 s)

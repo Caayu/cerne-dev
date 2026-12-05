@@ -1,0 +1,1663 @@
+{
+ "format": "cerne-content-revision",
+ "version": 1,
+ "id": "ue-blueprint-cpp-bridge-lote10",
+ "release": "1.0.0",
+ "title": "Blueprint e C++: valores, código gerado e invariantes",
+ "summary": "Acrescenta USTRUCT, o código gerado pelo UHT e uma operação cuja regra fica na base nativa; trata as ocorrências de integridade e esclarece a convenção de linhas de uma questão.",
+ "authors": [
+  "Claude (lote editorial 10)"
+ ],
+ "lessons": [
+  {
+   "lessonId": "ue-blueprint-cpp-bridge",
+   "reason": "Aprofundar reflexão e fronteira com evidência compilada e executada na 5.8.4 e tratar as ocorrências de integridade da etapa 08.2.",
+   "expects": {
+    "duration": "69f59c273b6e669a",
+    "objectives": "af32bc1d09c979eb",
+    "sections/modelo": "1063c7b942592094",
+    "sections/uproperty": "fe3a6363b0b9c7fa",
+    "sections/ufunction": "112108eee5f66464",
+    "sections/blueprint": "1f82a02a3c3bfaf2",
+    "sections/custos": "2d2abd6cfba47a5e",
+    "sections/diagnostico": "6eb824143c6f4d5e",
+    "sectionOrder": "ce795605f3f62913",
+    "mistakes": "d36b7f692e3946d3",
+    "mastery/m-review-turret": "a0b1d324a3da77ad",
+    "mastery/m-design-chest-api": "9c5ba7dc5c72d9ef",
+    "mastery/m-explain-cost": "5159e70b8f909278",
+    "mastery/m-investigate-linker": "0608c86dd4f88917",
+    "summary": "923fe833a9ca8e06",
+    "references": "f151f10970a977ed",
+    "flashcards/f-callable-pure": "dc991f7f96c96464",
+    "glossary/blueprint-pure": "7da5bb09dad8d097",
+    "glossary/blueprint-native-event": "8ea2fb9447831628"
+   },
+   "duration": 125,
+   "objectives": [
+    "Explicar por que um membro C++ comum é invisível para o editor e o que o sistema de reflexão acrescenta para torná-lo visível.",
+    "Prever, lendo um UPROPERTY, onde a propriedade aparece, se pode ser editada, se o Blueprint a lê ou grava, se é serializada e se o garbage collector a enxerga.",
+    "Escolher entre BlueprintCallable, BlueprintPure, BlueprintImplementableEvent e BlueprintNativeEvent a partir de quem chama e de quem implementa.",
+    "Descrever o caminho de uma chamada nos dois sentidos: do grafo até o C++ e do C++ até o grafo.",
+    "Descrever o que um Blueprint é por baixo: uma classe gerada, com grafos compilados em bytecode e executados por uma VM.",
+    "Projetar e defender a fronteira entre uma classe base nativa e seus Blueprints derivados, pesando iteração, manutenção, depuração e custo de execução.",
+    "Declarar um `USTRUCT` para um valor que atravessa a ponte e dizer o que o garbage collector enxerga dentro dele.",
+    "Projetar uma operação cuja invariante é garantida pela classe nativa, deixando ao Blueprint apenas o que não pode produzir um estado inválido."
+   ],
+   "sections": [
+    {
+     "id": "modelo",
+     "title": "Dois leitores para o mesmo header",
+     "kind": "model",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Todo [[header-file|header]] de uma classe refletida é lido por dois programas, e cada um presta atenção em coisas diferentes. O modelo mental desta aula é separar mentalmente o que cada um enxerga."
+      },
+      {
+       "type": "table",
+       "head": [
+        "No header",
+        "O que o compilador vê",
+        "O que o UHT vê"
+       ],
+       "rows": [
+        [
+         "`UCLASS(...)`",
+         "Um trecho de código gerado para aquela linha (muitas vezes vazio).",
+         "“Registre esta classe.” Os specifiers dizem, por exemplo, se ela pode ser base de um Blueprint."
+        ],
+        [
+         "`GENERATED_BODY()`",
+         "As declarações que o UHT escreveu para esta classe, coladas dentro dela pelo [[preprocessor|pré-processador]].",
+         "O ponto onde o código gerado deve entrar. Obrigatória em toda `UCLASS` e `USTRUCT`."
+        ],
+        [
+         "`UPROPERTY(...)`",
+         "Nada. A macro expande para vazio; sobra a declaração do membro.",
+         "“Registre este membro: nome, tipo, posição no objeto e estes specifiers.”"
+        ],
+        [
+         "`UFUNCTION(...)`",
+         "Nada. Sobra a declaração da função.",
+         "“Registre esta função e gere o código que permite chamá-la sem conhecê-la em tempo de compilação.”"
+        ],
+        [
+         "`USTRUCT(...)`, `UENUM(...)`",
+         "Nada.",
+         "“Registre este struct / este enum”, para que possam ser tipos de propriedades e de pinos."
+        ]
+       ],
+       "caption": "O que cada macro expande para o compilador é comportamento observado em `ObjectMacros.h` e nos arquivos gerados; abra o `.generated.h` do seu projeto para conferir (há uma tarefa para isso no fim da aula)."
+      },
+      {
+       "type": "define",
+       "termId": "specifier"
+      },
+      {
+       "type": "p",
+       "text": "Os specifiers são a parte que você escreve dessa tabela. Há dois formatos: palavras soltas, que ligam um comportamento (`EditAnywhere`), e pares chave–valor (`Category = \"Door\"`). Um terceiro grupo vai dentro de `meta = (...)`: são os [[metadata-specifier|metadata specifiers]], lidos apenas pelo editor. A documentação é direta sobre eles: metadados só existem no editor, e lógica de jogo não deve depender deles."
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Door.h — lido pelos dois",
+       "code": "UCLASS()\nclass MYGAME_API ADoor : public AActor\n{\n    GENERATED_BODY()\n\npublic:\n    UFUNCTION(BlueprintCallable, Category = \"Door\")\n    void Open();\n\n    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = \"Door\",\n              meta = (ClampMin = \"0.0\", ClampMax = \"180.0\"))\n    float OpenAngle = 90.0f;\n\nprivate:\n    UPROPERTY()\n    TObjectPtr<AActor> LastOpener;\n\n    float SecondsSinceOpened = 0.0f;\n};",
+       "notes": [
+        {
+         "line": 1,
+         "text": "`UCLASS()` sem specifiers: `ADoor` herda de `AActor` a permissão de ser base de Blueprints. A classe passa a existir para a engine."
+        },
+        {
+         "line": 7,
+         "text": "Para o compilador, esta linha é vazia. Para o UHT, é a ordem de registrar `Open` e gerar o código de chamada. `Category` decide em que grupo o nó aparece no menu do grafo."
+        },
+        {
+         "line": 10,
+         "text": "Dois specifiers, dois públicos: `EditDefaultsOnly` fala com o painel Details; `BlueprintReadOnly` fala com o grafo. São decisões independentes."
+        },
+        {
+         "line": 11,
+         "text": "`meta = (...)` carrega metadados de editor. `ClampMin`/`ClampMax` limitam o valor que pode ser **digitado** no painel."
+        },
+        {
+         "line": 15,
+         "text": "`UPROPERTY()` vazio: não aparece em lugar nenhum, mas o membro está registrado. Para uma referência a objeto, isso muda o comportamento do garbage collector."
+        },
+        {
+         "line": 18,
+         "text": "Membro C++ comum. Legítimo: nem tudo precisa ser refletido. Não é salvo, não aparece, não é conhecido pela engine."
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "Repare na linha 15. É o caso que mais contraria a intuição de quem vê `UPROPERTY` como “a macro que mostra coisas no editor”: **registrar** um membro e **expor** um membro são coisas diferentes. O registro, sozinho, já tem dois efeitos que não têm nada a ver com interface:"
+      },
+      {
+       "type": "list",
+       "items": [
+        "**Serialização.** Segundo a documentação de object handling, os valores de todas as propriedades refletidas são escritos e lidos automaticamente, a menos que sejam marcadas como `Transient` ou que o valor seja igual ao padrão da classe. É por isso que o ângulo ajustado em `BP_Door_Vault` sobrevive a fechar o editor.",
+        "**Garbage collector.** A mesma página afirma que uma referência a objeto guardada em um ponteiro cru é desconhecida da engine: não impede a coleta do objeto e não é anulada quando ele é destruído. Para manter um objeto vivo, em geral você precisa de uma referência `UPROPERTY`."
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "pitfall",
+       "title": "O ponteiro que a engine não vê",
+       "text": "É a regra de retenção da aula anterior, vista pelo lado da reflexão. Um membro como `UCurveFloat* OpeningCurve;` sem `UPROPERTY` compila, mas a engine não sabe que ele existe: não salva a escolha, não conta a referência para o coletor e não corrige o ponteiro se o objeto deixar de existir. A regra prática: **todo membro que aponta para um `UObject` leva `UPROPERTY`**, mesmo que ninguém precise vê-lo. Para apenas observar, existe a referência fraca."
+      },
+      {
+       "type": "p",
+       "text": "Com isso, um `UPROPERTY` responde a quatro perguntas independentes. Mantenha-as separadas e os specifiers deixam de parecer uma lista para decorar:"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Pergunta",
+        "Quem pergunta",
+        "Respondida por"
+       ],
+       "rows": [
+        [
+         "A engine sabe que este membro existe?",
+         "Serialização, garbage collector",
+         "A presença da macro `UPROPERTY`"
+        ],
+        [
+         "Aparece em um painel Details? Pode ser editado?",
+         "Quem configura assets e levels",
+         "`Edit…` ou `Visible…`"
+        ],
+        [
+         "Em qual painel: o da classe ou o de cada instância?",
+         "Quem configura assets e levels",
+         "O sufixo: `Anywhere`, `DefaultsOnly`, `InstanceOnly`"
+        ],
+        [
+         "Um grafo pode ler? Pode gravar?",
+         "Quem escreve lógica em Blueprint",
+         "`BlueprintReadOnly` ou `BlueprintReadWrite`"
+        ]
+       ]
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "k-bare-uproperty",
+        "kind": "multi",
+        "skill": "explain",
+        "concepts": [
+         "reflection-system",
+         "uproperty-exposure"
+        ],
+        "prompt": "Uma classe tem `UPROPERTY() int32 TimesOpened = 0;` — a macro sem nenhum specifier. O que passa a valer?",
+        "options": [
+         {
+          "text": "O valor é salvo e carregado junto com o objeto.",
+          "correct": true,
+          "why": "Propriedades refletidas são serializadas automaticamente, salvo `Transient`."
+         },
+         {
+          "text": "O membro tem uma entrada na descrição da classe, com nome e tipo.",
+          "correct": true,
+          "why": "É exatamente o que a macro pede ao UHT."
+         },
+         {
+          "text": "Aparece no painel Details como somente leitura.",
+          "why": "Para aparecer é preciso um specifier `Visible…` ou `Edit…`."
+         },
+         {
+          "text": "O grafo ganha um nó Get.",
+          "why": "Nós de leitura exigem `BlueprintReadOnly` ou `BlueprintReadWrite`."
+         }
+        ],
+        "explanation": "Refletir não é expor. A macro registra; os specifiers decidem quem vê. Esse registro “silencioso” é comum para estado interno que precisa ser salvo ou para referências que o garbage collector precisa conhecer."
+       }
+      }
+     ]
+    },
+    {
+     "id": "uproperty",
+     "title": "UPROPERTY: dois eixos e um efeito colateral",
+     "kind": "deep",
+     "blocks": [
+      {
+       "type": "h",
+       "text": "Eixo 1 — o painel Details"
+      },
+      {
+       "type": "p",
+       "text": "Os seis specifiers de edição são o produto de duas escolhas: **o que** se pode fazer (`Edit` ou `Visible`) e **onde** (`Anywhere`, `DefaultsOnly`, `InstanceOnly`). A documentação usa as palavras *archetypes* e *instances*: o arquétipo é o padrão da classe — o que você edita em **Class Defaults** de um Blueprint, e que vive no CDO —, e a instância é um Actor específico colocado no level."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Specifier",
+        "Class Defaults (arquétipo)",
+        "Instância no level",
+        "Uso típico"
+       ],
+       "rows": [
+        [
+         "`EditAnywhere`",
+         "editável",
+         "editável",
+         "Valor com padrão por tipo, mas que cada instância pode ajustar."
+        ],
+        [
+         "`EditDefaultsOnly`",
+         "editável",
+         "não aparece",
+         "Tuning por tipo: toda `BP_Door_Vault` abre 45°."
+        ],
+        [
+         "`EditInstanceOnly`",
+         "não aparece",
+         "editável",
+         "Dado que só faz sentido por instância: qual alavanca abre *esta* porta."
+        ],
+        [
+         "`VisibleAnywhere`",
+         "somente leitura",
+         "somente leitura",
+         "Components criados no construtor; estado para inspeção."
+        ],
+        [
+         "`VisibleDefaultsOnly`",
+         "somente leitura",
+         "não aparece",
+         "Raro: informação fixa do tipo."
+        ],
+        [
+         "`VisibleInstanceOnly`",
+         "não aparece",
+         "somente leitura",
+         "Estado de runtime que ajuda a depurar com o jogo rodando."
+        ]
+       ],
+       "caption": "`Edit…` e `Visible…` são mutuamente exclusivos, segundo a referência de property specifiers."
+      },
+      {
+       "type": "callout",
+       "tone": "pitfall",
+       "title": "VisibleAnywhere em um ponteiro para Component",
+       "text": "O padrão para components criados no construtor é `UPROPERTY(VisibleAnywhere)` — e, mesmo assim, você edita as propriedades do mesh no painel. Não há contradição (comportamento observado no editor): `Visible` protege **o ponteiro** — ninguém troca *qual* component está ali —, e o editor continua mostrando as propriedades do objeto apontado, cada uma com seus próprios specifiers. `EditAnywhere` em um ponteiro de component permitiria substituí-lo pelo painel, o que quase nunca é o que você quer."
+      },
+      {
+       "type": "h",
+       "text": "Eixo 2 — o grafo"
+      },
+      {
+       "type": "p",
+       "text": "`BlueprintReadOnly` cria o nó de leitura (Get). `BlueprintReadWrite` cria leitura e escrita (Get e Set). Os dois são incompatíveis entre si e totalmente independentes do eixo 1: uma propriedade pode ser editável no painel e invisível no grafo, ou legível no grafo e ausente de todos os painéis."
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Quatro propriedades, quatro intenções",
+       "code": "// Tuning por tipo: a designer ajusta no Blueprint; o grafo consulta.\nUPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = \"Door\",\n          meta = (ClampMin = \"0.0\", ClampMax = \"180.0\"))\nfloat OpenAngle = 90.0f;\n\n// Configuração por instância: esta porta começa trancada?\nUPROPERTY(EditInstanceOnly, Category = \"Door\")\nbool bStartsLocked = false;\n\n// Estado de runtime: visível para depurar, alterado só pela classe.\nUPROPERTY(VisibleInstanceOnly, Category = \"Door|Debug\")\nbool bIsOpen = false;\n\n// Estado interno: salvo e conhecido pela engine, invisível para todos.\nUPROPERTY()\nTObjectPtr<AActor> LastOpener;",
+       "notes": [
+        {
+         "line": 2,
+         "text": "`BlueprintReadOnly` e não `ReadWrite`: se um grafo pudesse gravar `OpenAngle` durante o jogo, o valor ajustado pela designer deixaria de ser confiável."
+        },
+        {
+         "line": 7,
+         "text": "Sem specifier de Blueprint: o grafo não precisa saber disso. A classe lê o valor em `BeginPlay`."
+        },
+        {
+         "line": 11,
+         "text": "`Category = \"Door|Debug\"`: a barra vertical cria uma subcategoria no painel."
+        },
+        {
+         "line": 12,
+         "text": "A alternativa `BlueprintReadWrite` é o bug do início da aula. Quem precisa saber se a porta está aberta pergunta por uma função."
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "warning",
+       "title": "Metadado orienta o editor, não valida o jogo",
+       "text": "A referência descreve `ClampMin`/`ClampMax` como limites do que pode ser **digitado** e avisa que metadados só existem no editor. Em um teste na 5.8.4, com `ClampMax` em 180, uma escrita por reflexão gravou 400 e uma importação de valor em texto gravou 500, sem erro algum. Se um intervalo é regra do jogo, a regra precisa **executar**: uma função que seja o único caminho de escrita e aplique `FMath::Clamp`."
+      },
+      {
+       "type": "h",
+       "text": "Acesso C++ × acesso Blueprint"
+      },
+      {
+       "type": "p",
+       "text": "`private`, `protected` e `public` continuam valendo para o compilador e não decidem nada no painel Details: uma propriedade `private` com `EditAnywhere` aparece normalmente. Com os specifiers de Blueprint há uma interação. Conferido na 5.8.4: o UHT recusa `BlueprintReadOnly` em um membro `private` (`BlueprintReadOnly should not be used on private members`), a menos que você acrescente `meta = (AllowPrivateAccess = \"true\")`. Esse metadado não está descrito na referência de specifiers da 5.8, mas aparece em todo o código da engine — o padrão clássico é o de components `private` que o Blueprint pode ler."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "k-edit-scope",
+        "kind": "predict",
+        "skill": "trace",
+        "concepts": [
+         "uproperty-exposure"
+        ],
+        "prompt": "Uma propriedade é declarada com `UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = \"Door\")`. A designer abre **Class Defaults** de `BP_Door_Vault`. A propriedade aparece nesse painel? Responda `sim` ou `não`.",
+        "accept": [
+         "não",
+         "nao",
+         "Não",
+         "Nao",
+         "NÃO",
+         "NAO",
+         "n"
+        ],
+        "placeholder": "sim ou não",
+        "explanation": "`InstanceOnly` restringe a edição a instâncias colocadas no level; nos padrões da classe a propriedade não aparece. O `BlueprintReadOnly` não muda isso: ele cria o nó Get no grafo, que é outro eixo."
+       }
+      }
+     ]
+    },
+    {
+     "id": "ustruct",
+     "after": "uproperty",
+     "kind": "unreal",
+     "title": "USTRUCT: valores que atravessam a ponte",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Nem todo dado é um objeto. O custo de uma oferenda — qual item e quantos — não tem identidade, não vive no level e é copiado como um número. Para a engine, o editor e o Blueprint conhecerem um tipo assim, ele é declarado com [[ustruct|`USTRUCT`]]."
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Um valor composto e quem o consome",
+       "code": "USTRUCT(BlueprintType)\nstruct FOfferingCost\n{\n    GENERATED_BODY()\n\n    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = \"Offering\")\n    FName ItemId;\n\n    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = \"Offering\",\n        meta = (ClampMin = \"1\"))\n    int32 Count = 1;\n};\n\n// Dentro de uma UCLASS:\nUFUNCTION(BlueprintCallable, Category = \"Offering\")\nbool CanPay(const FOfferingCost& Cost, int32 Owned) const\n{ return Owned >= Cost.Count; }",
+       "notes": [
+        {
+         "line": 1,
+         "text": "`BlueprintType` permite usar a struct como tipo de variável e de pino. Sem ele, a engine a conhece, mas o grafo não a declara."
+        },
+        {
+         "line": 2,
+         "text": "O prefixo `F` marca um tipo de valor. Na reflexão o nome é `OfferingCost`, sem o prefixo."
+        },
+        {
+         "line": 4,
+         "text": "`GENERATED_BODY()` é a primeira linha, como na classe."
+        },
+        {
+         "line": 7,
+         "text": "`FName` é o tipo da engine para nomes usados como identificador."
+        },
+        {
+         "line": 16,
+         "text": "`const FOfferingCost&` passa o valor por referência constante em C++, sem copiá-lo na chamada nativa."
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "head": [
+        "",
+        "`UCLASS`",
+        "`USTRUCT`"
+       ],
+       "rows": [
+        [
+         "O que é",
+         "Objeto com identidade, usado por ponteiro",
+         "Valor, copiado como qualquer struct de C++"
+        ],
+        [
+         "Como nasce",
+         "`NewObject`, `SpawnActor`, `CreateDefaultSubobject`",
+         "Variável, membro ou elemento de contêiner"
+        ],
+        [
+         "`UFUNCTION`",
+         "sim",
+         "**não**: o UHT recusa (`Invalid use of keyword 'UFUNCTION'`)"
+        ],
+        [
+         "Garbage collector",
+         "gerencia o objeto",
+         "não gerencia a struct; as referências dentro dela dependem de quem a guarda"
+        ]
+       ],
+       "caption": "A recusa do UHT foi provocada de propósito em um projeto de teste na 5.8.4."
+      },
+      {
+       "type": "h",
+       "text": "Uma referência dentro de um valor"
+      },
+      {
+       "type": "p",
+       "text": "Se a struct carrega um ponteiro para `UObject`, **os dois níveis** precisam ser visíveis: o membro dentro da struct e o membro que guarda a struct. Um teste de automação guardou o mesmo tipo de struct em dois membros de um objeto vivo e forçou uma coleta. Um terceiro caso, um ponteiro interno **sem** macro em um membro refletido, também foi coletado:"
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Os dois níveis",
+       "code": "USTRUCT()\nstruct FTrackedRef\n{\n    GENERATED_BODY()\n\n    UPROPERTY()\n    TObjectPtr<UObject> Item;\n};\n\n// Dentro de uma UCLASS:\nUPROPERTY()\nFTrackedRef Reflected;   // o objeto apontado sobreviveu à coleta\n\nFTrackedRef Plain;       // o objeto apontado foi coletado",
+       "notes": [
+        {
+         "line": 6,
+         "text": "Torna a referência conhecida **dentro** do tipo."
+        },
+        {
+         "line": 11,
+         "text": "Torna o próprio membro conhecido: é por aqui que o coletor chega até a struct."
+        },
+        {
+         "line": 14,
+         "text": "A macro interna não basta se ninguém consegue chegar à struct. O teste nunca desreferenciou o ponteiro depois da coleta."
+        }
+       ]
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "check-struct-reference",
+        "kind": "choice",
+        "skill": "explain",
+        "concepts": [
+         "reflection-system",
+         "uproperty-exposure"
+        ],
+        "prompt": "Agora o inverso. Uma classe declara `UPROPERTY() TArray<FPartySlot> Slots;`, e dentro de `FPartySlot` há `UTexture2D* Portrait = nullptr;` sem macro. Uma textura criada em runtime é guardada ali e em nenhum outro lugar. O que acontece na próxima coleta?",
+        "options": [
+         {
+          "text": "Ela pode ser coletada: o coletor chega à struct, mas não sabe que ali há um ponteiro",
+          "correct": true,
+          "why": "O registro do membro externo não descreve o que há dentro do valor; cada referência interna precisa do seu."
+         },
+         {
+          "text": "Sobrevive, porque o `UPROPERTY` do array cobre todo o conteúdo dos elementos",
+          "why": "O coletor só segue, dentro de cada elemento, os membros que a reflexão conhece."
+         },
+         {
+          "text": "O UHT recusa a struct por ter um ponteiro sem macro",
+          "why": "Compila. É justamente por isso que o defeito aparece só em execução."
+         }
+        ],
+        "explanation": "Os dois níveis precisam de registro: o membro que guarda a struct e o ponteiro dentro dela."
+       }
+      }
+     ]
+    },
+    {
+     "id": "ufunction",
+     "title": "UFUNCTION: quatro maneiras de atravessar",
+     "kind": "deep",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Para funções, a pergunta que organiza tudo é: **quem chama e quem implementa?** Há dois sentidos de travessia e, em cada um, duas variações."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Specifier",
+        "Quem chama",
+        "Quem implementa",
+        "No grafo"
+       ],
+       "rows": [
+        [
+         "`BlueprintCallable`",
+         "Blueprint (e C++)",
+         "C++",
+         "Nó com pinos de execução."
+        ],
+        [
+         "`BlueprintPure`",
+         "Blueprint (e C++)",
+         "C++",
+         "Nó sem pinos de execução: só dados."
+        ],
+        [
+         "`BlueprintImplementableEvent`",
+         "C++",
+         "Blueprint, se quiser",
+         "Evento que o Blueprint derivado pode implementar."
+        ],
+        [
+         "`BlueprintNativeEvent`",
+         "C++",
+         "C++ por padrão; Blueprint pode substituir",
+         "Evento ou função que o Blueprint derivado pode sobrescrever."
+        ]
+       ]
+      },
+      {
+       "type": "h",
+       "text": "Blueprint chama C++: Callable e Pure"
+      },
+      {
+       "type": "p",
+       "text": "`BlueprintCallable` é o caso direto: a função pode ser executada em um grafo. O nó tem um pino de execução de entrada e um de saída, porque chamar a função é um **passo** na sequência — ela pode mudar o mundo, e a ordem importa."
+      },
+      {
+       "type": "p",
+       "text": "`BlueprintPure` é uma promessa: a função não altera o objeto dono. Em troca, o nó não tem pinos de execução; ele é avaliado quando outro nó precisa do valor. Dois detalhes da documentação decidem como você usa isso:"
+      },
+      {
+       "type": "list",
+       "items": [
+        "Uma função `const` exposta com `BlueprintCallable` vira pure **por padrão**. Para manter os pinos de execução em uma função `const`, declare `BlueprintPure = false`.",
+        "Funções pure **não guardam o resultado**. A página de funções de Blueprint diz que um nó pure é chamado uma vez para cada nó ao qual está conectado. Ligar o mesmo nó pure a três nós que executam faz a função rodar três vezes."
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "cost",
+       "title": "Pure é barato de ligar e fácil de pagar caro",
+       "text": "Como o nó pure não aparece na linha de execução, o custo dele some da leitura do grafo. Um `Get All Interactables In Radius` marcado como pure e ligado a um laço é reexecutado a cada uso. A própria referência recomenda cautela com trabalho não trivial em funções pure e sugere evitar que devolvam arrays. Critério prático: **pure para consultas baratas** (um getter, uma conta); **callable para tudo que custa** — mesmo que não altere estado —, para que a chamada fique visível e o resultado seja guardado em uma variável."
+      },
+      {
+       "type": "h",
+       "text": "C++ chama Blueprint: os dois eventos"
+      },
+      {
+       "type": "p",
+       "text": "O sentido inverso é o que transforma uma classe C++ em uma **base extensível**. O código nativo decide *quando* algo acontece; o Blueprint decide *o que fazer* a respeito."
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Door.h — os dois ganchos",
+       "code": "// C++ avisa; o Blueprint reage se quiser. Não existe corpo em C++.\nUFUNCTION(BlueprintImplementableEvent, Category = \"Door\")\nvoid OnOpened();\n\n// C++ tem uma resposta padrão; o Blueprint pode trocá-la.\nUFUNCTION(BlueprintNativeEvent, Category = \"Door\")\nbool CanOpen(const AActor* Opener) const;\nvirtual bool CanOpen_Implementation(const AActor* Opener) const;",
+       "notes": [
+        {
+         "line": 3,
+         "text": "Um evento sem corpo nativo: no header, você só o declara. Quando chamado, ele procura, na classe do objeto, uma implementação feita em Blueprint e a executa."
+        },
+        {
+         "line": 7,
+         "text": "Também aqui o corpo de `CanOpen` é gerado. Você chama `CanOpen(Opener)` normalmente em C++."
+        },
+        {
+         "line": 8,
+         "text": "A sua lógica vai nesta função, de nome fixo: o da original mais `_Implementation`. Segundo a referência, o código gerado a chama quando nenhum Blueprint sobrescreve o evento. `virtual` permite que subclasses C++ também a substituam."
+        }
+       ]
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Door.cpp",
+       "code": "void ADoor::Open(AActor* Opener)\n{\n    if (bIsOpen || !CanOpen(Opener))\n    {\n        return;\n    }\n\n    bIsOpen = true;\n    LastOpener = Opener;\n    OnOpened();\n}\n\nbool ADoor::CanOpen_Implementation(const AActor* Opener) const\n{\n    return !bIsLocked;\n}",
+       "notes": [
+        {
+         "line": 3,
+         "text": "Chame sempre `CanOpen`, nunca `CanOpen_Implementation` diretamente: é a versão sem sufixo que consulta o Blueprint. Chamar a `_Implementation` ignoraria o override da designer."
+        },
+        {
+         "line": 10,
+         "text": "Uma chamada C++ comum. Se nenhum Blueprint implementar `OnOpened`, ela não faz nada — por isso o evento serve para apresentação (som, efeitos), nunca para algo de que a regra dependa."
+        },
+        {
+         "line": 13,
+         "text": "Compare com o header: neste arquivo aparecem `Open` e `CanOpen_Implementation`. Os nomes originais dos eventos pertencem ao UHT; a seção sobre o código gerado mostra o que ele escreve neles."
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "A página oficial que compara Blueprint e C++ resume os dois specifiers com um paralelo que você já domina: `BlueprintImplementableEvent` é como uma função virtual pura que se implementa em Blueprint, e `BlueprintNativeEvent` é como uma função virtual que o Blueprint pode opcionalmente sobrescrever."
+      },
+      {
+       "type": "h",
+       "text": "Então por que não usar funções virtuais?"
+      },
+      {
+       "type": "p",
+       "text": "Porque o despacho virtual de C++ é resolvido com informação que só o compilador tem. Uma chamada virtual vira “pegue a função na posição *N* da tabela desta classe”, e tanto *N* quanto as tabelas são fixados na compilação. `BP_Door_Vault` foi criada meses depois, por alguém sem compilador: não existe tabela virtual de C++ para ela, nem código de máquina para o seu “override”."
+      },
+      {
+       "type": "p",
+       "text": "Os eventos resolvem o mesmo problema — *decidir em runtime qual corpo executar* — por outro mecanismo: a busca **pelo nome**, na descrição da classe do objeto. Como a classe gerada pelo Blueprint também tem uma descrição, ela pode registrar ali a sua própria `CanOpen`, cujo corpo é bytecode. É mais lento que um salto por tabela e é o que torna possível estender C++ sem recompilar."
+      },
+      {
+       "type": "define",
+       "termId": "thunk"
+      },
+      {
+       "type": "figure",
+       "keep": "ufunction#1",
+       "wide": true,
+       "caption": "Os dois sentidos da travessia. Em ambos existe uma peça gerada pelo UHT no meio do caminho: do grafo para o C++, um [[thunk]] que converte o frame da VM em argumentos; do C++ para o grafo, o corpo da função de evento, que procura a implementação pelo nome.",
+       "simplified": "Comportamento observado nos arquivos gerados: o thunk de `Open` costuma se chamar `execOpen`, e o corpo gerado dos eventos chama `ProcessEvent`. Esses nomes não fazem parte da documentação pública e podem mudar; o desenho omite a busca na hierarquia de classes e o tratamento de parâmetros de saída."
+      },
+      {
+       "type": "p",
+       "text": "A figura simplifica um ponto: o corpo gerado de um `BlueprintImplementableEvent` sempre passa por `ProcessEvent`; o de um `BlueprintNativeEvent` sem override chama a `_Implementation` diretamente, como a seção sobre o código gerado mostra."
+      },
+      {
+       "type": "callout",
+       "tone": "bridge",
+       "title": "Ponte com TypeScript: bindings nativos",
+       "text": "Um módulo nativo de Node expõe funções C++ ao JavaScript por uma camada de cola: cada função exportada tem um wrapper que recebe os argumentos como valores do motor JS, converte-os para tipos C++, chama a função real e converte o retorno de volta. O thunk gerado pelo UHT é essa cola, com a VM do Blueprint no lugar do V8. A diferença: em Node você escreve (ou gera com outra ferramenta) a cola e um `.d.ts` separado; na Unreal, a declaração no header **é** a fonte única, e a cola nunca fica fora de sincronia com ela."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "k-which-spec",
+        "kind": "choice",
+        "skill": "design",
+        "concepts": [
+         "ufunction-exposure"
+        ],
+        "prompt": "Um baú precisa decidir quanto ouro entrega ao ser aberto. A regra padrão é uma fórmula em C++, mas o time de design quer poder trocá-la em baús especiais sem pedir código. Qual declaração atende?",
+        "options": [
+         {
+          "text": "`UFUNCTION(BlueprintNativeEvent) int32 RollGold() const;` com a fórmula em `RollGold_Implementation`.",
+          "correct": true,
+          "why": "Há um padrão nativo e um ponto de substituição opcional — exatamente o contrato de um NativeEvent."
+         },
+         {
+          "text": "`UFUNCTION(BlueprintCallable) int32 RollGold() const;`",
+          "why": "O Blueprint poderia chamar a função, mas não substituí-la: a fórmula continuaria fixa em C++."
+         },
+         {
+          "text": "`UFUNCTION(BlueprintImplementableEvent) int32 RollGold() const;`",
+          "why": "Sem implementação em Blueprint, não haveria fórmula nenhuma: todo baú comum teria de implementar o evento."
+         },
+         {
+          "text": "`virtual int32 RollGold() const;` sem macro.",
+          "why": "Só uma subclasse C++ conseguiria sobrescrever; para o Blueprint a função não existe."
+         }
+        ],
+        "explanation": "A escolha sai das duas perguntas: quem chama (C++, ao abrir o baú) e quem implementa (C++ por padrão, Blueprint opcionalmente). Isso é `BlueprintNativeEvent`."
+       }
+      }
+     ]
+    },
+    {
+     "id": "codigo-gerado",
+     "after": "ufunction",
+     "kind": "deep",
+     "title": "O que o UHT escreveu",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Os arquivos gerados são C++ legível. Depois de compilar uma classe de teste na 5.8.4, o `.gen.cpp` mostrou duas peças que explicam quase tudo desta aula. Elas aparecem abaixo em **forma simplificada**: o código real tem nomes longos e macros da engine."
+      },
+      {
+       "type": "code",
+       "context": "pseudo",
+       "title": "O corpo gerado de um BlueprintNativeEvent (simplificado)",
+       "code": "bool AVault::AllowsOpening(AActor* Opener) const\n{\n    UFunction* Func = /* \"AllowsOpening\" na classe deste objeto */;\n\n    if (/* quem declarou Func não é uma classe nativa */)\n    {\n        // empacota os argumentos e entrega a chamada à VM\n        ProcessEvent(Func, &Parms);\n        return Parms.ReturnValue;\n    }\n\n    return AllowsOpening_Implementation(Opener);\n}",
+       "notes": [
+        {
+         "line": 3,
+         "text": "A busca é pelo nome, na classe do objeto em runtime. É o despacho que a tabela virtual de C++ não consegue fazer para uma classe criada no editor."
+        },
+        {
+         "line": 8,
+         "text": "`ProcessEvent` é a entrada da engine para executar uma função refletida. Só este ramo passa pela VM."
+        },
+        {
+         "line": 12,
+         "text": "Sem override em Blueprint, a chamada segue direto para C++: paga a busca e o teste, não uma execução na VM."
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "O evento `BlueprintImplementableEvent` não tem o segundo ramo: não existe implementação nativa a que recorrer. Outra descoberta da inspeção: mesmo sem nenhuma declaração no header, o `.generated.h` declarou `virtual bool AllowsOpening_Implementation(...) const;`. Declará-la você mesmo continua útil, porque quem lê o header a vê e uma subclasse pode marcá-la `override`."
+      },
+      {
+       "type": "code",
+       "context": "pseudo",
+       "title": "O thunk de uma função Callable (simplificado)",
+       "code": "DEFINE_FUNCTION(AVault::execTryOpen)\n{\n    P_GET_OBJECT(AActor, Opener);   // lê o argumento do frame da VM\n    P_FINISH;\n    *(bool*)Result = P_THIS->TryOpen(Opener);\n}",
+       "notes": [
+        {
+         "line": 3,
+         "text": "Cada parâmetro é lido do frame, na ordem da declaração. É a “cópia de parâmetros” que aparece na conta de custo."
+        },
+        {
+         "line": 5,
+         "text": "A sua função é chamada com os tipos reais, e o retorno é escrito onde o grafo vai buscá-lo."
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "O nome original de um evento é do UHT; o seu código define apenas a `_Implementation`, quando há uma. Não edite arquivos gerados: eles são reescritos no próximo build."
+      }
+     ]
+    },
+    {
+     "id": "invariante",
+     "after": "na-unreal",
+     "kind": "unreal",
+     "title": "A invariante na base, a variação no Blueprint",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Olhe de novo para `ADoor`: `CanOpen_Implementation` devolve `!bIsLocked`. A regra da tranca está **dentro** do ponto de extensão, então um override que devolva `true` abre uma porta trancada — a prática dos eventos pede que você veja isso acontecer. Para uma porta mágica, pode ser o desejado. Se “trancado não abre” é uma [[invariant|invariante]], ela não pode morar onde alguém a substitui."
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Um cofre em que o override só pode restringir",
+       "code": "// Vault.h (dentro da classe)\npublic:\n    UFUNCTION(BlueprintCallable, Category = \"Vault\")\n    bool TryOpen(AActor* Opener);\n\nprotected:\n    UFUNCTION(BlueprintNativeEvent, Category = \"Vault\")\n    bool AllowsOpening(AActor* Opener) const;\n\n    UFUNCTION(BlueprintImplementableEvent, Category = \"Vault\")\n    void OnOpened(AActor* Opener);\n\nprivate:\n    UPROPERTY(VisibleInstanceOnly, Category = \"Vault\")\n    bool bOpen = false;\n\n    UPROPERTY(VisibleInstanceOnly, Category = \"Vault\")\n    bool bLocked = false;\n\n// Vault.cpp\nbool AVault::TryOpen(AActor* Opener)\n{\n    if (bLocked || bOpen || !AllowsOpening(Opener))\n    {\n        return false;\n    }\n\n    bOpen = true;\n    OnOpened(Opener);\n    return true;\n}\n\nbool AVault::AllowsOpening_Implementation(AActor* Opener) const\n{\n    return true;\n}",
+       "notes": [
+        {
+         "line": 4,
+         "text": "A única ação exposta. Devolve se o estado mudou, para quem chamou reagir sem consultar variáveis internas."
+        },
+        {
+         "line": 8,
+         "text": "A pergunta aberta ao design: “há mais alguma condição?”. Ela não decide se a tranca vale."
+        },
+        {
+         "line": 15,
+         "text": "Estado `private` e sem `BlueprintReadWrite`: nenhum grafo o grava."
+        },
+        {
+         "line": 23,
+         "text": "A ordem é a garantia. Com `||`, se o cofre está trancado ou aberto, a extensão nem é consultada."
+        },
+        {
+         "line": 28,
+         "text": "O estado muda **antes** de avisar: se o grafo chamar `TryOpen` de dentro de `OnOpened`, encontra o cofre já aberto."
+        },
+        {
+         "line": 35,
+         "text": "O padrão nativo não acrescenta condição alguma. Um override só consegue dizer “não”."
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "head": [
+        "Situação testada, com um Blueprint derivado compilado pelo próprio teste",
+        "`TryOpen` devolveu"
+       ],
+       "rows": [
+        [
+         "Classe nativa, destrancado",
+         "`true`"
+        ],
+        [
+         "Override devolvendo `false`",
+         "`false`"
+        ],
+        [
+         "Override devolvendo `true`, cofre trancado",
+         "`false`: a invariante vem antes"
+        ],
+        [
+         "Override devolvendo `true`, destrancado",
+         "`true`"
+        ],
+        [
+         "Segunda chamada depois de aberto",
+         "`false`, e a contagem de aberturas ficou em 1"
+        ]
+       ],
+       "caption": "Executado na 5.8.4, no editor sem janela, com uma classe de teste equivalente ao trecho acima, que também conta as aberturas."
+      },
+      {
+       "type": "list",
+       "items": [
+        "Invariantes são conferidas **antes** de qualquer código de extensão.",
+        "A extensão devolve uma opinião ou um valor; quem muda o estado é a base.",
+        "Valores devolvidos por um override são entrada externa: valide antes de usar.",
+        "O estado fica consistente antes de a base avisar alguém."
+       ]
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "check-where-rule",
+        "kind": "choice",
+        "skill": "design",
+        "concepts": [
+         "bp-cpp-boundary"
+        ],
+        "prompt": "Uma alavanca nunca pode ser acionada duas vezes em menos de 2 segundos, em nenhuma variante. O design quer variantes que só funcionem à noite. Onde fica cada regra?",
+        "options": [
+         {
+          "text": "O intervalo é conferido em C++ dentro de `Pull`, antes de consultar um evento `CanPull`; “só à noite” é o override desse evento",
+          "correct": true,
+          "why": "A regra que não admite exceção fica fora do alcance do override; a variação fica no ponto de extensão."
+         },
+         {
+          "text": "As duas dentro de `CanPull_Implementation`",
+          "why": "Um override que não chame o pai apaga a regra do intervalo."
+         },
+         {
+          "text": "As duas no Blueprint de cada variante",
+          "why": "A regra obrigatória passaria a depender de cada autor lembrar dela."
+         }
+        ],
+        "explanation": "Pergunte de cada regra: um designer pode legitimamente trocá-la? Se não, ela não é ponto de extensão."
+       }
+      }
+     ]
+    },
+    {
+     "id": "blueprint",
+     "title": "O que um Blueprint é por baixo",
+     "kind": "blueprint",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "O curso de Blueprint que você faz em paralelo ensina a usar o editor. Aqui interessa o outro lado: o que existe, do ponto de vista da engine, depois que a designer aperta **Compile**."
+      },
+      {
+       "type": "define",
+       "termId": "blueprint-class"
+      },
+      {
+       "type": "p",
+       "text": "Quando a designer cria `BP_Door_Vault` com `ADoor` como pai, ela está criando **uma classe**. O asset guarda os grafos e os valores padrão; compilá-lo gera uma classe derivada de `ADoor`, com a sua própria descrição no sistema de reflexão. As variáveis criadas no editor são propriedades dessa descrição; os eventos e funções do grafo são funções dela, cujo corpo não é código de máquina. Três consequências diretas:"
+      },
+      {
+       "type": "list",
+       "items": [
+        "**Class Defaults é o CDO da classe gerada.** Ele parte dos valores do CDO de `ADoor` e guarda só o que foi alterado. “Open Angle = 45” é um valor serializado no asset, aplicado sobre o padrão nativo.",
+        "**A herança funciona como em C++.** Tudo que `ADoor` registrou e expôs aparece no derivado. O que não foi exposto continua existindo no objeto — `bIsOpen` está lá — e continua inacessível ao grafo.",
+        "**A dependência tem um sentido só.** O Blueprint conhece `ADoor`. O C++ de `ADoor` foi compilado antes de `BP_Door_Vault` existir e não pode citá-la pelo tipo. É por isso que C++ fala com Blueprint por eventos declarados na base nativa: a base define o contrato, o derivado o preenche."
+       ]
+      },
+      {
+       "type": "define",
+       "termId": "blueprint-vm"
+      },
+      {
+       "type": "p",
+       "text": "A documentação oficial descreve a diferença em uma frase: C++ é compilado para código de máquina; Blueprints são compilados para bytecode, executado por uma máquina virtual. O grafo que a designer desenha é o código-fonte. O bytecode é uma sequência de instruções — chamar tal função, ler tal variável, saltar se falso — que a VM percorre, uma por uma, em runtime."
+      },
+      {
+       "type": "h",
+       "text": "Dois tipos de fio"
+      },
+      {
+       "type": "define",
+       "termId": "exec-pin"
+      },
+      {
+       "type": "define",
+       "termId": "data-pin"
+      },
+      {
+       "type": "p",
+       "text": "Ler um grafo é separar duas perguntas. Os fios brancos de execução respondem **em que ordem** as coisas acontecem. Os fios coloridos de dados respondem **de onde vem cada valor**, e são resolvidos de trás para frente: quando a execução chega a um nó, a VM avalia o que está ligado às entradas dele. Nós pure só existem nessa segunda rede — por isso não aparecem na linha de execução."
+      },
+      {
+       "type": "figure",
+       "keep": "blueprint#1",
+       "wide": true,
+       "caption": "A API de `ADoor` (acima) e o grafo de `BP_Door_Vault` que a consome (abaixo). O evento vermelho foi **declarado em C++** e é disparado por `ADoor::Open`. A linha branca fixa a ordem: som, depois rotação. Os nós sem pinos de execução — `Get Actor Location`, `Make Rotator` e as duas variáveis — são avaliados quando o nó de execução à direita precisa do valor.",
+       "simplified": "O desenho é um esquema, não uma captura do editor: pinos como `Sweep` e `Teleport` de `Set Relative Rotation` foram omitidos, e uma porta real giraria ao longo do tempo com uma Timeline em vez de saltar para o ângulo final."
+      },
+      {
+       "type": "p",
+       "text": "Repare no que o grafo **não** faz: não decide se a porta pode abrir, não guarda se está aberta, não impede abrir duas vezes. Tudo isso já aconteceu em C++ antes de o evento disparar. O grafo cuida de apresentação, com dados (`Open Angle`, `Door Mesh`) que a base nativa entregou como somente leitura."
+      },
+      {
+       "type": "h",
+       "text": "O nome exposto é um contrato"
+      },
+      {
+       "type": "p",
+       "text": "O bytecode não guarda endereços de funções C++ — eles mudam a cada build. Guarda **nomes**: “chamar a função `Open` da classe `Door`”. Daí vem o risco mais caro desta ponte. Se você renomear `Open` para `TryOpen`, o compilador fica satisfeito (ele não enxerga assets) e todos os grafos que usavam o nó passam a apontar para uma função que não existe. Com propriedades é pior, porque é silencioso: a documentação de object handling diz que propriedades removidas são ignoradas ao carregar. O “45” do cofre desaparece e a porta volta a abrir 90 graus."
+      },
+      {
+       "type": "p",
+       "text": "A ferramenta para mudar um nome sem perder dados são os **Core Redirects**: uma tabela “nome antigo → nome novo”, no `DefaultEngine.ini`, que a engine consulta ao carregar assets. A documentação é explícita: renomear e recompilar, sem redirect, causa perda considerável de dados."
+      },
+      {
+       "type": "code",
+       "lang": "ini",
+       "context": "config",
+       "title": "Config/DefaultEngine.ini",
+       "code": "[CoreRedirects]\n+FunctionRedirects=(OldName=\"Door.Open\",NewName=\"Door.TryOpen\")\n+PropertyRedirects=(OldName=\"Door.OpenAngle\",NewName=\"Door.MaxOpenAngle\")",
+       "notes": [
+        {
+         "line": 2,
+         "text": "Os nomes são os que o sistema de reflexão usa: sem o prefixo `A` de `ADoor`."
+        },
+        {
+         "line": 3,
+         "text": "Sem esta linha, todo Blueprint que alterou `OpenAngle` perderia o valor na próxima vez em que fosse carregado e salvo."
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "Conferido na 5.8.4: com linhas deste formato no `DefaultEngine.ini` de um projeto de teste, a engine resolveu o nome antigo de uma função e de uma propriedade para os novos. **Não** foi conferido o recarregamento de um asset salvo antes do rename; faça isso na prática de redirect."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Mudança no C++",
+        "O que um asset salvo encontra",
+        "O que fazer"
+       ],
+       "rows": [
+        [
+         "Renomear função ou propriedade exposta",
+         "O nome antigo não existe mais",
+         "`FunctionRedirects` ou `PropertyRedirects`"
+        ],
+        [
+         "Renomear classe, struct ou enum",
+         "O tipo antigo não existe mais",
+         "`ClassRedirects`, `StructRedirects` ou `EnumRedirects`; há ainda `PackageRedirects` para pacotes"
+        ],
+        [
+         "Remover uma propriedade",
+         "O valor gravado é ignorado na carga",
+         "Decidir antes se o dado precisa migrar para outro lugar"
+        ],
+        [
+         "Trocar o tipo de uma propriedade",
+         "A página de redirects não descreve conversão de tipo",
+         "Tratar como migração e testar com assets reais antes de integrar"
+        ]
+       ],
+       "caption": "A documentação diz que os redirects remapeiam dados obsoletos **durante o carregamento** dos assets, e que `-DebugCoreRedirects` na linha de comando ajuda a investigar. Os nomes não levam o prefixo `A`, `U` ou `F`."
+      },
+      {
+       "type": "callout",
+       "tone": "insight",
+       "title": "Por que expor pouco é uma decisão técnica, não estética",
+       "text": "Cada nome exposto pode ser gravado dentro de um asset binário que você não lê em um diff e que talvez nem saiba que existe. A partir daí, mudar esse nome custa um redirect, um teste em todos os Blueprints que o usam e uma conversa com quem os mantém. Um membro não exposto você renomeia com o atalho da IDE. **A superfície exposta é a parte do seu código que você não controla mais sozinho.**"
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "k-call-order",
+        "kind": "order",
+        "skill": "trace",
+        "concepts": [
+         "ufunction-exposure",
+         "reflection-system"
+        ],
+        "prompt": "A designer liga o nó `Open` ao evento de uma alavanca e inicia o jogo. Ordene o que acontece quando a alavanca é acionada.",
+        "items": [
+         "A VM chega à instrução de bytecode que referencia a função `Open` da classe da porta.",
+         "A VM avalia os pinos de entrada e guarda os argumentos no frame da chamada.",
+         "O thunk gerado pelo UHT lê os argumentos do frame e chama `ADoor::Open` em código nativo.",
+         "`ADoor::Open` muda o estado e chama `OnOpened()`, cujo corpo gerado procura a implementação pelo nome.",
+         "A VM executa o bytecode do grafo `On Opened` de `BP_Door_Vault`."
+        ],
+        "explanation": "Uma única ação atravessa a fronteira duas vezes: do grafo para o C++ pelo thunk, e de volta para o grafo pelo evento. Entre as duas travessias, a lógica que protege o estado roda em código nativo."
+       }
+      }
+     ]
+    },
+    {
+     "id": "custos",
+     "title": "De onde vem o custo",
+     "kind": "cost",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "A documentação da Epic afirma as duas coisas ao mesmo tempo: a execução de Blueprint é mais lenta que a de C++, e a diferença costuma ser insignificante e depende do contexto. As duas frases só se conciliam quando você sabe **onde** o custo aparece. Ele tem quatro origens, todas visíveis no modelo desta aula:"
+      },
+      {
+       "type": "list",
+       "items": [
+        "**Interpretação.** Cada nó vira uma ou mais instruções de bytecode que a VM lê, decodifica e despacha, uma por vez. A mesma lógica em C++ foi transformada pelo compilador em instruções de máquina, muitas vezes com funções pequenas embutidas no ponto de chamada.",
+        "**Cópia de parâmetros.** Antes de uma chamada, os valores dos pinos são avaliados e copiados para o frame da VM; o thunk os lê de lá. Para um `float`, é irrelevante. Para um struct grande ou um array passado por valor, é trabalho proporcional ao tamanho.",
+        "**Travessia.** Cada chamada do grafo para o C++ passa por um thunk; cada evento do C++ para o grafo passa por uma busca pelo nome. O custo é **por travessia**, não pelo trabalho feito do outro lado.",
+        "**Ausência de otimização entre nós.** O compilador C++ enxerga uma função inteira e a reorganiza. A VM executa nó a nó; um nó pure ligado a três nós que executam roda três vezes."
+       ]
+      },
+      {
+       "type": "p",
+       "text": "A consequência prática está na terceira origem. Um nó que chama uma função nativa pesada **uma vez** custa quase o mesmo que chamá-la de C++: paga-se uma travessia e o resto é código de máquina. Um laço de cinco mil iterações desenhado em nós paga interpretação e travessia cinco mil vezes. O que decide o custo é a **granularidade da API** que você expõe."
+      },
+      {
+       "type": "compare",
+       "left": {
+        "label": "API granular: o laço fica no grafo",
+        "context": "unreal",
+        "code": "UFUNCTION(BlueprintPure, Category = \"Inventory\")\nTArray<FItemStack> GetStacks() const;\n\nUFUNCTION(BlueprintPure, Category = \"Inventory\")\nfloat GetUnitWeight(FName ItemId) const;"
+       },
+       "right": {
+        "label": "API por intenção: o laço fica em C++",
+        "context": "unreal",
+        "code": "/** Peso total do que está sendo carregado. */\nUFUNCTION(BlueprintCallable, BlueprintPure = false, Category = \"Inventory\")\nfloat ComputeCarriedWeight() const;"
+       },
+       "note": "Fragmentos ilustrativos. À esquerda, para saber o peso o grafo percorre a lista e atravessa a fronteira uma vez por item, e o nó pure que devolve o array é reavaliado a cada uso. À direita, uma travessia, e a regra de peso mora em um lugar só."
+      },
+      {
+       "type": "p",
+       "text": "A página oficial lista os casos em que a diferença de execução mais pesa: infraestrutura de baixo nível, laços apertados, grandes volumes de dados, classes que dependem de `Tick` e têm muitas instâncias, e trabalho em várias threads — que Blueprint não suporta. E dá duas recomendações antes de qualquer conversão: usar timers ou delegates no lugar de `Tick`, e medir com o Unreal Insights para atacar o gargalo real."
+      },
+      {
+       "type": "callout",
+       "tone": "cost",
+       "title": "Não existe “Blueprint é N vezes mais lento”",
+       "text": "Qualquer número assim descreve um grafo específico, em uma versão específica, em uma máquina específica. O que se pode afirmar é o mecanismo: custo por nó executado e por travessia. Antes de mover algo para C++ por desempenho, **meça**; e ao medir, conte quantos nós rodam por frame, não quantos existem no grafo."
+      },
+      {
+       "type": "h",
+       "text": "Os custos que não aparecem no profiler"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Dimensão",
+        "Blueprint",
+        "C++"
+       ],
+       "rows": [
+        [
+         "Iteração",
+         "Compila em segundos, dentro do editor. A documentação lista “faster iteration” como vantagem.",
+         "Ciclo de compilação mais longo; mudanças em headers refletidos tocam o código gerado."
+        ],
+        [
+         "Quem consegue mexer",
+         "Designers e artistas técnicos (“broader accessibility”).",
+         "Programadores."
+        ],
+        [
+         "Diff, merge e review",
+         "Asset binário. Existe uma ferramenta de diff própria no editor, mas dois autores no mesmo asset é um problema de processo.",
+         "Texto: diff, merge e code review com as ferramentas de sempre (“smoother collaboration”)."
+        ],
+        [
+         "Depuração",
+         "Breakpoints e inspeção de valores no próprio grafo.",
+         "Debugger nativo, call stack completa, acesso a tudo (“better debugging”)."
+        ],
+        [
+         "Refatoração",
+         "Renomear o que está exposto exige redirects; encontrar usos exige buscar dentro de assets.",
+         "Ferramentas da IDE; o compilador aponta o que quebrou."
+        ],
+        [
+         "Carregamento e memória",
+         "Um Blueprint que referencia outro pelo tipo arrasta o asset referenciado e o que ele referencia.",
+         "Referenciar a classe base nativa não carrega nenhum asset."
+        ]
+       ],
+       "caption": "As expressões entre aspas são da página “Coding in Unreal Engine: Blueprint vs. C++”. A última linha é comportamento observado: confira no seu projeto com o Reference Viewer e o Size Map — a aula sobre cadeias de referência aprofunda o tema."
+      },
+      {
+       "type": "callout",
+       "tone": "insight",
+       "title": "A base nativa também quebra cadeias de referência",
+       "text": "Se a alavanca guarda uma variável do tipo `BP_Door_Vault`, carregar a alavanca carrega o Blueprint do cofre, seu mesh, seus sons. Se ela guarda um `ADoor` e chama `Open`, depende apenas de código. Ter uma classe nativa com o contrato não serve só para desempenho de CPU: serve para que os Blueprints conversem entre si sem se referenciarem."
+      }
+     ]
+    },
+    {
+     "id": "diagnostico",
+     "title": "Quando a ponte falha",
+     "kind": "debug",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Os defeitos desta área quase nunca são de lógica. São de **registro**: algo que você acredita estar na tabela não está, ou está com outro nome. Antes de qualquer hipótese sofisticada, localize o sintoma em uma das etapas que você já conhece."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Sintoma",
+        "Etapa",
+        "Causas a verificar, em ordem"
+       ],
+       "rows": [
+        [
+         "O build para antes do compilador, citando um `.h`, uma linha e um specifier.",
+         "UHT",
+         "Specifier inexistente ou com grafia errada; combinação incompatível (`Edit…` com `Visible…`, `BlueprintReadOnly` com `BlueprintReadWrite`); macro sem `GENERATED_BODY()` na classe; `.generated.h` que não é o último include."
+        ],
+        [
+         "O build falha citando uma função declarada como evento",
+         "Compilador ou [[linker|Linker]]",
+         "Falta ou sobra uma definição: confira quem define o nome original e quem define a `_Implementation` (seção sobre o código gerado). Leia qual ferramenta emitiu o erro antes de mudar algo."
+        ],
+        [
+         "O nó não aparece no menu do grafo.",
+         "Registro",
+         "Falta `UFUNCTION` com um specifier de Blueprint; o editor está rodando um binário anterior à mudança; o menu está filtrando pelo contexto (o nó exige um alvo do tipo `Door`)."
+        ],
+        [
+         "A propriedade não aparece no Details.",
+         "Registro",
+         "Falta `Edit…`/`Visible…`; o sufixo restringe ao outro painel (`DefaultsOnly` × `InstanceOnly`); você está olhando a instância de uma classe diferente da que pensa."
+        ],
+        [
+         "Um valor ajustado no Blueprint voltou ao padrão.",
+         "Carregamento de asset",
+         "A propriedade foi renomeada ou removida em C++ sem redirect; o tipo mudou; o valor padrão em C++ foi alterado e o asset nunca tinha guardado um valor próprio."
+        ],
+        [
+         "O evento implementado no grafo nunca dispara.",
+         "Runtime",
+         "O C++ chama `X_Implementation` em vez de `X`; a instância no level é da classe nativa ou de outro Blueprint; a condição que antecede a chamada falha (ponha um breakpoint em C++, na linha da chamada)."
+        ],
+        [
+         "Um override em Blueprint faz o objeto entrar em um estado que “não podia acontecer”",
+         "Projeto da API",
+         "A regra obrigatória está dentro do ponto de extensão; mova-a para a função nativa que o chama."
+        ]
+       ]
+      },
+      {
+       "type": "p",
+       "text": "Para o primeiro caso, a regra é a mesma dos erros de build da primeira aula: **leia quem emitiu a mensagem**. Um erro do UHT acontece antes de o compilador rodar; os erros de compilação que eventualmente apareçam depois dele são ruído — o código gerado não existe ou está desatualizado. Corrija o header e compile de novo antes de ler o resto."
+      },
+      {
+       "type": "callout",
+       "tone": "note",
+       "title": "Depurando através da fronteira",
+       "text": "Um breakpoint em `ADoor::Open` mostra, no call stack do Visual Studio, de onde a chamada veio. Se veio de um grafo, entre a sua função e a base da pilha aparecem quadros da engine que você agora sabe nomear: a VM executando bytecode e o thunk da função (comportamento observado; os nomes dos quadros variam entre versões). O caminho inverso também existe: um breakpoint em um nó do grafo pausa o jogo no editor de Blueprint, com os valores dos pinos visíveis."
+      },
+      {
+       "type": "callout",
+       "tone": "english",
+       "title": "Vocabulário para a conversa com o time",
+       "text": "Estes são os termos que aparecem em code reviews, em tickets de design e nas mensagens do editor. Use-os em inglês:",
+       "items": [
+        "**to expose (something) to Blueprint** — “Can you expose `OpenAngle` to Blueprint as read-only?”",
+        "**specifier** — “You’re missing a property specifier; that’s why it doesn’t show up in the Details panel.”",
+        "**native base class / Blueprint subclass** — “Keep the rules in the native base class and let the Blueprint subclass handle presentation.”",
+        "**pure node, exec pin** — “This getter should be pure; it doesn’t need exec pins.”",
+        "**to override an event** — “Design can override `CanOpen` in the vault door Blueprint.”",
+        "**Class Defaults, instance** — “That value is set in Class Defaults, not per instance.”",
+        "**to reparent** — trocar a classe pai de um Blueprint: “Reparent it to `ADoor` once the C++ class is in.”",
+        "**redirect** — “I renamed the function; I’ve added a core redirect so existing graphs don’t break.”",
+        "**hard reference** — “Casting to `BP_Door_Vault` creates a hard reference; cast to the native class instead.”"
+       ]
+      }
+     ]
+    }
+   ],
+   "sectionOrder": [
+    "problema",
+    "intuicao",
+    "modelo",
+    "laboratorio",
+    "uproperty",
+    "ustruct",
+    "ufunction",
+    "codigo-gerado",
+    "cpp-puro",
+    "na-unreal",
+    "invariante",
+    "blueprint",
+    "custos",
+    "diagnostico",
+    "industria"
+   ],
+   "mistakes": [
+    {
+     "title": "Expor estado de runtime com BlueprintReadWrite",
+     "symptom": "O objeto entra em estados que o seu código nunca produz: porta “aberta” sem ter girado, baú “saqueado” que ainda entrega ouro. O bug só aparece em alguns levels.",
+     "cause": "Um nó Set gravou a variável diretamente, pulando a função que mantém o resto do estado coerente. Como o nó está em um asset binário, a escrita não aparece em nenhuma busca de texto no código.",
+     "fix": "Estado é `private`, no máximo `VisibleInstanceOnly` para depuração. Leitura por uma função `BlueprintPure`; alteração por uma função `BlueprintCallable` que valida antes de mudar.",
+     "code": {
+      "context": "unreal",
+      "code": "// Antes\nUPROPERTY(EditAnywhere, BlueprintReadWrite)\nbool bIsOpen = false;\n\n// Depois\nUFUNCTION(BlueprintPure, Category = \"Door\")\nbool IsOpen() const;\n\nUPROPERTY(VisibleInstanceOnly, Category = \"Door|Debug\")\nbool bIsOpen = false;   // em private:"
+     }
+    },
+    {
+     "title": "Guardar um UObject em ponteiro cru sem UPROPERTY",
+     "symptom": "Crash intermitente ao usar um ponteiro que “estava válido agora há pouco”, normalmente depois de trocar de level ou de destruir um Actor.",
+     "cause": "Sem `UPROPERTY`, a referência não está na descrição da classe. A engine não a anula quando o objeto é destruído, e ela não conta como motivo para mantê-lo vivo.",
+     "fix": "Todo membro que aponta para um `UObject` leva ao menos `UPROPERTY()` vazio (e, em código novo, é declarado como `TObjectPtr<T>`). Se a intenção é observar sem manter vivo, a documentação aponta `TWeakObjectPtr` como alternativa."
+    },
+    {
+     "title": "Confundir o nome original de um evento com a _Implementation",
+     "symptom": "O override feito em Blueprint nunca roda, embora tudo compile; ou o build falha depois de alguém definir uma função com o nome que pertence ao código gerado.",
+     "cause": "Em `BlueprintImplementableEvent` e `BlueprintNativeEvent`, a função com o nome original é gerada pelo UHT: é ela que consulta o Blueprint. A `_Implementation` é apenas o padrão nativo.",
+     "fix": "No seu código, **defina** apenas `Nome_Implementation` (em um NativeEvent) e **chame** sempre `Nome(...)`. A exceção legítima é uma subclasse C++ chamando `Super::Nome_Implementation(...)` dentro do próprio override."
+    },
+    {
+     "title": "Renomear um membro exposto como se fosse código comum",
+     "symptom": "Depois de um refactor que compilou sem erros, Blueprints mostram nós quebrados, ou — pior — valores ajustados por designers voltam silenciosamente ao padrão.",
+     "cause": "Assets guardam nomes, não endereços. O compilador não lê assets, então não avisa. Propriedades que deixaram de existir são ignoradas ao carregar.",
+     "fix": "Trate o rename de um nome exposto como uma migração de dados, não só de código: o Core Redirect precisa estar presente quando os assets antigos forem carregados, e alguém precisa conferir os assets que usam o membro. Nenhuma das duas coisas é verificada pelo compilador."
+    },
+    {
+     "title": "Marcar como BlueprintPure uma função cara ou com efeito colateral",
+     "symptom": "Um grafo aparentemente simples pesa no profiler, ou uma função “de consulta” produz resultados diferentes conforme quantos nós usam o valor dela.",
+     "cause": "Um nó pure é avaliado para cada nó que usa seu valor e não guarda resultado. Se ele faz uma busca, a busca se repete; se ele altera algo, altera várias vezes.",
+     "fix": "Reserve pure para consultas baratas e realmente sem efeito — e declare-as `const`, para o compilador conferir a promessa. Para o resto, `BlueprintCallable`: a chamada aparece na linha de execução e o resultado é guardado."
+    },
+    {
+     "title": "Tratar ClampMin/ClampMax como validação",
+     "symptom": "Um limite que só existe no painel é ignorado por quem escreve por código: um save, uma ferramenta ou um teste deixa o objeto em um estado que o design dizia ser impossível.",
+     "cause": "Metadados de editor limitam o que se digita no painel. Código C++ e nós Set escrevem na variável sem passar por eles.",
+     "fix": "Se o limite é regra de jogo, a única escrita possível deve passar por uma função sua, que faz o clamp. O metadado continua útil como conforto de edição."
+    },
+    {
+     "title": "Colocar a invariante dentro do ponto de extensão",
+     "symptom": "Um Blueprint derivado que sobrescreve a consulta faz o objeto aceitar o que nunca deveria.",
+     "cause": "A regra obrigatória foi escrita na `_Implementation`, que o override substitui por inteiro.",
+     "fix": "Confira a invariante na função nativa que chama o evento, antes dele. O evento fica só com as condições que o design pode trocar."
+    }
+   ],
+   "mastery": [
+    {
+     "id": "m-review-turret",
+     "kind": "lines",
+     "skill": "review",
+     "concepts": [
+      "uproperty-exposure",
+      "reflection-system"
+     ],
+     "prompt": "Revise este header de uma torreta. Marque **todas** as linhas com um problema real: uma referência que a engine não conhece, estado gravável de fora, ou uma promessa de pureza que não se sustenta. Para cada problema, marque **uma** linha: a da macro que o causa; se o problema é a falta da macro, a linha da declaração.",
+     "code": {
+      "context": "unreal",
+      "title": "Turret.h",
+      "code": "UCLASS()\nclass MYGAME_API ATurret : public AActor\n{\n    GENERATED_BODY()\n\npublic:\n    UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = \"Turret\")\n    float FireRate = 2.0f;\n\n    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = \"Turret\")\n    TObjectPtr<UStaticMeshComponent> Barrel;\n\n    AActor* CurrentTarget = nullptr;\n\n    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = \"Turret\")\n    int32 AmmoRemaining = 30;\n\n    UFUNCTION(BlueprintPure, Category = \"Turret\")\n    AActor* FindBestTarget();\n\n    UFUNCTION(BlueprintCallable, Category = \"Turret\")\n    bool TryFire();\n};"
+     },
+     "correctLines": [
+      13,
+      15,
+      18
+     ],
+     "explanation": "Linha 13: ponteiro cru para um Actor, sem `UPROPERTY` — a engine não o anula quando o alvo é destruído. Linha 15: munição é estado; com `BlueprintReadWrite` e `EditAnywhere`, qualquer grafo ou painel a altera sem passar por `TryFire`. Linha 18: `FindBestTarget` é uma busca, não é `const`, e como pure roda de novo para cada nó que consumir o valor; deveria ser `BlueprintCallable`. As linhas 7, 10 e 21 são exposição coerente: tuning somente leitura, component protegido contra troca e uma ação que valida."
+    },
+    {
+     "id": "m-design-chest-api",
+     "kind": "open",
+     "skill": "design",
+     "concepts": [
+      "bp-cpp-boundary",
+      "ufunction-exposure",
+      "uproperty-exposure"
+     ],
+     "prompt": "Você vai escrever a classe base nativa de um **mercador**: o jogador fala com ele, vê uma lista de itens com preço e compra o que puder pagar. Designers criarão mercadores diferentes (ferreiro, alquimista, contrabandista que cobra mais caro de noite). Sem escrever o código inteiro, liste os membros que a classe expõe — propriedades, funções e eventos —, com o specifier principal de cada um e uma frase de justificativa. Diga também o que você deliberadamente **não** expõe.",
+     "rubric": [
+      "Separa dados de tuning (editáveis nos defaults, somente leitura no grafo) de estado de runtime (não gravável pelo grafo).",
+      "A compra passa por uma função nativa que valida (dinheiro suficiente, item disponível) antes de alterar qualquer estado.",
+      "Há pelo menos um ponto de extensão com padrão nativo (por exemplo, o cálculo do preço como `BlueprintNativeEvent`) e a justificativa cita quem implementa e quem chama.",
+      "Apresentação (falas, sons, abertura da interface) fica em eventos implementados no Blueprint.",
+      "Cita ao menos um membro não exposto e o motivo, em termos de invariantes ou de custo de manutenção do contrato.",
+      "Não expõe funções caras como nós pure e não oferece nós Set para estado."
+     ],
+     "modelAnswer": "Tuning: `UPROPERTY(EditDefaultsOnly, BlueprintReadOnly) float PriceMultiplier` e a lista de itens à venda (`EditAnywhere`, para variar por instância), ambos somente leitura no grafo. Estado: o estoque atual e o ouro do mercador ficam `private`, com `UPROPERTY(VisibleInstanceOnly)` (registrados na reflexão e visíveis na instância para depuração; guardá-los entre sessões é trabalho do sistema de save); o grafo consulta por `UFUNCTION(BlueprintPure) int32 GetStock(Item) const`. Ação: `UFUNCTION(BlueprintCallable) bool TryBuy(AActor* Buyer, Item)` — única forma de alterar estoque e ouro; confere que o item ainda está em estoque e que o comprador tem dinheiro suficiente para o preço calculado, só então altera estoque e ouro, e devolve se a compra aconteceu. Extensão com padrão: `UFUNCTION(BlueprintNativeEvent) int32 GetPriceFor(const AActor* Buyer, Item) const`, com a fórmula base em `_Implementation`; quem chama é o C++, dentro de `TryBuy` e ao montar a lista exibida, e quem implementa é o C++ por padrão; o contrabandista sobrescreve em Blueprint para cobrar mais à noite, e o C++ valida o resultado (preço nunca negativo). Apresentação: `BlueprintImplementableEvent` `OnPurchaseCompleted(Buyer, Item, Price)` e `OnPurchaseRefused(Buyer, Reason)`. Não exponho: o array interno de estoque (um nó Set permitiria vender o que não existe) nem a função que percorre o inventário do comprador para somar ouro — é uma busca, não deve ser um nó pure, e nenhum designer precisa dela.",
+     "explanation": "A resposta forte não é a que tem mais membros, e sim a que consegue justificar cada um por quem o usa — e que protege as regras (dinheiro, estoque) atrás de funções nativas, deixando variação e apresentação para o Blueprint."
+    },
+    {
+     "id": "m-explain-cost",
+     "kind": "open",
+     "skill": "explain",
+     "concepts": [
+      "bp-cpp-boundary",
+      "ufunction-exposure"
+     ],
+     "prompt": "Uma designer montou, no `Tick` de um Blueprint de spawner, um laço que percorre todos os inimigos vivos (algumas centenas), calcula a distância de cada um até o jogador com nós de matemática e chama uma função C++ `SetAlertLevel` em cada um. O jogo engasga. Ela pergunta: “é porque Blueprint é lento?”. Responda como você responderia a ela: de onde vem o custo neste grafo, o que você mediria antes de mudar qualquer coisa, e que mudança proporia — incluindo o que continuaria no Blueprint.",
+     "rubric": [
+      "Explica o custo pelo mecanismo: nós interpretados um a um e uma travessia para C++ por inimigo, multiplicados pelo número de inimigos e pela frequência do Tick.",
+      "Não cita um fator numérico genérico de “Blueprint × C++”.",
+      "Propõe medir antes (Unreal Insights ou equivalente) e diz o que observar: tempo do Tick desse Blueprint, número de iterações.",
+      "Propõe reduzir a frequência (timer no lugar de Tick) e/ou mover o laço para uma única função nativa chamada uma vez.",
+      "Mantém no Blueprint o que é decisão de design: os limiares de distância, o intervalo, a reação ao alerta."
+     ],
+     "modelAnswer": "Não é “Blueprint ser lento” em geral: é este grafo executar muitos nós muitas vezes. Cada nó do laço é interpretado pela VM, e cada `SetAlertLevel` atravessa do grafo para o C++ por um thunk — com algumas centenas de inimigos, isso acontece centenas de vezes por frame, sessenta vezes por segundo. Antes de mexer, eu abriria o Unreal Insights e confirmaria que o tempo está mesmo no Tick desse Blueprint, e quanto; também contaria quantas iterações o laço faz a cada chamada e quantas vezes por segundo ela acontece. Depois, duas mudanças, da mais barata para a mais cara. Primeiro, trocar o Tick por um timer: o nível de alerta não precisa mudar a cada frame; algumas vezes por segundo bastam, e isso sozinho pode resolver. Segundo, se ainda pesar, eu escreveria uma função nativa `UpdateAlertLevels(float NearRadius, float FarRadius)` que faz o laço e a matemática em C++; o seu grafo passaria a chamar um nó só. Os raios, o intervalo do timer e o que cada inimigo faz ao mudar de alerta continuam no Blueprint, com você — são decisões de design, não de engenharia.",
+     "explanation": "A resposta precisa ligar o sintoma ao mecanismo (custo por nó e por travessia, vezes iterações, vezes frequência), pôr a medição antes da solução e preservar a autonomia de quem faz design."
+    },
+    {
+     "id": "m-investigate-linker",
+     "kind": "open",
+     "skill": "investigate",
+     "concepts": [
+      "ufunction-exposure",
+      "reflection-system"
+     ],
+     "prompt": "Depois de transformar `void OnOpened();` em `UFUNCTION(BlueprintImplementableEvent) void OnOpened();`, o build falha no **linker**, que reclama de `ADoor::OnOpened` estar definida em dois object files — um deles gerado a partir de um arquivo cujo nome termina em `.gen.cpp`. Sem tentar correções ao acaso: explique por que existem duas definições, por que o erro aparece no linker e não no compilador, e qual é a correção. Diga também o que você faria se a porta precisasse de um comportamento padrão em C++ para esse evento.",
+     "rubric": [
+      "Identifica que o UHT gera o corpo da função de evento no `.gen.cpp`, e que o `.cpp` do aluno ainda contém a definição antiga.",
+      "Explica o erro como violação da One Definition Rule detectada na etapa de linking: cada translation unit compila isoladamente e está correta sozinha.",
+      "Corrige removendo a definição escrita à mão.",
+      "Para o comportamento padrão, propõe `BlueprintNativeEvent` com a lógica em `OnOpened_Implementation`."
+     ],
+     "modelAnswer": "Com o specifier, o UHT passou a escrever o corpo de `ADoor::OnOpened` no `Door.gen.cpp`: é esse corpo que procura a implementação feita em Blueprint. O meu `Door.cpp` continuou com a definição antiga, de quando a função era C++ comum. Cada arquivo compila sozinho sem problema — são duas translation units, e nenhuma enxerga a outra —, então o compilador não tem o que reclamar. Só o linker, ao juntar os object files, encontra o mesmo símbolo definido duas vezes: é a One Definition Rule da primeira aula. A correção é apagar a minha definição; um `BlueprintImplementableEvent` não tem corpo escrito por mim. Se eu quiser um comportamento padrão em C++, o specifier certo é `BlueprintNativeEvent`: declaro `virtual void OnOpened_Implementation();`, movo o corpo antigo para lá e continuo chamando `OnOpened()` no restante do código.",
+     "explanation": "A questão junta as duas pontas da formação até aqui: o pipeline de build (quem emite o erro e por quê) e a reflexão (quem escreve qual função). Diagnosticar pela etapa, e não pela mensagem, é o hábito que se quer formar. Em um módulo que o UBT agrupe em unity build, as duas definições caem na mesma translation unit e é o compilador que reclama (`C2084`, no MSVC): a causa é a mesma, a etapa muda."
+    },
+    {
+     "id": "m-struct-retention",
+     "kind": "choice",
+     "skill": "debug",
+     "concepts": [
+      "reflection-system"
+     ],
+     "prompt": "Um `UCaravan` guarda a carga em `TArray<FCargo> Cargo;`, membro **sem** macro. `FCargo` é uma `USTRUCT` com `UPROPERTY() TObjectPtr<UItemData> Data;`, e os `UItemData` são criados em runtime e só referenciados ali. Depois de algum tempo de jogo, ler `Data` falha de forma intermitente. Qual é a correção?",
+     "options": [
+      {
+       "text": "Marcar `Cargo` com `UPROPERTY()`",
+       "correct": true,
+       "why": "O coletor só chega às referências internas se o membro que contém as structs também for refletido."
+      },
+      {
+       "text": "Marcar `FCargo` com `BlueprintType`",
+       "why": "Só permite usar o tipo em grafos; não muda o que o coletor enxerga no membro."
+      },
+      {
+       "text": "Testar `IsValid(Data)` antes de ler",
+       "why": "Com a referência invisível, o ponteiro pode apontar para memória liberada, e nenhum teste sobre ele é confiável."
+      },
+      {
+       "text": "Transformar `FCargo` em uma `USTRUCT` com uma `UFUNCTION` que valide a carga",
+       "why": "Structs não aceitam `UFUNCTION`, e validar não impede a coleta."
+      }
+     ],
+     "explanation": "A visibilidade é uma cadeia a partir do objeto: membro refletido, depois referência refletida dentro do valor."
+    },
+    {
+     "id": "m-extension-invariant",
+     "kind": "choice",
+     "skill": "review",
+     "concepts": [
+      "bp-cpp-boundary"
+     ],
+     "prompt": "Em `ATeleporter`, a regra de design é “ninguém se teleporta em combate, em nenhum portal”. O C++ faz `if (CanTeleport(User)) { MoveUser(User); }`, e a recusa em combate está em `CanTeleport_Implementation`. O portal de uma quest sobrescreve `CanTeleport` em Blueprint para exigir um amuleto, e jogadores escapam de lutas por ele. Qual mudança resolve para este e para os próximos portais?",
+     "options": [
+      {
+       "text": "Conferir o combate em C++ antes de chamar `CanTeleport`, e deixar no evento só condições adicionais",
+       "correct": true,
+       "why": "Nenhum override consegue alcançar a regra, e o amuleto continua sendo decisão do design."
+      },
+      {
+       "text": "Pedir que todo override chame a implementação do pai",
+       "why": "É uma convenção que cada autor pode esquecer; a regra continua substituível."
+      },
+      {
+       "text": "Trocar `CanTeleport` por `BlueprintImplementableEvent`",
+       "why": "Retira até o padrão nativo: a regra de combate passaria a existir só nos Blueprints."
+      },
+      {
+       "text": "Expor `bInCombat` com `BlueprintReadWrite` para o portal conferir",
+       "why": "Abre escrita em estado de combate e continua dependendo de o grafo lembrar de conferir."
+      }
+     ],
+     "explanation": "Invariante antes da extensão. O ponto de extensão responde só o que o design tem permissão de decidir."
+    }
+   ],
+   "exercises": [
+    {
+     "id": "e-guard-invariant",
+     "title": "O cofre que qualquer extensão arromba",
+     "kind": "debug",
+     "target": "cpp",
+     "concepts": [
+      "bp-cpp-boundary",
+      "ufunction-exposure"
+     ],
+     "prompt": "Este modelo em C++ padrão tem uma base `Vault` e quatro extensões escritas por outras pessoas. Hoje as extensões conseguem abrir um cofre trancado, abri-lo mais de uma vez e retirar ouro negativo. Corrija **somente a classe `Vault`**. A entrada escolhe a variante e traz comandos `lock`, `unlock` e `open <nível>`. É um modelo para raciocinar sobre a fronteira; não reproduz o despacho real da Unreal.",
+     "requirements": [
+      "Um cofre trancado ou já aberto nunca abre, seja qual for a extensão.",
+      "Uma extensão pode recusar uma abertura, mas não permitir o que a base proíbe.",
+      "Chamar `tryOpen` de dentro de `onOpened` não conta uma segunda abertura.",
+      "Ouro negativo devolvido por uma extensão vale zero.",
+      "As classes derivadas e `main` não são alteradas; a saída segue o formato, sem warnings."
+     ],
+     "starter": "#include <iostream>\n#include <string>\n\n// Modelo em C++ padrão de uma base nativa com pontos de extensão. As funções\n// virtuais fazem o papel dos eventos que um Blueprint sobrescreveria.\nclass Vault {\npublic:\n    virtual ~Vault() = default;\n\n    void setLocked(bool value) { locked_ = value; }\n    int openCount() const { return openCount_; }\n    int gold() const { return gold_; }\n\n    // Única porta de entrada para abrir. Revise-a pensando em quem estende a\n    // classe sem ler este código: o que cada extensão consegue provocar?\n    bool tryOpen(int level) {\n        // Que condições precisam valer para TODA variante, e quem as confere?\n        if (!canOpen(level)) return false;\n\n        // Este número vem de código que não é seu.\n        gold_ += rollGold();\n\n        // Em que estado o objeto está quando o aviso roda?\n        onOpened(level);\n        open_ = true;\n        ++openCount_;\n        return true;\n    }\n\nprotected:\n    // Pontos de extensão.\n    virtual bool canOpen(int /*level*/) const { return !locked_ && !open_; }\n    virtual int rollGold() const { return 50; }\n    virtual void onOpened(int /*level*/) {}\n\nprivate:\n    bool locked_ = false;\n    bool open_ = false;\n    int openCount_ = 0;\n    int gold_ = 0;\n};\n\n// Extensões escritas por outra pessoa. Não as altere.\nclass EagerVault : public Vault {  // \"abre sempre\"\nprotected:\n    bool canOpen(int) const override { return true; }\n};\n\nclass VeteranVault : public Vault {  // exige nível mínimo\nprotected:\n    bool canOpen(int level) const override { return level >= 10; }\n};\n\nclass CursedVault : public Vault {  // fórmula de ouro com defeito\nprotected:\n    int rollGold() const override { return -30; }\n};\n\nclass EchoVault : public Vault {  // ao abrir, tenta abrir de novo (uma vez)\nprotected:\n    void onOpened(int level) override {\n        if (!echoed_) {\n            echoed_ = true;\n            tryOpen(level);\n        }\n    }\n\nprivate:\n    bool echoed_ = false;\n};\n\nint main() {\n    Vault base;\n    EagerVault eager;\n    VeteranVault veteran;\n    CursedVault cursed;\n    EchoVault echo;\n\n    std::string kind;\n    std::cin >> kind;\n    Vault* vault = &base;\n    if (kind == \"eager\") vault = &eager;\n    if (kind == \"veteran\") vault = &veteran;\n    if (kind == \"cursed\") vault = &cursed;\n    if (kind == \"echo\") vault = &echo;\n\n    std::string command;\n    while (std::cin >> command) {\n        if (command == \"lock\") vault->setLocked(true);\n        if (command == \"unlock\") vault->setLocked(false);\n        if (command == \"open\") {\n            int level = 0;\n            std::cin >> level;\n            std::cout << (vault->tryOpen(level) ? \"opened\" : \"refused\") << '\\n';\n        }\n    }\n    std::cout << \"count=\" << vault->openCount() << \" gold=\" << vault->gold() << '\\n';\n}",
+     "expectedStdout": "refused\nopened\nrefused\ncount=1 gold=50\n",
+     "testCases": [
+      {
+       "stdin": "eager\nlock\nopen 1\nunlock\nopen 1\nopen 1\n",
+       "expectedStdout": "refused\nopened\nrefused\ncount=1 gold=50\n",
+       "label": "Extensão que sempre permite"
+      },
+      {
+       "stdin": "veteran\nopen 5\nopen 12\n",
+       "expectedStdout": "refused\nopened\ncount=1 gold=50\n",
+       "label": "Extensão que restringe"
+      },
+      {
+       "stdin": "veteran\nlock\nopen 20\n",
+       "expectedStdout": "refused\ncount=0 gold=0\n",
+       "label": "Trancado vence a extensão"
+      },
+      {
+       "stdin": "cursed\nopen 1\n",
+       "expectedStdout": "opened\ncount=1 gold=0\n",
+       "label": "Valor negativo de uma extensão"
+      },
+      {
+       "stdin": "echo\nopen 1\n",
+       "expectedStdout": "opened\ncount=1 gold=50\n",
+       "label": "Reentrada durante o aviso"
+      },
+      {
+       "stdin": "base\nlock\nopen 99\nunlock\nopen 99\n",
+       "expectedStdout": "refused\nopened\ncount=1 gold=50\n",
+       "label": "Base sem extensão"
+      }
+     ],
+     "hints": [
+      "Liste o que nunca pode acontecer. Para cada item, pergunte se uma função `virtual` consegue impedir que ele seja conferido.",
+      "A ordem importa duas vezes: o que é conferido antes da extensão, e o que já mudou antes do aviso.",
+      "O resultado de uma função que você não escreveu merece o mesmo tratamento que um dado digitado por um usuário."
+     ],
+     "solution": {
+      "code": "#include <iostream>\n#include <string>\n\n// Modelo em C++ padrão de uma base nativa com pontos de extensão. As funções\n// virtuais fazem o papel dos eventos que um Blueprint sobrescreveria.\nclass Vault {\npublic:\n    virtual ~Vault() = default;\n\n    void setLocked(bool value) { locked_ = value; }\n    int openCount() const { return openCount_; }\n    int gold() const { return gold_; }\n\n    // Única porta de entrada para abrir.\n    bool tryOpen(int level) {\n        // Invariantes antes de qualquer extensão: nenhum override as alcança.\n        if (locked_ || open_) return false;\n        // A extensão só consegue restringir o que já seria permitido.\n        if (!canOpen(level)) return false;\n\n        // Estado consistente antes de qualquer outro código rodar: uma reentrada\n        // encontra o cofre aberto e é recusada.\n        open_ = true;\n        ++openCount_;\n\n        // Valor vindo de uma extensão é entrada não confiável. Guardado em uma\n        // variável, a função virtual é chamada uma única vez.\n        const int rolled = rollGold();\n        gold_ += rolled > 0 ? rolled : 0;\n\n        onOpened(level);\n        return true;\n    }\n\nprotected:\n    // Pontos de extensão. O padrão não acrescenta condição alguma.\n    virtual bool canOpen(int /*level*/) const { return true; }\n    virtual int rollGold() const { return 50; }\n    virtual void onOpened(int /*level*/) {}\n\nprivate:\n    bool locked_ = false;\n    bool open_ = false;\n    int openCount_ = 0;\n    int gold_ = 0;\n};\n\n// Extensões escritas por outra pessoa. Não as altere.\nclass EagerVault : public Vault {  // \"abre sempre\"\nprotected:\n    bool canOpen(int) const override { return true; }\n};\n\nclass VeteranVault : public Vault {  // exige nível mínimo\nprotected:\n    bool canOpen(int level) const override { return level >= 10; }\n};\n\nclass CursedVault : public Vault {  // fórmula de ouro com defeito\nprotected:\n    int rollGold() const override { return -30; }\n};\n\nclass EchoVault : public Vault {  // ao abrir, tenta abrir de novo (uma vez)\nprotected:\n    void onOpened(int level) override {\n        if (!echoed_) {\n            echoed_ = true;\n            tryOpen(level);\n        }\n    }\n\nprivate:\n    bool echoed_ = false;\n};\n\nint main() {\n    Vault base;\n    EagerVault eager;\n    VeteranVault veteran;\n    CursedVault cursed;\n    EchoVault echo;\n\n    std::string kind;\n    std::cin >> kind;\n    Vault* vault = &base;\n    if (kind == \"eager\") vault = &eager;\n    if (kind == \"veteran\") vault = &veteran;\n    if (kind == \"cursed\") vault = &cursed;\n    if (kind == \"echo\") vault = &echo;\n\n    std::string command;\n    while (std::cin >> command) {\n        if (command == \"lock\") vault->setLocked(true);\n        if (command == \"unlock\") vault->setLocked(false);\n        if (command == \"open\") {\n            int level = 0;\n            std::cin >> level;\n            std::cout << (vault->tryOpen(level) ? \"opened\" : \"refused\") << '\\n';\n        }\n    }\n    std::cout << \"count=\" << vault->openCount() << \" gold=\" << vault->gold() << '\\n';\n}",
+      "explanation": "São três falhas de fronteira. A invariante morava no ponto de extensão, que qualquer derivado substitui. O aviso saía antes de o estado mudar, então uma reentrada passava por todas as conferências. E o valor devolvido pela extensão era somado sem validação. A correção não restringe o que o design pode variar: condições adicionais, fórmula e reação continuam abertas.",
+      "notes": [
+       {
+        "line": 17,
+        "text": "Comparação de dois booleanos antes de qualquer chamada virtual: a invariante não depende de ninguém."
+       },
+       {
+        "line": 23,
+        "text": "Mudar o estado antes do aviso é o que torna a reentrada inofensiva."
+       },
+       {
+        "line": 29,
+        "text": "O mesmo papel de um `FMath::Max(0, …)` sobre o retorno de um evento."
+       }
+      ]
+     }
+    }
+   ],
+   "unrealTasks": [
+    {
+     "id": "t-invariant-override",
+     "title": "Provar que um override não arromba o cofre",
+     "goal": "Mostrar no editor que um Blueprint derivado consegue restringir a abertura, mas não passar por cima da tranca decidida em C++.",
+     "steps": [
+      "Crie `AVault` com os membros do trecho da seção sobre a invariante. Acrescente uma função `BlueprintCallable` `SetLocked(bool bNewLocked)` para a prova.",
+      "Compile com o editor fechado e crie um Blueprint derivado `BP_Vault_Open`.",
+      "Sobrescreva `Allows Opening` devolvendo sempre `true`.",
+      "No Level Blueprint, ou em um Actor de teste, chame `Set Locked(true)`, depois `Try Open` e imprima o retorno.",
+      "Destranque, chame `Try Open` duas vezes e imprima os dois retornos. Depois troque o override para `false` e repita.",
+      "Por último, volte o override para `true`, mova a conferência de `bLocked` para dentro de `AllowsOpening_Implementation`, repita o primeiro teste, anote o resultado e desfaça a mudança."
+     ],
+     "evidence": [
+      "Com o override em `true` e o cofre trancado, `Try Open` devolveu `false`.",
+      "Destrancado, a primeira chamada devolveu `true` e a segunda `false`.",
+      "Com o override em `false`, o cofre destrancado não abriu.",
+      "Com a tranca dentro do ponto de extensão, o override conseguiu abrir o cofre trancado, e sei explicar por quê."
+     ]
+    }
+   ],
+   "flashcards": [
+    {
+     "id": "f-struct-reference",
+     "front": "O que é preciso para o coletor seguir um `UObject` apontado de dentro de uma `USTRUCT`?",
+     "back": "Os dois níveis visíveis: `UPROPERTY` no ponteiro dentro da struct e `UPROPERTY` no membro que guarda a struct. A struct em si não é gerenciada pelo coletor.",
+     "concepts": [
+      "reflection-system",
+      "uproperty-exposure"
+     ]
+    },
+    {
+     "id": "f-native-event-dispatch",
+     "front": "O que o corpo gerado de um `BlueprintNativeEvent` faz quando não há override em Blueprint?",
+     "back": "Procura a função pelo nome na classe do objeto, vê que ela é nativa e chama `_Implementation` diretamente, sem passar pela VM. Foi o que o código gerado na 5.8.4 mostrou.",
+     "concepts": [
+      "ufunction-exposure"
+     ]
+    },
+    {
+     "id": "f-invariant-placement",
+     "front": "Onde fica uma regra que nenhum Blueprint derivado pode violar?",
+     "back": "Na função nativa que muda o estado, conferida antes de consultar qualquer evento. O evento só decide o que pode ser variado; o estado muda antes de a base avisar alguém.",
+     "concepts": [
+      "bp-cpp-boundary"
+     ]
+    },
+    {
+     "id": "f-callable-pure",
+     "front": "Qual é a diferença visível e a diferença de execução entre um nó callable e um nó pure?",
+     "back": "Callable tem pinos de execução e roda quando a execução passa por ele. Pure não tem; é avaliado quando outro nó precisa do valor, uma vez para cada nó que consome o valor, sem guardar o resultado.",
+     "concepts": [
+      "ufunction-exposure"
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "id": "ustruct",
+     "term": "USTRUCT",
+     "definition": "Macro que registra uma struct na reflexão. A struct continua sendo um valor, copiado como em C++: pode ter propriedades refletidas e ser usada em Blueprint, mas não tem funções refletidas nem é gerenciada pelo garbage collector.",
+     "usage": "Group the damage data into a USTRUCT so designers can edit it as one value."
+    },
+    {
+     "id": "core-redirect",
+     "term": "Core Redirect",
+     "definition": "Entrada de configuração que mapeia um nome antigo de classe, struct, enum, função, propriedade ou pacote para o novo, aplicada ao carregar assets.",
+     "usage": "Add a core redirect in the same commit as the rename."
+    },
+    {
+     "id": "blueprint-pure",
+     "term": "BlueprintPure",
+     "definition": "Function specifier que declara que a função não altera o objeto dono. O nó não tem pinos de execução e é avaliado quando outro nó precisa do valor — uma vez para cada nó que consome o valor, sem guardar o resultado. Adequado para consultas baratas.",
+     "usage": "This getter should be pure; a pure node that runs a search is a performance trap.",
+     "aliases": [
+      "pure node",
+      "nó pure"
+     ],
+     "see": [
+      "blueprint-callable",
+      "data-pin"
+     ]
+    },
+    {
+     "id": "blueprint-native-event",
+     "term": "BlueprintNativeEvent",
+     "definition": "Function specifier para uma função com implementação padrão em C++ que um Blueprint pode sobrescrever. A lógica nativa é escrita em uma função de mesmo nome com o sufixo `_Implementation`; o código gerado a chama quando não há override em Blueprint.",
+     "usage": "Make the fall damage formula a BlueprintNativeEvent so each creature Blueprint can override it.",
+     "aliases": [
+      "_Implementation"
+     ],
+     "see": [
+      "blueprint-implementable-event",
+      "ufunction"
+     ]
+    }
+   ],
+   "summary": [
+    "Um programa C++ compilado não guarda nomes nem tipos consultáveis. A Unreal constrói essa informação em runtime — o **sistema de reflexão** — com código que o UHT gera a partir das macros do header.",
+    "Todo header refletido tem dois leitores. O compilador vê C++ comum; o UHT vê pedidos de registro. Só o que está marcado com `UPROPERTY` ou `UFUNCTION` existe para o editor, para o Blueprint, para a serialização e para o garbage collector.",
+    "Refletir não é expor. `UPROPERTY()` vazio já faz o valor ser salvo e a referência ser conhecida pela engine; os specifiers decidem quem mais vê.",
+    "Um `UPROPERTY` responde a perguntas independentes: aparece em qual painel (`Edit`/`Visible` × `Anywhere`/`DefaultsOnly`/`InstanceOnly`) e o que o grafo pode fazer (`BlueprintReadOnly`/`BlueprintReadWrite`). Metadados como `ClampMin` valem só no editor.",
+    "Um `UFUNCTION` é escolhido por quem chama e quem implementa: `BlueprintCallable` e `BlueprintPure` levam o grafo ao C++; `BlueprintImplementableEvent` e `BlueprintNativeEvent` levam o C++ ao grafo.",
+    "Em eventos, a função com o nome original é gerada: ela procura a implementação pelo nome na classe do objeto. Você escreve apenas `_Implementation`, e chama sempre o nome original.",
+    "Um Blueprint é uma classe gerada, derivada da sua, cujos grafos viram bytecode executado por uma VM. O custo vem de interpretar nó a nó e de cada travessia — por isso a granularidade da API importa mais que “C++ contra Blueprint”.",
+    "Nomes expostos são gravados em assets. Renomear exige Core Redirects; expor pouco mantém o seu código refatorável.",
+    "`USTRUCT` registra um valor: tem propriedades, não tem `UFUNCTION`, e uma referência dentro dela só é seguida se o membro que a guarda também for refletido.",
+    "Uma invariante fica na função nativa, antes do ponto de extensão; o estado muda antes do aviso; o que volta de um override é validado.",
+    "O padrão profissional: base nativa com dados, contratos, regras e lógica pesada; Blueprint derivado com valores, assets, apresentação e variações. A fronteira é uma decisão de engenharia que se justifica membro a membro."
+   ],
+   "references": [
+    {
+     "title": "Unreal Engine Reflection System",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/reflection-system-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Porta de entrada: objetos, propriedades, structs, funções e metadados."
+    },
+    {
+     "title": "Unreal Engine UProperties",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-uproperties?application_version=5.8",
+     "source": "Epic",
+     "note": "Referência completa dos property specifiers, com as incompatibilidades entre `Edit…` e `Visible…`."
+    },
+    {
+     "title": "UFunctions",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/ufunctions-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Function specifiers; contém as regras sobre `const`, pure e `_Implementation`."
+    },
+    {
+     "title": "Metadata Specifiers",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/metadata-specifiers-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Onde está o aviso de que metadados só existem no editor."
+    },
+    {
+     "title": "Class Specifiers",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/class-specifiers?application_version=5.8",
+     "source": "Epic",
+     "note": "`Blueprintable`, `BlueprintType`, `Abstract` e os demais."
+    },
+    {
+     "title": "Objects in Unreal Engine",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/objects-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "`UCLASS`, `GENERATED_BODY` e a regra de que só membros marcados são registrados."
+    },
+    {
+     "title": "Unreal Object Handling",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-object-handling-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "O que o registro dá de graça: serialização, garbage collection, integração com o editor."
+    },
+    {
+     "title": "Exposing C++ to Blueprints",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/exposing-cplusplus-to-blueprints-visual-scripting-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Dicas para uma API amigável a Blueprint e o fluxo de mover lógica de grafos para C++."
+    },
+    {
+     "title": "Coding in Unreal Engine: Blueprint vs. C++",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/coding-in-unreal-engine-blueprint-vs-cplusplus?application_version=5.8",
+     "source": "Epic",
+     "note": "A comparação oficial: forças de cada lado, desempenho e a recomendação de base em C++."
+    },
+    {
+     "title": "Functions (Blueprints Visual Scripting)",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/functions-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Funções pure e impure do ponto de vista do grafo."
+    },
+    {
+     "title": "Core Redirects",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/core-redirects-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Como renomear classes, propriedades e funções sem perder dados de assets."
+    },
+    {
+     "title": "C++ and Blueprints Example",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/cpp-and-blueprints-example?application_version=5.8",
+     "source": "Epic",
+     "note": "Exemplo oficial de uma classe C++ estendida em Blueprint."
+    },
+    {
+     "title": "Pointer declaration — pointers to members",
+     "url": "https://en.cppreference.com/w/cpp/language/pointer",
+     "source": "cppreference",
+     "note": "A sintaxe `T C::*` e os operadores `.*` e `->*` usados na mini-reflexão."
+    },
+    {
+     "title": "std::unordered_map",
+     "url": "https://en.cppreference.com/w/cpp/container/unordered_map",
+     "source": "cppreference",
+     "note": "`find`, `at`, `end` e as garantias de complexidade."
+    },
+    {
+     "title": "Structs in Unreal Engine",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/structs-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "USTRUCT como valor refletido, sem UFUNCTION e fora da coleta de lixo."
+    }
+   ]
+  }
+ ],
+ "examples": []
+}

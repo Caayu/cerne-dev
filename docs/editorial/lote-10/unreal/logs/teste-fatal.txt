@@ -1,0 +1,7 @@
+LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
+LogInit: Compatible Engine Version: 5.8.0-55116800+++UE5+Release-5.8
+LogInit: Command Line: -ExecCmds="Automation RunTests CerneFatal;Quit" -unattended -nullrhi -nosplash -nosound -nopause -stdout -FullStdOutLogOutput -ReportExportPath=<HOME>\AppData\Local\Cerne\lote10\logs\39-automation
+[2026.12.05-15.35.52:608][363]LogAutomationController: Display: Test Started. Name={DefaultSubobjectOutsideConstructor} Path={CerneFatal.DefaultSubobjectOutsideConstructor}
+[2026.12.05-15.35.52:608][363]LogWindows: Error: appError called: Fatal error: [File:D:\build\++UE5\Sync\Engine\Source\Runtime\CoreUObject\Private\UObject\Obj.cpp] [Line: 201]
+No object initializer found during construction.
+[2026.12.05-15.35.54:141][363]LogWindows: Error: No object initializer found during construction.

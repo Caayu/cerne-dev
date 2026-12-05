@@ -1,0 +1,80 @@
+Chrome/158.0.8127.108
+semeado no conteúdo antigo: tentativas 11, cartões 9, rascunhos 3, notas 3
+     antes  ue-project-anatomy: 11 de 11 seções percorridas | 25% em compreensão (4/8 respondidas; mínimo 80%) | 4/4 exercícios de programação · 4/4 práticas de campo | 90% na avaliação de domínio mais recente (mínimo 85%)
+     antes  ue-actors-components: 12 de 12 seções percorridas | 44% em compreensão (4/9 respondidas; mínimo 80%) | 4/4 exercícios de programação · 3/3 práticas de campo | 90% na avaliação de domínio mais recente (mínimo 85%)
+     antes  ue-blueprint-cpp-bridge: 12 de 12 seções percorridas | 14% em compreensão (3/7 respondidas; mínimo 80%) | 4/4 exercícios de programação · 3/3 práticas de campo | 90% na avaliação de domínio mais recente (mínimo 85%)
+ok   preservado: 9 cartões com agenda (total depois 39)
+ok   preservado: notes
+ok   preservado: favorites
+ok   preservado: interview
+ok   preservado: drafts
+ok   preservado: milestones
+ok   preservado: 11 tentativas
+     depois ue-project-anatomy: 11 de 13 seções percorridas | 25% em compreensão (4/8 respondidas; mínimo 80%) | 4/5 exercícios de programação · 4/5 práticas de campo | 90% na avaliação de domínio mais recente (mínimo 85%)
+ok   ue-project-anatomy: rascunho antigo aparece no editor
+     depois ue-actors-components: 12 de 14 seções percorridas | 44% em compreensão (4/9 respondidas; mínimo 80%) | 4/5 exercícios de programação · 3/4 práticas de campo | 90% na avaliação de domínio mais recente (mínimo 85%)
+ok   ue-actors-components: rascunho antigo aparece no editor
+     depois ue-blueprint-cpp-bridge: 12 de 15 seções percorridas | 14% em compreensão (3/7 respondidas; mínimo 80%) | 4/5 exercícios de programação · 3/4 práticas de campo | 90% na avaliação de domínio mais recente (mínimo 85%)
+ok   ue-blueprint-cpp-bridge: rascunho antigo aparece no editor
+ok   ue-project-anatomy 1440px: rolagem horizontal 0, 13/13 seções, 29 figuras, 5 editores
+     2 bloco(s) com rolagem própria: problema: Enemy.cpp(5): fatal error C1083: Cannot  || modulos: Unable to instantiate module 'UnrealEd':
+ok   ue-actors-components 1440px: rolagem horizontal 0, 14/14 seções, 46 figuras, 5 editores
+     6 bloco(s) com rolagem própria: problema: 1 class AProp : public AActor { /* mesh  || problema: 1 ATorch::ATorch() 2 { 3     // Ao criar || : 1 #include "Torch.h" 2 ​ 3 #include "Com || unreal-torch: 1 #include "Torch.h" 2 ​ 3 #include "Com || unreal-torch: 1 UPointLightComponent* Spark = NewObjec || pratica: 1 ATorch::ATorch() 2 { 3     // ... cria
+ok   ue-blueprint-cpp-bridge 1440px: rolagem horizontal 0, 15/15 seções, 38 figuras, 5 editores
+     2 bloco(s) com rolagem própria: na-unreal: 1 #include "Door.h" 2 ​ 3 #include "Comp || custos: 1 /** Peso total do que está sendo carre
+ok   ue-project-anatomy 1280px: rolagem horizontal 0, 13/13 seções, 29 figuras, 5 editores
+     4 bloco(s) com rolagem própria: problema: Enemy.cpp(5): fatal error C1083: Cannot  || modulos: Unable to instantiate module 'UnrealEd': || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 ⌄ ⌄  || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1
+ok   ue-actors-components 1280px: rolagem horizontal 0, 14/14 seções, 46 figuras, 5 editores
+     8 bloco(s) com rolagem própria: problema: 1 class AProp : public AActor { /* mesh  || problema: 1 ATorch::ATorch() 2 { 3     // Ao criar || unreal-torch: 1 #include "Torch.h" 2 ​ 3 #include "Com || unreal-torch: 1 UPointLightComponent* Spark = NewObjec || erros: 1 AWeatherDirector::AWeatherDirector() 2 || pratica: 1 ATorch::ATorch() 2 { 3     // ... cria || pratica: 1 void AProbeSpawner::BeginPlay() 2 { 3  || pratica: 1 // RetentionProbe.h (seção privada; Be
+ok   ue-blueprint-cpp-bridge 1280px: rolagem horizontal 0, 15/15 seções, 38 figuras, 5 editores
+     6 bloco(s) com rolagem própria: intuicao: 1 class Door { 2   openAngle = 90; 3   o || intuicao: 1 struct Door { 2     float openAngle =  || : 1 UCLASS() 2 class MYGAME_API ADoor : pu || na-unreal: 1 #include "Door.h" 2 ​ 3 #include "Comp || custos: 1 UFUNCTION(BlueprintPure, Category = "I || custos: 1 /** Peso total do que está sendo carre
+ok   ue-project-anatomy 390px: rolagem horizontal 0, 13/13 seções, 29 figuras, 5 editores
+     16 bloco(s) com rolagem própria: problema: The following modules are missing or bui || problema: Enemy.cpp(5): fatal error C1083: Cannot  || anatomia: 1 [/Script/EngineSettings.GameMapsSettin || modulos: 1 using UnrealBuildTool; 1 2 ​ 3 public  || modulos: 1 #include "Modules/ModuleManager.h" 1 2 || modulos: Unable to instantiate module 'UnrealEd': || modulo-em-cpp: 1 // Ao compilar os .cpp do próprio módu || modulo-em-cpp: 1 #include <iostream> 2 ​ 3 #define WITH || targets-e-configuracoes: 1 using UnrealBuildTool; 2 using System. || targets-e-configuracoes: UnrealEditor-Lote10Game.dll UnrealEditor || investigacao-modulos: 1 // Lote10Inventory.Build.cs  (Runtime: || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 ⌄ ⌄  || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 || pratica: 1 void AEnemy::Explode() 2 { 3     UE_LO
+ok   ue-actors-components 390px: rolagem horizontal 0, 14/14 seções, 46 figuras, 5 editores
+     27 bloco(s) com rolagem própria: problema: 1 class AProp : public AActor { /* mesh  || problema: 1 ATorch::ATorch() 2 { 3     // Ao criar || transforms: 1 // Relativo ao pai: é o que você defin || : 1 #include "Torch.h" 2 ​ 3 #include "Com || cpp-puro: 1 #include <iostream> 2 #include <string || unreal-torch: 1 #pragma once 2 ​ 3 #include "CoreMinim || unreal-torch: 1 #include "HealthComponent.h" 2 ​ 3 UHe || unreal-torch: 1 #pragma once 2 ​ 3 #include "CoreMinim || unreal-torch: 1 #include "Torch.h" 2 ​ 3 #include "Com || unreal-torch: 1 UPointLightComponent* Spark = NewObjec || posse-retencao: 1 // GuardMemory.h (membro privado) 2 TW || ciclo-de-vida: 1 ACampfire* SpawnLongCampfire(UWorld& W || ciclo-de-vida: 1 // TrackedRelic é um membro: UPROPERTY || blueprint: 1 void ATorch::BeginPlay() 2 { 3     Sup || custo: 1 AElevatorPlatform::AElevatorPlatform() || tempo-e-eventos: 1 // Campfire.h (trecho; falta o float B || tempo-e-eventos: 1 // Lever.h (trecho: a classe também de || erros: 1 AWeatherDirector::AWeatherDirector() 2 || compreensao: 1 AEnemyCamp::AEnemyCamp() 2 { 3     Pri || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 || pratica: 1 virtual void OnConstruction(const FTra || pratica: 1 ATorch::ATorch() 2 { 3     // ... cria || pratica: 1 void AProbeSpawner::BeginPlay() 2 { 3  || pratica: 1 // RetentionProbe.h (seção privada; Be
+ok   ue-blueprint-cpp-bridge 390px: rolagem horizontal 0, 15/15 seções, 38 figuras, 5 editores
+     27 bloco(s) com rolagem própria: problema: 1 UFUNCTION(BlueprintCallable) 2 void Op || intuicao: 1 class Door { 2   openAngle = 90; 3   o || intuicao: 1 struct Door { 2     float openAngle =  || modelo: 1 UCLASS() 1 2 class MYGAME_API ADoor :  || : 1 UCLASS() 2 class MYGAME_API ADoor : pu || uproperty: 1 // Tuning por tipo: a designer ajusta  || ustruct: 1 USTRUCT(BlueprintType) 1 2 struct FOff || ustruct: 1 USTRUCT() 2 struct FTrackedRef 3 { 4   || ufunction: 1 // C++ avisa; o Blueprint reage se qui || ufunction: 1 void ADoor::Open(AActor* Opener) 2 { 3 || codigo-gerado: 1 bool AVault::AllowsOpening(AActor* Ope || codigo-gerado: 1 DEFINE_FUNCTION(AVault::execTryOpen) 2 || cpp-puro: 1 #include <iostream> 2 #include <string || na-unreal: 1 #pragma once 2 ​ 3 #include "CoreMinim || na-unreal: 1 #include "Door.h" 2 ​ 3 #include "Comp || invariante: 1 // Vault.h (dentro da classe) 2 public || blueprint: 1 // Door.h — o que ADoor oferece ao Blu || blueprint: 1 [CoreRedirects] 2 +FunctionRedirects=( || custos: 1 UFUNCTION(BlueprintPure, Category = "I || custos: 1 /** Peso total do que está sendo carre || erros: 1 // Antes 2 UPROPERTY(EditAnywhere, Blu || compreensao: 1 UCLASS() 2 class MYGAME_API ALever : p || pratica: 1 2 3 // rascunho do aluno ue-blueprint- || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1
+ok   ue-project-anatomy: laboratório da seção laboratorio responde
+ok   ue-project-anatomy check-sln: ok
+ok   ue-project-anatomy check-public-private: ok
+ok   ue-project-anatomy check-config-name: ok
+ok   ue-project-anatomy check-unity-edit: ok
+ok   ue-project-anatomy: 4/4 verificações corretas persistem após recarregar
+     ue-project-anatomy: 0 atividade(s) ligada(s)
+ok   ue-actors-components: laboratório da seção ciclo-de-vida responde
+ok   ue-actors-components: compositor de componentes seleciona (3 símbolos)
+ok   ue-actors-components check-actor-or-component: ok
+ok   ue-actors-components check-root-location: ok
+ok   ue-actors-components check-transform-compose: ok
+ok   ue-actors-components check-outer-retains: ok
+ok   ue-actors-components check-ctor-property: ok
+ok   ue-actors-components check-unbind-point: ok
+ok   ue-actors-components: 6/6 verificações corretas persistem após recarregar
+     ue-actors-components: 0 atividade(s) ligada(s)
+ok   ue-blueprint-cpp-bridge: laboratório da seção laboratorio responde
+ok   ue-blueprint-cpp-bridge k-why-invisible: ok
+ok   ue-blueprint-cpp-bridge k-bare-uproperty: ok
+ok   ue-blueprint-cpp-bridge k-edit-scope: ok
+ok   ue-blueprint-cpp-bridge check-struct-reference: ok
+ok   ue-blueprint-cpp-bridge k-which-spec: ok
+ok   ue-blueprint-cpp-bridge k-mini-rename: ok
+ok   ue-blueprint-cpp-bridge check-where-rule: ok
+ok   ue-blueprint-cpp-bridge k-call-order: ok
+ok   ue-blueprint-cpp-bridge: 8/8 verificações corretas persistem após recarregar
+     ue-blueprint-cpp-bridge: 0 atividade(s) ligada(s)
+ok   e-mark-reachable: código inicial reprovado pela interface
+ok   e-mark-reachable: solução verified pela interface (6 casos)
+ok   e-guard-invariant: código inicial reprovado pela interface
+ok   e-guard-invariant: solução verified pela interface (6 casos)
+ok   e-diagnose-ubt: autoavaliação (3 requisitos) persiste após recarga imediata
+ok   ue-project-anatomy: avaliação gravou 11/11 tentativas após recarga imediata; nota 100%
+ok   ue-actors-components: avaliação gravou 12/12 tentativas após recarga imediata; nota 100%
+ok   ue-blueprint-cpp-bridge: avaliação gravou 11/11 tentativas após recarga imediata; nota 100%
+ok   tentativas anteriores intactas (29); total 63
+ok   intacto ao fim: notes
+ok   intacto ao fim: favorites
+ok   intacto ao fim: interview
+ok   cartões semeados intactos ao fim
+ok   erros de página: nenhum
+
+falhas: 0

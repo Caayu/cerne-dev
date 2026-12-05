@@ -1,0 +1,1927 @@
+{
+ "format": "cerne-content-revision",
+ "version": 1,
+ "id": "ue-actors-components-lote10",
+ "release": "1.0.0",
+ "title": "Actors e Components: retenção, caminhos de criação e eventos",
+ "summary": "Separa Outer, dono, attachment e retenção; mostra que o ciclo de vida depende do caminho; acrescenta timers e delegates; corrige uma questão cujo código não compila.",
+ "authors": [
+  "Claude (lote editorial 10)"
+ ],
+ "lessons": [
+  {
+   "lessonId": "ue-actors-components",
+   "reason": "Aprofundar objetos, retenção e ciclo de vida com evidência compilada e executada na 5.8.4 e tratar as ocorrências de integridade da etapa 08.2.",
+   "expects": {
+    "duration": "9bdb2af6799204a2",
+    "objectives": "b1b365fb4e612bcd",
+    "sections/modelo": "04bef2b9887b918b",
+    "sections/transforms": "d4610612eb65020c",
+    "sections/unreal-torch": "fd7ad47df611f767",
+    "sections/ciclo-de-vida": "a9e60a62d11a1466",
+    "sections/custo": "791616687052a455",
+    "sections/diagnostico": "97c6793dc0e8c45e",
+    "sectionOrder": "5b9c2fa1a1ffe3ac",
+    "mistakes": "50544f6cf4a8cbae",
+    "mastery/m-ctor-count": "b230a73e35f0effc",
+    "mastery/m-review-pickup": "ad1268332ffd42c4",
+    "mastery/m-design-door": "50fcfb27cc47b0cd",
+    "exercises/e-review-chest": "554c52ea6460c9a4",
+    "flashcards/f-lifecycle-order": "9830fdc3c79f254a",
+    "glossary/scene-component": "23075c74c8dc1f80",
+    "summary": "75c586c84762acff",
+    "references": "d97549b4651432ac",
+    "glossary/root-component": "5e2b46fbfed1cff9"
+   },
+   "duration": 135,
+   "objectives": [
+    "Decompor um objeto de jogo em Actor e componentes, justificando a classe base de cada componente (`UActorComponent`, `USceneComponent` ou `UPrimitiveComponent`).",
+    "Explicar por que UObjects não são criados com `new` e escolher entre `CreateDefaultSubobject`, `NewObject` e `SpawnActor`.",
+    "Calcular o transform de mundo de um componente a partir dos transforms relativos da cadeia de attachment.",
+    "Escrever um Actor em C++ com componentes criados no construtor, `TObjectPtr`, `UPROPERTY` e os overrides de `BeginPlay`, `Tick` e `EndPlay` chamando `Super`.",
+    "Dizer, para cada ponto do ciclo de vida, o que já existe e o que ainda não pode ser feito — em especial no construtor, que também roda para o CDO.",
+    "Decidir se um objeto precisa de Tick, controlar quando ele tica e medir esse custo no editor.",
+    "Diagnosticar os erros típicos do assunto pelo sintoma: crash ao abrir o editor, evento de Blueprint que não dispara, componente fora do lugar, Actor usado depois de destruído.",
+    "Separar quatro relações que costumam ser confundidas (Outer, dono, attachment e retenção pelo coletor) e escolher entre `TObjectPtr` com `UPROPERTY` e `TWeakObjectPtr`.",
+    "Escolher entre Tick, timer e delegate pelo que dispara o trabalho, e desfazer em `EndPlay` o que foi ligado em `BeginPlay`."
+   ],
+   "sections": [
+    {
+     "id": "modelo",
+     "title": "O modelo de objetos: UObject, Actor, Component",
+     "kind": "model",
+     "blocks": [
+      {
+       "type": "h",
+       "text": "UObject: a base de tudo que a engine gerencia"
+      },
+      {
+       "type": "p",
+       "text": "Actors e componentes derivam de uma mesma classe base, `UObject`. Derivar dela é o que coloca um objeto sob os serviços da engine: ele passa a ser descrito por reflexão, pode ser salvo e carregado, aparece no editor e tem a memória gerenciada pelo garbage collector. Em troca, a engine controla **como ele nasce e como morre**."
+      },
+      {
+       "type": "define",
+       "termId": "uobject"
+      },
+      {
+       "type": "p",
+       "text": "A consequência prática, e a primeira regra a decorar: um [[uobject]] **nunca** é criado com `new`, nem como variável local, nem como membro por valor. Ele nasce por uma de três funções da engine, e cada uma tem o seu lugar:"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Função",
+        "Onde se usa",
+        "O que cria"
+       ],
+       "rows": [
+        [
+         "`CreateDefaultSubobject<T>(…)`",
+         "Só dentro de um construtor",
+         "Um subobjeto que faz parte da definição da classe (tipicamente um componente)"
+        ],
+        [
+         "`NewObject<T>(Outer)`",
+         "Em runtime, fora de construtores",
+         "Um UObject qualquer que não seja um Actor"
+        ],
+        [
+         "`GetWorld()->SpawnActor<T>(…)`",
+         "Em runtime, com um mundo em jogo",
+         "Um Actor, já inserido em um nível"
+        ]
+       ],
+       "caption": "As três portas de entrada. A documentação de UObjects e a de object handling tratam cada uma em detalhe."
+      },
+      {
+       "type": "callout",
+       "tone": "pitfall",
+       "title": "Não é só convenção: o compilador recusa",
+       "text": "Na 5.8.4 usada para validar esta aula, tentar `new` em uma classe de componente da engine e em uma `UCLASS` do projeto falhou na compilação nos dois casos: erro `C2665`, apontando para o `operator new` que a própria classe declara. A mensagem fala em sobrecarga e não diz “use outra função”; ao ver `operator new` no erro, procure o `new`."
+      },
+      {
+       "type": "p",
+       "text": "A letra na frente dos nomes não é enfeite: é uma convenção do padrão de código da Epic que diz, sem abrir o arquivo, a que família o tipo pertence — e, portanto, quem gerencia sua memória."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Prefixo",
+        "Significa",
+        "Exemplos",
+        "Memória"
+       ],
+       "rows": [
+        [
+         "`U`",
+         "Deriva de `UObject` (e não de `AActor`)",
+         "`UStaticMeshComponent`, `UWorld`",
+         "Garbage collector"
+        ],
+        [
+         "`A`",
+         "Deriva de `AActor`",
+         "`ACharacter`, `ATorch`",
+         "Garbage collector"
+        ],
+        [
+         "`F`",
+         "Structs e classes comuns de C++",
+         "`FVector`, `FTransform`, `FString`",
+         "Regras normais de C++: valor, stack, membro"
+        ],
+        [
+         "`T`",
+         "Template",
+         "`TArray<T>`, `TObjectPtr<T>`",
+         "Depende do que contém"
+        ],
+        [
+         "`E`",
+         "Enumeração",
+         "`EEndPlayReason`",
+         "—"
+        ],
+        [
+         "`I`",
+         "Interface",
+         "`IInterface`",
+         "—"
+        ]
+       ],
+       "caption": "Variáveis booleanas levam o prefixo `b` (`bCanEverTick`). Para classes com reflexão, o prefixo é verificado pelo [[uht]]: errar a letra é erro de build."
+      },
+      {
+       "type": "h",
+       "text": "World, Level, Actor"
+      },
+      {
+       "type": "p",
+       "text": "Um Actor não flutua no vazio. Ele pertence a um [[level]], que é uma coleção de Actors (o que você salva em um arquivo `.umap`). Um ou mais levels compõem um [[world]], o universo em execução: é o World que tem tempo, física e a lista de tudo o que está vivo. Dentro de um Actor, `GetWorld()` devolve um ponteiro para esse universo — quando ele existe."
+      },
+      {
+       "type": "figure",
+       "keep": "modelo#1",
+       "wide": true,
+       "caption": "Contenção de objetos: o World contém Levels, cada Level contém Actors, cada Actor possui seus componentes. Os componentes de cena formam uma árvore; os de lógica pertencem ao Actor sem entrar nela.",
+       "simplified": "O World contém outros objetos além de levels (game mode, subsystems, cena de física), e levels grandes usam sistemas de particionamento. Voltamos a eles em Unreal Engine Internals."
+      },
+      {
+       "type": "p",
+       "text": "Essa relação de “quem contém quem” tem nome na engine: todo UObject tem um [[outer]]. O Outer de um componente é o Actor; o de um Actor é o Level. É subindo por essa cadeia que `GetWorld()` encontra o mundo — e é por isso que um objeto sem lugar na cadeia não tem mundo para devolver."
+      },
+      {
+       "type": "h",
+       "text": "O Actor não tem posição: quem tem é o RootComponent"
+      },
+      {
+       "type": "p",
+       "text": "Este é o detalhe que mais surpreende: a classe `AActor` **não guarda** localização, rotação nem escala. Segundo a própria documentação de Actors, esses dados vêm do [[root-component]], se houver um. `GetActorLocation()` apenas repassa a pergunta ao componente raiz; `SetActorLocation(…)` move o componente raiz, e tudo o que está anexado a ele vai junto."
+      },
+      {
+       "type": "define",
+       "termId": "root-component"
+      },
+      {
+       "type": "p",
+       "text": "Um Actor sem RootComponent é legítimo — um gerenciador de regras, por exemplo, não precisa estar em lugar nenhum — mas não tem posição: `GetActorLocation()` devolve o vetor zero."
+      },
+      {
+       "type": "h",
+       "text": "Três famílias de componentes"
+      },
+      {
+       "type": "p",
+       "text": "Nem todo componente ocupa lugar no mundo. A hierarquia de classes dos componentes tem três degraus, e cada um acrescenta uma capacidade — e um custo — ao anterior:"
+      },
+      {
+       "type": "figure",
+       "keep": "modelo#2",
+       "wide": true,
+       "caption": "Cada degrau acrescenta algo ao anterior: `UActorComponent` dá ciclo de vida; `USceneComponent` acrescenta transform e attachment; `UPrimitiveComponent` acrescenta geometria."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Família",
+        "Tem transform?",
+        "Renderiza ou colide?",
+        "Use para"
+       ],
+       "rows": [
+        [
+         "`UActorComponent`",
+         "não",
+         "não",
+         "Lógica e dados: vida, inventário, movimento, estado de quest"
+        ],
+        [
+         "`USceneComponent`",
+         "sim",
+         "não",
+         "Pontos no espaço: pivôs, braço de câmera, luzes, emissores de som"
+        ],
+        [
+         "`UPrimitiveComponent`",
+         "sim",
+         "sim",
+         "Tudo que tem geometria: meshes, cápsulas, esferas e caixas de colisão"
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "insight",
+       "title": "A pergunta para escolher a base",
+       "text": "Ao criar um componente, escolha o degrau **mais baixo** que resolve o problema. Se a capacidade não precisa de posição, ela é um `UActorComponent`. Derivar de `USceneComponent` “por garantia” coloca um transform a mais na hierarquia de cada Actor, que precisa ser atualizado sempre que o pai se move."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "check-root-location",
+        "kind": "choice",
+        "skill": "explain",
+        "concepts": [
+         "actor-model"
+        ],
+        "prompt": "Um Actor tem um `UStaticMeshComponent` como raiz e um `UHealthComponent` (derivado de `UActorComponent`). O que `GetActorLocation()` devolve?",
+        "options": [
+         {
+          "text": "O valor de um membro `Location` guardado em `AActor`",
+          "why": "`AActor` não tem esse membro. A posição não é armazenada no Actor."
+         },
+         {
+          "text": "A posição de mundo do `UStaticMeshComponent`",
+          "correct": true,
+          "why": "Ele é o RootComponent: a posição do Actor é, por definição, a posição dele."
+         },
+         {
+          "text": "A média das posições de todos os componentes",
+          "why": "Componentes de lógica nem têm posição, e a engine não calcula médias: a raiz define o Actor."
+         }
+        ],
+        "explanation": "O transform do Actor é o transform do RootComponent. Todas as funções `GetActor…`/`SetActor…` de posição são atalhos para ele."
+       }
+      }
+     ]
+    },
+    {
+     "id": "transforms",
+     "title": "A hierarquia de transforms",
+     "kind": "deep",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Um [[transform]] reúne três coisas: **translação** (onde), **rotação** (para onde aponta) e **escala** (que tamanho). Na engine, o tipo é `FTransform`, composto por um `FVector` de localização, um quaternion (`FQuat`) de rotação e um `FVector` de escala. No código de gameplay você quase sempre lida com a rotação como `FRotator`, três ângulos em graus."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Convenção",
+        "Na Unreal"
+       ],
+       "rows": [
+        [
+         "Eixos",
+         "Sistema canhoto (*left-handed*): **X** para a frente, **Y** para a direita, **Z** para cima"
+        ],
+        [
+         "Unidade",
+         "1 unidade = 1 centímetro, pela configuração padrão da engine"
+        ],
+        [
+         "`FRotator(Pitch, Yaw, Roll)`",
+         "**Yaw** gira em torno de Z (virar para os lados), **Pitch** em torno de Y (olhar para cima e para baixo), **Roll** em torno de X (inclinar)"
+        ],
+        [
+         "Ordem dos parâmetros",
+         "O construtor de `FRotator` recebe Pitch, Yaw, Roll — nessa ordem, que não é a dos eixos"
+        ]
+       ],
+       "caption": "Quem vem de three.js ou de CSS precisa reaprender os eixos: lá, Y costuma ser “para cima”. Aqui é Z."
+      },
+      {
+       "type": "h",
+       "text": "Relativo e de mundo"
+      },
+      {
+       "type": "p",
+       "text": "Cada componente de cena guarda um [[relative-transform]]: seus valores **em relação ao pai**. O transform de mundo não é armazenado como dado de entrada; ele é **calculado** percorrendo a cadeia de [[attachment]] da raiz até o componente. Para a raiz, que não tem pai, o relativo é o próprio transform de mundo do Actor. A regra vale para qualquer componente de cena sem pai, não só para a raiz: sem pai não há de quem herdar, e o transform relativo é lido direto no mundo."
+      },
+      {
+       "type": "p",
+       "text": "A regra de composição tem ordem fixa. Para obter o transform de mundo de um filho, aplica-se ao seu deslocamento relativo, nesta sequência, a **escala** do pai, a **rotação** do pai e a **translação** do pai:"
+      },
+      {
+       "type": "figure",
+       "keep": "transforms#1",
+       "wide": true,
+       "caption": "O deslocamento relativo `(40, 0)` é medido nos eixos do pai. Como o pai está girado 90°, “40 para a frente” do pai é “40 para a direita” do mundo.",
+       "simplified": "O desenho usa só duas dimensões e rotação em yaw. Em 3D a regra é a mesma, com quaternions no lugar do ângulo e uma escala por eixo. A matemática completa — e os casos em que escala não uniforme se comporta mal — fica para 3D Mathematics for Games."
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Ler e escrever nos dois espaços",
+       "code": "// Relativo ao pai: é o que você define ao montar o Actor.\nFlame->SetRelativeLocation(FVector(0.0, 0.0, 60.0));\nconst FVector Local = Flame->GetRelativeLocation();\n\n// De mundo: calculado a partir da cadeia de pais.\nconst FVector World = Flame->GetComponentLocation();\n\n// Escrever em mundo: a engine calcula o relativo equivalente.\nFlame->SetWorldLocation(FVector(1200.0, -300.0, 180.0));\n\n// No Actor: atalhos para o RootComponent.\nconst FVector ActorLocation = GetActorLocation();",
+       "notes": [
+        {
+         "line": 2,
+         "text": "`FVector(X, Y, Z)`. Sessenta unidades acima do pai, qualquer que seja a posição ou a rotação do Actor no nível."
+        },
+        {
+         "line": 6,
+         "text": "Este valor muda quando qualquer ancestral se move, sem que ninguém tenha tocado em `Flame`."
+        },
+        {
+         "line": 9,
+         "text": "Depois desta linha, `GetRelativeLocation()` devolve outro valor. O dado guardado continua sendo o relativo."
+        }
+       ]
+      },
+      {
+       "type": "h",
+       "text": "Anexar é escolher o que preservar"
+      },
+      {
+       "type": "p",
+       "text": "Quando um componente troca de pai em runtime — uma espada que sai da bainha e vai para a mão —, existe uma decisão a tomar: os números relativos continuam os mesmos e o objeto **pula** para o novo espaço, ou o objeto fica onde está e os números relativos são **recalculados**? A engine chama isso de regra de attachment, e as duas opções básicas são `KeepRelativeTransform` e `KeepWorldTransform`."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "check-transform-compose",
+        "kind": "predict",
+        "skill": "trace",
+        "concepts": [
+         "transform-hierarchy"
+        ],
+        "prompt": "A raiz de um Actor está em `(200, 0, 0)`, com yaw de 90° e escala 1. Um componente filho tem localização relativa `(50, 0, 0)`. Qual é a localização de **mundo** do filho? Responda como `X, Y, Z`.",
+        "accept": [
+         "200, 50, 0",
+         "200,50,0",
+         "(200, 50, 0)",
+         "(200,50,0)",
+         "200 50 0",
+         "x=200, y=50, z=0"
+        ],
+        "placeholder": "X, Y, Z",
+        "explanation": "O deslocamento `(50, 0, 0)` é medido nos eixos do pai. Com yaw de 90°, o +X do pai aponta para o +Y do mundo: o deslocamento vira `(0, 50, 0)`. Somando a posição do pai: `(200, 50, 0)`."
+       }
+      }
+     ]
+    },
+    {
+     "id": "unreal-torch",
+     "title": "Uma tocha completa em Unreal C++",
+     "kind": "unreal",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Agora a versão real: um componente de lógica próprio, `UHealthComponent`, e o Actor `ATorch`, que o combina com três componentes da engine. São quatro arquivos. Leia primeiro o código, depois as notas — cada macro e cada tipo novo está explicado ali."
+      },
+      {
+       "type": "h",
+       "text": "O componente de lógica"
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "HealthComponent.h",
+       "code": "#pragma once\n\n#include \"CoreMinimal.h\"\n#include \"Components/ActorComponent.h\"\n#include \"HealthComponent.generated.h\"\n\nUCLASS(ClassGroup = (Custom), meta = (BlueprintSpawnableComponent))\nclass MYGAME_API UHealthComponent : public UActorComponent\n{\n    GENERATED_BODY()\n\npublic:\n    UHealthComponent();\n\n    void ApplyDamage(float Amount);\n    float GetHealth() const { return Health; }\n    bool IsDead() const { return Health <= 0.0f; }\n\nprotected:\n    virtual void BeginPlay() override;\n\nprivate:\n    UPROPERTY(EditAnywhere)\n    float MaxHealth = 100.0f;\n\n    UPROPERTY(VisibleAnywhere)\n    float Health = 0.0f;\n};",
+       "notes": [
+        {
+         "line": 5,
+         "text": "O header gerado pelo [[uht]] precisa ser o **último** `#include`. Ele contém o código que as macros abaixo expandem."
+        },
+        {
+         "line": 7,
+         "text": "`UCLASS(…)` registra a classe no sistema de reflexão. `BlueprintSpawnableComponent` faz o componente aparecer no botão **Add** do editor de Blueprints. É a linha que o modelo de classe **Actor Component** do editor gera."
+        },
+        {
+         "line": 8,
+         "text": "Deriva de `UActorComponent`, o degrau mais baixo: vida não tem posição. `MYGAME_API` exporta a classe da DLL do módulo, como visto na anatomia de um projeto."
+        },
+        {
+         "line": 10,
+         "text": "`GENERATED_BODY()` é onde o código gerado entra na classe. Sem esta linha, a classe não compila."
+        },
+        {
+         "line": 23,
+         "text": "`UPROPERTY(EditAnywhere)`: a engine passa a conhecer o campo, e ele pode ser editado no painel Details. Os specifiers são o assunto da próxima aula."
+        },
+        {
+         "line": 26,
+         "text": "`VisibleAnywhere`: aparece no editor, mas somente para leitura. Útil para acompanhar a vida atual durante o jogo."
+        }
+       ]
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "HealthComponent.cpp",
+       "code": "#include \"HealthComponent.h\"\n\nUHealthComponent::UHealthComponent()\n{\n    PrimaryComponentTick.bCanEverTick = false;\n}\n\nvoid UHealthComponent::BeginPlay()\n{\n    Super::BeginPlay();\n\n    Health = MaxHealth;\n}\n\nvoid UHealthComponent::ApplyDamage(float Amount)\n{\n    Health = FMath::Clamp(Health - Amount, 0.0f, MaxHealth);\n}",
+       "notes": [
+        {
+         "line": 5,
+         "text": "Este componente só reage a chamadas. Declarar que ele nunca recebe Tick tira-o da lista do que a engine percorre a cada frame."
+        },
+        {
+         "line": 10,
+         "text": "`Super` é um nome que `GENERATED_BODY()` define para a classe base (aqui, `UActorComponent`). C++ não tem a palavra-chave `super`; a Unreal a simula. Chamar a versão da base é obrigatório nos eventos do ciclo de vida."
+        },
+        {
+         "line": 12,
+         "text": "Por que aqui, e não no construtor? Porque `MaxHealth` pode ter sido editado por instância no editor, e esse valor só é aplicado **depois** do construtor."
+        },
+        {
+         "line": 17,
+         "text": "`FMath::Clamp(valor, mínimo, máximo)`: função utilitária da engine. A vida nunca fica negativa nem acima do máximo."
+        }
+       ]
+      },
+      {
+       "type": "h",
+       "text": "O Actor"
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Torch.h",
+       "code": "#pragma once\n\n#include \"CoreMinimal.h\"\n#include \"GameFramework/Actor.h\"\n#include \"Torch.generated.h\"\n\nclass UHealthComponent;\nclass UPointLightComponent;\nclass USceneComponent;\nclass UStaticMeshComponent;\n\nUCLASS()\nclass MYGAME_API ATorch : public AActor\n{\n    GENERATED_BODY()\n\npublic:\n    ATorch();\n\n    virtual void Tick(float DeltaTime) override;\n\nprotected:\n    virtual void BeginPlay() override;\n    virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;\n\nprivate:\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<USceneComponent> Root;\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UStaticMeshComponent> Holder;\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UPointLightComponent> Flame;\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UHealthComponent> Health;\n\n    UPROPERTY(EditAnywhere)\n    float FlickerSpeed = 12.0f;\n\n    float BaseIntensity = 0.0f;\n    float FlickerTime = 0.0f;\n};",
+       "highlight": [
+        [
+         27,
+         37
+        ]
+       ],
+       "notes": [
+        {
+         "line": 7,
+         "text": "[[forward-declaration|Forward declarations]] em vez de `#include`: o header só guarda ponteiros para esses tipos, então basta o compilador saber que eles existem. Os includes ficam no `.cpp`, e quem inclui `Torch.h` não paga por eles."
+        },
+        {
+         "line": 24,
+         "text": "O parâmetro de `EndPlay` diz por que o Actor está saindo do jogo. `EEndPlayReason::Type` é uma enumeração da engine."
+        },
+        {
+         "line": 27,
+         "text": "Por que `UPROPERTY` em um ponteiro? Porque o garbage collector só enxerga as referências que a reflexão conhece. Um ponteiro sem a macro é invisível para a engine: ela não sabe que você depende daquele objeto, nem consegue corrigir o ponteiro quando o objeto é substituído."
+        },
+        {
+         "line": 28,
+         "text": "[[tobjectptr|`TObjectPtr<T>`]] é o tipo que a Epic recomenda para membros `UPROPERTY` que apontam para UObjects. Usa-se como um ponteiro comum (`Root->…`). Para variáveis locais e parâmetros, continue usando `T*`."
+        },
+        {
+         "line": 30,
+         "text": "`VisibleAnywhere` em um componente tem um efeito específico: o ponteiro não pode ser trocado no editor, mas as propriedades **do componente** ficam editáveis no painel Details. É assim que um designer atribui a mesh."
+        },
+        {
+         "line": 42,
+         "text": "Estado interno de runtime, que não precisa aparecer no editor nem ser salvo: fica como membro comum de C++."
+        }
+       ]
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Torch.cpp",
+       "code": "#include \"Torch.h\"\n\n#include \"Components/PointLightComponent.h\"\n#include \"Components/SceneComponent.h\"\n#include \"Components/StaticMeshComponent.h\"\n#include \"HealthComponent.h\"\n\nATorch::ATorch()\n{\n    PrimaryActorTick.bCanEverTick = true;\n\n    Root = CreateDefaultSubobject<USceneComponent>(TEXT(\"Root\"));\n    SetRootComponent(Root);\n\n    Holder = CreateDefaultSubobject<UStaticMeshComponent>(TEXT(\"Holder\"));\n    Holder->SetupAttachment(Root);\n\n    Flame = CreateDefaultSubobject<UPointLightComponent>(TEXT(\"Flame\"));\n    Flame->SetupAttachment(Holder);\n    Flame->SetRelativeLocation(FVector(0.0, 0.0, 60.0));\n\n    Health = CreateDefaultSubobject<UHealthComponent>(TEXT(\"Health\"));\n}\n\nvoid ATorch::BeginPlay()\n{\n    Super::BeginPlay();\n\n    BaseIntensity = Flame->Intensity;\n    UE_LOG(LogTemp, Log, TEXT(\"%s: BeginPlay, intensidade base %.0f\"), *GetName(), BaseIntensity);\n}\n\nvoid ATorch::Tick(float DeltaTime)\n{\n    Super::Tick(DeltaTime);\n\n    FlickerTime += DeltaTime;\n    const float Wave = FMath::Sin(FlickerTime * FlickerSpeed);\n    Flame->SetIntensity(BaseIntensity * (1.0f + 0.15f * Wave));\n}\n\nvoid ATorch::EndPlay(const EEndPlayReason::Type EndPlayReason)\n{\n    UE_LOG(LogTemp, Log, TEXT(\"%s: EndPlay\"), *GetName());\n\n    Super::EndPlay(EndPlayReason);\n}",
+       "notes": [
+        {
+         "line": 10,
+         "text": "Sem esta linha, `Tick` nunca é chamado. O modelo de classe **Actor** do editor já a escreve como `true` — o que faz de “ticar” o padrão acidental de muito projeto."
+        },
+        {
+         "line": 12,
+         "text": "[[create-default-subobject|`CreateDefaultSubobject<T>`]] cria um componente que passa a fazer parte da **definição da classe**. Só pode ser chamado em um construtor. O nome em `TEXT(\"…\")` identifica o subobjeto e precisa ser único dentro do Actor; a macro `TEXT` produz o literal no tipo de caractere que a engine usa."
+        },
+        {
+         "line": 13,
+         "text": "A partir daqui, o transform de `Root` é o transform do Actor."
+        },
+        {
+         "line": 16,
+         "text": "`SetupAttachment` declara quem será o pai. É a forma usada em construtores: o attachment de fato acontece quando o componente é registrado no mundo. Em runtime usa-se `AttachToComponent`."
+        },
+        {
+         "line": 20,
+         "text": "Só o que difere do padrão precisa ser escrito. `Holder` fica na origem da raiz, então não há chamada para ele."
+        },
+        {
+         "line": 22,
+         "text": "Sem `SetupAttachment`: `UHealthComponent` não tem transform e não entra na hierarquia."
+        },
+        {
+         "line": 27,
+         "text": "`Super::BeginPlay()` vem primeiro. É ele que repassa o evento aos componentes e dispara o evento equivalente no Blueprint. Isso é o que o código de `AActor::BeginPlay` faz, não algo que a documentação descreva: o desafio de leitura do código-fonte desta aula manda conferir em `Actor.cpp`."
+        },
+        {
+         "line": 29,
+         "text": "Lido aqui, e não no construtor: a intensidade pode ter sido ajustada no editor para esta instância ou em um Blueprint derivado."
+        },
+        {
+         "line": 30,
+         "text": "`UE_LOG(Categoria, Severidade, Formato, …)` escreve no Output Log. `%s` espera uma string de caracteres da engine; o `*` na frente de `GetName()` converte o `FString` devolvido para esse formato."
+        },
+        {
+         "line": 37,
+         "text": "O tempo avança por `DeltaTime` (segundos desde o frame anterior), nunca por contagem de frames. Sem isso, a tocha piscaria mais rápido em máquinas mais rápidas."
+        },
+        {
+         "line": 46,
+         "text": "Em `EndPlay` a ordem se inverte: primeiro a sua limpeza, depois a da base. É o espelho de `BeginPlay`, pelo mesmo motivo que destrutores rodam na ordem inversa dos construtores."
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "unreal",
+       "title": "Por que a mesh não é atribuída no C++",
+       "text": "O código cria `Holder`, mas não diz qual mesh ele mostra. É de propósito. Referenciar um asset por caminho dentro do C++ acopla o código ao conteúdo e obriga uma recompilação para trocar um modelo. O arranjo usual em estúdios é: **estrutura e comportamento em C++; assets e valores em um Blueprint derivado**. Você verá esse arranjo na seção de Blueprint."
+      },
+      {
+       "type": "h",
+       "text": "Componentes criados em runtime"
+      },
+      {
+       "type": "p",
+       "text": "Os quatro componentes acima são **default subobjects**: existem em toda instância porque fazem parte da classe. Também é possível criar um componente durante o jogo — por exemplo, uma luz extra quando a tocha é atingida por fogo mágico. O caminho é outro, porque você não está mais em um construtor:"
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Criar, registrar e anexar em runtime",
+       "code": "UPointLightComponent* Spark = NewObject<UPointLightComponent>(this);\nSpark->RegisterComponent();\nSpark->AttachToComponent(Holder, FAttachmentTransformRules::KeepRelativeTransform);",
+       "notes": [
+        {
+         "line": 1,
+         "text": "`NewObject<T>(Outer)`: `this` torna o Actor o Outer do novo componente. A variável local é um ponteiro comum — `TObjectPtr` é para membros."
+        },
+        {
+         "line": 2,
+         "text": "Um componente criado em runtime precisa ser **registrado** para que o mundo o conheça: é o registro que cria sua representação na renderização e na física."
+        },
+        {
+         "line": 3,
+         "text": "A regra de attachment aparece explicitamente: aqui o relativo (zero) é mantido, e a luz vai para a origem de `Holder`."
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "Essas três linhas tomam **três decisões separadas**. Um teste de automação na 5.8.4 (no editor sem janela) mediu o estado do componente depois de cada uma:"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Depois de",
+        "O Actor é o dono?",
+        "Registrado?",
+        "Anexado?"
+       ],
+       "rows": [
+        [
+         "`NewObject<USceneComponent>(this)`",
+         "sim, porque o Actor é o Outer",
+         "não",
+         "não"
+        ],
+        [
+         "`RegisterComponent()`",
+         "sim",
+         "sim",
+         "**não**: registrar não anexa"
+        ],
+        [
+         "`AttachToComponent(Pai, …)`",
+         "sim",
+         "sim",
+         "sim"
+        ],
+        [
+         "`SetupAttachment(Pai)` **antes** de registrar, em vez da linha acima",
+         "sim",
+         "sim, após o registro",
+         "sim, no momento do registro"
+        ]
+       ],
+       "caption": "Existir, ter dono, estar registrado e estar anexado são quatro estados. Ao investigar um componente de runtime que “não funciona”, confira cada um."
+      },
+      {
+       "type": "p",
+       "text": "O caminho inverso também tem uma regra dura: `CreateDefaultSubobject` fora de um construtor derruba o editor com o erro fatal `No object initializer found during construction.` (observado em um teste isolado, que encerrou o processo)."
+      }
+     ]
+    },
+    {
+     "id": "posse-retencao",
+     "after": "unreal-torch",
+     "kind": "deep",
+     "title": "Outer, dono, anexo e coletor: quatro relações diferentes",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Em JavaScript uma pergunta basta: “alguém ainda referencia este objeto?”. Na Unreal quatro relações parecidas respondem a perguntas diferentes, e confundi-las produz os bugs mais difíceis desta fase: um objeto que some sozinho, ou um que continua sendo usado depois de sair do jogo."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Relação",
+        "Pergunta que responde",
+        "Quem estabelece",
+        "O que **não** faz"
+       ],
+       "rows": [
+        [
+         "**Outer**",
+         "Dentro de qual objeto este está? (nome, caminho, como chegar ao World)",
+         "O argumento de `NewObject`; `CreateDefaultSubobject` usa o próprio objeto em construção",
+         "Sozinho, não mantém um UObject comum vivo"
+        ],
+        [
+         "**Dono** (*owner*)",
+         "Em um componente: qual Actor o contém. Em um Actor: quem foi declarado como responsável por ele",
+         "No componente, vem da cadeia de Outer. No Actor, é definido no spawn ou por `SetOwner`",
+         "Não anexa, não move e não registra nada"
+        ],
+        [
+         "**Attachment**",
+         "Em qual espaço meu transform é medido?",
+         "`SetupAttachment` ou `AttachToComponent`",
+         "Não cria, não registra e não é a forma de dizer quem mantém o objeto vivo"
+        ],
+        [
+         "**Retenção**",
+         "O que impede o coletor de liberar a memória?",
+         "Referências que a engine enxerga: membros `UPROPERTY`, contêineres refletidos e listas internas da própria engine",
+         "Não impede que um Actor seja destruído por `Destroy()`"
+        ]
+       ],
+       "caption": "“Dono” tem dois sentidos na API: o `GetOwner()` de um componente e o de um Actor não são a mesma relação."
+      },
+      {
+       "type": "h",
+       "text": "O que o coletor segue"
+      },
+      {
+       "type": "p",
+       "text": "O [[uobject]] é liberado por um [[garbage-collection|garbage collector]] que parte de objetos considerados raízes e segue as referências que **conhece**. A documentação de object handling resume: membros `UPROPERTY` e contêineres da engine mantêm objetos vivos. O mesmo teste de automação criou quatro objetos, forçou uma coleta e perguntou quem sobrou:"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Objeto criado com `NewObject` e alcançado apenas por…",
+        "Depois da coleta"
+       ],
+       "rows": [
+        [
+         "um membro `UPROPERTY` de um objeto vivo",
+         "**vivo**"
+        ],
+        [
+         "um ponteiro C++ comum, sem a macro",
+         "coletado; o ponteiro ficou pendurado"
+        ],
+        [
+         "ter um objeto vivo como Outer, sem nenhuma referência",
+         "coletado"
+        ],
+        [
+         "ser um componente criado com o Actor como Outer",
+         "**vivo**: o componente entra na lista de componentes do Actor, que a engine enxerga"
+        ]
+       ],
+       "caption": "Resultado observado na 5.8.4 chamando a coleta direto no teste. A última linha não contradiz a terceira: quem retém o componente é a lista do Actor, não a relação de Outer."
+      },
+      {
+       "type": "p",
+       "text": "[[garbage-collection|Liberar]] e destruir são momentos diferentes, e a engine oferece uma função para o intervalo: `IsValid(Ptr)` pergunta se uma referência ainda serve, isto é, se não é nula e se o objeto não foi marcado para destruição."
+      },
+      {
+       "type": "callout",
+       "tone": "pitfall",
+       "title": "IsValid não conserta um ponteiro pendurado",
+       "text": "`IsValid(Ptr)` precisa ler o objeto apontado. Se `Ptr` é um ponteiro comum para um objeto **já liberado**, não há objeto para ler: o resultado é comportamento indefinido, como em qualquer C++. A função só é uma pergunta segura quando a engine conhece a referência (e pode anulá-la) ou quando você tem certeza de que a coleta não passou."
+      },
+      {
+       "type": "h",
+       "text": "Observar sem reter: TWeakObjectPtr"
+      },
+      {
+       "type": "p",
+       "text": "Às vezes você precisa **lembrar** um objeto sem ser motivo para ele continuar existindo: o último inimigo que um guarda viu, o alvo sob o cursor. [[weak-object-ptr|`TWeakObjectPtr<T>`]] é uma referência fraca: a documentação de object pointers diz que ela não afeta o coletor e passa a responder nulo quando o alvo é destruído ou coletado."
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "GuardMemory — lembrar sem prolongar a vida",
+       "code": "// GuardMemory.h (membro privado)\nTWeakObjectPtr<AActor> LastSeen;\n\n// GuardMemory.cpp\nvoid AGuardMemory::Remember(AActor* Seen)\n{\n    LastSeen = Seen;\n}\n\nvoid AGuardMemory::Investigate() const\n{\n    if (const AActor* Target = LastSeen.Get())\n    {\n        UE_LOG(LogTemp, Log, TEXT(\"Investigando %s\"), *Target->GetName());\n    }\n}",
+       "notes": [
+        {
+         "line": 2,
+         "text": "O tipo diz a intenção: “eu observo, não mantenho”. Compilado sem `UPROPERTY` no projeto de validação; marque a propriedade só se precisar salvá-la ou replicá-la."
+        },
+        {
+         "line": 7,
+         "text": "Atribuir um ponteiro comum cria a referência fraca."
+        },
+        {
+         "line": 12,
+         "text": "`Get()` devolve o ponteiro se o objeto ainda é utilizável e nulo caso contrário. Declarar a variável dentro do `if` limita o ponteiro ao bloco em que ele foi testado."
+        }
+       ]
+      },
+      {
+       "type": "h",
+       "text": "Destroy não é o fim da referência"
+      },
+      {
+       "type": "p",
+       "text": "`Destroy()` e coleta são dois momentos, e cada tipo de referência responde de um jeito em cada um. Foi o que o teste observou para um Actor que um membro refletido e um `TWeakObjectPtr` apontavam:"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Momento",
+        "Membro `UPROPERTY` com `TObjectPtr`",
+        "`TWeakObjectPtr`"
+       ],
+       "rows": [
+        [
+         "Depois de `Destroy()`, antes da coleta",
+         "ainda não é nulo; `IsValid` responde `false`",
+         "`Get()` já devolve nulo"
+        ],
+        [
+         "Depois da coleta",
+         "a engine **anulou** o membro",
+         "continua nulo (a engine o classifica como *stale*)"
+        ]
+       ],
+       "caption": "Anular referências a Actors e componentes destruídos está descrito na documentação de object handling. Não conte com o momento em que isso acontece: pergunte antes de usar."
+      },
+      {
+       "type": "list",
+       "items": [
+        "**O objeto deve existir enquanto eu existir** (um objeto de dados que só eu uso): membro `UPROPERTY()` com `TObjectPtr`.",
+        "**É de outro sistema e eu só consulto** (e quero que ele possa desaparecer): `TWeakObjectPtr`, testado a cada uso.",
+        "**É um Actor do nível**: nenhuma referência impede `Destroy()`. Qualquer que seja o tipo guardado, o código precisa tratar o alvo destruído.",
+        "**Só durante esta função**: ponteiro comum em variável local ou parâmetro."
+       ]
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "check-outer-retains",
+        "kind": "choice",
+        "skill": "explain",
+        "concepts": [
+         "uobject-basics"
+        ],
+        "prompt": "Um `UQuestJournal` vivo executa `LastEntry = NewObject<UQuestEntry>(this);`, e `LastEntry` é um membro **sem** `UPROPERTY`. Nada mais aponta para a entrada. Depois de uma coleta, o que se pode afirmar?",
+        "options": [
+         {
+          "text": "A entrada continua viva, porque o journal é o Outer dela",
+          "why": "Ser Outer não é referência do pai para o filho: no teste da aula, o objeto alcançado só assim foi coletado."
+         },
+         {
+          "text": "A entrada pode ter sido coletada, e `LastEntry` fica apontando para memória que não vale mais",
+          "correct": true,
+          "why": "Nem o Outer nem um ponteiro sem macro dizem ao coletor que o journal depende da entrada."
+         },
+         {
+          "text": "A entrada foi coletada e `LastEntry` virou `nullptr` sozinho",
+          "why": "A engine só pode anular referências que conhece. Este membro é invisível para ela."
+         }
+        ],
+        "explanation": "Quem precisa manter um UObject vivo declara a referência: `UPROPERTY() TObjectPtr<UQuestEntry> LastEntry;`. O Outer responde a outra pergunta."
+       }
+      }
+     ]
+    },
+    {
+     "id": "ciclo-de-vida",
+     "title": "Quando cada coisa existe: o ciclo de vida",
+     "kind": "deep",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Volte ao crash do início. O construtor de `ATorch` chamou `GetWorld()` e recebeu `nullptr`. Para entender por quê, falta uma peça do modelo de objetos da engine."
+      },
+      {
+       "type": "define",
+       "termId": "class-default-object"
+      },
+      {
+       "type": "p",
+       "text": "Para cada classe com reflexão, a engine constrói **um objeto-modelo** quando o módulo é carregado: o [[class-default-object|CDO]]. Ele guarda os valores padrão da classe, e é a partir dele que novas instâncias são inicializadas. O CDO de `ATorch` é criado pelo **mesmo construtor** que você escreveu — a documentação de objetos diz que ele é gerado pelo construtor da classe, na inicialização da engine, e que por isso um construtor deve trabalhar só com dados locais. Ele não está em nenhum Level, portanto não pertence a nenhum World. Dois detalhes vêm do código da engine, não da documentação: o nome do CDO começa com `Default__` (aqui, `Default__Torch`) — a prática de campo desta aula manda vê-lo no log — e `GetWorld()` devolve nulo para ele, o que você pode confirmar acrescentando `GetWorld()` ao que o `UE_LOG` imprime."
+      },
+      {
+       "type": "callout",
+       "tone": "pitfall",
+       "title": "O construtor de um UObject não é o início do jogo",
+       "text": "Ele roda para o CDO, sem mundo; roda no editor, ao abrir um nível, sem Play; e roda antes de os valores editados por instância serem aplicados. O construtor serve para uma coisa: **definir a forma e os valores padrão da classe**. Criar componentes, sim. Spawnar, procurar outros Actors, ler configuração de instância, iniciar timers: não."
+      },
+      {
+       "type": "figure",
+       "keep": "ciclo-de-vida#1",
+       "wide": true,
+       "caption": "Os pontos do ciclo de vida que importam para gameplay. A fronteira decisiva é o `BeginPlay`: antes dele você monta o objeto; a partir dele o objeto está no jogo."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Ponto",
+        "Quando roda",
+        "O que você pode assumir",
+        "Para que serve"
+       ],
+       "rows": [
+        [
+         "Construtor",
+         "Para o CDO e para cada instância",
+         "Só os defaults da classe. Nenhum mundo garantido.",
+         "Criar default subobjects, definir valores padrão, configurar o tick"
+        ],
+        [
+         "`OnConstruction`",
+         "Quando uma instância é colocada no editor ou spawnada (é o que a referência da API diz). No editor, costuma rodar de novo a cada alteração do Actor colocado — a prática de campo manda observar",
+         "Transform e propriedades da instância",
+         "Montar aparência que depende de propriedades. É onde o Construction Script do Blueprint roda"
+        ],
+        [
+         "`PostInitializeComponents`",
+         "Depois que todos os componentes do Actor foram inicializados",
+         "O Actor está completo; os vizinhos, talvez não",
+         "Ligar componentes entre si"
+        ],
+        [
+         "`BeginPlay`",
+         "Uma vez, quando o jogo começa para o Actor",
+         "Mundo em jogo; valores finais",
+         "Iniciar o comportamento de gameplay"
+        ],
+        [
+         "`Tick`",
+         "A cada frame, se habilitado",
+         "O mesmo que em `BeginPlay`",
+         "Atualização contínua"
+        ],
+        [
+         "`EndPlay`",
+         "Uma vez, em qualquer forma de saída do jogo",
+         "O Actor ainda está inteiro",
+         "Toda a limpeza de gameplay"
+        ]
+       ],
+       "caption": "Resumo dos ganchos que você vai sobrescrever. A sequência completa, com os caminhos de carregar do disco, Play in Editor e spawn, está na página Actor Lifecycle da documentação."
+      },
+      {
+       "type": "h",
+       "text": "Não existe uma sequência única"
+      },
+      {
+       "type": "p",
+       "text": "A tabela acima é um mapa, não um contrato para todo caminho. **Como** o Actor foi criado muda o que é chamado e quando. Um teste de automação registrou os ganchos de um mesmo Actor em três situações:"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Como foi criado",
+        "Chamadas registradas, em ordem"
+       ],
+       "rows": [
+        [
+         "`SpawnActor` em um mundo que já está em jogo",
+         "`PostActorCreated` → `OnConstruction` → `PreInitializeComponents` → `PostInitializeComponents` → `BeginPlay`, tudo antes de a função retornar"
+        ],
+        [
+         "`SpawnActor` antes de o mundo começar",
+         "os quatro primeiros no spawn; `BeginPlay` só quando o mundo começou"
+        ],
+        [
+         "`SpawnActorDeferred`",
+         "apenas `PostActorCreated`; o restante, incluindo `BeginPlay`, somente em `FinishSpawning`"
+        ],
+        [
+         "Colocado no nível e carregado do disco",
+         "não passou pelo teste. A página Actor Lifecycle descreve outro começo, com `PostLoad`"
+        ]
+       ],
+       "caption": "Observado na 5.8.4, no editor sem janela. O método de spawn muda o caminho; a rede e o Play in Editor acrescentam variações que esta aula não cobre."
+      },
+      {
+       "type": "p",
+       "text": "O spawn adiado existe para configurar o Actor **antes** de o jogo começar para ele:"
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Spawn adiado: escrever antes do BeginPlay",
+       "code": "ACampfire* SpawnLongCampfire(UWorld& World, const FTransform& Where)\n{\n    ACampfire* Fire =\n        World.SpawnActorDeferred<ACampfire>(ACampfire::StaticClass(), Where);\n    Fire->SetBurnSeconds(90.0f);\n    Fire->FinishSpawning(Where);\n    return Fire;\n}",
+       "notes": [
+        {
+         "line": 4,
+         "text": "`ACampfire::StaticClass()` devolve o objeto que descreve a classe em tempo de execução. Aqui o Actor já existe, mas a construção não foi concluída."
+        },
+        {
+         "line": 5,
+         "text": "Escrito antes do `BeginPlay`: é ele que vai ler este valor. `SetBurnSeconds` é uma função pública comum da classe."
+        },
+        {
+         "line": 6,
+         "text": "Sem esta chamada o spawn fica pela metade. O restante dos ganchos roda aqui dentro."
+        }
+       ]
+      },
+      {
+       "type": "p",
+       "text": "A mesma cautela vale para **quantas vezes** o construtor roda. No teste, ele havia rodado uma vez antes de qualquer spawn (o CDO) e mais uma por spawn. Isso ajuda a raciocinar, mas não é uma garantia: o editor constrói outros objetos, e uma recompilação com reinstancing reconstrói instâncias. Escreva o construtor para poder rodar qualquer número de vezes sem efeito fora do próprio objeto."
+      },
+      {
+       "type": "lab",
+       "labId": "actor-lifecycle"
+      },
+      {
+       "type": "h",
+       "text": "Destruir não é liberar"
+      },
+      {
+       "type": "p",
+       "text": "O fim do ciclo tem a mesma separação entre “objeto” e “jogo” que o começo, só que invertida. `Destroy()` tira o Actor do jogo imediatamente: ele recebe `EndPlay` e é marcado para destruição. A memória, porém, só é liberada mais tarde, quando o garbage collector roda. Nesse intervalo, um ponteiro guardado em outro objeto continua apontando para algo que existe na memória e não deveria mais ser usado. No teste da 5.8.4, `EndPlay` chegou de dentro de `Destroyed()` e `IsValid(this)` ainda respondia `true` ali: a marca de destruição vem depois do evento, não antes."
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "QuestBeacon.cpp — perguntar antes de usar",
+       "code": "// TrackedRelic é um membro: UPROPERTY() TObjectPtr<AActor> TrackedRelic;\nvoid AQuestBeacon::RefreshMarker()\n{\n    if (!IsValid(TrackedRelic))\n    {\n        SetActorHiddenInGame(true);\n        return;\n    }\n\n    SetActorLocation(TrackedRelic->GetActorLocation());\n}",
+       "notes": [
+        {
+         "line": 1,
+         "text": "A referência é refletida: a engine sabe que o marcador depende dela e pode anulá-la."
+        },
+        {
+         "line": 4,
+         "text": "`IsValid(Ptr)` responde `false` para ponteiro nulo **e** para objeto marcado para destruição. `if (!TrackedRelic)` cobriria apenas o primeiro caso."
+        },
+        {
+         "line": 6,
+         "text": "Esconder o marcador é uma decisão de projeto: o importante é que o caminho “o alvo sumiu” exista e tenha um comportamento definido."
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "note",
+       "title": "EndPlay é o único funil",
+       "text": "Um Actor pode sair do jogo porque alguém chamou `Destroy()`, porque o Play in Editor terminou, porque o mapa foi trocado, porque um nível de streaming foi descarregado ou porque a aplicação está fechando. Em todos esses casos ele recebe `EndPlay`, com um motivo diferente. Uma função `Die()` sua cobre um desses caminhos; `EndPlay` cobre todos."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "check-ctor-property",
+        "kind": "choice",
+        "skill": "trace",
+        "concepts": [
+         "actor-lifecycle"
+        ],
+        "prompt": "`MaxHealth` tem default `100.0f` no header. Uma instância colocada no nível teve o valor alterado para `250` no painel Details. O construtor da classe faz `Health = MaxHealth;`. Quanto vale `Health` dessa instância no `BeginPlay`?",
+        "options": [
+         {
+          "text": "250",
+          "why": "O valor da instância é aplicado depois do construtor. No momento da atribuição, `MaxHealth` ainda valia 100."
+         },
+         {
+          "text": "100",
+          "correct": true,
+          "why": "O construtor enxerga apenas os defaults da classe. A cópia foi feita antes de o valor por instância ser aplicado."
+         },
+         {
+          "text": "0",
+          "why": "`MaxHealth` já tinha o default da classe quando o construtor rodou; a atribuição copiou 100."
+         }
+        ],
+        "explanation": "É por isso que `UHealthComponent` inicializa `Health` em `BeginPlay`. Qualquer valor derivado de uma propriedade editável precisa ser calculado depois que os dados da instância chegaram."
+       }
+      }
+     ]
+    },
+    {
+     "id": "custo",
+     "title": "Custos: Tick, componentes e propagação de transform",
+     "kind": "cost",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Composição não é gratuita, e a conta aparece quando o nível deixa de ter dez Actors e passa a ter dez mil. Três custos nascem diretamente das decisões desta aula."
+      },
+      {
+       "type": "h",
+       "text": "Tick: pago por objeto, por frame"
+      },
+      {
+       "type": "p",
+       "text": "Cada Actor e cada componente com tick habilitado registra uma função de tick no mundo. A cada frame, a engine percorre todas e chama cada uma — uma chamada virtual por objeto, com os dados de cada objeto espalhados pela memória. Isso acontece **mesmo que o corpo do seu `Tick` não faça nada**. Um `Tick` vazio em um Actor é irrelevante; em milhares de props de cenário, é tempo de frame gasto sem produzir coisa alguma."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Situação",
+        "Ferramenta"
+       ],
+       "rows": [
+        [
+         "O objeto nunca precisa de atualização por frame",
+         "`PrimaryActorTick.bCanEverTick = false` (ou `PrimaryComponentTick`, no componente)"
+        ],
+        [
+         "Precisa só durante uma ação (um elevador em movimento)",
+         "Começar desligado e usar `SetActorTickEnabled(true/false)`"
+        ],
+        [
+         "Precisa de atualização, mas não a cada frame",
+         "`PrimaryActorTick.TickInterval`, em segundos"
+        ],
+        [
+         "Precisa reagir a algo que acontece",
+         "Eventos e delegates: colisão, dano recebido, fim de animação"
+        ],
+        [
+         "Precisa fazer algo daqui a N segundos",
+         "Timers da engine, em vez de contar tempo no Tick"
+        ]
+       ],
+       "caption": "A pergunta de code review é sempre a mesma: “este objeto precisa mesmo ticar?”. Timers e delegates têm uma seção logo adiante e aulas próprias depois."
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "ElevatorPlatform.cpp — pagar Tick só enquanto há movimento",
+       "code": "AElevatorPlatform::AElevatorPlatform()\n{\n    PrimaryActorTick.bCanEverTick = true;\n    PrimaryActorTick.bStartWithTickEnabled = false;\n\n    Shaft = CreateDefaultSubobject<USceneComponent>(TEXT(\"Shaft\"));\n    SetRootComponent(Shaft);\n\n    Platform =\n        CreateDefaultSubobject<UStaticMeshComponent>(TEXT(\"Platform\"));\n    Platform->SetupAttachment(Shaft);\n}\n\nvoid AElevatorPlatform::CallUp()\n{\n    SetActorTickEnabled(true);\n}\n\nvoid AElevatorPlatform::Tick(float DeltaTime)\n{\n    Super::Tick(DeltaTime);\n\n    FVector Position = Platform->GetRelativeLocation();\n    Position.Z = FMath::FInterpConstantTo(\n        Position.Z, TopHeight, static_cast<double>(DeltaTime), Speed);\n    Platform->SetRelativeLocation(Position);\n\n    if (FMath::IsNearlyEqual(Position.Z, TopHeight))\n    {\n        SetActorTickEnabled(false);\n    }\n}",
+       "notes": [
+        {
+         "line": 4,
+         "text": "Pode ticar, mas começa desligado: um elevador parado não é chamado a cada frame."
+        },
+        {
+         "line": 24,
+         "text": "`FInterpConstantTo(atual, alvo, DeltaTime, velocidade)` aproxima o valor do alvo a velocidade constante, sem ultrapassar. `TopHeight` e `Speed` são `double`, como as coordenadas de `FVector`; `static_cast<double>` iguala o tipo de `DeltaTime`."
+        },
+        {
+         "line": 26,
+         "text": "Move a plataforma em relação ao poço. O poço, que é a raiz, fica onde o designer o colocou."
+        },
+        {
+         "line": 30,
+         "text": "Chegou: o Actor se retira do tick até o próximo `CallUp()`."
+        }
+       ]
+      },
+      {
+       "type": "h",
+       "text": "Componentes de cena e propagação de transform"
+      },
+      {
+       "type": "p",
+       "text": "Quando um componente de cena se move, o transform de mundo de **todos os seus descendentes** precisa ser recalculado. Para os que são `UPrimitiveComponent`, isso ainda arrasta atualizações de limites, de estado de renderização e de física. Um Actor com vinte componentes de cena em uma árvore profunda, movendo-se todo frame, faz esse trabalho vinte vezes por frame — multiplicado pelo número de instâncias."
+      },
+      {
+       "type": "list",
+       "items": [
+        "Capacidade sem posição é `UActorComponent`. Cada `USceneComponent` desnecessário é um transform a mais para propagar.",
+        "Hierarquias rasas custam menos que profundas. Um pivô intermediário só se justifica quando algo realmente gira ou se move em torno dele.",
+        "Mover a raiz de um Actor parado é barato; o caro é mover muita coisa todo frame. Objetos de cenário que nunca se movem devem ser configurados como estáticos, o que permite à engine tratá-los de forma mais barata."
+       ]
+      },
+      {
+       "type": "h",
+       "text": "Medir antes de concluir"
+      },
+      {
+       "type": "p",
+       "text": "Nenhuma dessas afirmações dispensa medição no seu projeto e no seu hardware. Três comandos do console (aberto, por padrão, com a tecla de acento grave durante o Play) já respondem muita coisa:"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Comando",
+        "Mostra"
+       ],
+       "rows": [
+        [
+         "`stat unit`",
+         "Tempo total do frame e a divisão entre game thread, renderização e GPU. Diz **onde** está o gargalo"
+        ],
+        [
+         "`stat game`",
+         "Tempos da game thread por categoria, incluindo o tempo gasto em tick"
+        ],
+        [
+         "`dumpticks`",
+         "Escreve no log a lista de funções de tick registradas. Responde “quem está ticando neste nível?”. A documentação o lista na página de comandos `stat` (“Dumps info about tick functions”): se o console não reconhecer `dumpticks`, tente `stat dumpticks`"
+        ]
+       ],
+       "caption": "Ferramentas de primeira aproximação. A análise detalhada, com Unreal Insights, pertence a Graphics & Performance Engineering."
+      },
+      {
+       "type": "callout",
+       "tone": "cost",
+       "title": "Blueprint também tica",
+       "text": "Um **Event Tick** conectado em um Blueprint habilita o tick daquele Actor e executa o grafo na máquina virtual de Blueprints a cada frame, o que custa mais por chamada do que o C++ equivalente. Em protótipos é irrelevante; em Actors que existem aos milhares, é uma das primeiras coisas a mover para C++ ou a substituir por eventos."
+      }
+     ]
+    },
+    {
+     "id": "tempo-e-eventos",
+     "after": "custo",
+     "kind": "unreal",
+     "title": "Agir sem Tick: timers, delegates e eventos",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "O Tick pergunta “o que mudou?” a cada frame. Duas ferramentas invertem a pergunta: um **timer** diz “me chame daqui a N segundos”, e um **delegate** diz “me avise quando acontecer”. Nos dois casos não há código seu rodando enquanto nada acontece."
+      },
+      {
+       "type": "h",
+       "text": "Timer: o tempo como evento"
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Campfire — apagar depois de um tempo",
+       "code": "// Campfire.h (trecho; falta o float BurnSeconds)\nFTimerHandle BurnOutTimer;\nvoid BurnOut();\n\n// Campfire.cpp\nvoid ACampfire::BeginPlay()\n{\n    Super::BeginPlay();\n\n    GetWorldTimerManager().SetTimer(\n        BurnOutTimer, this, &ACampfire::BurnOut, BurnSeconds, false);\n}\n\nvoid ACampfire::EndPlay(const EEndPlayReason::Type EndPlayReason)\n{\n    GetWorldTimerManager().ClearTimer(BurnOutTimer);\n\n    Super::EndPlay(EndPlayReason);\n}",
+       "notes": [
+        {
+         "line": 2,
+         "text": "[[timer-handle|`FTimerHandle`]] é o recibo do agendamento: serve para consultar, pausar ou cancelar depois."
+        },
+        {
+         "line": 10,
+         "text": "Os argumentos são: o recibo, o objeto, a função, o intervalo em segundos e se repete. `&ACampfire::BurnOut` é um **ponteiro para função membro**: diz *qual* função; `this` diz *em qual objeto* chamá-la. `GetWorldTimerManager()` devolve o gerenciador de timers do mundo em que o Actor está."
+        },
+        {
+         "line": 16,
+         "text": "A documentação diz que o timer é cancelado se o objeto for destruído antes do prazo. A limpeza explícita deixa o par ligar/desligar visível em uma revisão e serve se um dia você quiser cancelar antes."
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "bridge",
+       "title": "Ponte com setTimeout — e onde ela quebra",
+       "text": "O recibo lembra o número devolvido por `setTimeout`, e `ClearTimer` lembra `clearTimeout`. Mas não há closure: você não passa “um trecho de código com as variáveis em volta”, passa uma função de uma classe e o objeto em que ela roda. E o relógio é o do **mundo**: o timer anda junto com o jogo, não com o relógio da máquina."
+      },
+      {
+       "type": "p",
+       "text": "No teste da aula, um Actor com Tick desligado recebeu o disparo do seu timer e **nenhuma** chamada de `Tick` em dez frames: uma coisa não depende da outra."
+      },
+      {
+       "type": "h",
+       "text": "Delegate: avisar sem conhecer quem escuta"
+      },
+      {
+       "type": "p",
+       "text": "Um [[delegate]] é um membro que guarda funções a chamar. Quem anuncia declara o tipo do aviso; quem quer ouvir se inscreve. O anunciante não precisa saber que classes existem do outro lado."
+      },
+      {
+       "type": "code",
+       "context": "unreal",
+       "title": "Alavanca e armadilha de espinhos",
+       "code": "// Lever.h (trecho: a classe também declara Pull() e um bool bIsOn)\nDECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FLeverPulled, bool, bIsOn);\n\nUPROPERTY(BlueprintAssignable)\nFLeverPulled OnPulled;\n\n// Lever.cpp\nvoid ALever::Pull()\n{\n    bIsOn = !bIsOn;\n    OnPulled.Broadcast(bIsOn);\n}\n\n// SpikeTrap.h (membros)\nUFUNCTION()\nvoid HandleLever(bool bIsOn);\n\nUPROPERTY(EditInstanceOnly)\nTObjectPtr<ALever> Lever;\n\n// SpikeTrap.cpp\nvoid ASpikeTrap::BeginPlay()\n{\n    Super::BeginPlay();\n\n    if (IsValid(Lever))\n    {\n        Lever->OnPulled.AddDynamic(this, &ASpikeTrap::HandleLever);\n    }\n}\n\nvoid ASpikeTrap::EndPlay(const EEndPlayReason::Type EndPlayReason)\n{\n    if (IsValid(Lever))\n    {\n        Lever->OnPulled.RemoveDynamic(this, &ASpikeTrap::HandleLever);\n    }\n\n    Super::EndPlay(EndPlayReason);\n}",
+       "notes": [
+        {
+         "line": 2,
+         "text": "Declara um **tipo**: *multicast* aceita vários ouvintes; *dynamic* encontra a função pelo nome na reflexão; `OneParam` diz que o aviso carrega um valor, um `bool` chamado `bIsOn`."
+        },
+        {
+         "line": 4,
+         "text": "Expõe a inscrição também a Blueprints. Os specifiers são o tema da próxima aula."
+        },
+        {
+         "line": 11,
+         "text": "`Broadcast` chama todos os inscritos, na própria chamada. A documentação avisa que a ordem entre eles **não é definida**."
+        },
+        {
+         "line": 15,
+         "text": "`UFUNCTION()` registra a função na reflexão, para que o delegate dinâmico a encontre pelo nome."
+        },
+        {
+         "line": 18,
+         "text": "`EditInstanceOnly`: o designer escolhe, em cada armadilha colocada no nível, qual alavanca ela ouve."
+        },
+        {
+         "line": 28,
+         "text": "Inscrição em `BeginPlay`, quando os dois Actors já existem no mundo."
+        },
+        {
+         "line": 36,
+         "text": "Cancelamento em `EndPlay`. Faz par com a linha 28."
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "note",
+       "title": "Inscrição não é retenção",
+       "text": "No teste da aula, um objeto inscrito em um delegate dinâmico, sem nenhuma outra referência, foi coletado; `IsBound` ainda respondia `true` e o `Broadcast` seguinte não falhou. Não escreva código que dependa disso: cancele a inscrição quando o ouvinte sair do jogo, e nunca conte com o delegate para manter alguém vivo."
+      },
+      {
+       "type": "check",
+       "question": {
+        "id": "check-unbind-point",
+        "kind": "choice",
+        "skill": "design",
+        "concepts": [
+         "actor-lifecycle"
+        ],
+        "prompt": "Um componente se inscreve em um delegate do jogo no seu `BeginPlay`. Onde cancelar a inscrição?",
+        "options": [
+         {
+          "text": "No `EndPlay` do componente",
+          "correct": true,
+          "why": "É o evento que cobre todas as formas de sair do jogo, e roda enquanto os objetos ainda estão inteiros."
+         },
+         {
+          "text": "No destrutor C++ da classe",
+          "why": "O destrutor roda quando o coletor decidir, muito depois de o componente ter saído do jogo, e outros objetos podem já não existir."
+         },
+         {
+          "text": "No `Tick`, quando perceber que não precisa mais",
+          "why": "Introduz trabalho por frame para detectar um momento que a engine já avisa."
+         }
+        ],
+        "explanation": "Ligou em `BeginPlay`, desliga em `EndPlay`. O mesmo par serve para timers."
+       }
+      },
+      {
+       "type": "p",
+       "text": "Muitos avisos você nem precisa declarar: componentes de colisão e Actors já expõem eventos próprios. Delegates, interfaces e ordem de atualização têm aulas dedicadas mais adiante."
+      }
+     ]
+    },
+    {
+     "id": "diagnostico",
+     "title": "Diagnóstico: do sintoma à causa",
+     "kind": "debug",
+     "blocks": [
+      {
+       "type": "p",
+       "text": "Os erros deste assunto têm assinaturas reconhecíveis. Antes de mudar código, localize o sintoma nesta tabela e faça a verificação indicada."
+      },
+      {
+       "type": "table",
+       "head": [
+        "Sintoma",
+        "Causa provável",
+        "Primeira verificação"
+       ],
+       "rows": [
+        [
+         "O editor fecha ao abrir o projeto; o call stack contém o construtor de uma classe sua",
+         "Código de gameplay no construtor, executado para o CDO",
+         "O construtor chama `GetWorld()`, spawna algo ou usa outro Actor?"
+        ],
+        [
+         "Erro fatal `No object initializer found during construction.`",
+         "`CreateDefaultSubobject` chamado fora de um construtor",
+         "Fora do construtor, o caminho é `NewObject` + `RegisterComponent` e, para componente de cena, `AttachToComponent`"
+        ],
+        [
+         "O componente não pode ser ajustado no editor, ou o ponteiro para ele deixa de valer depois de o componente ser destruído ou substituído",
+         "Membro sem `UPROPERTY`",
+         "Todo ponteiro para UObject guardado como membro tem a macro?"
+        ],
+        [
+         "O Event BeginPlay do Blueprint derivado nunca dispara; componentes parecem não ter iniciado",
+         "Faltou `Super::BeginPlay()` na classe C++",
+         "O override chama a versão da base na primeira linha?"
+        ],
+        [
+         "`Tick` nunca é chamado",
+         "`bCanEverTick` é `false`, o tick foi desabilitado, ou o Actor ainda não começou a jogar",
+         "Valor de `PrimaryActorTick.bCanEverTick` no construtor; chamadas a `SetActorTickEnabled`"
+        ],
+        [
+         "Um componente criado durante o jogo aparece na lista do Actor, mas não é desenhado nem colide",
+         "Foi criado, mas não registrado",
+         "`IsRegistered()` no debugger; existe a chamada a `RegisterComponent()`?"
+        ],
+        [
+         "O valor definido no construtor não vale para instâncias existentes",
+         "Um Blueprint derivado ou a instância no nível salvou outro valor",
+         "A propriedade mostra a seta de restaurar o padrão no editor?"
+        ],
+        [
+         "Crash ou comportamento estranho ao usar um Actor que “já morreu”",
+         "Ponteiro para Actor destruído, testado só contra `nullptr`",
+         "Trocar o teste por `IsValid(Ptr)`; conferir se o membro é `UPROPERTY`"
+        ],
+        [
+         "Um objeto criado com `NewObject` “some” algum tempo depois, ou o ponteiro para ele passa a apontar para lixo",
+         "Nada que a engine enxergue mantém o objeto vivo: ponteiro sem `UPROPERTY` ou apenas a relação de Outer",
+         "Quem precisa dele declara a referência com `UPROPERTY()`?"
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "tone": "english",
+       "title": "Vocabulário de trabalho",
+       "text": "Em reuniões, code reviews e na documentação, estes termos aparecem em inglês e viram verbos do dia a dia:",
+       "items": [
+        "**to spawn** — criar um Actor em runtime. *“Don’t spawn actors in the constructor — the CDO has no world.”*",
+        "**to attach / attachment** — tornar um componente filho de outro. *“Is the muzzle flash attached to the weapon mesh or to the root?”*",
+        "**to tick** — receber atualização por frame. *“Does this actor really need to tick?”*",
+        "**root component**, **default subobject**, **owner**, **outer** — usados como substantivos, sem tradução. *“The health component’s owner is the chest actor.”*",
+        "**lifecycle**, **begin play**, **end play**, **pending kill** (nome antigo para “marcado para destruição”, ainda comum em conversas) — *“Do that cleanup in EndPlay, not in the destructor.”*",
+        "**composition over inheritance** — o nome do princípio. *“Make it a component instead of adding another base class.”*"
+       ]
+      }
+     ]
+    }
+   ],
+   "sectionOrder": [
+    "problema",
+    "intuicao",
+    "modelo",
+    "transforms",
+    "lab-composer",
+    "cpp-puro",
+    "unreal-torch",
+    "posse-retencao",
+    "ciclo-de-vida",
+    "blueprint",
+    "custo",
+    "tempo-e-eventos",
+    "diagnostico",
+    "industria"
+   ],
+   "mistakes": [
+    {
+     "title": "Código de gameplay no construtor",
+     "symptom": "O editor fecha ao abrir o projeto, ou um valor “não pega”: o construtor copia uma propriedade e a instância ignora o que foi editado no painel Details.",
+     "cause": "O construtor roda para o CDO (sem mundo), roda no editor sem Play e roda antes de os valores por instância serem aplicados. `GetWorld()`, spawns, buscas por outros Actors e leituras de propriedades editáveis não têm o que precisam ali.",
+     "fix": "No construtor: criar default subobjects, definir defaults, configurar o tick. Todo o resto vai para `BeginPlay` (gameplay) ou `OnConstruction` (aparência dependente de propriedades).",
+     "code": {
+      "context": "unreal",
+      "title": "WeatherDirector.cpp",
+      "code": "AWeatherDirector::AWeatherDirector()\n{\n    // Quebra na criação do CDO: o timer pertence a um mundo, e não há mundo.\n    GetWorldTimerManager().SetTimer(GustTimer, this, &AWeatherDirector::Gust, 5.0f, true);\n}\n\nvoid AWeatherDirector::BeginPlay()\n{\n    Super::BeginPlay();\n    // Aqui existe um mundo em jogo.\n    GetWorldTimerManager().SetTimer(GustTimer, this, &AWeatherDirector::Gust, 5.0f, true);\n}",
+      "highlight": [
+       4
+      ]
+     }
+    },
+    {
+     "title": "Ponteiro para componente sem UPROPERTY",
+     "symptom": "O componente não pode ser selecionado nem ajustado no editor; em casos piores, depois de o componente ser destruído ou substituído, o ponteiro continua apontando para algo que já não vale.",
+     "cause": "A engine só conhece os membros descritos por reflexão. Um ponteiro cru sem a macro não é seguido pelo garbage collector, não é atualizado quando o objeto é substituído e não existe para o editor.",
+     "fix": "Todo membro que aponta para um UObject é declarado como `UPROPERTY()` com `TObjectPtr<T>`. Para componentes, `UPROPERTY(VisibleAnywhere)`.",
+     "code": {
+      "context": "unreal",
+      "title": "Chest.h",
+      "code": "// Invisível para a engine:\nUStaticMeshComponent* Body;\n\n// Correto:\nUPROPERTY(VisibleAnywhere)\nTObjectPtr<UStaticMeshComponent> Body;"
+     }
+    },
+    {
+     "title": "Esquecer a chamada a Super",
+     "symptom": "O Event BeginPlay do Blueprint derivado não dispara; componentes se comportam como se o jogo não tivesse começado; o Event Tick do Blueprint nunca roda.",
+     "cause": "Um override substitui a função da base. É a implementação de `AActor` que repassa o evento aos componentes e ao Blueprint; sem `Super::…`, esse repasse não acontece.",
+     "fix": "Em `BeginPlay`, `Tick`, `EndPlay`, `OnConstruction` e `PostInitializeComponents`, chame a versão da base. `Super::BeginPlay()` na primeira linha; `Super::EndPlay(…)` na última."
+    },
+    {
+     "title": "Usar a função de criação errada para o momento",
+     "symptom": "Erro fatal ao chamar `CreateDefaultSubobject` fora de um construtor; ou um componente criado com `NewObject` durante o jogo que existe, mas não aparece na tela nem colide.",
+     "cause": "`CreateDefaultSubobject` depende do contexto de construção do objeto e só existe dentro de construtores. Um componente criado em runtime com `NewObject` ainda não foi registrado no mundo.",
+     "fix": "Construtor: `CreateDefaultSubobject` + `SetupAttachment`. Runtime: `NewObject<T>(this)` + `RegisterComponent()` + `AttachToComponent(…)`."
+    },
+    {
+     "title": "Deixar o Tick ligado por inércia",
+     "symptom": "O tempo de game thread cresce com o número de Actors no nível, embora quase nenhum deles esteja fazendo algo.",
+     "cause": "O modelo de classe Actor do editor já vem com `PrimaryActorTick.bCanEverTick = true` e um `Tick` vazio. Cada instância entra na lista de tick e é chamada a cada frame.",
+     "fix": "Ao criar uma classe, a primeira edição é decidir o tick. Se não há atualização contínua, `bCanEverTick = false` e remova o override de `Tick`."
+    },
+    {
+     "title": "Testar um Actor guardado apenas contra nullptr",
+     "symptom": "Crash intermitente, ou lógica que continua mirando, seguindo ou curando um alvo que já foi destruído.",
+     "cause": "`Destroy()` não zera ponteiros nem libera a memória na hora. O objeto continua existindo, marcado para destruição, até o garbage collector rodar.",
+     "fix": "Use `IsValid(Ptr)` antes de acessar um Actor guardado de um frame para outro, e mantenha esse ponteiro como `UPROPERTY`."
+    },
+    {
+     "title": "Confundir transform relativo com transform de mundo",
+     "symptom": "Um componente vai parar longe do Actor, ou “pula” ao ser anexado a outro pai.",
+     "cause": "`SetRelativeLocation` e `SetWorldLocation` recebem números em espaços diferentes. Passar uma posição de mundo para a versão relativa soma o deslocamento do pai uma segunda vez; anexar mantendo o relativo reinterpreta os mesmos números no espaço do novo pai.",
+     "fix": "Antes de escrever a chamada, diga em voz alta em qual espaço o número está. Ao reanexar em runtime, escolha a regra de attachment de propósito."
+    },
+    {
+     "title": "Contar com o Outer ou com um ponteiro comum para manter um objeto vivo",
+     "symptom": "Um objeto criado em runtime funciona por um tempo e depois o acesso a ele falha, em momentos que mudam de uma execução para outra.",
+     "cause": "O coletor só segue referências que a engine conhece. A relação de Outer responde onde o objeto está, não quem depende dele.",
+     "fix": "Declare a referência de quem depende como `UPROPERTY()` com `TObjectPtr`. Para apenas observar, use `TWeakObjectPtr` e teste antes de usar."
+    }
+   ],
+   "mastery": [
+    {
+     "id": "m-ctor-count",
+     "kind": "predict",
+     "skill": "trace",
+     "concepts": [
+      "actor-lifecycle",
+      "uobject-basics"
+     ],
+     "prompt": "Um jogo empacotado inicia e carrega um nível que contém 3 instâncias de `ATorch`. Nenhuma outra tocha é criada. Quantas vezes `ATorch::ATorch()` executa, do início do processo até o primeiro `Tick`?",
+     "accept": [
+      "4",
+      "quatro"
+     ],
+     "placeholder": "número",
+     "explanation": "Quatro: uma para o CDO, quando o módulo é carregado, e uma para cada instância do nível. É a execução para o CDO que não tem mundo — e é ela que quebra quando há gameplay no construtor. A conta descreve este cenário; não é uma garantia geral sobre quantas vezes um construtor roda."
+    },
+    {
+     "id": "m-review-pickup",
+     "kind": "lines",
+     "skill": "review",
+     "concepts": [
+      "uobject-basics",
+      "component-composition",
+      "actor-lifecycle"
+     ],
+     "prompt": "Você recebeu este código para revisão; ele ainda não passou pelo compilador. Marque as linhas que contêm um defeito real: algo que impede a compilação, derruba a execução ou cria um ponteiro para UObject que a engine não rastreia.",
+     "code": {
+      "context": "unreal",
+      "title": "Pickup.h (trecho)  +  Pickup.cpp",
+      "code": "// ---------- Pickup.h (membros) ----------\nUPROPERTY(VisibleAnywhere)\nTObjectPtr<USphereComponent> Trigger;\n\nUStaticMeshComponent* Mesh;\nUPROPERTY() TObjectPtr<UPointLightComponent> Glow;\n// ---------- Pickup.cpp ----------\nAPickup::APickup()\n{\n    Trigger = CreateDefaultSubobject<USphereComponent>(TEXT(\"Trigger\"));\n    SetRootComponent(Trigger);\n\n    Mesh = new UStaticMeshComponent();\n    Mesh->SetupAttachment(Trigger);\n}\n\nvoid APickup::BeginPlay()\n{\n    Super::BeginPlay();\n    Glow = CreateDefaultSubobject<UPointLightComponent>(TEXT(\"Glow\"));\n}"
+     },
+     "correctLines": [
+      5,
+      13,
+      20
+     ],
+     "explanation": "Linha 5: ponteiro para UObject sem `UPROPERTY` — a engine não sabe que o membro existe. Linha 13: um componente não se cria com `new`; na 5.8.4 essa linha nem compila (`C2665` em `operator new`). No construtor o correto é `CreateDefaultSubobject`. Linha 20: `CreateDefaultSubobject` é reservado a construtores (a documentação de objetos diz: `NewObject` em runtime, `CreateDefaultSubobject` em construtores); fora deles a engine interrompe a execução. Em runtime o caminho é `NewObject`, `RegisterComponent` e, para componente de cena, `AttachToComponent`. A linha 6 é a forma correta de declarar o membro que a linha 20 preenche. As linhas 10, 11 e 19 estão corretas, e a 14 só falha em consequência da 13."
+    },
+    {
+     "id": "m-design-door",
+     "kind": "open",
+     "skill": "design",
+     "concepts": [
+      "component-composition",
+      "actor-model",
+      "transform-hierarchy"
+     ],
+     "prompt": "Projete a composição de uma **porta de masmorra**: ela gira em torno de uma dobradiça lateral, abre quando o jogador interage estando perto, pode estar trancada e pode ser destruída a golpes. Liste os componentes, diga qual é a raiz e por quê, desenhe a hierarquia de attachment e diga quais partes precisam de Tick e quando.",
+     "rubric": [
+      "A raiz é um componente que **não gira** (um `USceneComponent` ou o batente), para que a posição do Actor e a zona de interação não se movam quando a porta abre.",
+      "Existe um pivô na posição da dobradiça, e a folha da porta é filha dele: gira-se o pivô, não a mesh.",
+      "A zona de interação é um componente de colisão anexado à raiz, não à folha.",
+      "Vida e tranca são tratadas como lógica sem transform (`UActorComponent` ou estado do Actor), com justificativa.",
+      "Tick habilitado apenas durante a animação de abrir e fechar; destruição e interação tratadas por evento."
+     ],
+     "modelAnswer": "Raiz: um `USceneComponent` fixo no batente — ele define onde a porta está e nunca gira. Filhos da raiz: `Frame` (mesh do batente), `InteractZone` (uma `UBoxComponent` ou `USphereComponent` de overlap, fixa) e `Hinge` (um `USceneComponent` posicionado na borda lateral). Filho de `Hinge`: `Leaf`, a mesh da folha, deslocada para que sua borda coincida com o pivô. Abrir é alterar o yaw relativo de `Hinge`. Fora da hierarquia: `UHealthComponent` para a destruição e um componente de tranca (ou um booleano no Actor, se nada mais no jogo tiver tranca). Nenhum dos dois precisa de transform: vida e tranca são estado e regra, não ocupam um lugar nem se movem em relação à porta, e um `USceneComponent` ali só acrescentaria um nó a recalcular. Tick: desligado por padrão; ligado quando a abertura começa e desligado quando o ângulo alvo é atingido. Interação, dano e morte chegam por eventos. Se `InteractZone` fosse filha da folha, ela giraria junto e o jogador perderia o alcance no meio da animação.",
+     "explanation": "O ponto de design é separar o que define o lugar do Actor do que se move dentro dele. Quase todo objeto articulado segue o mesmo desenho: raiz fixa, pivô, peça móvel."
+    },
+    {
+     "id": "m-actor-root",
+     "kind": "choice",
+     "skill": "debug",
+     "concepts": [
+      "actor-model"
+     ],
+     "prompt": "`ARespawnPoint` é um Actor cujo único componente é um `UActorComponent` com as regras de renascimento. Um designer coloca um em cada acampamento, e o código usa `GetActorLocation()` para devolver o jogador. Ele reaparece sempre na origem do mapa. Qual é a correção?",
+     "options": [
+      {
+       "text": "Criar no construtor um `USceneComponent` e torná-lo o RootComponent",
+       "correct": true,
+       "why": "A posição de um Actor é a do RootComponent. Sem raiz não há onde guardar a posição escolhida no nível, e a consulta devolve o vetor zero."
+      },
+      {
+       "text": "Declarar um membro `FVector Location` em `ARespawnPoint` e devolvê-lo no lugar",
+       "why": "Seria um dado solto, sem ligação com onde o designer colocou o Actor."
+      },
+      {
+       "text": "Fazer o componente de regras derivar de `UPrimitiveComponent`",
+       "why": "Daria geometria e custo a algo que é lógica. O que falta é um transform que represente o lugar do Actor, e o degrau mais baixo que o tem é `USceneComponent`."
+      },
+      {
+       "text": "Chamar `SetActorLocation(GetActorLocation())` no `BeginPlay`",
+       "why": "Sem raiz não há o que mover, e a leitura já devolve zero."
+      }
+     ],
+     "explanation": "Um Actor sem componente de cena é legítimo enquanto nada perguntar onde ele está. No momento em que o lugar importa, ele precisa de uma raiz."
+    },
+    {
+     "id": "m-weak-cache",
+     "kind": "choice",
+     "skill": "design",
+     "concepts": [
+      "uobject-basics"
+     ],
+     "prompt": "O sistema de missões cria e mantém objetos `UMarkerData` (UObjects, não Actors) e os descarta quando a missão termina. O minimapa precisa lembrar o marcador destacado **sem** prolongar a vida dele e sem usar memória liberada. Qual declaração atende?",
+     "options": [
+      {
+       "text": "`TWeakObjectPtr<UMarkerData> Highlighted;`, testado antes de cada uso",
+       "correct": true,
+       "why": "Não conta como referência para o coletor e passa a responder nulo quando o objeto deixa de existir."
+      },
+      {
+       "text": "`UPROPERTY() TObjectPtr<UMarkerData> Highlighted;`",
+       "why": "Seguro de usar, mas é uma referência que retém: o minimapa manteria vivo um marcador que o sistema de missões já descartou."
+      },
+      {
+       "text": "`UMarkerData* Highlighted = nullptr;`",
+       "why": "Não retém, mas ninguém avisa o minimapa: depois da coleta o ponteiro fica pendurado."
+      },
+      {
+       "text": "Criar o marcador com o minimapa como Outer",
+       "why": "Quem cria é o sistema de missões, e o Outer não decide quem mantém o objeto vivo."
+      }
+     ],
+     "explanation": "A escolha do tipo declara uma relação: `UPROPERTY` diz “dependo dele”; a referência fraca diz “observo, se ainda existir”."
+    }
+   ],
+   "exercises": [
+    {
+     "id": "e-review-chest",
+     "title": "Code review: o baú que veio no pull request",
+     "kind": "review",
+     "target": "unreal",
+     "concepts": [
+      "uobject-basics",
+      "component-composition",
+      "actor-lifecycle",
+      "actor-model"
+     ],
+     "prompt": "Você é o revisor deste pull request. O código compila. Escreva os comentários de revisão: para cada problema, diga **o que acontece** se ele ficar como está e **qual é a correção**. Depois reescreva os dois arquivos. Só então compare com a solução. Há pelo menos seis problemas.",
+     "requirements": [
+      "Encontrar o membro que a engine não enxerga, e dizer a consequência.",
+      "Encontrar as duas linhas do construtor que não pertencem a um construtor, e dizer para onde vão.",
+      "Avaliar a escolha do RootComponent e a hierarquia de attachment, considerando que a tampa gira para abrir.",
+      "Encontrar os problemas nos dois eventos do ciclo de vida.",
+      "Justificar a decisão sobre o Tick."
+     ],
+     "starter": "// ---------- Chest.h ----------\nUCLASS()\nclass MYGAME_API AChest : public AActor\n{\n    GENERATED_BODY()\n\npublic:\n    AChest();\n    virtual void Tick(float DeltaTime) override;\n\nprotected:\n    virtual void BeginPlay() override;\n\nprivate:\n    UStaticMeshComponent* Body;\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UStaticMeshComponent> Lid;\n\n    UPROPERTY(EditAnywhere)\n    int32 Gold = 50;\n\n    int32 GoldLeft = 0;\n};\n\n// ---------- Chest.cpp ----------\nAChest::AChest()\n{\n    PrimaryActorTick.bCanEverTick = true;\n\n    Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT(\"Body\"));\n    Lid = CreateDefaultSubobject<UStaticMeshComponent>(TEXT(\"Lid\"));\n    SetRootComponent(Lid);\n\n    GoldLeft = Gold;\n    GetWorld()->SpawnActor<AGlowEffect>(GetActorLocation(), GetActorRotation());\n}\n\nvoid AChest::BeginPlay()\n{\n    UE_LOG(LogTemp, Log, TEXT(\"%s pronto\"), *GetName());\n}\n\nvoid AChest::Tick(float DeltaTime)\n{\n}",
+     "hints": [
+      "Percorra os membros perguntando, para cada ponteiro: a engine sabe que isto existe?",
+      "Percorra o construtor perguntando, para cada linha: isto funcionaria para um objeto que não está em nenhum mundo e ainda não recebeu os valores do editor?",
+      "Desenhe a árvore de componentes que este construtor produz. Quem é filho de quem? O que acontece com a posição do Actor quando a tampa gira?",
+      "Nos overrides, procure a linha que deveria estar lá e não está."
+     ],
+     "solution": {
+      "code": "// ---------- Chest.h ----------\nUCLASS()\nclass MYGAME_API AChest : public AActor\n{\n    GENERATED_BODY()\n\npublic:\n    AChest();\n\nprotected:\n    // O override de Tick foi removido junto com o trabalho por frame inexistente.\n    virtual void BeginPlay() override;\n\nprivate:\n    // UPROPERTY torna a referência visível à reflexão e ao garbage collector.\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UStaticMeshComponent> Body;\n\n    UPROPERTY(VisibleAnywhere)\n    TObjectPtr<UStaticMeshComponent> Lid;\n\n    UPROPERTY(EditAnywhere)\n    int32 Gold = 50;\n\n    // Estado de runtime, derivado do valor configurado em Gold.\n    int32 GoldLeft = 0;\n};\n\n// ---------- Chest.cpp ----------\nAChest::AChest()\n{\n    // Desliga a atualização por frame, economizando CPU em cada baú.\n    PrimaryActorTick.bCanEverTick = false;\n\n    // Subobjetos padrão são criados no construtor.\n    Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT(\"Body\"));\n    // O corpo é a referência espacial do Actor.\n    SetRootComponent(Body);\n\n    Lid = CreateDefaultSubobject<UStaticMeshComponent>(TEXT(\"Lid\"));\n    // A tampa é filha do corpo: pode girar sem mover o baú inteiro.\n    Lid->SetupAttachment(Body);\n}\n\nvoid AChest::BeginPlay()\n{\n    // Executa a inicialização da base primeiro.\n    Super::BeginPlay();\n\n    // No construtor, o valor editado na instância ainda não estava aplicado.\n    GoldLeft = Gold;\n    // Criar outro Actor exige um mundo em jogo.\n    GetWorld()->SpawnActor<AGlowEffect>(GetActorLocation(), GetActorRotation());\n    UE_LOG(LogTemp, Log, TEXT(\"%s pronto\"), *GetName());\n}",
+      "explanation": "Os sete problemas: (1) `Body` é um ponteiro sem `UPROPERTY` — invisível para o garbage collector e para o editor, então ninguém consegue atribuir a mesh do corpo. (2) A raiz é `Lid`, a peça que gira: abrir o baú giraria o próprio Actor e tudo o que dependesse da posição dele. A raiz deve ser o corpo, fixo. (3) `Body` não é anexado a nada: fica solto, fora da hierarquia, e não acompanha o Actor. Depois da correção, `Lid` é filho de `Body`. (4) `GoldLeft = Gold` no construtor copia sempre o default da classe, ignorando o valor editado por instância. (5) `SpawnActor` no construtor quebra na criação do CDO, que não tem mundo. Os dois vão para `BeginPlay`. (6) `BeginPlay` não chama `Super::BeginPlay()`: componentes e Blueprint derivado não recebem o evento. (7) O Tick está habilitado para um corpo vazio, que ainda por cima não chama `Super::Tick`: custo por frame em cada baú do jogo, sem função. A correção remove o override e desliga o tick.",
+      "notes": [
+       {
+        "line": 16,
+        "text": "Agora a engine conhece o membro, e o designer consegue selecionar o componente."
+       },
+       {
+        "line": 33,
+        "text": "Um baú parado não tem o que atualizar a cada frame."
+       },
+       {
+        "line": 38,
+        "text": "A raiz é a peça que não se move."
+       },
+       {
+        "line": 48,
+        "text": "Primeira linha de qualquer override de `BeginPlay`."
+       },
+       {
+        "line": 51,
+        "text": "Lido depois que o valor da instância foi aplicado."
+       }
+      ]
+     }
+    },
+    {
+     "id": "e-mark-reachable",
+     "title": "Quem sobrevive à coleta?",
+     "kind": "implement",
+     "target": "cpp",
+     "concepts": [
+      "uobject-basics"
+     ],
+     "prompt": "Modele em C++ padrão as regras da seção sobre o coletor. A entrada traz a quantidade de objetos e uma linha por relação: `r a b` (o objeto `a` tem uma referência refletida para `b`), `p a b` (ponteiro comum), `o a b` (`a` é o Outer de `b`) e `x a` (`a` foi marcado para destruição). Informe quais objetos sobrevivem e quantas referências a engine precisaria anular. Isto é um **modelo para raciocinar**: não prova nada sobre o coletor real.",
+     "requirements": [
+      "O objeto 0 é a raiz e sempre sobrevive; a raiz nunca aparece em `x`.",
+      "Um objeto sobrevive se um objeto sobrevivente tem referência **refletida** para ele e ele não foi marcado para destruição. Ponteiro comum e Outer não retêm (a exceção dos componentes, vista na aula, fica fora do modelo).",
+      "Um objeto marcado para destruição não sobrevive, e nada é alcançado através dele.",
+      "`anuladas` conta as referências refletidas de objetos **sobreviventes** para objetos marcados.",
+      "A saída segue exatamente o formato do programa, sem warnings."
+     ],
+     "starter": "#include <iostream>\n#include <vector>\n\n// Modelo em C++ padrão de uma coleta. Não é o coletor da Unreal: serve para\n// raciocinar sobre quais relações mantêm um objeto vivo.\nstruct Link {\n    int from = 0;\n    int to = 0;\n    // 'r': referência refletida   'p': ponteiro comum   'o': 'from' é o Outer de 'to'\n    char kind = 'r';\n};\n\nint main() {\n    // Objetos numerados de 0 a count - 1. O objeto 0 é a raiz e nunca é coletado.\n    int count = 0;\n    std::cin >> count;\n    std::vector<Link> links;\n    std::vector<bool> destroyed(count, false);\n\n    char op = ' ';\n    while (std::cin >> op) {\n        if (op == 'x') {  // 'x id': o objeto foi marcado para destruição\n            int id = 0;\n            std::cin >> id;\n            destroyed[id] = true;\n        } else {\n            Link link;\n            link.kind = op;\n            std::cin >> link.from >> link.to;\n            links.push_back(link);\n        }\n    }\n\n    std::vector<bool> alive(count, false);\n    alive[0] = true;\n\n    // Marque quem a coleta alcança a partir da raiz. Decida quais tipos de\n    // ligação ela segue e o que acontece quando o destino foi destruído.\n\n    // As ligações chegam em qualquer ordem. Confira se a sua marcação continua\n    // certa quando uma cadeia está listada do fim para o começo.\n\n    // Conte as referências que precisariam ser anuladas. Pergunte, para cada\n    // ligação: o dono sobrevive? a engine enxerga esta referência? e o destino?\n    int cleared = 0;\n\n    std::cout << \"vivos:\";\n    for (int id = 0; id < count; ++id) {\n        if (alive[id]) std::cout << ' ' << id;\n    }\n    std::cout << \"\\nanuladas: \" << cleared << '\\n';\n}",
+     "expectedStdout": "vivos: 0 1\nanuladas: 0\n",
+     "testCases": [
+      {
+       "stdin": "4\nr 0 1\np 0 2\no 1 3\n",
+       "expectedStdout": "vivos: 0 1\nanuladas: 0\n",
+       "label": "Os três tipos de ligação"
+      },
+      {
+       "stdin": "4\nr 1 2\nr 0 1\nx 2\nr 0 3\n",
+       "expectedStdout": "vivos: 0 1 3\nanuladas: 1\n",
+       "label": "Destino marcado para destruição"
+      },
+      {
+       "stdin": "4\nr 2 3\nr 1 2\nr 0 1\n",
+       "expectedStdout": "vivos: 0 1 2 3\nanuladas: 0\n",
+       "label": "Cadeia listada do fim para o começo"
+      },
+      {
+       "stdin": "4\nr 1 2\nr 2 1\nr 1 3\nx 3\n",
+       "expectedStdout": "vivos: 0\nanuladas: 0\n",
+       "label": "Ciclo que a raiz não alcança"
+      },
+      {
+       "stdin": "1\n",
+       "expectedStdout": "vivos: 0\nanuladas: 0\n",
+       "label": "Só a raiz"
+      },
+      {
+       "stdin": "3\nr 0 1\nr 0 2\nr 1 2\nx 2\n",
+       "expectedStdout": "vivos: 0 1\nanuladas: 2\n",
+       "label": "Duas referências para o mesmo destruído"
+      }
+     ],
+     "hints": [
+      "Comece pelo que não muda: a raiz está viva. De quem está vivo, siga apenas um dos três tipos de ligação.",
+      "Uma única passagem pela lista não basta quando `r 2 3` aparece antes de `r 0 1`. Quando é seguro parar de passar?",
+      "Para contar as anuladas é preciso saber quem sobreviveu; faça a contagem depois de a marcação terminar."
+     ],
+     "solution": {
+      "code": "#include <iostream>\n#include <vector>\n\n// Modelo em C++ padrão de uma coleta. Não é o coletor da Unreal: serve para\n// raciocinar sobre quais relações mantêm um objeto vivo.\nstruct Link {\n    int from = 0;\n    int to = 0;\n    // 'r': referência refletida   'p': ponteiro comum   'o': 'from' é o Outer de 'to'\n    char kind = 'r';\n};\n\nint main() {\n    // Objetos numerados de 0 a count - 1. O objeto 0 é a raiz e nunca é coletado.\n    int count = 0;\n    std::cin >> count;\n    std::vector<Link> links;\n    std::vector<bool> destroyed(count, false);\n\n    char op = ' ';\n    while (std::cin >> op) {\n        if (op == 'x') {  // 'x id': o objeto foi marcado para destruição\n            int id = 0;\n            std::cin >> id;\n            destroyed[id] = true;\n        } else {\n            Link link;\n            link.kind = op;\n            std::cin >> link.from >> link.to;\n            links.push_back(link);\n        }\n    }\n\n    std::vector<bool> alive(count, false);\n    alive[0] = true;\n\n    // Repete enquanto uma passagem marcar alguém: uma cadeia listada fora de\n    // ordem precisa de mais de uma volta. Custo da ordem de objetos x ligações;\n    // um coletor real mantém uma fila de pendentes para não revisitar tudo.\n    bool changed = true;\n    while (changed) {\n        changed = false;\n        for (const Link& link : links) {\n            // Só a referência refletida é visível, só um dono vivo conta, e um\n            // destino destruído não é mantido por ela.\n            if (link.kind == 'r' && alive[link.from] && !alive[link.to] && !destroyed[link.to]) {\n                alive[link.to] = true;\n                changed = true;\n            }\n        }\n    }\n\n    // Uma segunda passagem, depois que se sabe quem sobreviveu: apenas um dono\n    // vivo tem uma referência refletida para anular.\n    int cleared = 0;\n    for (const Link& link : links) {\n        if (link.kind == 'r' && alive[link.from] && destroyed[link.to]) ++cleared;\n    }\n\n    std::cout << \"vivos:\";\n    for (int id = 0; id < count; ++id) {\n        if (alive[id]) std::cout << ' ' << id;\n    }\n    std::cout << \"\\nanuladas: \" << cleared << '\\n';\n}",
+      "explanation": "A marcação é um alcance em grafo restrito a um tipo de aresta. Dois erros comuns: seguir todas as ligações (o Outer passa a “salvar” objetos) e fazer uma só passagem (a ordem da entrada decide o resultado). O ciclo mostra por que alcance é diferente de contagem de referências: 1 e 2 se referenciam, mas nada os liga à raiz.",
+      "notes": [
+       {
+        "line": 40,
+        "text": "Repetição até estabilizar: simples de acertar, mais cara que uma fila em grafos grandes."
+       },
+       {
+        "line": 46,
+        "text": "As quatro condições são as regras do enunciado, na mesma ordem em que você as perguntaria."
+       },
+       {
+        "line": 55,
+        "text": "A contagem vem depois: durante a marcação ainda não se sabe se o dono sobrevive."
+       }
+      ]
+     }
+    }
+   ],
+   "unrealTasks": [
+    {
+     "id": "t-retention-log",
+     "title": "Ver Destroy e coleta como dois momentos",
+     "goal": "Registrar, no Output Log, o que um membro refletido e uma referência fraca respondem antes de `Destroy`, depois dele e depois de uma coleta.",
+     "steps": [
+      "Crie um Actor `RetentionProbe` com os membros e as funções do código abaixo. Compile com o editor fechado.",
+      "Coloque um `RetentionProbe` em um nível vazio e inicie o Play.",
+      "Abra o console, espere duas linhas do tipo `[sonda]` e anote os valores.",
+      "No console, digite `obj gc` para pedir uma coleta e observe as linhas seguintes.",
+      "Troque o membro refletido por um ponteiro sem `UPROPERTY` **apenas no papel**: escreva o que mudaria e por que executar essa versão seria arriscado. Não a execute."
+     ],
+     "code": [
+      {
+       "context": "unreal",
+       "title": "RetentionProbe — membros e implementação",
+       "code": "// RetentionProbe.h (seção privada; BeginPlay é o override usual)\nvoid DestroyTarget();\nvoid Report() const;\n\nUPROPERTY()\nTObjectPtr<AActor> Kept;\n\nTWeakObjectPtr<AActor> Watched;\n\nFTimerHandle DestroyTimer;\nFTimerHandle ReportTimer;\n\n// RetentionProbe.cpp\nvoid ARetentionProbe::BeginPlay()\n{\n    Super::BeginPlay();\n\n    Kept = GetWorld()->SpawnActor<AActor>();\n    Watched = Kept.Get();\n\n    Report();\n    GetWorldTimerManager().SetTimer(DestroyTimer, this, &ARetentionProbe::DestroyTarget, 1.0f, false);\n}\n\nvoid ARetentionProbe::DestroyTarget()\n{\n    if (IsValid(Kept))\n    {\n        Kept->Destroy();\n    }\n\n    Report();\n    GetWorldTimerManager().SetTimer(ReportTimer, this, &ARetentionProbe::Report, 2.0f, true);\n}\n\nvoid ARetentionProbe::Report() const\n{\n    UE_LOG(LogTemp, Log, TEXT(\"[sonda] ponteiro=%d IsValid=%d weak=%d\"),\n        Kept != nullptr ? 1 : 0, IsValid(Kept) ? 1 : 0, Watched.IsValid() ? 1 : 0);\n}",
+       "notes": [
+        {
+         "line": 18,
+         "text": "`AActor` sem componentes basta como alvo: o que se observa é a referência."
+        },
+        {
+         "line": 33,
+         "text": "O último argumento `true` repete o relatório a cada dois segundos, para você ver o antes e o depois da coleta."
+        },
+        {
+         "line": 38,
+         "text": "`%d` imprime um inteiro; `? 1 : 0` transforma cada resposta em 1 ou 0."
+        }
+       ]
+      }
+     ],
+     "evidence": [
+      "A primeira linha `[sonda]` mostra ponteiro, `IsValid` e weak todos em 1.",
+      "Depois do `Destroy`, o log mostra o ponteiro ainda em 1 com `IsValid` e weak em 0.",
+      "Depois de `obj gc` (ou de uma coleta automática), o ponteiro passa a 0: anotei que ninguém no meu código escreveu `nullptr` nele.",
+      "Escrevi por que a versão sem `UPROPERTY` não pode ser “testada para ver se funciona”."
+     ]
+    }
+   ],
+   "flashcards": [
+    {
+     "id": "f-lifecycle-order",
+     "front": "Qual é a ordem dos ganchos principais de um Actor spawnado em um mundo que já está em jogo?",
+     "back": "Construtor → `OnConstruction` → `PostInitializeComponents` → `BeginPlay` → `Tick` (por frame) → `EndPlay`. Depois, em outro momento, o garbage collector libera a memória. A ordem depende do caminho: antes de o mundo começar o `BeginPlay` espera, e no spawn adiado quase tudo fica para `FinishSpawning`.",
+     "concepts": [
+      "actor-lifecycle"
+     ]
+    },
+    {
+     "id": "f-four-relations",
+     "front": "Outer, dono, attachment e retenção: que pergunta cada um responde?",
+     "back": "Outer: dentro de qual objeto estou. Dono: qual Actor contém o componente, ou quem foi declarado responsável pelo Actor. Attachment: em qual espaço meu transform é medido. Retenção: o que impede o coletor de me liberar — referências que a engine enxerga.",
+     "concepts": [
+      "uobject-basics"
+     ]
+    },
+    {
+     "id": "f-weak-pointer",
+     "front": "Quando usar `TWeakObjectPtr` em vez de um membro `UPROPERTY`?",
+     "back": "Quando você quer observar um objeto sem ser motivo para ele continuar existindo. A referência fraca não conta para o coletor e passa a responder nulo; teste com `Get()` ou `IsValid()` a cada uso.",
+     "concepts": [
+      "uobject-basics"
+     ]
+    },
+    {
+     "id": "f-timer-event-tick",
+     "front": "Tick, timer ou delegate: o que decide?",
+     "back": "O que dispara o trabalho. Mudança contínua a cada frame: Tick, ligado só enquanto durar. Passagem de tempo: timer. Algo que outro objeto sabe quando acontece: delegate ou evento. Ligou em `BeginPlay`, desligue em `EndPlay`.",
+     "concepts": [
+      "actor-lifecycle"
+     ]
+    }
+   ],
+   "glossary": [
+    {
+     "id": "scene-component",
+     "term": "Scene Component",
+     "definition": "Componente que tem transform e pode ser anexado a outro componente de cena (classe `USceneComponent`). É a base de tudo que ocupa um lugar no mundo; os que têm geometria derivam de `UPrimitiveComponent`.",
+     "usage": "The muzzle point is a plain scene component: it has a transform but nothing to render.",
+     "aliases": [
+      "USceneComponent"
+     ],
+     "see": [
+      "attachment",
+      "relative-transform",
+      "root-component"
+     ]
+    },
+    {
+     "id": "weak-object-ptr",
+     "term": "Weak object pointer",
+     "definition": "Referência a um UObject que não impede a coleta (`TWeakObjectPtr<T>`). Responde nulo quando o objeto é destruído ou coletado; é testada antes de cada uso.",
+     "usage": "Keep a weak pointer to the last attacker so we never extend its lifetime."
+    },
+    {
+     "id": "delegate",
+     "term": "Delegate",
+     "definition": "Objeto que guarda funções a serem chamadas quando algo acontece. Um delegate multicast aceita vários inscritos; um dinâmico encontra a função pelo nome na reflexão e pode ser usado por Blueprints.",
+     "usage": "The lever broadcasts a delegate, so it never needs to know about the trap."
+    },
+    {
+     "id": "timer-handle",
+     "term": "Timer handle",
+     "definition": "Valor do tipo `FTimerHandle` que identifica um agendamento feito no timer manager do mundo, usado para consultar ou cancelar.",
+     "usage": "Store the timer handle so we can clear it in EndPlay."
+    },
+    {
+     "id": "root-component",
+     "term": "Root Component",
+     "pt": "componente raiz",
+     "definition": "O componente de cena que define o transform do Actor. Os outros componentes de cena do Actor devem ser anexados a ele, direta ou indiretamente; um componente que ninguém anexa fica solto, e o relativo dele é lido no mundo. Mover o Actor é mover a raiz.",
+     "usage": "The capsule is the root component, so the mesh follows it.",
+     "see": [
+      "scene-component",
+      "transform"
+     ]
+    }
+   ],
+   "summary": [
+    "Um **Actor** é um contêiner com identidade e ciclo de vida. O que ele mostra, onde está e o que sabe fazer vêm dos **componentes** que possui. Capacidades compartilhadas por classes sem parentesco são componentes, não classes base.",
+    "Tudo que começa com `U` ou `A` é um **UObject**: nasce por `CreateDefaultSubobject` (em construtores), `NewObject` (em runtime) ou `SpawnActor` (Actors), nunca por `new`, e tem a memória gerenciada pela engine.",
+    "O Actor não guarda posição: seu transform é o do **RootComponent**. Componentes de cena formam uma árvore de attachment; componentes de lógica pertencem ao Actor sem entrar nela.",
+    "Há três degraus: `UActorComponent` (ciclo de vida), `USceneComponent` (+ transform), `UPrimitiveComponent` (+ geometria). Escolha o mais baixo que resolve.",
+    "Cada componente de cena guarda um transform **relativo**; o de **mundo** é calculado aplicando escala, rotação e translação de cada pai. Mover um pai move a subárvore inteira.",
+    "O construtor roda para o **CDO**, sem mundo, e antes dos valores por instância. Nele só cabem estrutura e defaults. Gameplay começa em `BeginPlay` e termina em `EndPlay`, o único ponto comum a todas as formas de saída.",
+    "`Destroy()` tira o Actor do jogo na hora; a memória é liberada depois, pelo garbage collector. Entre um momento e outro, use `IsValid`.",
+    "Outer, dono, attachment e retenção são relações diferentes. O coletor segue o que a engine enxerga: ser Outer não basta. `TWeakObjectPtr` observa sem reter, e `IsValid` não salva um ponteiro comum para memória já liberada.",
+    "A sequência de ganchos depende de como o Actor foi criado. Trabalho disparado por tempo ou por aviso usa timer ou delegate, ligado em `BeginPlay` e desligado em `EndPlay`.",
+    "Ponteiros para UObjects guardados como membros levam `UPROPERTY` e `TObjectPtr`: é o que os torna visíveis para a engine. Overrides de ciclo de vida chamam `Super`.",
+    "Tick é pago por objeto e por frame, mesmo vazio. Desligue-o por padrão, ligue-o só enquanto houver atualização contínua e meça com `stat unit`, `stat game` e `dumpticks`."
+   ],
+   "references": [
+    {
+     "title": "Actors",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/actors-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Definição de Actor e a afirmação de que o transform vem do RootComponent."
+    },
+    {
+     "title": "Components",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/components-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "As três famílias: Actor, Scene e Primitive Components."
+    },
+    {
+     "title": "Actor Lifecycle",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-actor-lifecycle?application_version=5.8",
+     "source": "Epic",
+     "note": "A sequência completa de chamadas nos caminhos de carregar do disco, Play in Editor e spawn; fonte do laboratório de ciclo de vida."
+    },
+    {
+     "title": "Objects",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/objects-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "O que UObject oferece e como objetos são criados."
+    },
+    {
+     "title": "Unreal Object Handling",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-object-handling-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Inicialização a partir do CDO, garbage collection e destruição."
+    },
+    {
+     "title": "Object Pointers",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/object-pointers-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Quando usar `TObjectPtr` e quando usar ponteiros crus."
+    },
+    {
+     "title": "Coordinate System and Spaces",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/coordinate-system-and-spaces-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Eixos, sentido das rotações e espaços de coordenadas."
+    },
+    {
+     "title": "Unreal Engine Terminology",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-terminology?application_version=5.8",
+     "source": "Epic",
+     "note": "O vocabulário oficial: Actor, Component, Level, World."
+    },
+    {
+     "title": "Gameplay Framework",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-framework-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Como Actors especializados (Pawn, Controller, GameMode) se organizam; contexto para as próximas áreas."
+    },
+    {
+     "title": "Epic C++ Coding Standard",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "A convenção de prefixos `U`, `A`, `F`, `T`, `E`, `I` e `b`."
+    },
+    {
+     "title": "Programming with C++",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/programming-with-cplusplus-in-unreal-engine?application_version=5.8",
+     "source": "Epic"
+    },
+    {
+     "title": "Units of Measurement",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/units-of-measurement-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "A unidade padrão de distância é o centímetro."
+    },
+    {
+     "title": "Construction Script",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/construction-script-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Quando o Construction Script de um Blueprint roda."
+    },
+    {
+     "title": "Stat Commands",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/stat-commands-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Os comandos `stat unit` e `stat game`, e a entrada `Dumpticks`."
+    },
+    {
+     "title": "UWorld::SpawnActor",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Engine/UWorld/SpawnActor?application_version=5.8",
+     "source": "Epic",
+     "note": "Referência da API: as sobrecargas de `SpawnActor`."
+    },
+    {
+     "title": "C.120: Use class hierarchies to represent concepts with inherent hierarchical structure (only)",
+     "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rh-domain",
+     "source": "Core Guidelines",
+     "note": "A diretriz por trás de “herança só onde a relação é de fato hierárquica”."
+    },
+    {
+     "title": "Virtual destructor",
+     "url": "https://en.cppreference.com/w/cpp/language/destructor",
+     "source": "cppreference",
+     "note": "Por que a classe base do mini-modelo precisa de um destrutor virtual."
+    },
+    {
+     "title": "Gameplay Timers",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/gameplay-timers-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "SetTimer, FTimerHandle, ClearTimer e o cancelamento quando o objeto é destruído."
+    },
+    {
+     "title": "Dynamic Delegates",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/dynamic-delegates-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Macros de declaração, AddDynamic e RemoveDynamic; a função é encontrada pelo nome."
+    },
+    {
+     "title": "Multi-cast Delegates",
+     "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/multicast-delegates-in-unreal-engine?application_version=5.8",
+     "source": "Epic",
+     "note": "Broadcast e a ordem de execução não definida."
+    }
+   ]
+  }
+ ],
+ "examples": []
+}

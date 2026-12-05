@@ -1,0 +1,28 @@
+Executing up to 4 actions based on MaxProcessorCount override
+UbaServer - Listening on 0.0.0.0:1345
+Invalidating makefile for CerneLote10Editor (Lote10Game.Build.cs modified)
+UHT compiled-in object format Default
+Building CerneLote10Editor...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Program Files\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2)
+Using Visual Studio 14.50.35740 toolchain (C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.50.35717) and Windows 10.0.22621.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 7 action(s)
+  CPU 8 physical cores, 16 logical cores
+  Memory 31.93 GB physical, 36.75 GB/47.93 GB committed
+  UBA Storage capacity 40 GB
+[1/7] Compile [x64] Module.Lote10Game.cpp
+<PROJETO>\Source\Lote10Game\Private\Lote10Vault.cpp(26,20): error C2084: função 'void ALote10Vault::OnOpened(AActor *)' já possui um corpo
+void ALote10Vault::OnOpened(AActor* Opener)
+                   ^
+<PROJETO>\Intermediate\Build\Win64\UnrealEditor\Inc\Lote10Game\UHT\Lote10Vault.gen.cpp(244,20): note: ver a definição anterior de "ALote10Vault::OnOpened"
+void ALote10Vault::OnOpened(AActor* Opener)
+                   ^
+[2/7] Compile [x64] Lote10BlueprintTests.cpp
+[3/7] Link [x64] UnrealEditor-Lote10Editor.lib
+   Criando biblioteca <PROJETO>/Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Editor/UnrealEditor-Lote10Editor.lib e objeto <PROJETO>/Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Editor/UnrealEditor-Lote10Editor.exp
+Total time in Unreal Build Accelerator local executor: 2.89 seconds
+Result: Failed (OtherCompilationError)
+Total execution time: 7.65 seconds
+EXIT 6 (8 s)

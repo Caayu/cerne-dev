@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lotes editoriais 01 a 09 e etapas 08.1 e 08.2 integrados (35 das 38 aulas com revisão; mínima 97 na rubrica); sem tag `v1.0` |
+| Fase atual | Lotes editoriais 01 a 10 e etapas 08.1 e 08.2 integrados (38 das 38 aulas produzidas com revisão; mínima 97 na rubrica); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | contém o lote editorial 09 (fast-forward sobre `b71890e`) |
+| main | contém o lote editorial 10 (fast-forward sobre `37a2849`) |
 | Atualizado em | 2026-12-05 (horário local do Windows) |
 
 ## Fases
@@ -208,13 +208,18 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
   `perf-methodology-c1` sem exercício de programação.
 - Relatório e pendências em `docs/editorial/lote-09/`.
 
-## Para o lote 10 (achados da etapa 08.2, aulas sem revisão)
+## Lote editorial 10 — integrado no Windows (2026-12-05)
 
-- `ue-actors-components`: altas `m-design-door`, `m-needs-tick`, `m-isvalid`, `m-investigate-light`; médias
-  `m-ctor-count`, `m-debug-startup`.
-- `ue-blueprint-cpp-bridge`: altas `m-order-safe-rename`, `m-investigate-linker`; média `m-explain-cost`.
-- `ue-project-anatomy`: altas `m-review-build-cs`, `m-wrong-target`; médias `m-invalidated`, `m-commit-binaries`.
-- Modelos que não cobrem a própria rubrica e possíveis erros técnicos dessas aulas: ver o relatório da etapa.
+- `ue-project-anatomy`, `ue-actors-components` e `ue-blueprint-cpp-bridge` revisadas, com as revisões escritas localmente
+  por IA: rubrica 98 → 98, 97 → 97 e 98 → 97 (média das 38 aulas 99,7; mínima 97).
+- Revisão integral: 38 das 38 aulas produzidas.
+- Validação com UBT, UHT e testes no editor sem janela (UE 5.8.4). **Não é validação completa:** Live Coding e reinstancing
+  BLOCKED (procedimento em `docs/editorial/lote-10/unreal/LEIA-ME.md`) e nada observado no editor com interface.
+- `m-review-pickup` afirmava que um `new UStaticMeshComponent()` compila; não compila, e foi corrigido.
+- Praticada e estudada reabrem nas três. Nenhum laboratório, figura ou infraestrutura foi editado.
+- Residuais: `m-wrong-target`, `m-needs-tick`, `m-isvalid`, `m-ctor-count` (médias), `e-build-cs` próximo de
+  `m-review-build-cs`, laboratório `reflection-bridge` ainda com a regra imprecisa do nó pure.
+- Relatório e pendências em `docs/editorial/lote-10/`.
 
 ## Defeitos de avaliação que exigem mudar a questão (registrados na etapa 08.2)
 
@@ -239,16 +244,20 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
-2. Revisão editorial das 3 aulas que faltam das 38: `ue-project-anatomy`, `ue-actors-components` e
-   `ue-blueprint-cpp-bridge` (97 e 98), por `cerne-content-revision`
-   (`content export` → escrever → `import --sandbox`), com revisão de mérito contra as fontes e os achados da etapa 08.2. À parte, decidir o que fazer
-   com as "Pendências editoriais" acima. O próximo lote só começa quando os JSONs chegarem.
+2. No Windows, com o editor aberto: o procedimento de Live Coding do lote 10 (ver "Pendências Unreal").
 3. `npm run verify:cpp` inteiro, em lotes.
-4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
+4. Decidir o que fazer com as "Pendências editoriais", os defeitos de avaliação e os residuais dos lotes; revisão de mérito
+   humana ou independente.
+5. Só com 1 a 4 resolvidos: tag `v1.0` sobre a `main`.
+
+Não há mais lote de revisão das aulas existentes. As 160 aulas planejadas não foram iniciadas.
 
 ## Pendências Unreal
 
 - macOS: a ponte não foi implementada para o Mac.
+- Lote 10: Live Coding e reinstancing no editor (BLOCKED); recarregar um asset salvo depois de um Core Redirect; observar no
+  editor com interface o que só foi testado sem janela; violação de acesso em `UnrealEditor-Water.dll` ao compilar Blueprint
+  sem janela, não investigada.
 
 ## Pendências no Mac (acumuladas)
 
@@ -268,6 +277,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Etapa 08.1: `npm test` e build no Mac.
 - Etapa 08.2 e correção de persistência: `npm test` e build no Mac; recarregar logo após concluir uma avaliação.
 - Lote 09: `npm test` e build no Mac; as duas aulas no navegador.
+- Lote 10: `npm test` e build no Mac; as três aulas no navegador.
 
 ## Decisões
 

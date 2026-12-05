@@ -1,0 +1,41 @@
+Executing up to 4 actions based on MaxProcessorCount override
+Creating makefile for CerneLote10Editor (no existing makefile)
+UbaServer - Listening on 0.0.0.0:1345
+UHT compiled-in object format Default
+Building CerneLote10Editor...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Program Files\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2)
+Using Visual Studio 14.50.35740 toolchain (C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\MSVC\14.50.35717) and Windows 10.0.22621.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+===== End Toolchain Information =====
+Using Unreal Build Accelerator local executor to run 19 action(s)
+  CPU 8 physical cores, 16 logical cores
+  Memory 31.93 GB physical, 40.51 GB/47.93 GB committed
+  UBA Storage capacity 40 GB
+[1/19] Compile [x64] SharedPCH.UnrealEd.Project.ValApi.ValExpApi.Cpp20.cpp
+[2/19] Compile [x64] SharedPCH.Core.Project.ValApi.ValExpApi.Cpp20.cpp
+[3/19] Compile [x64] Module.Lote10Game.cpp
+[4/19] Link [x64] UnrealEditor-Lote10Game.lib
+   Criando biblioteca <PROJETO>/Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Game/UnrealEditor-Lote10Game.lib e objeto <PROJETO>/Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Game/UnrealEditor-Lote10Game.exp
+[5/19] Compile [x64] InventoryLedger.cpp
+[6/19] Compile [x64] Lote10InventoryModule.cpp
+[7/19] Compile [x64] PerModuleInline.gen.cpp
+[8/19] Link [x64] UnrealEditor-Lote10Inventory.lib
+   Criando biblioteca <PROJETO>/Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Inventory/UnrealEditor-Lote10Inventory.lib e objeto <PROJETO>/Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Inventory/UnrealEditor-Lote10Inventory.exp
+[9/19] Compile [x64] Lote10BlueprintTests.cpp
+[10/19] Compile [x64] Lote10EditorModule.cpp
+[11/19] Compile [x64] PerModuleInline.gen.cpp
+[12/19] Compile Resource [x64] Default.rc2
+[13/19] Link [x64] UnrealEditor-Lote10Editor.lib
+   Criando biblioteca <PROJETO>/Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Editor/UnrealEditor-Lote10Editor.lib e objeto <PROJETO>/Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Editor/UnrealEditor-Lote10Editor.exp
+[14/19] Compile Resource [x64] Default.rc2
+[15/19] Compile Resource [x64] Default.rc2
+[16/19] Link [x64] UnrealEditor-Lote10Inventory.dll
+[17/19] Link [x64] UnrealEditor-Lote10Editor.dll
+[18/19] Link [x64] UnrealEditor-Lote10Game.dll
+[19/19] WriteMetadata CerneLote10Editor.target [NoUba]
+Total time in Unreal Build Accelerator local executor: 61.60 seconds
+Output binary: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+Result: Succeeded
+Total execution time: 69.00 seconds
+EXIT 0 (69 s)

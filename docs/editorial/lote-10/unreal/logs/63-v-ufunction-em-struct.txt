@@ -1,0 +1,9 @@
+Executing up to 4 actions based on MaxProcessorCount override
+UbaServer - Listening on 0.0.0.0:1345
+Invalidating makefile for CerneLote10Editor (UHT files changed)
+UHT compiled-in object format Default
+<PROJETO>\Source\Lote10Game\Public\VariantStructFunction.h(11): Error: Invalid use of keyword 'UFUNCTION'.  It may only appear in Class, IInterface, Interface, Partial, and VModule scopes
+Unhandled 1 aggregate exceptions
+Result: Failed (OtherCompilationError)
+Total execution time: 2.10 seconds
+EXIT 6 (2 s)

@@ -1,0 +1,57 @@
+
+## Tudo somente leitura, unity forçado
+[3/19] Compile [x64] Module.Lote10Game.cpp
+[4/19] Link [x64] UnrealEditor-Lote10Game.lib
+[5/19] Compile [x64] InventoryLedger.cpp
+[6/19] Compile [x64] Lote10InventoryModule.cpp
+[7/19] Compile [x64] PerModuleInline.gen.cpp
+[8/19] Link [x64] UnrealEditor-Lote10Inventory.lib
+[9/19] Compile [x64] Lote10BlueprintTests.cpp
+[10/19] Compile [x64] Lote10EditorModule.cpp
+[11/19] Compile [x64] PerModuleInline.gen.cpp
+[12/19] Link [x64] UnrealEditor-Lote10Editor.lib
+[14/19] Link [x64] UnrealEditor-Lote10Editor.dll
+[16/19] Link [x64] UnrealEditor-Lote10Game.dll
+[18/19] Link [x64] UnrealEditor-Lote10Inventory.dll
+EXIT 0 (102 s)
+-- fontes incluídos em Module.Lote10Game.cpp:
+Intermediate/Build/Win64/UnrealEditor/Inc/Lote10Game/UHT/Lote10Actors.gen.cpp
+Intermediate/Build/Win64/UnrealEditor/Inc/Lote10Game/UHT/Lote10Game.init.gen.cpp
+Intermediate/Build/Win64/UnrealEditor/Inc/Lote10Game/UHT/Lote10Vault.gen.cpp
+Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Game/PerModuleInline.gen.cpp
+Source/Lote10Game/Private/Lote10Actors.cpp
+Source/Lote10Game/Private/Lote10GameModule.cpp
+Source/Lote10Game/Private/Lote10Stock.cpp
+Source/Lote10Game/Private/Lote10Vault.cpp
+Source/Lote10Game/Private/Tests/Lote10ActorTests.cpp
+Source/Lote10Game/Private/Tests/Lote10CrashTest.cpp
+-- object files de Lote10Game:
+Module.Lote10Game.cpp.obj
+
+## Primeira edição de Lote10Stock.cpp
+[Adaptive Build] Excluded from Lote10Game unity file: Lote10Stock.cpp
+[1/5] Compile [x64] Lote10Stock.cpp
+[2/5] Compile [x64] Module.Lote10Game.cpp
+[3/5] Link [x64] UnrealEditor-Lote10Game.lib
+[4/5] Link [x64] UnrealEditor-Lote10Game.dll
+EXIT 0 (8 s)
+-- fontes incluídos em Module.Lote10Game.cpp:
+Intermediate/Build/Win64/UnrealEditor/Inc/Lote10Game/UHT/Lote10Actors.gen.cpp
+Intermediate/Build/Win64/UnrealEditor/Inc/Lote10Game/UHT/Lote10Game.init.gen.cpp
+Intermediate/Build/Win64/UnrealEditor/Inc/Lote10Game/UHT/Lote10Vault.gen.cpp
+Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Game/PerModuleInline.gen.cpp
+Source/Lote10Game/Private/Lote10Actors.cpp
+Source/Lote10Game/Private/Lote10GameModule.cpp
+Source/Lote10Game/Private/Lote10Vault.cpp
+Source/Lote10Game/Private/Tests/Lote10ActorTests.cpp
+Source/Lote10Game/Private/Tests/Lote10CrashTest.cpp
+-- object files de Lote10Game:
+Lote10Stock.cpp.obj
+Module.Lote10Game.cpp.obj
+
+## Segunda edição do mesmo arquivo
+[Adaptive Build] Excluded from Lote10Game unity file: Lote10Stock.cpp
+[1/4] Compile [x64] Lote10Stock.cpp
+[2/4] Link [x64] UnrealEditor-Lote10Game.lib
+[3/4] Link [x64] UnrealEditor-Lote10Game.dll
+EXIT 0 (5 s)

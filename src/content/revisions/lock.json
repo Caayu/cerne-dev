@@ -316,6 +316,33 @@
         "perf-methodology"
       ],
       "importedAt": "2026-12-05T14:47:46.636Z"
+    },
+    {
+      "id": "ue-project-anatomy-lote10",
+      "release": "1.0.0",
+      "sha256": "fa332631f0a987793ee963cc69770aacc915231a18d1e28ea56783115a6ac343",
+      "lessons": [
+        "ue-project-anatomy"
+      ],
+      "importedAt": "2026-12-05T16:46:51.112Z"
+    },
+    {
+      "id": "ue-actors-components-lote10",
+      "release": "1.0.0",
+      "sha256": "521cfb4321638a119fc5c05d02962bb9985c9aedc40eb5444606154ae43a55d9",
+      "lessons": [
+        "ue-actors-components"
+      ],
+      "importedAt": "2026-12-05T16:46:57.465Z"
+    },
+    {
+      "id": "ue-blueprint-cpp-bridge-lote10",
+      "release": "1.0.0",
+      "sha256": "c3eb15ab20aad6864c98c81092f2d1acb77e4d7198a226c16e977da0a3a36f42",
+      "lessons": [
+        "ue-blueprint-cpp-bridge"
+      ],
+      "importedAt": "2026-12-05T16:47:23.059Z"
     }
   ]
 }

@@ -1,0 +1,3 @@
+2026-12-05 12:29:29.885215800 -0300 Binaries/Win64/UnrealEditor-Lote10Editor.dll
+2026-12-05 12:28:34.903233600 -0300 Binaries/Win64/UnrealEditor-Lote10Game.dll
+2026-12-05 12:27:24.866005100 -0300 Binaries/Win64/UnrealEditor-Lote10Inventory.dll

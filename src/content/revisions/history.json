@@ -674,5 +674,32 @@
     "sha256": "d5b4b90a8d1eca9ef10858ffd9acb1f21e6844d9788b79a32ada24fc2f9e034f",
     "verification": "vitest run src/content e tsc --noEmit aprovados; 11 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
     "backup": ".cerne/content-backups/2026-12-05T14-47-46-636Z-revisao"
+  },
+  {
+    "at": "2026-12-05T16:46:51.112Z",
+    "revisionId": "ue-project-anatomy-lote10",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "fa332631f0a987793ee963cc69770aacc915231a18d1e28ea56783115a6ac343",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; sem código a compilar",
+    "backup": ".cerne/content-backups/2026-12-05T16-46-51-112Z-revisao"
+  },
+  {
+    "at": "2026-12-05T16:46:57.465Z",
+    "revisionId": "ue-actors-components-lote10",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "521cfb4321638a119fc5c05d02962bb9985c9aedc40eb5444606154ae43a55d9",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 2 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T16-46-57-465Z-revisao"
+  },
+  {
+    "at": "2026-12-05T16:47:23.059Z",
+    "revisionId": "ue-blueprint-cpp-bridge-lote10",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "c3eb15ab20aad6864c98c81092f2d1acb77e4d7198a226c16e977da0a3a36f42",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 2 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T16-47-23-059Z-revisao"
   }
 ]

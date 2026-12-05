@@ -1,0 +1,92 @@
+## Macros de exportação por módulo (Definitions.<Modulo>.h, target de editor)
+
+[Lote10Inventory]
+#define LOTE10INVENTORY_API DLLEXPORT 
+
+[Lote10Game]
+#define LOTE10INVENTORY_API DLLIMPORT 
+#define LOTE10GAME_API DLLEXPORT 
+
+[Lote10Editor]
+#define LOTE10GAME_API DLLIMPORT 
+#define LOTE10EDITOR_API DLLEXPORT 
+
+## Pastas de include do projeto vistas por cada módulo (<Modulo>.Shared.rsp)
+
+[Lote10Inventory]
+Source/Lote10Inventory/Private
+Source
+Source/Lote10Inventory/Public
+
+[Lote10Game]
+Source/Lote10Game/Private
+Source
+Source/Lote10Inventory/Public
+Intermediate/Build/Win64/UnrealEditor/Inc/Lote10Game/UHT
+Source/Lote10Game/Public
+
+[Lote10Editor]
+Source/Lote10Editor/Private
+Intermediate/Build/Win64/UnrealEditor/Inc/Lote10Game/UHT
+Source
+Source/Lote10Game/Public
+
+## Bibliotecas de importação do projeto no link (UnrealEditor-<Modulo>.dll.rsp)
+
+[Lote10Game]
+Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Inventory/UnrealEditor-Lote10Inventory.lib
+
+[Lote10Editor]
+Intermediate/Build/Win64/x64/UnrealEditor/Development/Lote10Game/UnrealEditor-Lote10Game.lib
+
+## Arquivos gerados pelo UHT para Lote10Game
+Lote10Actors.gen.cpp
+Lote10Actors.generated.h
+Lote10Game.init.gen.cpp
+Lote10GameClasses.h
+Lote10Vault.gen.cpp
+Lote10Vault.generated.h
+
+## Lote10Vault.generated.h: declarações que o UHT acrescentou
+	DECLARE_FUNCTION(execAllowsOpening);
+	DECLARE_FUNCTION(execGetOpenCount);
+	DECLARE_FUNCTION(execIsOpen);
+	DECLARE_FUNCTION(execSetLocked);
+	DECLARE_FUNCTION(execTryOpen);
+	virtual bool AllowsOpening_Implementation(AActor* Opener) const;
+
+## Lote10Vault.gen.cpp: corpo gerado de AllowsOpening (BlueprintNativeEvent)
+bool ALote10Vault::AllowsOpening(AActor* Opener) const
+{
+	UFunction* Func = FindFunctionChecked(NAME_ALote10Vault_AllowsOpening);
+	if (!Func->GetOwnerClass()->HasAnyClassFlags(CLASS_Native))
+	{
+		Lote10Vault_eventAllowsOpening_Parms Parms;
+		Parms.Opener=Opener;
+		const_cast<ALote10Vault*>(this)->ProcessEvent(Func,&Parms);
+		return !!Parms.ReturnValue;
+	}
+	else
+	{
+		return const_cast<ALote10Vault*>(this)->AllowsOpening_Implementation(Opener);
+	}
+}
+
+## Lote10Vault.gen.cpp: corpo gerado de OnOpened (BlueprintImplementableEvent)
+void ALote10Vault::OnOpened(AActor* Opener)
+{
+	Lote10Vault_eventOnOpened_Parms Parms;
+	Parms.Opener=Opener;
+	UFunction* Func = FindFunctionChecked(NAME_ALote10Vault_OnOpened);
+	ProcessEvent(Func,&Parms);
+}
+
+## Lote10Vault.gen.cpp: thunk de TryOpen
+DEFINE_FUNCTION(ALote10Vault::execTryOpen)
+{
+	P_GET_OBJECT(AActor,Z_Param_Opener);
+	P_FINISH;
+	P_NATIVE_BEGIN;
+	*(bool*)Z_Param__Result=P_THIS->TryOpen(Z_Param_Opener);
+	P_NATIVE_END;
+}
