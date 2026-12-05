@@ -21,22 +21,22 @@ export const cases: TraceCase[] = [
   },
   {
     "title": "Ordem de liberação",
-    "code": "#include <iostream>\n\nstruct Guard { int id; Guard(int n):id(n){std::cout<<id<<\"\\n\";} ~Guard(){std::cout<<-id<<\"\\n\";} };\n\nint main() {\n    { Guard a{1}; Guard b{2}; }\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nstruct ChannelGuard { int channel; ChannelGuard(int n):channel(n){std::cout<<channel<<\"\\n\";} ~ChannelGuard(){std::cout<<-channel<<\"\\n\";} };\n\nint main() {\n    { ChannelGuard music{7}; ChannelGuard voice{4}; }\n    return 0;\n}\n",
     "steps": [
       [
-        "1",
+        "7",
         "Primeiro guard construído."
       ],
       [
-        "2",
+        "4",
         "Segundo guard construído."
       ],
       [
-        "-2, -1",
+        "-4, -7",
         "Destruição em ordem inversa."
       ]
     ],
-    "output": "1\n2\n-2\n-1\n"
+    "output": "7\n4\n-4\n-7\n"
   },
   {
     "title": "Retorno antecipado",

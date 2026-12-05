@@ -12,7 +12,7 @@ export const meta: LabMeta = {
     },
     {
       "do": "Selecione Ordem de liberação. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '1\\n2\\n-2\\n-1\\n'. A ordem inversa permite dependências de escopo."
+      "observe": "Saída esperada: '7\\n4\\n-4\\n-7\\n'. A ordem inversa permite dependências de escopo."
     },
     {
       "do": "Selecione Retorno antecipado. Leia o código, preveja a saída e avance até o fim.",

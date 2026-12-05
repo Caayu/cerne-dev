@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-const-correctness-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Const correctness: acesso, contrato e aliases",
-  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores.",
+  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores. Release 1.1.0 (etapa 08.2): o fragmento Unreal passa a usar um diário de missões, para não antecipar a avaliação de domínio, e o modelo da questão aberta cobre o acesso mutável.",
   "authors": [
-    "ChatGPT"
+    "ChatGPT",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -373,18 +374,18 @@
           "blocks": [
             {
               "type": "p",
-              "text": "FInventoryView é um tipo C++ comum, não refletido. TArray<int32> guarda uma sequência de inteiros; Num() consulta a quantidade. A função InspectCount usa uma referência const, por isso Count precisa admitir o acesso const. O exemplo não torna o inventário imutável nem thread-safe. A relação entre UFUNCTION const e BlueprintPure depende das regras de reflexão; não deduza ausência de efeitos colaterais a partir de const."
+              "text": "FQuestLogView é um tipo C++ comum, não refletido. TArray<int32> guarda uma sequência de inteiros; Num() consulta a quantidade. A função ShouldShowTracker, que decide se o marcador de missão aparece na tela, usa uma referência const, por isso HasActiveQuest precisa admitir o acesso const. O exemplo não torna o diário de missões imutável nem thread-safe. A relação entre UFUNCTION const e BlueprintPure depende das regras de reflexão; não deduza ausência de efeitos colaterais a partir de const."
             },
             {
               "type": "code",
               "title": "Fragmento Unreal 5.8 — ilustrativo, não compilado nesta revisão",
-              "code": "#include \"CoreMinimal.h\"\n\nstruct FInventoryView {\n    TArray<int32> ItemIds;\n    int32 Count() const { return ItemIds.Num(); }\n};\n\nint32 InspectCount(const FInventoryView& Inventory) {\n    return Inventory.Count();\n}",
+              "code": "#include \"CoreMinimal.h\"\n\nstruct FQuestLogView {\n    TArray<int32> ActiveQuestIds;\n    bool HasActiveQuest() const { return ActiveQuestIds.Num() > 0; }\n};\n\nbool ShouldShowTracker(const FQuestLogView& QuestLog) {\n    return QuestLog.HasActiveQuest();\n}",
               "context": "unreal",
               "lang": "cpp",
               "notes": [
                 {
                   "line": 8,
-                  "text": "A referência const evita copiar o TArray e só permite chamar membros const, por isso Count precisa do qualificador."
+                  "text": "A referência const evita copiar o TArray e só permite chamar membros const, por isso HasActiveQuest precisa do qualificador."
                 }
               ]
             }
@@ -691,7 +692,7 @@
             "Adição permanece não const.",
             "Não retornar acesso mutável sem necessidade."
           ],
-          "modelAnswer": "Use int count() const e void add(int amount) com validação. A consulta funciona sobre inventário const; a adição exige objeto mutável. Teste que a consulta não muda o estado."
+          "modelAnswer": "Declare `int count() const;` e `void add(int amount);`, esta com validação da quantidade. count é uma consulta: o const depois dos parênteses permite chamá-la em um inventário const, e ela devolve o número por valor. add altera o estado, então não é const e exige um objeto mutável. Não devolva referência nem ponteiro mutável para os dados internos quando quem chama só precisa consultar: devolva um valor ou, se for preciso expor o próprio dado para leitura, um acesso const, e concentre as mudanças em membros como add, que podem validá-las. Teste que a consulta não muda o estado, que add o muda como esperado e que add não compila em um inventário const."
         }
       ],
       "exercises": [

@@ -8,7 +8,7 @@ export const meta: LabMeta = {
   "experiments": [
     {
       "do": "Selecione Vector e capacidade. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '1 7\\n'. Não acesse índices reservados mas não existentes."
+      "observe": "Saída esperada: '1 1.5\\n'. Não acesse índices reservados mas não existentes."
     },
     {
       "do": "Selecione Ordenar intervalo. Leia o código, preveja a saída e avance até o fim.",

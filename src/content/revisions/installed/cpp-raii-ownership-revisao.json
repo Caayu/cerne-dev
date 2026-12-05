@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-raii-ownership-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "RAII, ownership e falha de aquisição",
-  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores.",
+  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores. Release 1.1.0 (etapa 08.2): o exemplo de ordem de liberação usa outros nomes e ids, sem repetir a questão de domínio; modelo de resposta do arquivo temporário completado.",
   "authors": [
-    "ChatGPT"
+    "ChatGPT",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -194,7 +195,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Locais automáticos construídos no mesmo escopo são destruídos em ordem inversa de construção concluída, na saída normal, inclusive por return. Um destrutor é a função especial ~Nome(). Em `Guard(int n): id(n) { ... }`, a lista de inicialização inicia id antes do corpo; `Guard a{1}` chama o construtor. Os prints do exemplo observam eventos de construção/destruição, não demonstram por si sós a liberação de um recurso real."
+              "text": "Locais automáticos construídos no mesmo escopo são destruídos em ordem inversa de construção concluída, na saída normal, inclusive por return. Um destrutor é a função especial ~Nome(). Em `ChannelGuard(int n): channel(n) { ... }`, a lista de inicialização inicia channel antes do corpo; `ChannelGuard music{7}` chama o construtor. Os prints do exemplo observam eventos de construção/destruição, não demonstram por si sós a liberação de um recurso real."
             },
             {
               "type": "figure",
@@ -310,7 +311,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Ordem de liberação",
-              "code": "#include <iostream>\n\nstruct Guard {\n    int id;\n    Guard(int n) : id(n) { std::cout << id << \"\\n\"; }\n    ~Guard() { std::cout << -id << \"\\n\"; }\n};\n\nint main() {\n    { Guard a{1}; Guard b{2}; }\n    return 0;\n}",
+              "code": "#include <iostream>\n\nstruct ChannelGuard {\n    int channel;\n    ChannelGuard(int n) : channel(n) { std::cout << channel << \"\\n\"; }\n    ~ChannelGuard() { std::cout << -channel << \"\\n\"; }\n};\n\nint main() {\n    { ChannelGuard music{7}; ChannelGuard voice{4}; }\n    return 0;\n}",
               "notes": [
                 {
                   "line": 3,
@@ -322,7 +323,7 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada",
-              "code": "1\n2\n-2\n-1"
+              "code": "7\n4\n-4\n-7"
             },
             {
               "type": "code",
@@ -722,7 +723,7 @@
             "Destruição fecha recurso em saídas normais.",
             "Observadores não fecham recurso; testar retorno cedo e sucesso."
           ],
-          "modelAnswer": "Use um tipo gerenciador apropriado, por exemplo um stream de arquivo da biblioteca padrão; mantenha o objeto no escopo da operação, teste sucesso e erro e não distribua a responsabilidade de fechamento entre observadores."
+          "modelAnswer": "Use um tipo gerenciador apropriado, por exemplo um stream de arquivo da biblioteca padrão, como único owner, local no escopo da operação. O destrutor dele fecha o arquivo em toda saída normal da função, inclusive no retorno antecipado. Observadores podem receber acesso, mas não fecham o recurso. Confira se a abertura funcionou antes de usar e teste o caminho de retorno antecipado e o de sucesso. Fechar não apaga o arquivo temporário: a remoção é outra responsabilidade, que precisa de um owner e de uma política explícitos."
         }
       ],
       "exercises": [
@@ -909,9 +910,9 @@
     {
       "lessonId": "cpp-raii-ownership",
       "title": "Ordem de liberação",
-      "code": "#include <iostream>\n\nstruct Guard {\n    int id;\n    Guard(int n) : id(n) { std::cout << id << \"\\n\"; }\n    ~Guard() { std::cout << -id << \"\\n\"; }\n};\n\nint main() {\n    { Guard a{1}; Guard b{2}; }\n    return 0;\n}",
+      "code": "#include <iostream>\n\nstruct ChannelGuard {\n    int channel;\n    ChannelGuard(int n) : channel(n) { std::cout << channel << \"\\n\"; }\n    ~ChannelGuard() { std::cout << -channel << \"\\n\"; }\n};\n\nint main() {\n    { ChannelGuard music{7}; ChannelGuard voice{4}; }\n    return 0;\n}",
       "stdin": "",
-      "stdout": "1\n2\n-2\n-1\n"
+      "stdout": "7\n4\n-4\n-7\n"
     },
     {
       "lessonId": "cpp-raii-ownership",

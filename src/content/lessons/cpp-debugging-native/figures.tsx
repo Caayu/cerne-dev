@@ -1,15 +1,15 @@
 import { TraceFigure } from "@/labs/cerne-content-kit/TraceFigure";
 export function LessonFigure() { return <TraceFigure title="Regra correta" steps={[
   [
-    "main hp=100",
+    "main ammo=48",
     "Breakpoint antes da chamada."
   ],
   [
-    "hit(100,30)",
+    "fire(48,7)",
     "Step into observa parâmetros."
   ],
   [
-    "70",
+    "41",
     "Retorno atribuído uma vez."
   ]
 ]} />; }

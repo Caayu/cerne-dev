@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-types-memory-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Tipos e memória — valor, representação e layout",
-  "summary": "Inspeção de bytes segura, medição de layout e correção de generalizações sobre representações.",
+  "summary": "Inspeção de bytes segura, medição de layout e correção de generalizações sobre representações. Release 1.1.0 (etapa 08.2): exemplos de signed/unsigned, endianness e acumulação em float deixaram de repetir os casos das questões de domínio; dois modelos de resposta completados.",
   "authors": [
-    "ChatGPT"
+    "ChatGPT",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -21,7 +22,11 @@
         "summary": "c7f32696482c2aaf",
         "sections/na-unreal": "4e40c840fa525e3c",
         "comprehension/c-float-far": "bab13036cb850fb3",
-        "comprehension/c-sizeof-sandwich": "e8cccd17de97e9c6"
+        "comprehension/c-sizeof-sandwich": "e8cccd17de97e9c6",
+        "sections/inteiros": "84ca4cfc56ce276c",
+        "challenges/ch-time-drift": "17377eeebaa605fe",
+        "mastery/m-design-projectile": "c9ee506e9a302078",
+        "mastery/m-timer-drift": "239bdfacc3d89a7c"
       },
       "exercises": [
         {
@@ -221,7 +226,7 @@
             },
             {
               "type": "p",
-              "text": "Um valor de mais de um byte levanta uma pergunta: qual byte vai no endereço mais baixo? A resposta é a [[endianness]] da arquitetura. Processadores *little-endian* — os x86-64 de PCs e consoles atuais — guardam primeiro o byte **menos** significativo: o `std::uint32_t` de valor `0x0A0B0C0D` aparece na memória como `0D 0C 0B 0A`. Isso importa em duas situações: quando você lê memória crua no debugger, e quando bytes gravados em arquivo ou enviados pela rede são lidos por uma máquina de outra arquitetura."
+              "text": "Um valor de mais de um byte levanta uma pergunta: qual byte vai no endereço mais baixo? A resposta é a [[endianness]] da arquitetura. Processadores *little-endian* — os x86-64 de PCs e consoles atuais — guardam primeiro o byte **menos** significativo: o `std::uint32_t` de valor `0x11223344` aparece na memória como `44 33 22 11`. Isso importa em duas situações: quando você lê memória crua no debugger, e quando bytes gravados em arquivo ou enviados pela rede são lidos por uma máquina de outra arquitetura."
             },
             {
               "type": "check",
@@ -389,9 +394,9 @@
                   "Trunca em direção a zero."
                 ],
                 [
-                  "`-1 < 100u`",
+                  "`-5 < 8u`",
                   "`false`",
-                  "O −1 é convertido para `unsigned int`."
+                  "O −5 é convertido para `unsigned int`."
                 ]
               ],
               "caption": "O sufixo `u` faz do literal um `unsigned int`. Todos os resultados foram conferidos no GCC."
@@ -613,7 +618,7 @@
                 "**Calcule em `int32` e `float`; use tipos compactos só para armazenar.** Limite o valor e converta de forma explícita no momento de guardar.",
                 "**Em structs com muitas instâncias, declare do maior alinhamento para o menor** e vigie o `sizeof`.",
                 "**Tudo o que é gravado em disco ou enviado pela rede usa tipos de largura fixa.** Nunca `long`. E nunca os bytes crus de um struct: o padding tem conteúdo indeterminado e o layout muda entre compiladores e plataformas.",
-                "**`float` por padrão; `double` para posições de mundo e acumulações longas.** Somar 1/60 de segundo em um `float` durante uma hora de jogo (216 000 frames) resulta em 3597,2 em vez de 3600."
+                "**`float` por padrão; `double` para posições de mundo e acumulações longas.** Somar 7,3 cm em um `float` 500 000 vezes, como em um hodômetro de montaria, dá 3 633 438,5 cm em vez de 3 650 000: cerca de 166 m a menos."
               ]
             },
             {
@@ -766,6 +771,177 @@
               "title": "Trecho Unreal — ilustrativo, não compilado nesta revisão"
             }
           ]
+        },
+        {
+          "id": "inteiros",
+          "title": "Inteiros: complemento de dois, volta completa e overflow",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um inteiro **sem sinal** de N bits é um número em base 2: o bit de posição *i* vale 2^i, e o valor é a soma dos bits ligados. Um inteiro **com sinal** usa [[twos-complement|complemento de dois]]: tudo igual, exceto que o bit mais alto vale **−2^(N−1)**. Desde C++20 o padrão exige essa representação; antes disso ela já era universal na prática."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Bits",
+                "Lidos como `uint8`",
+                "Lidos como `int8`",
+                "Conta em `int8`"
+              ],
+              "rows": [
+                [
+                  "`0000 0000`",
+                  "0",
+                  "0",
+                  "nenhum bit ligado"
+                ],
+                [
+                  "`0111 1111`",
+                  "127",
+                  "127",
+                  "64 + 32 + 16 + 8 + 4 + 2 + 1"
+                ],
+                [
+                  "`1000 0000`",
+                  "128",
+                  "−128",
+                  "−128"
+                ],
+                [
+                  "`1111 1111`",
+                  "255",
+                  "−1",
+                  "−128 + 127"
+                ]
+              ],
+              "caption": "A faixa com sinal é assimétrica: existe −128, mas não +128."
+            },
+            {
+              "type": "h",
+              "text": "Quando o valor não cabe: três regras diferentes"
+            },
+            {
+              "type": "p",
+              "text": "Aqui está o ponto em que C++ exige mais precisão do que a intuição oferece. “Passar do limite” tem três significados, com três regras:"
+            },
+            {
+              "type": "table",
+              "head": [
+                "Situação",
+                "Regra da linguagem",
+                "Exemplo"
+              ],
+              "rows": [
+                [
+                  "Aritmética **sem sinal** passa do limite",
+                  "Definido: o resultado é calculado módulo 2^N — “dá a volta”",
+                  "`std::uint32_t` com 0, menos 1 → 4 294 967 295"
+                ],
+                [
+                  "Aritmética **com sinal** passa do limite ([[integer-overflow]])",
+                  "[[undefined-behavior]]",
+                  "maior `int` + 1"
+                ],
+                [
+                  "**Conversão** de um valor para um tipo inteiro em que ele não cabe",
+                  "Definido desde C++20: módulo 2^N. Antes, para destino com sinal, dependia da implementação",
+                  "`std::uint8_t x = 260;` → 4"
+                ]
+              ]
+            },
+            {
+              "type": "define",
+              "termId": "undefined-behavior"
+            },
+            {
+              "type": "p",
+              "text": "Undefined behavior (UB) não quer dizer “resultado imprevisível, mas algum resultado”. Quer dizer que o padrão não impõe exigência alguma sobre o programa. Na prática, o compilador tem permissão para **supor que aquilo nunca acontece** e usa a suposição para otimizar. O exemplo clássico é uma checagem de overflow escrita depois do fato:"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Uma checagem que o compilador remove",
+              "code": "bool willOverflow(int x) {\n    return x + 1 < x;\n}",
+              "notes": [
+                {
+                  "line": 2,
+                  "text": "Para um `int`, `x + 1 < x` só poderia ser verdadeiro se a soma passasse do limite — o que é UB. O compilador conclui que a expressão é sempre falsa. No GCC 16, com `-O0`, `-O1` ou `-O2`, chamar esta função com o maior `int` devolve `false`."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "A forma correta é testar **antes** de operar (`x == std::numeric_limits<int>::max()`, de `<limits>`), fazer a conta em um tipo mais largo, ou usar um tipo sem sinal quando a volta completa é o comportamento desejado — em um hash, por exemplo."
+            },
+            {
+              "type": "h",
+              "text": "A promoção para int: por que uint8 + uint8 não é uint8"
+            },
+            {
+              "type": "p",
+              "text": "Antes de qualquer operação aritmética, operandos de tipos menores que `int` são convertidos para `int`. Somar dois `std::uint8_t` é, portanto, uma soma de `int`: 250 + 10 dá 260, sem volta alguma. A volta acontece **ao guardar** o resultado de novo em 8 bits — uma [[narrowing-conversion]]. É por isso que o bug do veneno não envolve overflow no sentido formal, não é UB e, por padrão, não gera warning."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "promotion.cpp",
+              "code": "#include <cstdint>\n#include <iostream>\n\nint main() {\n    std::uint8_t stacks = 250;\n    std::uint8_t added = 10;\n\n    int wide = stacks + added;\n    std::uint8_t narrow = stacks + added;\n\n    std::cout << wide << ' ' << static_cast<int>(narrow) << '\\n';\n\n    std::uint8_t level = 65;\n    std::cout << level << ' ' << static_cast<int>(level) << '\\n';\n}",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "A soma é feita em `int` e guardada em `int`: 260."
+                },
+                {
+                  "line": 9,
+                  "text": "A mesma soma, guardada em 8 bits: 260 módulo 256 = 4. O compilador aceita em silêncio."
+                },
+                {
+                  "line": 11,
+                  "text": "`static_cast<int>(valor)` é uma conversão explícita: “converta para `int`, eu sei o que estou fazendo”. A linha imprime `260 4`."
+                },
+                {
+                  "line": 14,
+                  "text": "Armadilha: nas plataformas que usamos, `std::uint8_t` é um apelido de `unsigned char`, e `std::cout` imprime `char` como **caractere**. Esta linha imprime `A 65`. Para ver o número, converta para `int`."
+                }
+              ]
+            },
+            {
+              "type": "h",
+              "text": "Misturar tipos com e sem sinal"
+            },
+            {
+              "type": "p",
+              "text": "Quando uma operação mistura `int` e `unsigned int`, o valor com sinal é convertido para sem sinal antes da conta. Um −5, por exemplo, vira 4 294 967 291."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "code": "int heightDelta = -5;\nunsigned int stepLimit = 40;\n\nif (heightDelta < stepLimit) {\n    // nunca executa\n}",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "`heightDelta` é convertido para `unsigned int` e passa a valer 4 294 967 291, que não é menor que 40."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "GCC com -Wall",
+              "code": "warning: comparison of integer expressions of different signedness: 'int' and 'unsigned int' [-Wsign-compare]"
+            },
+            {
+              "type": "p",
+              "text": "A variante mais comum aparece em laços: os contêineres da biblioteca padrão informam o tamanho como `std::size_t`, sem sinal. Um laço decrescente com a condição `i >= 0` nunca termina, porque um valor sem sinal é sempre maior ou igual a zero; e `size() - 1` em um contêiner vazio é um número enorme. Os contêineres da Unreal evitam o problema pela raiz: `Num()` devolve `int32`."
+            },
+            {
+              "type": "callout",
+              "tone": "pitfall",
+              "title": "Unsigned não é “inteiro que não pode ficar negativo”",
+              "text": "Escolher um tipo sem sinal para impedir valores negativos não impede nada: `health -= damage` com `health` menor que `damage` produz um número gigantesco em vez de um negativo fácil de detectar. As [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-nonnegative) são diretas: use tipos com sinal para aritmética e reserve os sem sinal para máscaras de bits, bytes crus e hashes. Tipos pequenos sem sinal (`uint8`, `uint16`) continuam úteis para **armazenar** valores de faixa conhecida — faça a conta em `int32`, limite o resultado e só então guarde."
+            }
+          ]
         }
       ],
       "comprehension": [
@@ -815,6 +991,52 @@
           ],
           "placeholder": "bytes",
           "explanation": "`a` fica no offset 0. `b` precisa de um offset múltiplo de 4: entram 3 bytes de padding e ele fica em 4. `c` fica em 8. O tamanho, 9, é arredondado para 12, o próximo múltiplo do alinhamento do struct."
+        }
+      ],
+      "challenges": [
+        {
+          "id": "ch-time-drift",
+          "title": "Quanto um hodômetro em float erra depois de 500 000 passos",
+          "text": "Uma montaria soma a distância percorrida para uma conquista. Escreva um programa que acumule `7.3f` (centímetros) em um `float` por 500 000 iterações e imprima o resultado. Faça o mesmo com `double`, e com um contador inteiro de passos multiplicado pela distância de um passo no final. Meça a diferença de cada versão para 3 650 000. Explique por que o erro do `float` cresce com o total acumulado em vez de se cancelar, usando o passo do `float` em cada faixa de valores. Qual das três versões você usaria para a conquista, e qual o custo dela?"
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-design-projectile",
+          "kind": "open",
+          "skill": "design",
+          "concepts": [
+            "alignment-padding",
+            "floating-point",
+            "integer-representation"
+          ],
+          "prompt": "O jogo mantém até 200 000 projéteis ativos. Cada um tem: posição no mundo (três coordenadas, em um mapa de 50 km de lado, unidade em centímetros), velocidade (três componentes, até 30 000 cm/s), dano inteiro de 0 a 5 000, tempo de vida restante de 0 a 30 segundos, equipe de 0 a 7 e duas opções (`bounces`, `piercing`). Proponha os tipos e a ordem dos membros de um struct, calcule o `sizeof` e a memória total, e justifique cada escolha.",
+          "rubric": [
+            "Escolhe `double` para a posição com um argumento numérico (o passo do `float` nas bordas do mapa) — ou escolhe `float` e explicita a imprecisão que está aceitando.",
+            "Usa `float` para velocidade e tempo de vida, justificando pela magnitude dos valores.",
+            "Escolhe para o dano um tipo inteiro cuja faixa cobre 5 000 e diz qual é essa faixa.",
+            "Ordena os membros do maior alinhamento para o menor e calcula offsets, `sizeof` e total corretamente.",
+            "Menciona pelo menos um custo ou alternativa: precisão, memória, ou a possibilidade de guardar a posição relativa a um ponto próximo."
+          ],
+          "modelAnswer": "Posição: três `double` (24 bytes). A 25 km da origem (2 500 000 cm) o passo de um `float` é 0,25 cm, e a 50 km é 0,5 cm; um projétil lento ou um efeito preso a ele tremeria. Velocidade: três `float` (12 bytes): até 30 000, o passo é menor que 0,002. Tempo de vida: `float`: vai de 0 a 30 e, perto de 30, o passo é de cerca de 0,000002 s, muito menor que a duração de um frame. Dano: `std::uint16_t` (0 a 65 535), calculado em `int32` e limitado antes de guardar. Equipe: `std::uint8_t`. Opções: um `std::uint8_t` de flags, ou dois `bool`. Ordem: posição (offset 0), velocidade (24), tempo de vida (36), dano (40), equipe (42), flags (43). Dados: 44 bytes; alinhamento 8; `sizeof` 48, com 4 bytes de padding final — onde ainda cabem novos membros pequenos sem custo. Total: 200 000 × 48 = 9,6 MB. Alternativa: guardar a posição em `float`, relativa ao centro de uma célula do mapa, mais o índice da célula em um `std::uint32_t`, reduziria o struct para 36 bytes, ao custo de converter na entrada e na saída e de tratar a troca de célula.",
+          "explanation": "A resposta forte não é a menor possível: é a que liga cada tipo a uma faixa de valores e a um número — passo, limite ou bytes."
+        },
+        {
+          "id": "m-timer-drift",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "floating-point"
+          ],
+          "prompt": "O cronômetro de uma corrida acumula o tempo com `Elapsed += DeltaTime;`, em que `Elapsed` é `float` e `DeltaTime` vale cerca de 1/60 de segundo. Depois de uma hora, ele mostra quase 3 segundos a menos que um relógio de parede. Explique a causa e proponha duas correções, com o custo de cada uma.",
+          "rubric": [
+            "Identifica que cada soma arredonda o resultado para o `float` mais próximo e que o erro de cada soma se acumula.",
+            "Relaciona o tamanho do erro com a magnitude de `Elapsed`: quanto maior o acumulado, maior o passo e maior o erro por soma.",
+            "Propõe ao menos duas correções válidas (acumular em `double`; contar frames ou ticks inteiros e multiplicar; guardar o instante inicial e subtrair).",
+            "Dá o custo ou a limitação de cada correção."
+          ],
+          "modelAnswer": "Um sessenta avos de segundo não é representável exatamente, e — mais importante — cada soma arredonda o total para o `float` mais próximo. Quando `Elapsed` passa de 2048, o passo do `float` é de cerca de 0,00024: perto de 1,5% do incremento. O erro de arredondamento de cada frame tem sempre o mesmo sinal por longos trechos, porque o incremento é sempre o mesmo, e por isso se acumula em vez de se cancelar. Correção 1: acumular em `double`; custa 4 bytes a mais e resolve na prática (com o incremento também em `double`, o erro em uma hora fica na ordem de 10^−8 s; se o `DeltaTime` continuar `float`, cada parcela já chega arredondada e o desvio em uma hora é de cerca de 0,0002 s, ainda irrelevante para a maioria dos cronômetros). Correção 2: guardar o instante de início e calcular `agora − início` quando precisar, sem acumular nada; exige uma fonte de tempo confiável e cuidado com pausas. Correção 3: contar frames em um inteiro e multiplicar pela duração do frame; só serve com passo de tempo fixo.",
+          "explanation": "A acumulação transforma um erro minúsculo por operação em um erro visível. O remédio geral é não acumular: derivar o valor de uma contagem exata sempre que possível."
         }
       ]
     }

@@ -1,0 +1,9 @@
+Chrome/158.0.8127.108, headless, perfil temporário, origem http://127.0.0.1:56818
+semeado no conteúdo antigo: 321 tentativas, 74 rascunhos, 21 aulas
+build antigo: 44 de 44 trechos visíveis; 185 cartões liberados
+desktop 1440: 0 trechos retirados ainda visíveis nas 21 aulas
+mobile 390: 0 trechos retirados ainda visíveis nas 21 aulas
+depois de abrir o conteúdo novo: 321 tentativas, 185 cartões, 74 rascunhos
+avaliação de domínio refeita em 21 aulas (186 tentativas novas)
+fim: 507 tentativas (321 antigas intactas)
+609 verificações, 0 falhas, 0 erros de página

@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cerne-intro-functions-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Funções, parâmetros e resultados — revisão editorial",
-  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal. Release 1.1.0 (etapa 08.2): os exemplos de cópia e de retorno passam a usar mana, sem repetir o código avaliado; resumo e explicações de void e overloads usam casos concretos; o modelo da questão aberta de domínio diz que a função não depende de console.",
   "authors": [
-    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -31,15 +32,16 @@
         "mastery/m-multi": "dc4cdc84af181710",
         "exercises/ex-1": "e51e1904ce406b80",
         "exercises/ex-2": "0bcb7bb25a5a43ba",
-        "exercises/ex-function-cases": "8febe98a15f2c77b"
+        "exercises/ex-function-cases": "8febe98a15f2c77b",
+        "mastery/m-open": "44a6e71e9f08d557"
       },
       "duration": 80,
       "summary": [
         "Uma função comum descreve nome, parâmetros, tipo de retorno e corpo.",
         "Argumentos são expressões na chamada; parâmetros recebem os valores neste modelo.",
-        "Um int por valor é independente do argumento original.",
+        "Se `spend` subtrai 8 do próprio parâmetro `mana`, a variável que o chamador passou continua com 45.",
         "O retorno transfere controle ao chamador e pode ser consumido por outra expressão.",
-        "void não impede efeitos, apenas não fornece um valor.",
+        "`void logAmmo(int ammo)` pode escrever no terminal, mas não entrega ao chamador nenhum resultado para guardar.",
         "Separe cálculo, atualização do estado e exibição; teste fronteiras."
       ],
       "references": [
@@ -194,7 +196,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Para parâmetros int por valor, cada chamada inicializa objetos independentes com os valores dos argumentos. O chamador pode ter uma variável chamada hp; outro hp dentro da função não é a mesma variável. O compilador precisa conhecer uma declaração antes da chamada. Por enquanto, defina a função acima de main. void indica que a chamada não fornece um valor; não significa que ela não faça trabalho. Um `return;` pode encerrar uma função void antecipadamente."
+              "text": "Para parâmetros int por valor, cada chamada inicializa objetos independentes com os valores dos argumentos. O chamador pode ter uma variável chamada mana; outro mana dentro da função não é a mesma variável. O compilador precisa conhecer uma declaração antes da chamada. Por enquanto, defina a função acima de main. Em `void logAmmo(int ammo)`, `void` indica que a chamada não fornece um valor; mesmo assim o corpo pode trabalhar, por exemplo escrevendo `ammo` no terminal. Um `return;` pode encerrar uma função void antecipadamente."
             },
             {
               "type": "figure",
@@ -305,7 +307,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "A palavra assinatura costuma referir-se ao nome e aos tipos relevantes para distinguir funções; o tipo de retorno não permite sozinho diferenciar overloads de funções comuns. Overloads são funções de mesmo nome, no mesmo escopo, que diferem nos parâmetros. Não confundimos a descrição da interface com toda a definição. A regra de dano deve retornar um resultado, separando cálculo de apresentação. Ponteiros, referências e overloads serão aprofundados depois."
+              "text": "A palavra assinatura costuma referir-se ao nome e aos tipos relevantes para distinguir funções. Overloads são funções de mesmo nome, no mesmo escopo, que diferem nos parâmetros: `int range(int level)` e `int range(int level, int bonus)` podem coexistir. Já `int range()` e `double range()` não podem, porque só o tipo devolvido muda e o compilador recusa o par. Não confundimos a descrição da interface com toda a definição. A regra de dano deve retornar um resultado, separando cálculo de apresentação. Ponteiros, referências e overloads serão aprofundados depois."
             },
             {
               "type": "callout",
@@ -330,7 +332,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Cópia do inteiro",
-              "code": "#include <iostream>\n\nvoid reduce(int hp) { hp -= 5; std::cout << hp << \"\\n\"; }\n\nint main() {\n    int hp{20};\n    reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nvoid spend(int mana) { mana -= 8; std::cout << mana << \"\\n\"; }\n\nint main() {\n    int mana{45};\n    spend(mana);\n    std::cout << mana << \"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 8,
@@ -342,13 +344,13 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada",
-              "code": "15\n20"
+              "code": "37\n45"
             },
             {
               "type": "code",
               "context": "cpp-standard",
               "title": "Capturando o retorno",
-              "code": "#include <iostream>\n\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    int hp{20};\n    hp = reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nint spend(int mana) { return mana - 8; }\n\nint main() {\n    int mana{45};\n    mana = spend(mana);\n    std::cout << mana << \"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 8,
@@ -360,7 +362,7 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada",
-              "code": "15"
+              "code": "37"
             },
             {
               "type": "check",
@@ -599,6 +601,22 @@
               "why": "Uma função comum não pode ser distinguida de outra apenas pelo tipo de retorno."
             }
           ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cerne-intro-functions-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Projete uma função que calcule cura limitada ao máximo. Descreva assinatura, retorno e dois testes.",
+          "explanation": "Compare a solução com cada critério da rubrica; a intenção é defender a decisão, não memorizar uma frase.",
+          "rubric": [
+            "Receber vida, cura e máximo.",
+            "Retornar vida limitada sem depender de console.",
+            "Testar cura que ultrapassa o máximo e que não ultrapassa."
+          ],
+          "modelAnswer": "Use int heal(int hp,int amount,int maxHp), calcule a soma para entradas pequenas válidas e limite ao máximo com if. A função só devolve o resultado: não lê nem escreve no console, e quem chama decide se imprime. Teste (80,30,100)=100 e (40,20,100)=60."
         }
       ],
       "exercises": [
@@ -762,16 +780,16 @@
     {
       "lessonId": "cerne-intro-functions",
       "title": "Cópia do inteiro",
-      "code": "#include <iostream>\n\nvoid reduce(int hp) { hp -= 5; std::cout << hp << \"\\n\"; }\n\nint main() {\n    int hp{20};\n    reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nvoid spend(int mana) { mana -= 8; std::cout << mana << \"\\n\"; }\n\nint main() {\n    int mana{45};\n    spend(mana);\n    std::cout << mana << \"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "15\n20\n"
+      "stdout": "37\n45\n"
     },
     {
       "lessonId": "cerne-intro-functions",
       "title": "Capturando o retorno",
-      "code": "#include <iostream>\n\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    int hp{20};\n    hp = reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nint spend(int mana) { return mana - 8; }\n\nint main() {\n    int mana{45};\n    mana = spend(mana);\n    std::cout << mana << \"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "15\n"
+      "stdout": "37\n"
     }
   ]
 }

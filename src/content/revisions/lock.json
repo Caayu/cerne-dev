@@ -13,12 +13,12 @@
     },
     {
       "id": "cerne-intro-types-revisao",
-      "release": "1.0.0",
-      "sha256": "cf773ddaef70533b07e346f22f804f8395afb4535ad439f304744d6370634834",
+      "release": "1.1.0",
+      "sha256": "529b6877a9d450cd1383d116bee2a65e6b5a4a9d6c0f48d21e9e8aa7e0ccaa48",
       "lessons": [
         "cerne-intro-types"
       ],
-      "importedAt": "2026-12-04T17:30:33.569Z"
+      "importedAt": "2026-12-05T13:19:24.312Z"
     },
     {
       "id": "cerne-intro-conditions-revisao",
@@ -31,183 +31,183 @@
     },
     {
       "id": "cerne-intro-loops-revisao",
-      "release": "1.0.0",
-      "sha256": "f20c4cc55b22650cf7f1bf16b1a070a235e90d2b2e35443c33b942a96121ee85",
+      "release": "1.1.0",
+      "sha256": "620306286df717f1e009d166ba359e7a694be2a559d40f3b17d6196b4afc0ca5",
       "lessons": [
         "cerne-intro-loops"
       ],
-      "importedAt": "2026-12-04T17:31:47.337Z"
+      "importedAt": "2026-12-05T13:17:26.318Z"
     },
     {
       "id": "cerne-intro-functions-revisao",
-      "release": "1.0.0",
-      "sha256": "78efd200999f8d60df9124b6f695a83f4e431247f77bca27b7298e8e1aa9ba6a",
+      "release": "1.1.0",
+      "sha256": "9279cb1a566dda01b618a37af724f6246760d8fe4f11438d06f85b22e229a79e",
       "lessons": [
         "cerne-intro-functions"
       ],
-      "importedAt": "2026-12-04T18:19:00.587Z"
+      "importedAt": "2026-12-05T13:16:35.975Z"
     },
     {
       "id": "cerne-intro-scope-revisao",
-      "release": "1.0.0",
-      "sha256": "33a02fa9467ec6a5d92ee9f4c7706b27d518dbde076a471ff593e0ee106b9fc6",
+      "release": "1.1.0",
+      "sha256": "c70ecb336ea9b093472e50fad2124953629d9d4151bc8139e7fc28ae93e46650",
       "lessons": [
         "cerne-intro-scope"
       ],
-      "importedAt": "2026-12-04T18:19:42.645Z"
+      "importedAt": "2026-12-05T13:18:47.337Z"
     },
     {
       "id": "cerne-intro-objects-revisao",
-      "release": "1.0.0",
-      "sha256": "5a879af4f7f9bb2376a542a1f7f0305614f360104652148b1cd2888cfb413f40",
+      "release": "1.1.0",
+      "sha256": "1fa2838bf2982fdc72aa92e2bcca8c456f89d52239d6df549aaf7ad0fa3b18a0",
       "lessons": [
         "cerne-intro-objects"
       ],
-      "importedAt": "2026-12-04T18:20:14.516Z"
+      "importedAt": "2026-12-05T13:18:08.171Z"
     },
     {
       "id": "cerne-intro-addresses-revisao",
-      "release": "1.0.0",
-      "sha256": "9aaf8ac6f290097a446436e7e1f853c0e17c6d75a71b8a436a252acb1b911d4d",
+      "release": "1.1.0",
+      "sha256": "493639e055a5936efbcfc74ebd29d5f8ae39d957410ea425434f5ea94c65578f",
       "lessons": [
         "cerne-intro-addresses"
       ],
-      "importedAt": "2026-12-04T18:20:46.318Z"
+      "importedAt": "2026-12-05T13:15:14.394Z"
     },
     {
       "id": "cerne-intro-files-revisao",
-      "release": "1.0.0",
-      "sha256": "bdc812cf9f0ce1f99f6b1e85a9f2401e9ddcd1ac58e392a09f1fa035ced65fd9",
+      "release": "1.1.0",
+      "sha256": "205214996509c623d77d7c7044104bf7c2335a190eeeb4b1f86e113d4f3c9a12",
       "lessons": [
         "cerne-intro-files"
       ],
-      "importedAt": "2026-12-04T18:21:20.521Z"
+      "importedAt": "2026-12-05T13:15:56.504Z"
     },
     {
       "id": "cpp-build-pipeline-revisao",
-      "release": "1.0.0",
-      "sha256": "e09592c090a810dc6575758f0a5926c454557630cbeb8f16000cb0850874bc23",
+      "release": "1.1.0",
+      "sha256": "035a6b94933d80f5b140a9b4871377d126af18538eee4c89195f8d585b512836",
       "lessons": [
         "cpp-build-pipeline"
       ],
-      "importedAt": "2026-12-04T20:08:08.466Z"
+      "importedAt": "2026-12-05T13:20:02.502Z"
     },
     {
       "id": "cpp-types-memory-revisao",
-      "release": "1.0.0",
-      "sha256": "9d29c853c6496a92c914848c7267882d991500351ae3abfb3029aef727cb1357",
+      "release": "1.1.0",
+      "sha256": "b180633080fb3f4e9c1e252c0378236cc2b5af26e92668fb4d536181afd7f787",
       "lessons": [
         "cpp-types-memory"
       ],
-      "importedAt": "2026-12-04T20:08:18.298Z"
+      "importedAt": "2026-12-05T13:25:34.404Z"
     },
     {
       "id": "cpp-stack-heap-lifetime-revisao",
-      "release": "1.0.0",
-      "sha256": "8f0b9e901403cf56c663ebd7ef7708acc69a772a19eebcf5a7a14357b99ed7ff",
+      "release": "1.1.0",
+      "sha256": "c90f60c83e43a58b0792b749f19b05e834c504d70cf0a7c38858bcdfcec09e17",
       "lessons": [
         "cpp-stack-heap-lifetime"
       ],
-      "importedAt": "2026-12-04T20:08:29.361Z"
+      "importedAt": "2026-12-05T13:24:53.083Z"
     },
     {
       "id": "cpp-pointers-references-revisao",
-      "release": "1.0.0",
-      "sha256": "fa79b2f75c139f15f078a1d9a0dd2a8c80d675daadfdb6bbec31565c2b46d75e",
+      "release": "1.1.0",
+      "sha256": "0abd128c5c6f3509726131e41fbb307732c3f8b5a4b4277dbaa9be55afb881e6",
       "lessons": [
         "cpp-pointers-references"
       ],
-      "importedAt": "2026-12-04T20:08:34.819Z"
+      "importedAt": "2026-12-05T13:22:58.876Z"
     },
     {
       "id": "cpp-classes-objects-revisao",
-      "release": "1.0.0",
-      "sha256": "1f3abe03a779120189252fae0aca6ce61719e7a424f7ef6ac8244284b5f6615c",
+      "release": "1.1.0",
+      "sha256": "c0ae0c4df07d00ef66aa4d5c1eaeafe008209eda2c1cc35ab3a6b041fbef4590",
       "lessons": [
         "cpp-classes-objects"
       ],
-      "importedAt": "2026-12-04T20:08:43.427Z"
+      "importedAt": "2026-12-05T13:20:13.066Z"
     },
     {
       "id": "cpp-functions-overloading-revisao",
-      "release": "1.0.0",
-      "sha256": "838c3564e1211f2f1d0da8fa8f7153393ae90724729104892d875ee3f1fc7e03",
+      "release": "1.1.0",
+      "sha256": "ff92af90e827cd3e20784a39afa59aafd34c000fe87f213071f525ce50a505b6",
       "lessons": [
         "cpp-functions-overloading"
       ],
-      "importedAt": "2026-12-04T21:13:39.456Z"
+      "importedAt": "2026-12-05T13:22:22.613Z"
     },
     {
       "id": "cpp-const-correctness-revisao",
-      "release": "1.0.0",
-      "sha256": "165149371477abb9711fce2498c93158a9a1fea62fa75bb898589b86ca3596fa",
+      "release": "1.1.0",
+      "sha256": "e44212390a3f1565f54f9f92fc9bbdc7db5c84aeb8bc5631d2c48b0c4a0a9eb9",
       "lessons": [
         "cpp-const-correctness"
       ],
-      "importedAt": "2026-12-04T21:14:12.066Z"
+      "importedAt": "2026-12-05T13:20:26.465Z"
     },
     {
       "id": "cpp-copy-move-revisao",
-      "release": "1.0.0",
-      "sha256": "f19d41202be8eb2fde76480b35541267abcc0d504058966f6e268b3c6eb87194",
+      "release": "1.1.0",
+      "sha256": "a12dce10ee2c901dd8eee674b91e2e6d3bf415d703996b70d1b5bee60f25ed37",
       "lessons": [
         "cpp-copy-move"
       ],
-      "importedAt": "2026-12-04T21:14:48.380Z"
+      "importedAt": "2026-12-05T13:21:02.568Z"
     },
     {
       "id": "cpp-smart-pointers-revisao",
-      "release": "1.0.0",
-      "sha256": "f5720ba48d83568a0fe64b14b3ec47129a30b2edd09e94c5b2a4a3e5771d032c",
+      "release": "1.1.0",
+      "sha256": "be687c6faae12c9530f5feac63ba3bceac055caff948c4b502a864cd662e4c05",
       "lessons": [
         "cpp-smart-pointers"
       ],
-      "importedAt": "2026-12-04T21:15:28.421Z"
+      "importedAt": "2026-12-05T13:24:15.865Z"
     },
     {
       "id": "cpp-raii-ownership-revisao",
-      "release": "1.0.0",
-      "sha256": "77831a1b93e6713726a50c85b1a048d366fae98d1e22fda7869154b6fd6a2f2e",
+      "release": "1.1.0",
+      "sha256": "b90bc8effa829aca72a478acd0fe329ca0fe4c4b12983677d1613eaaa6b024e7",
       "lessons": [
         "cpp-raii-ownership"
       ],
-      "importedAt": "2026-12-04T21:16:15.096Z"
+      "importedAt": "2026-12-05T13:23:39.766Z"
     },
     {
       "id": "cpp-polymorphism-deep-revisao-l05",
-      "release": "1.0.0",
-      "sha256": "18f19d5831ec0a2df1b13795a623d52d9c70e120c1a6d179bc10075c705f92ce",
+      "release": "1.1.0",
+      "sha256": "d7c626dadfb36e2c0b5cdc27290216b37544b6a1e092800740ef5d80b03fbaae",
       "lessons": [
         "cpp-polymorphism-deep"
       ],
-      "importedAt": "2026-12-04T22:08:26.422Z"
+      "importedAt": "2026-12-05T13:23:08.143Z"
     },
     {
       "id": "cpp-stl-containers-revisao-l05",
-      "release": "1.0.0",
-      "sha256": "074ec1a90bd5f132cddbb63e815fd2f69e64cd504e5e687c02b67100afad21a7",
+      "release": "1.1.0",
+      "sha256": "261d23bf43a4fa1882f77e89ec35d8d7f4811aefd68a69e208bba37c84bc45f3",
       "lessons": [
         "cpp-stl-containers"
       ],
-      "importedAt": "2026-12-04T22:09:31.418Z"
+      "importedAt": "2026-12-05T13:24:59.379Z"
     },
     {
       "id": "cpp-undefined-behavior-revisao-l05",
-      "release": "1.0.0",
-      "sha256": "783503b526c416e84c145bba0a09170069cc71f9d6065fd479a66d2899aed60e",
+      "release": "1.1.0",
+      "sha256": "603b64278317d969fa05cd27afbefddbc50b3b5e90356f56e0688565a442b362",
       "lessons": [
         "cpp-undefined-behavior"
       ],
-      "importedAt": "2026-12-04T22:10:03.449Z"
+      "importedAt": "2026-12-05T13:25:46.303Z"
     },
     {
       "id": "cpp-debugging-native-revisao-l05",
-      "release": "1.0.0",
-      "sha256": "4e333ea59db43752a6a7803ba52c625b14cad993f8c98e263b28b23bb7de49ec",
+      "release": "1.1.0",
+      "sha256": "a06a69934399e74d9afcc9de81ec6b74954748bc77251d79961469e4428d8a7b",
       "lessons": [
         "cpp-debugging-native"
       ],
-      "importedAt": "2026-12-04T22:10:51.766Z"
+      "importedAt": "2026-12-05T13:21:47.035Z"
     },
     {
       "id": "cpp-templates-revisao",

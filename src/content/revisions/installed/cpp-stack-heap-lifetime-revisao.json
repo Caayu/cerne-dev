@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-stack-heap-lifetime-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Stack, heap e lifetime — observar sem confundir",
-  "summary": "Distingue escopo, armazenamento, lifetime, frames físicos e limites do sanitizer.",
+  "summary": "Distingue escopo, armazenamento, lifetime, frames físicos e limites do sanitizer. Release 1.1.0 (etapa 08.2): o relato de abertura e a nota do spawner deixaram de antecipar os casos das questões de domínio.",
   "authors": [
-    "ChatGPT"
+    "ChatGPT",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -29,7 +30,8 @@
         "glossary/static-storage": "c1050e914654a5dc",
         "flashcards/f-storage-durations": "f19a9d0513f7906f",
         "flashcards/f-frame-contents": "602f04ba4c4d68bf",
-        "flashcards/f-return-clears": "7833fe0bbdc56f3a"
+        "flashcards/f-return-clears": "7833fe0bbdc56f3a",
+        "sections/problema": "aa47f7b3068d91e3"
       },
       "unrealTasks": [
         {
@@ -725,7 +727,7 @@
                 },
                 {
                   "line": 8,
-                  "text": "O Actor é criado pela engine, em memória que ela administra. `Enemy` é só um ponteiro local: quando a função retornar, o ponteiro morre e o Actor **continua no mundo**. Aqui isso não é um leak: o mundo mantém a sua própria lista de Actors."
+                  "text": "O Actor é criado pela engine, em memória que ela administra. Há duas durações independentes aqui. A variável `Enemy` é um local do bloco do `for` e segue a regra de qualquer local. O Actor segue o regime da engine, descrito na tabela acima: quem decide o fim dele não é a duração de um ponteiro C++ que guarde o seu endereço. O mundo mantém a própria lista de Actors, independente das variáveis do seu código, e por isso o critério de leak do C++ padrão (perder o último ponteiro antes do `delete`) não se transfere direto para eles. Se o spawner precisar falar com o Actor depois, o endereço tem de ser guardado em algo que sobreviva ao laço."
                 },
                 {
                   "line": 9,
@@ -781,6 +783,63 @@
             {
               "type": "p",
               "text": "Por fim, a explicação de por que o defeito do início aparece em um build e não em outro. As configurações de build da Unreal diferem em otimização: em **DebugGame**, o código do seu módulo é compilado sem otimizações; em **Development**, com elas. Sem otimização, o compilador mantém cada local em um endereço fixo do frame e raramente reaproveita espaço, então os bytes de um objeto morto tendem a sobreviver mais tempo. Com otimização, locais vão para registradores, frames são fundidos por inlining e a memória é reutilizada de forma agressiva. O defeito é o mesmo nos dois builds; muda apenas por quanto tempo o acaso o esconde."
+            }
+          ]
+        },
+        {
+          "id": "problema",
+          "title": "A mira que aponta para um inimigo que não existe",
+          "kind": "problem",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Você está escrevendo a mira automática de um RPG de ação. Uma função compara os inimigos próximos, monta um pequeno registro com o mais próximo e o entrega a quem chamou. Para não copiar o struct, você devolve o endereço dele:"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "targeting.cpp",
+              "code": "struct EnemyInfo {\n    int id;\n    int distance;\n};\n\nEnemyInfo* findClosest(int distanceA, int distanceB) {\n    EnemyInfo closest{1, distanceA};\n    if (distanceB < distanceA) {\n        closest = EnemyInfo{2, distanceB};\n    }\n    return &closest;\n}\n\nvoid lockOn() {\n    EnemyInfo* target = findClosest(40, 25);\n    logTargeting();\n    aimAt(target->id, target->distance);\n}",
+              "highlight": [
+                11,
+                15
+              ],
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "`EnemyInfo*` é um **ponteiro**: um valor que guarda o endereço de um `EnemyInfo`, e não o objeto em si. Ponteiros são o assunto da próxima aula; aqui basta essa ideia."
+                },
+                {
+                  "line": 7,
+                  "text": "`closest{1, distanceA}` cria um `EnemyInfo` preenchendo os membros na ordem em que foram declarados: `id = 1`, `distance = distanceA`."
+                },
+                {
+                  "line": 11,
+                  "text": "`&closest` é o endereço de `closest`. A função devolve **onde** o objeto está, não uma cópia dele."
+                },
+                {
+                  "line": 17,
+                  "text": "`target->id` acessa o membro `id` do objeto que está no endereço guardado em `target`."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Nos seus testes, a mira trava no inimigo certo. No build otimizado que o resto do time usa, ela às vezes aponta para um inimigo de id 7340032 a uma distância negativa. Acrescentar um log entre as duas últimas linhas faz o defeito mudar de forma; remover `logTargeting()` faz o defeito sumir. Em outra plataforma, o jogo simplesmente fecha."
+            },
+            {
+              "type": "p",
+              "text": "Semanas depois chega outro relato: nas lutas com muitos projéteis, o tempo de frame passa a oscilar. O profiler aponta para uma função que cria um buffer temporário com `new` toda vez que é chamada — e ela é chamada para cada projétil, a cada frame."
+            },
+            {
+              "type": "p",
+              "text": "Os dois defeitos têm a mesma raiz. Em TypeScript, você nunca precisou responder a duas perguntas sobre um objeto: **onde ele vive** e **quem decide quando ele deixa de existir**. Em C++, cada objeto tem uma resposta precisa para ambas, e é você quem a escolhe — mesmo quando não percebe que está escolhendo."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "A pergunta desta aula",
+              "text": "Para cada objeto do programa: onde está a memória dele, em que instante ele começa a existir, em que instante deixa de existir — e o que acontece com quem ainda guarda o seu endereço depois disso?"
             }
           ]
         }

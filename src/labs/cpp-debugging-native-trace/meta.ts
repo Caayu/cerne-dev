@@ -8,11 +8,11 @@ export const meta: LabMeta = {
   "experiments": [
     {
       "do": "Selecione Regra correta. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '70\\n'. Compare entrada, corpo e retorno."
+      "observe": "Saída esperada: '41\\n'. Compare entrada, corpo e retorno."
     },
     {
       "do": "Selecione Chamada duplicada. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '40\\n'. O defeito está no chamador, não na fórmula."
+      "observe": "Saída esperada: '34\\n'. O defeito está no chamador, não na fórmula."
     },
     {
       "do": "Selecione Correção com evidência. Leia o código, preveja a saída e avance até o fim.",

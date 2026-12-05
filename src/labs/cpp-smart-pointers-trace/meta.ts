@@ -16,7 +16,7 @@ export const meta: LabMeta = {
     },
     {
       "do": "Selecione Observador expira. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: 'Expired\\n'. weak_ptr não impede destruição."
+      "observe": "Saída esperada: 'No shield\\n'. weak_ptr não impede destruição."
     }
   ]
 };

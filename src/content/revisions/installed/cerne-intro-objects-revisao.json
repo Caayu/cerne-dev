@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cerne-intro-objects-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Structs, classes e objetos: leitura inicial — revisão editorial",
-  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal. Release 1.1.0 (etapa 08.2): o modelo da questão aberta de domínio diz que consume limita o valor em zero.",
   "authors": [
-    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -30,7 +31,8 @@
         "mastery/m-lines": "6e05603962214aa5",
         "mastery/m-multi": "b060565991c036f1",
         "exercises/ex-1": "86914df608cea7b6",
-        "exercises/ex-2": "44526323864ba554"
+        "exercises/ex-2": "44526323864ba554",
+        "mastery/m-open": "193f53e0cfb21205"
       },
       "duration": 80,
       "summary": [
@@ -592,6 +594,22 @@
             }
           ],
           "explanation": "O controle de acesso ajuda a concentrar a atualização. A garantia depende do corpo de hit e do contrato de entrada."
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "cerne-intro-objects-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Projete um tipo de stamina que não aceite valores negativos. Defina estado, operações e testes.",
+          "explanation": "Compare a solução com cada critério da rubrica; a intenção é defender a decisão, não memorizar uma frase.",
+          "rubric": [
+            "Estado privado.",
+            "Método de consumo com limite.",
+            "Testes de consumo parcial e acima do disponível."
+          ],
+          "modelAnswer": "Use class Stamina com valor privado inicial 100, método consume para valores válidos não negativos e método read. consume limita o resultado em zero: se o pedido for maior que o disponível, o valor passa a 0, nunca a um número negativo. Teste consumo 30 e depois 100: resultados 70 e 0."
         }
       ],
       "exercises": [

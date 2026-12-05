@@ -1,15 +1,15 @@
 import { TraceFigure } from "@/labs/cerne-content-kit/TraceFigure";
 export function LessonFigure() { return <TraceFigure title="Índice validado" steps={[
   [
-    "índice=3",
-    "Limites válidos 0..2."
+    "índice=6",
+    "Limites válidos 0..5."
   ],
   [
     "false",
-    "A condição rejeita 3."
+    "A condição rejeita 6."
   ],
   [
-    "Invalid",
+    "No waypoint",
     "Nenhum acesso indevido ocorre."
   ]
 ]} />; }

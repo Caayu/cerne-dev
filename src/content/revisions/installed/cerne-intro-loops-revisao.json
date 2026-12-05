@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cerne-intro-loops-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Laços, contadores e limites — revisão editorial",
-  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal. Release 1.1.0 (etapa 08.2): o exemplo de quantidade variável passa a contar moedas por baú, sem repetir o caso avaliado; o modelo da questão aberta de domínio cobre a inicialização da soma e os resultados de n=0, n=1 e n=4.",
   "authors": [
-    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -369,13 +370,13 @@
             },
             {
               "type": "p",
-              "text": "Troque o limite mentalmente para 1 e 4 antes de executar. A variável enemies é a quantidade de inimigos, não o último índice. Com 0, o corpo não roda; com 1, roda com i igual a 0."
+              "text": "Troque o limite mentalmente para 1 e 6 antes de executar. A variável chests é a quantidade de baús, não o último índice. Com 0, o corpo não roda; com 1, roda com i igual a 0."
             },
             {
               "type": "code",
               "title": "Recompensa com quantidade variável",
               "context": "cpp-standard",
-              "code": "#include <iostream>\n\nint main() {\n    int enemies{0};\n    if (!(std::cin >> enemies)) return 1;\n    int xp{0};\n    for (int i = 0; i < enemies; ++i) {\n        xp += 7;\n    }\n    std::cout << xp << \"\\n\";\n    return 0;\n}\n",
+              "code": "#include <iostream>\n\nint main() {\n    int chests{0};\n    if (!(std::cin >> chests)) return 1;\n    int coins{0};\n    for (int i = 0; i < chests; ++i) {\n        coins += 4;\n    }\n    std::cout << coins << \"\\n\";\n    return 0;\n}\n",
               "notes": [
                 {
                   "line": 6,
@@ -383,17 +384,17 @@
                 },
                 {
                   "line": 7,
-                  "text": "Para entradas de 0 a 1000, o corpo roda enemies vezes."
+                  "text": "Para entradas de 0 a 1000, o corpo roda chests vezes."
                 },
                 {
                   "line": 8,
-                  "text": "Uma contribuição por inimigo."
+                  "text": "Uma contribuição por baú."
                 }
               ]
             },
             {
               "type": "p",
-              "text": "Para entrada 4, a saída esperada é 28. Os casos 0 e 1 são úteis para encontrar erros de fronteira antes de testar quantidades maiores."
+              "text": "Para entrada 6, a saída esperada é 24. Os casos 0 e 1 são úteis para encontrar erros de fronteira antes de testar quantidades maiores."
             }
           ]
         },
@@ -585,7 +586,7 @@
             "Executar exatamente n iterações.",
             "Testar n=0, n=1 e n=4."
           ],
-          "modelAnswer": "Use for com i=0 e i<n; acumule sete. Os testes esperam 0, 7 e 28. Não execute n+1 iterações."
+          "modelAnswer": "Inicialize o acumulador em zero antes do laço. Use for com i=0 e i<n e acumule sete em cada volta, para executar exatamente n iterações, nunca n+1. Teste n=0 (total 0), n=1 (total 7) e n=4 (total 28)."
         }
       ],
       "exercises": [
@@ -792,9 +793,9 @@
     {
       "lessonId": "cerne-intro-loops",
       "title": "Recompensa com quantidade variável",
-      "code": "#include <iostream>\n\nint main() {\n    int enemies{0};\n    if (!(std::cin >> enemies)) return 1;\n    int xp{0};\n    for (int i = 0; i < enemies; ++i) {\n        xp += 7;\n    }\n    std::cout << xp << \"\\n\";\n    return 0;\n}\n",
-      "stdin": "4\n",
-      "stdout": "28\n"
+      "code": "#include <iostream>\n\nint main() {\n    int chests{0};\n    if (!(std::cin >> chests)) return 1;\n    int coins{0};\n    for (int i = 0; i < chests; ++i) {\n        coins += 4;\n    }\n    std::cout << coins << \"\\n\";\n    return 0;\n}\n",
+      "stdin": "6\n",
+      "stdout": "24\n"
     }
   ]
 }

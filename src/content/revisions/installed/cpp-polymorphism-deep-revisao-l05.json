@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-polymorphism-deep-revisao-l05",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Polimorfismo a fundo — revisão pedagógica",
-  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes.",
+  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes. Release 1.1.0 (etapa 08.2): exemplos de despacho e slicing passam para o domínio de armadilhas, a atividade de medição pede a lista de controles ao aluno e o modelo da questão aberta cobre os critérios da rubrica.",
   "authors": [
-    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)"
+    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -91,7 +92,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "struct Enemy { virtual int damage() const { return 10; } }; declara função virtual. struct Boss : Enemy define tipo derivado; : indica herança. int damage() const override declara que a função deve sobrescrever uma virtual de base. override faz o compilador rejeitar assinatura incompatível. Uma chamada por referência ou ponteiro de base para objeto Boss seleciona a implementação final aplicável."
+              "text": "struct Trap { virtual int trigger() const { return 5; } }; declara função virtual. struct SpikeTrap : Trap define tipo derivado; : indica herança. int trigger() const override declara que a função deve sobrescrever uma virtual de base. override faz o compilador rejeitar assinatura incompatível. Uma chamada por referência ou ponteiro de base para objeto SpikeTrap seleciona a implementação final aplicável. Nas verificações e nos exercícios, o mesmo mecanismo aparece com `Enemy` como base e `Boss : Enemy` como derivado."
             },
             {
               "type": "table",
@@ -141,7 +142,7 @@
             },
             {
               "type": "p",
-              "text": "O tipo estático da expressão `view` usada abaixo é `const Enemy` (a referência é o tipo declarado de `view`); o objeto mais derivado ao qual ela se refere é `Boss`. Na chamada virtual não qualificada, a assinatura escolhida é determinada primeiro pela resolução de sobrecarga; depois o final overrider (a implementação virtual final aplicável) é selecionado. Não é uma pesquisa por todos os métodos com o mesmo nome."
+              "text": "O tipo estático da expressão `view` usada abaixo é `const Trap` (a referência é o tipo declarado de `view`); o objeto mais derivado ao qual ela se refere é `SpikeTrap`. Na chamada virtual não qualificada, a assinatura escolhida é determinada primeiro pela resolução de sobrecarga; depois o final overrider (a implementação virtual final aplicável) é selecionado. Não é uma pesquisa por todos os métodos com o mesmo nome."
             },
             {
               "type": "check",
@@ -180,7 +181,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Passar Enemy por valor cria um objeto Enemy independente, perdendo a parte derivada: object slicing. Passar const Enemy& preserva a identidade do objeto e permite despacho virtual. Uma base destinada à destruição por ponteiro de base deve ter destrutor virtual apropriado ou impedir essa destruição. A função virtual não deve ser confundida com overload, que é resolvido por tipos e conversões em compilação."
+              "text": "Passar Trap por valor cria um objeto Trap independente, perdendo a parte derivada: object slicing. Passar const Trap& preserva a identidade do objeto e permite despacho virtual. Uma base destinada à destruição por ponteiro de base deve ter destrutor virtual apropriado ou impedir essa destruição. A função virtual não deve ser confundida com overload, que é resolvido por tipos e conversões em compilação."
             },
             {
               "type": "figure",
@@ -193,7 +194,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Despacho por referência",
-              "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\n\nint main() {\n    Boss b;\n    const Enemy& view=b;\n    std::cout<<view.damage()<<\"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nstruct Trap {\n    virtual ~Trap()=default;\n    virtual int trigger() const {return 5;}\n};\nstruct SpikeTrap : Trap { int trigger() const override {return 18;} };\n\nint main() {\n    SpikeTrap spikes;\n    const Trap& view=spikes;\n    std::cout<<view.trigger()<<\"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 12,
@@ -205,11 +206,11 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada do exemplo",
-              "code": "30"
+              "code": "18"
             },
             {
               "type": "p",
-              "text": "A referência é uma forma de observar o objeto existente, não uma forma de prolongar automaticamente sua duração de vida. Se a função apenas consulta o dano, `const Enemy&` evita a cópia e não transfere propriedade."
+              "text": "A referência é uma forma de observar o objeto existente, não uma forma de prolongar automaticamente sua duração de vida. Se a função apenas consulta o dano, `const Trap&` evita a cópia e não transfere propriedade."
             },
             {
               "type": "check",
@@ -252,7 +253,7 @@
             },
             {
               "type": "p",
-              "text": "Há dois limites importantes. Uma chamada explicitamente qualificada, como `view.Enemy::damage()`, suprime despacho virtual. Durante a construção e a destruição, uma chamada virtual no próprio objeto seleciona a implementação final da classe cujo construtor ou destrutor está ativo, e não a de uma classe mais derivada. Não chame funções virtuais contando com membros derivados ainda não construídos ou já destruídos."
+              "text": "Há dois limites importantes. Uma chamada explicitamente qualificada, como `view.Trap::trigger()`, suprime despacho virtual. Durante a construção e a destruição, uma chamada virtual no próprio objeto seleciona a implementação final da classe cujo construtor ou destrutor está ativo, e não a de uma classe mais derivada. Não chame funções virtuais contando com membros derivados ainda não construídos ou já destruídos."
             },
             {
               "type": "p",
@@ -295,7 +296,7 @@
               "type": "activity",
               "kind": "performance",
               "id": "benchmark/npcs",
-              "text": "Abra Atualização de NPCs. Identifique as variantes disponíveis, os dados percorridos e o trabalho equivalente que cada uma precisa realizar. Antes de medir, formule hipóteses separadas para indireção, ordem e localidade. Se medir, mantenha entrada, compilador, flags e plano iguais, com a máquina ociosa; compare medianas e incerteza. Não atribua toda diferença à chamada virtual: ordenação e representação dos dados também podem mudar."
+              "text": "Abra Atualização de NPCs e leia o código de cada variante. Antes de medir, escreva a sua própria lista em duas colunas: o que precisa ser igual para que a comparação entre duas variantes seja justa, e o que mais muda de uma para a outra além da forma da chamada. Ao lado de cada item, anote onde você vai observá-lo e o que esperaria ver se ele pesasse no resultado. Se medir, use a máquina ociosa, confronte a lista com o que o experimento mostrar, registre o que ela não previa e não atribua a diferença a uma causa que a comparação não isolou."
             }
           ]
         },
@@ -308,7 +309,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Cópia por valor",
-              "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\n\nint main() {\n    Boss b;\n    Enemy e=b;\n    std::cout<<e.damage()<<\"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nstruct Trap {\n    virtual ~Trap()=default;\n    virtual int trigger() const {return 5;}\n};\nstruct SpikeTrap : Trap { int trigger() const override {return 18;} };\n\nint main() {\n    SpikeTrap spikes;\n    Trap plain=spikes;\n    std::cout<<plain.trigger()<<\"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 11,
@@ -320,13 +321,13 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada",
-              "code": "10"
+              "code": "5"
             },
             {
               "type": "code",
               "context": "cpp-standard",
               "title": "Interface reutilizável",
-              "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\nint attack(const Enemy& e){return e.damage();}\n\nint main() {\n    Boss b;\n    std::cout<<attack(b)<<\"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nstruct Trap {\n    virtual ~Trap()=default;\n    virtual int trigger() const {return 5;}\n};\nstruct SpikeTrap : Trap { int trigger() const override {return 18;} };\nint stepOn(const Trap& trap){return trap.trigger();}\n\nint main() {\n    SpikeTrap spikes;\n    std::cout<<stepOn(spikes)<<\"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 8,
@@ -338,11 +339,11 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada",
-              "code": "30"
+              "code": "18"
             },
             {
               "type": "p",
-              "text": "Compare os programas por referência e por valor. A diferença 30 versus 10 vem da identidade do objeto consultado, não da necessidade de uma tabela de ponteiros em memória. Em uma variante separada do primeiro programa, chame `view.Enemy::damage()`; preveja 10 antes de compilar."
+              "text": "Compare os programas por referência e por valor. A diferença 18 versus 5 vem da identidade do objeto consultado, não da necessidade de uma tabela de ponteiros em memória. Em uma variante separada do primeiro programa, chame `view.Trap::trigger()`; preveja 5 antes de compilar."
             },
             {
               "type": "p",
@@ -699,7 +700,7 @@
             "Preservar identidade sem slicing.",
             "Considerar composição se a variação não for uma relação is-a."
           ],
-          "modelAnswer": "Use uma interface de ataque com método virtual e destruição apropriada, ou componha uma estratégia de ataque. Teste ambos os comportamentos via interface. Meça o custo real se for hot path, sem presumir overhead fixo."
+          "modelAnswer": "Defina uma base com uma operação virtual de ataque, com contrato claro (o que recebe e o que devolve), e marque com override a implementação de cada inimigo, para o compilador conferir a assinatura. Quem consome recebe referência (ou ponteiro apropriado) para a base: receber a base por valor criaria um objeto de base separado e perderia a parte derivada (slicing). Herança só se justifica se cada inimigo puder substituir a base em todos os usos dela (relação is-a). Se o ataque é apenas um comportamento que varia ou se combina com outros, componha: o inimigo usa um objeto de estratégia de ataque, com a sua própria interface. Compare as duas: herança é mais direta quando há uma única dimensão de variação; composição permite trocar e combinar comportamentos sem multiplicar subclasses, ao custo de mais um objeto cujo lifetime precisa ser definido. Se houver destruição por ponteiro de base, o destrutor é virtual. Teste os dois comportamentos pela interface e, se for hot path, meça o custo real sem presumir overhead fixo."
         },
         {
           "id": "m-dispatch-investigation",
@@ -888,23 +889,23 @@
     {
       "lessonId": "cpp-polymorphism-deep",
       "title": "Despacho por referência",
-      "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\n\nint main() {\n    Boss b;\n    const Enemy& view=b;\n    std::cout<<view.damage()<<\"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nstruct Trap {\n    virtual ~Trap()=default;\n    virtual int trigger() const {return 5;}\n};\nstruct SpikeTrap : Trap { int trigger() const override {return 18;} };\n\nint main() {\n    SpikeTrap spikes;\n    const Trap& view=spikes;\n    std::cout<<view.trigger()<<\"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "30\n"
+      "stdout": "18\n"
     },
     {
       "lessonId": "cpp-polymorphism-deep",
       "title": "Cópia por valor",
-      "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\n\nint main() {\n    Boss b;\n    Enemy e=b;\n    std::cout<<e.damage()<<\"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nstruct Trap {\n    virtual ~Trap()=default;\n    virtual int trigger() const {return 5;}\n};\nstruct SpikeTrap : Trap { int trigger() const override {return 18;} };\n\nint main() {\n    SpikeTrap spikes;\n    Trap plain=spikes;\n    std::cout<<plain.trigger()<<\"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "10\n"
+      "stdout": "5\n"
     },
     {
       "lessonId": "cpp-polymorphism-deep",
       "title": "Interface reutilizável",
-      "code": "#include <iostream>\n\nstruct Enemy {\n    virtual ~Enemy()=default;\n    virtual int damage() const {return 10;}\n};\nstruct Boss : Enemy { int damage() const override {return 30;} };\nint attack(const Enemy& e){return e.damage();}\n\nint main() {\n    Boss b;\n    std::cout<<attack(b)<<\"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nstruct Trap {\n    virtual ~Trap()=default;\n    virtual int trigger() const {return 5;}\n};\nstruct SpikeTrap : Trap { int trigger() const override {return 18;} };\nint stepOn(const Trap& trap){return trap.trigger();}\n\nint main() {\n    SpikeTrap spikes;\n    std::cout<<stepOn(spikes)<<\"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "30\n"
+      "stdout": "18\n"
     }
   ]
 }

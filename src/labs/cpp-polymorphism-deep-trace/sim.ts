@@ -2,59 +2,59 @@ import type { TraceCase } from "../cerne-content-kit/model";
 export const cases: TraceCase[] = [
   {
     "title": "Despacho por referência",
-    "code": "#include <iostream>\n\nstruct Enemy { virtual ~Enemy()=default; virtual int damage() const {return 10;} };\nstruct Boss : Enemy { int damage() const override {return 30;} };\n\nint main() {\n    Boss b;\n    const Enemy& view=b;\n    std::cout<<view.damage()<<\"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nstruct Trap { virtual ~Trap()=default; virtual int trigger() const {return 5;} };\nstruct SpikeTrap : Trap { int trigger() const override {return 18;} };\n\nint main() {\n    SpikeTrap spikes;\n    const Trap& view=spikes;\n    std::cout<<view.trigger()<<\"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "Boss b",
+        "SpikeTrap spikes",
         "Objeto derivado."
       ],
       [
-        "Enemy& view",
+        "Trap& view",
         "Referência de base preserva identidade."
       ],
       [
-        "30",
-        "A virtual seleciona Boss."
+        "18",
+        "A virtual seleciona SpikeTrap."
       ]
     ],
-    "output": "30\n"
+    "output": "18\n"
   },
   {
     "title": "Cópia por valor",
-    "code": "#include <iostream>\n\nstruct Enemy { virtual ~Enemy()=default; virtual int damage() const {return 10;} };\nstruct Boss : Enemy { int damage() const override {return 30;} };\n\nint main() {\n    Boss b;\n    Enemy e=b;\n    std::cout<<e.damage()<<\"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nstruct Trap { virtual ~Trap()=default; virtual int trigger() const {return 5;} };\nstruct SpikeTrap : Trap { int trigger() const override {return 18;} };\n\nint main() {\n    SpikeTrap spikes;\n    Trap plain=spikes;\n    std::cout<<plain.trigger()<<\"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "Boss",
+        "SpikeTrap",
         "Objeto original."
       ],
       [
-        "Enemy e=b",
+        "Trap plain=spikes",
         "Cópia somente da parte base."
       ],
       [
-        "10",
-        "e é objeto Enemy, não Boss."
+        "5",
+        "plain é objeto Trap, não SpikeTrap."
       ]
     ],
-    "output": "10\n"
+    "output": "5\n"
   },
   {
     "title": "Interface reutilizável",
-    "code": "#include <iostream>\n\nstruct Enemy { virtual ~Enemy()=default; virtual int damage() const {return 10;} };\nstruct Boss : Enemy { int damage() const override {return 30;} };\nint attack(const Enemy& e){return e.damage();}\n\nint main() {\n    Boss b;\n    std::cout<<attack(b)<<\"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nstruct Trap { virtual ~Trap()=default; virtual int trigger() const {return 5;} };\nstruct SpikeTrap : Trap { int trigger() const override {return 18;} };\nint stepOn(const Trap& trap){return trap.trigger();}\n\nint main() {\n    SpikeTrap spikes;\n    std::cout<<stepOn(spikes)<<\"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "attack(const Enemy&)",
+        "stepOn(const Trap&)",
         "Contrato de leitura polimórfica."
       ],
       [
-        "b",
+        "spikes",
         "Identidade derivada preservada."
       ],
       [
-        "30",
-        "Método virtual de Boss."
+        "18",
+        "Método virtual de SpikeTrap."
       ]
     ],
-    "output": "30\n"
+    "output": "18\n"
   }
 ];

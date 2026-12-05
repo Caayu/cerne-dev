@@ -1,15 +1,15 @@
 import { TraceFigure } from "@/labs/cerne-content-kit/TraceFigure";
 export function LessonFigure() { return <TraceFigure title="Despacho por referência" steps={[
   [
-    "Boss b",
+    "SpikeTrap spikes",
     "Objeto derivado."
   ],
   [
-    "Enemy& view",
+    "Trap& view",
     "Referência de base preserva identidade."
   ],
   [
-    "30",
-    "A virtual seleciona Boss."
+    "18",
+    "A virtual seleciona SpikeTrap."
   ]
 ]} />; }

@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cerne-intro-files-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Arquivos .cpp e .h: prepare-se para o build — revisão editorial",
-  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal. Release 1.1.0 (etapa 08.2): o exemplo de duas regras troca o nome de função pedido na questão aberta de domínio por recharge.",
   "authors": [
-    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -327,7 +328,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Duas regras",
-              "code": "#include <iostream>\n\nint heal(int);\nint hit(int);\nint heal(int hp) { return hp+5; }\nint hit(int hp) { return hp-5; }\n\nint main() {\n    std::cout << heal(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nint recharge(int);\nint hit(int);\nint recharge(int shield) { return shield+5; }\nint hit(int shield) { return shield-5; }\n\nint main() {\n    std::cout << recharge(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 9,
@@ -897,7 +898,7 @@
     {
       "lessonId": "cerne-intro-files",
       "title": "Duas regras",
-      "code": "#include <iostream>\n\nint heal(int);\nint hit(int);\nint heal(int hp) { return hp+5; }\nint hit(int hp) { return hp-5; }\n\nint main() {\n    std::cout << heal(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nint recharge(int);\nint hit(int);\nint recharge(int shield) { return shield+5; }\nint hit(int shield) { return shield-5; }\n\nint main() {\n    std::cout << recharge(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}",
       "stdin": "",
       "stdout": "35 25\n"
     }

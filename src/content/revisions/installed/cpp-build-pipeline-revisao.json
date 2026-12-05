@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-build-pipeline-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Do código-fonte ao executável — diagnóstico por símbolos",
-  "summary": "Precisão da ODR, diagnóstico de linking e prática observável em múltiplos arquivos.",
+  "summary": "Precisão da ODR, diagnóstico de linking e prática observável em múltiplos arquivos. Release 1.1.0 (etapa 08.2): o diagnóstico de LNK2019 passa a ser resolvido em outro caso e o exemplo de forward declaration usa outro tipo e outro uso.",
   "authors": [
-    "ChatGPT"
+    "ChatGPT",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -27,7 +28,9 @@
         "sections/translation-unit": "1bd07ee6bf9d7ed6",
         "flashcards/f-odr": "7a27d82b1954c712",
         "flashcards/f-guard-vs-inline": "59c2ef3e74a4ab57",
-        "flashcards/f-api-macro": "d7a85525ee69c053"
+        "flashcards/f-api-macro": "d7a85525ee69c053",
+        "sections/custo-de-build": "29a913674d9d7d45",
+        "glossary/forward-declaration": "d7d8e96ec8930938"
       },
       "exercises": [
         {
@@ -446,7 +449,7 @@
                 },
                 {
                   "line": 8,
-                  "text": "Em builds modulares no Windows (como o do editor), `MYGAME_API` vira `__declspec(dllexport)` ao compilar o módulo MyGame e `__declspec(dllimport)` em quem o usa; em um build monolítico não há DLL de módulo a atravessar. `A` é o prefixo convencional de classes derivadas de `AActor`."
+                  "text": "Em builds modulares no Windows (como o do editor), `MYGAME_API` vira `__declspec(dllexport)` ao compilar o módulo MyGame e `__declspec(dllimport)` em quem o usa; em um build monolítico não há DLL de módulo a atravessar. Em um build modular, sem essa macro o símbolo existe dentro da DLL, mas outro módulo não o enxerga. `A` é o prefixo convencional de classes derivadas de `AActor`."
                 },
                 {
                   "line": 10,
@@ -465,12 +468,13 @@
             {
               "type": "callout",
               "tone": "unreal",
-              "title": "Três hipóteses para LNK2019 em um projeto Unreal",
-              "text": "Três hipóteses a investigar, sem assumir uma ordem universal de frequência:",
+              "title": "Um LNK2019 resolvido: a definição que ficou fora da classe",
+              "text": "`Door.h` declara `void Unlock();` dentro de `ADoor`, o código da alavanca chama essa função, e o build termina em `LNK2019` para `ADoor::Unlock`. Um diagnóstico em quatro passos:",
               "items": [
-                "**Declarou e não definiu** — ou a definição tem assinatura diferente (um `const` a menos, um parâmetro com outro tipo).",
-                "**O módulo que define o símbolo não está nas dependências** do seu `.Build.cs`. O header pode ter chegado por inclusão transitiva, mas a biblioteca do módulo não foi entregue ao linker.",
-                "**A classe ou função de outro módulo não foi exportada** — falta a macro `NOMEDOMODULO_API`, então o símbolo existe dentro da DLL, mas não é visível de fora."
+                "**Ler o símbolo que falta.** O nome na mensagem inclui `ADoor::`: o linker procura um membro da classe, e não uma função qualquer chamada `Unlock`.",
+                "**Procurar a definição com esse nome completo.** Em `Door.cpp` está escrito `void Unlock()`, sem `ADoor::`. Isso define uma função livre, que é outro símbolo; por ser C++ válido, o compilador não reclamou.",
+                "**Corrigir a definição**, escrevendo `void ADoor::Unlock()`.",
+                "**Confirmar recompilando.** O símbolo referenciado agora tem uma definição, produzida pela compilação de `Door.cpp`."
               ]
             },
             {
@@ -480,7 +484,7 @@
             {
               "type": "list",
               "items": [
-                "**Módulos.** Em builds modulares do editor, módulos podem ser bibliotecas dinâmicas. Builds monolíticos podem ligar os módulos no mesmo executável; a configuração do target decide.",
+                "**Módulos.** Em builds modulares do editor, módulos podem ser bibliotecas dinâmicas. Builds monolíticos podem ligar os módulos no mesmo executável; a configuração do target decide. Para usar código de outro módulo, o nome dele precisa estar nas dependências do seu `.Build.cs`: um header pode chegar por inclusão transitiva sem que a biblioteca daquele módulo seja entregue ao linker.",
                 "**[[unity-build|Unity builds]].** Por padrão o UBT concatena vários `.cpp` do módulo em um arquivo só antes de compilar, para reduzir o custo de reprocessar headers. Efeito colateral: um `.cpp` pode compilar “por acidente” porque outro `.cpp` do mesmo lote já incluiu o header que ele esqueceu — e quebrar quando o agrupamento muda.",
                 "**Live Coding.** Com o editor aberto, `Ctrl+Alt+F11` recompila as translation units alteradas e substitui o código no processo em execução. Continua sendo compilação e linking; apenas o resultado é aplicado sem reiniciar."
               ]
@@ -633,6 +637,51 @@
               }
             }
           ]
+        },
+        {
+          "id": "custo-de-build",
+          "title": "Por que builds de C++ são lentos — e por que isso é problema seu",
+          "kind": "industry",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "O modelo de inclusão textual tem um custo estrutural: cada translation unit reprocessa do zero todos os headers que inclui, direta ou indiretamente. Mudar um header muito incluído invalida todas as TUs que o enxergam. Em um jogo grande, isso separa uma iteração de quinze segundos de uma de vinte minutos — multiplicada por todo o time."
+            },
+            {
+              "type": "p",
+              "text": "Por isso a organização de headers é uma responsabilidade de engenharia, não um detalhe de estilo. Três práticas dominam o código profissional:"
+            },
+            {
+              "type": "list",
+              "items": [
+                "**[[forward-declaration|Forward declaration]] em vez de `#include`.** Se um header só usa ponteiros ou referências para um tipo, basta declarar `class AProjectile;`. O `#include` vai para o `.cpp`, e quem inclui o seu header não paga pelo header de `AProjectile`.",
+                "**Inclua o que você usa.** Cada arquivo inclui diretamente os headers de que depende, sem contar com inclusões transitivas — é o que impede que um `.cpp` quebre quando alguém limpa os includes de outro arquivo. A Unreal chama essa convenção de *Include What You Use*.",
+                "**Headers públicos enxutos.** O que não precisa ser visto por outros módulos fica fora da interface pública."
+              ]
+            },
+            {
+              "type": "compare",
+              "left": {
+                "label": "Include no header",
+                "title": "TurretAim.h",
+                "context": "unreal",
+                "code": "#pragma once\n#include \"Projectile.h\"   // arrasta Actor.h e tudo mais\n\nclass UTurretAim\n{\npublic:\n    void Track(AProjectile& Shot);\n};",
+                "highlight": [
+                  2
+                ]
+              },
+              "right": {
+                "label": "Forward declaration",
+                "title": "TurretAim.h",
+                "context": "unreal",
+                "code": "#pragma once\n\nclass AProjectile;   // \"existe uma classe com este nome\"\n\nclass UTurretAim\n{\npublic:\n    void Track(AProjectile& Shot);\n};",
+                "highlight": [
+                  3
+                ]
+              },
+              "note": "Declarar uma função que recebe uma referência não exige a definição do tipo: basta o compilador saber que o nome `AProjectile` existe. O mesmo vale para um ponteiro, cujo tamanho não depende do tipo apontado. Só o `.cpp` que acessa membros de `Shot` precisa do `#include \"Projectile.h\"`. (O exemplo omite as macros de reflexão para isolar a questão dos includes.)"
+            }
+          ]
         }
       ],
       "mastery": [
@@ -713,6 +762,13 @@
           "aliases": [
             "ODR"
           ]
+        },
+        {
+          "id": "forward-declaration",
+          "term": "Forward declaration",
+          "pt": "declaração antecipada",
+          "definition": "Declaração de um tipo sem sua definição (`class AProjectile;`). Suficiente para declarar ponteiros e referências; evita um `#include`.",
+          "usage": "Forward-declare the class instead of including its header."
         }
       ],
       "flashcards": [

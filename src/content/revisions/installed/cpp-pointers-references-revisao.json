@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-pointers-references-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Ponteiros e referências — aliasing e validade",
-  "summary": "Experimentos de aliasing, limites de const, temporários e diagnóstico de ponteiros.",
+  "summary": "Experimentos de aliasing, limites de const, temporários e diagnóstico de ponteiros. Release 1.1.0 (etapa 08.2): o modelo de resposta do review de assinaturas distingue nulo como entrada válida de nulo como bug do chamador.",
   "authors": [
-    "ChatGPT"
+    "ChatGPT",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -23,7 +24,8 @@
         "summary": "dfd20ff5b87fd81d",
         "comprehension/c-fault-address": "83f56f942befb21d",
         "mastery/m-isvalid-window": "71fbd6b468882506",
-        "glossary/nullptr": "dfef362cae319df2"
+        "glossary/nullptr": "dfef362cae319df2",
+        "mastery/m-review-api": "ca45da3a4448ce9f"
       },
       "unrealTasks": [
         {
@@ -967,6 +969,32 @@
             }
           ],
           "explanation": "O cenário pressupõe ponteiro ainda acessível, não dangling. IsValid distingue certos estados da engine, mas não é um teste de segurança para endereços já liberados. Verifique a versão de engine e use referências rastreadas apropriadas."
+        },
+        {
+          "id": "m-review-api",
+          "kind": "open",
+          "skill": "review",
+          "concepts": [
+            "parameter-passing",
+            "const-basics",
+            "pointer-validity"
+          ],
+          "prompt": "Um colega abriu um pull request com este header. Reescreva cada assinatura como você a aprovaria e justifique cada mudança em uma frase. Diga também quais funções **devem** continuar usando ponteiro, e por quê.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "combat.h",
+            "code": "bool isInRange(Character* a, Character* b, float range);\nvoid applyDamage(Character target, int amount);\nCharacter* findLowestHealth(Character* party, int count);\nint* currentHealth(Character& c);\nvoid describe(Character& c);"
+          },
+          "rubric": [
+            "`isInRange` passa a receber `const Character&` nos dois personagens: só lê, e ambos sempre existem.",
+            "`applyDamage` passa a receber `Character&`: por valor, a função alteraria uma cópia.",
+            "`findLowestHealth` mantém o ponteiro no retorno (a busca pode não achar ninguém) e justifica isso; discute `const` no array e no retorno.",
+            "`currentHealth` passa a devolver `int` por valor: não há razão para expor o endereço de um membro, e devolver ponteiro cria um problema de validade.",
+            "`describe` passa a receber `const Character&`: só lê, e sem `const` recusa objetos constantes.",
+            "Em algum ponto, distingue “nulo é entrada válida” de “nulo é bug do chamador”."
+          ],
+          "modelAnswer": "`bool isInRange(const Character& a, const Character& b, float range);` — a função só lê e não faz sentido medir distância até “ninguém”; com ponteiros, cada chamada teria de decidir o que fazer com nulo. `void applyDamage(Character& target, int amount);` — por valor, o dano seria aplicado a uma cópia e descartado. `const Character* findLowestHealth(const Character* party, int count);` — continua devolvendo ponteiro porque o grupo pode estar vazio ou morto, e “nenhum” precisa ser representável; o array é só lido, então ganha `const` (se o chamador precisar modificar o resultado, mantém-se a versão não-const, e isso deve ser uma decisão consciente). `int currentHealth(const Character& c);` — devolver `int*` expõe o endereço de um membro, obriga o chamador a desreferenciar e cria um ponteiro que pode sobreviver ao personagem; um `int` por valor não tem nenhum desses problemas. `void describe(const Character& c);` — descrever não modifica, e sem `const` a função não aceitaria um personagem constante. Sobre o nulo, a distinção que decide cada caso: no retorno de `findLowestHealth`, nulo é uma resposta válida (“ninguém”), e quem chama precisa tratá-la; em `isInRange`, `applyDamage` e `describe`, um personagem ausente nunca é entrada válida (seria bug do chamador), e a referência coloca essa exigência no próprio tipo. Já em `party`, que continua ponteiro, receber nulo com `count` positivo é bug do chamador: cabe um `assert`, não um retorno silencioso que o disfarce de “ninguém”.",
+          "explanation": "Um review de assinaturas é um review de contratos. As perguntas são sempre as mesmas: cópia ou original? Leitura ou escrita? Pode faltar? Por quanto tempo o que eu devolvo continua válido?"
         }
       ],
       "glossary": [

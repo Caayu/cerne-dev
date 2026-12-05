@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cerne-intro-addresses-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Endereços, ponteiros e referências: leitura inicial — revisão editorial",
-  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal. Release 1.1.0 (etapa 08.2): os exemplos de alvo opcional e membro obrigatório passam a marcar alvos em um radar, sem resolver o caso de reduzir vida avaliado na questão aberta de domínio.",
   "authors": [
-    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -308,18 +309,18 @@
               ],
               "rows": [
                 [
-                  "int hp",
-                  "hit(hp)",
+                  "int marks",
+                  "tally(marks)",
                   "A função trabalha com outro int. Retorno pode ser usado pelo chamador."
                 ],
                 [
-                  "int& hp",
-                  "hit(hp)",
+                  "int& marks",
+                  "tally(marks)",
                   "A função pode modificar o int original."
                 ],
                 [
-                  "int* hp",
-                  "hit(&hp) ou hit(nullptr)",
+                  "int* marks",
+                  "tally(&marks) ou tally(nullptr)",
                   "Se houver alvo válido, pode modificar por indireção; ausência deve ser tratada."
                 ]
               ]
@@ -369,17 +370,17 @@
             },
             {
               "type": "p",
-              "text": "Agora compare os parâmetros diretamente. hit recebe um ponteiro para Stats; a condição trata ausência de alvo, e o operador -> acessa hp. restore recebe referência ao membro int existente. Não há alocação dinâmica. A função hit aplica um dano fixo de 10 e restore devolve cinco pontos ao estado, para este exemplo."
+              "text": "Agora compare os parâmetros diretamente. mark recebe um ponteiro para Radar; a condição trata ausência de alvo, e o operador -> acessa marks. addBonus recebe referência ao membro int existente. Não há alocação dinâmica. A função mark registra uma marcação e addBonus acrescenta três ao contador, para este exemplo."
             },
             {
               "type": "code",
               "title": "Alvo opcional e membro obrigatório",
               "context": "cpp-standard",
-              "code": "#include <iostream>\n\nstruct Stats { int hp{100}; };\n\nvoid hit(Stats* target) {\n    if (target != nullptr) {\n        target->hp = target->hp - 10;\n    }\n}\n\nvoid restore(int& hp) {\n    hp = hp + 5;\n}\n\nint main() {\n    Stats hero;\n    hit(&hero);\n    hit(nullptr);\n    restore(hero.hp);\n    std::cout << hero.hp << \"\\n\";\n}",
+              "code": "#include <iostream>\n\nstruct Radar { int marks{0}; };\n\nvoid mark(Radar* target) {\n    if (target != nullptr) {\n        target->marks = target->marks + 1;\n    }\n}\n\nvoid addBonus(int& marks) {\n    marks = marks + 3;\n}\n\nint main() {\n    Radar scout;\n    mark(&scout);\n    mark(nullptr);\n    addBonus(scout.marks);\n    std::cout << scout.marks << \"\\n\";\n}",
               "notes": [
                 {
                   "line": 5,
-                  "text": "O parâmetro pode representar ausência ou o endereço de uma Stats viva."
+                  "text": "O parâmetro pode representar ausência ou o endereço de um Radar vivo."
                 },
                 {
                   "line": 6,
@@ -395,7 +396,7 @@
                 },
                 {
                   "line": 17,
-                  "text": "Fornece o ponteiro para hero; não copia a struct."
+                  "text": "Fornece o ponteiro para scout; não copia a struct."
                 },
                 {
                   "line": 18,
@@ -412,7 +413,7 @@
               "lang": "text",
               "context": "output",
               "title": "Saída esperada",
-              "code": "95"
+              "code": "4"
             },
             {
               "type": "check",
@@ -457,13 +458,13 @@
             },
             {
               "type": "p",
-              "text": "Este trecho usa um tipo C++ comum dentro de um módulo Unreal; não é um UObject. Declare o tipo no arquivo e use o segundo trecho dentro de uma função existente. O teste de nullptr é suficiente neste cenário porque o único alvo possível é Hero, local e vivo. Para UObjects reais, o contrato de validade e o gerenciamento pela engine são outros; não use este exemplo como receita de ownership de UObject."
+              "text": "Este trecho usa um tipo C++ comum dentro de um módulo Unreal; não é um UObject. Declare o tipo no arquivo e use o segundo trecho dentro de uma função existente. O teste de nullptr é suficiente neste cenário porque o único alvo possível é Scout, local e vivo. Para UObjects reais, o contrato de validade e o gerenciamento pela engine são outros; não use este exemplo como receita de ownership de UObject."
             },
             {
               "type": "code",
               "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
               "context": "unreal",
-              "code": "struct LocalStats { int Health{100}; };\nvoid HitOptional(LocalStats* Target) {\n    if (Target != nullptr) {\n        Target->Health = Target->Health - 10;\n    }\n}",
+              "code": "struct LocalRadar { int Marks{0}; };\nvoid MarkOptional(LocalRadar* Target) {\n    if (Target != nullptr) {\n        Target->Marks = Target->Marks + 1;\n    }\n}",
               "notes": [
                 {
                   "line": 2,
@@ -479,7 +480,7 @@
               "type": "code",
               "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
               "context": "unreal",
-              "code": "LocalStats Hero;\nHitOptional(&Hero);\nHitOptional(nullptr);\nUE_LOG(LogTemp, Display, TEXT(\"Health: %d\"), Hero.Health);",
+              "code": "LocalRadar Scout;\nMarkOptional(&Scout);\nMarkOptional(nullptr);\nUE_LOG(LogTemp, Display, TEXT(\"Marks: %d\"), Scout.Marks);",
               "notes": [
                 {
                   "line": 2,
@@ -491,7 +492,7 @@
                 },
                 {
                   "line": 4,
-                  "text": "O estado esperado da primeira chamada é 90."
+                  "text": "O estado esperado depois da primeira chamada é 1."
                 }
               ]
             }
@@ -848,9 +849,9 @@
     {
       "lessonId": "cerne-intro-addresses",
       "title": "Alvo opcional e membro obrigatório",
-      "code": "#include <iostream>\n\nstruct Stats { int hp{100}; };\n\nvoid hit(Stats* target) {\n    if (target != nullptr) {\n        target->hp = target->hp - 10;\n    }\n}\n\nvoid restore(int& hp) {\n    hp = hp + 5;\n}\n\nint main() {\n    Stats hero;\n    hit(&hero);\n    hit(nullptr);\n    restore(hero.hp);\n    std::cout << hero.hp << \"\\n\";\n}",
+      "code": "#include <iostream>\n\nstruct Radar { int marks{0}; };\n\nvoid mark(Radar* target) {\n    if (target != nullptr) {\n        target->marks = target->marks + 1;\n    }\n}\n\nvoid addBonus(int& marks) {\n    marks = marks + 3;\n}\n\nint main() {\n    Radar scout;\n    mark(&scout);\n    mark(nullptr);\n    addBonus(scout.marks);\n    std::cout << scout.marks << \"\\n\";\n}",
       "stdin": "",
-      "stdout": "95\n"
+      "stdout": "4\n"
     }
   ]
 }

@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-smart-pointers-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Smart pointers: posse exclusiva, compartilhada e observação",
-  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores.",
+  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores. Release 1.1.0 (etapa 08.2): o aprofundamento e o exemplo de observador expirado passam a usar torreta/carregador e escudo/HUD, para não antecipar a avaliação de domínio.",
   "authors": [
-    "ChatGPT"
+    "ChatGPT",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -228,7 +229,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Comece pela relação de domínio: se a Party possui o inventário e não precisa dividir sua duração de vida, prefira um membro por valor. Se precisar de alocação dinâmica exclusiva, unique_ptr expressa a responsabilidade. Um ponteiro cru ou referência podem representar acesso emprestado se houver garantia de validade. Use shared_ptr somente se diferentes proprietários precisarem manter o objeto vivo independentemente."
+              "text": "Comece pela relação de domínio: se uma torreta possui o seu carregador de munição e não precisa dividir a duração de vida dele, prefira um membro por valor. Se precisar de alocação dinâmica exclusiva, unique_ptr expressa a responsabilidade. Um ponteiro cru ou referência podem representar acesso emprestado (a mira que lê o carregador durante um único cálculo, por exemplo) se houver garantia de validade. Use shared_ptr somente se diferentes proprietários precisarem manter o objeto vivo independentemente."
             },
             {
               "type": "p",
@@ -334,11 +335,11 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Observador expira",
-              "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto a=std::make_shared<int>(9);\n    std::weak_ptr<int> w=a;\n    a.reset();\n    if (w.lock()) { std::cout<<\"Live\\n\"; } else { std::cout<<\"Expired\\n\"; }\n    return 0;\n}",
+              "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto shield=std::make_shared<int>(40);\n    std::weak_ptr<int> hud=shield;\n    shield.reset();\n    auto seen=hud.lock();\n    if (seen) { std::cout<<\"Shield \"<<*seen<<\"\\n\"; } else { std::cout<<\"No shield\\n\"; }\n    return 0;\n}",
               "notes": [
                 {
                   "line": 8,
-                  "text": "weak_ptr não impede destruição."
+                  "text": "weak_ptr não impede destruição: após o reset do último owner, lock devolve um shared_ptr vazio, guardado em seen e testado antes de qualquer leitura."
                 }
               ]
             },
@@ -346,7 +347,7 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada",
-              "code": "Expired"
+              "code": "No shield"
             },
             {
               "type": "p",
@@ -886,9 +887,9 @@
     {
       "lessonId": "cpp-smart-pointers",
       "title": "Observador expira",
-      "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto a=std::make_shared<int>(9);\n    std::weak_ptr<int> w=a;\n    a.reset();\n    if (w.lock()) { std::cout<<\"Live\\n\"; } else { std::cout<<\"Expired\\n\"; }\n    return 0;\n}",
+      "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto shield=std::make_shared<int>(40);\n    std::weak_ptr<int> hud=shield;\n    shield.reset();\n    auto seen=hud.lock();\n    if (seen) { std::cout<<\"Shield \"<<*seen<<\"\\n\"; } else { std::cout<<\"No shield\\n\"; }\n    return 0;\n}",
       "stdin": "",
-      "stdout": "Expired\n"
+      "stdout": "No shield\n"
     },
     {
       "lessonId": "cpp-smart-pointers",

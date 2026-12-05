@@ -12,11 +12,11 @@ export const meta: LabMeta = {
     },
     {
       "do": "Selecione Cópia do inteiro. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '15\\n20\\n'. O parâmetro não é um alias da variável."
+      "observe": "Saída esperada: '37\\n45\\n'. O parâmetro não é um alias da variável."
     },
     {
       "do": "Selecione Capturando o retorno. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '15\\n'. A mudança do original é explícita."
+      "observe": "Saída esperada: '37\\n'. A mudança do original é explícita."
     }
   ]
 };

@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cerne-intro-types-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Tipos, valores e operações: o que cada símbolo quer dizer — revisão editorial",
-  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal. Release 1.1.0 (etapa 08.2): os exemplos das seções passam a usar coleta de cristais (3 de 8), outro resto de munição (44 e 9) e inimigo em alerta, sem repetir o caso avaliado; o modelo da questão aberta de domínio explicita o operando não inteiro.",
   "authors": [
-    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -34,7 +35,11 @@
         "mastery/m-lines": "9d1fefd863f51e3d",
         "mastery/m-open": "591ae13b599921f7",
         "exercises/ex-2": "16bf39f6d45787f9",
-        "exercises/ex-1": "c9ecc519dc90c924"
+        "exercises/ex-1": "c9ecc519dc90c924",
+        "sections/problem": "000e9ce3a9187af4",
+        "mistakes": "c3bcf540eb63710e",
+        "summary": "a03452d25981e8bb",
+        "glossary/cerne-intro-types-term-3": "69e1c70ccc1d2c68"
       },
       "duration": 65,
       "references": [
@@ -145,18 +150,18 @@
               "rows": [
                 [
                   "int",
-                  "75",
-                  "munição ou nível discreto"
+                  "3",
+                  "itens coletados ou nível discreto"
                 ],
                 [
                   "double",
-                  "0.75",
+                  "0.375",
                   "razão numérica"
                 ],
                 [
                   "bool",
                   "true",
-                  "estado lógico"
+                  "estado lógico, como inimigo em alerta"
                 ]
               ]
             },
@@ -218,11 +223,11 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Divisão inteira",
-              "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    int maxHp{100};\n    std::cout << hp / maxHp << \"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nint main() {\n    int collected{3};\n    int required{8};\n    std::cout << collected / required << \"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 6,
-                  "text": "75/100 não chega a 1 como inteiro."
+                  "text": "3/8 não chega a 1 como inteiro."
                 }
               ]
             },
@@ -241,14 +246,14 @@
               ],
               "rows": [
                 [
-                  "75 / 100",
+                  "3 / 8",
                   "int",
                   "0"
                 ],
                 [
-                  "75 / 100.0",
+                  "3 / 8.0",
                   "double",
-                  "0.75"
+                  "0.375"
                 ],
                 [
                   "-9 / 4",
@@ -314,7 +319,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "`int hp{100};` inicializa por chaves. A forma `int hp{2.5};` é inválida por conversão estreitante (narrowing): o tipo de destino não conserva a fração. `double ratio{75 / 100};` não muda o cálculo inteiro anterior: o zero é convertido para double. `float` e `double` são tipos de ponto flutuante; 30.0f é um literal float, enquanto 30.0 é double. Muitas frações não são exatamente representáveis; não presuma igualdade exata de resultados calculados. `char` representa uma unidade de caractere (não necessariamente um caractere Unicode completo); `std::string` é um tipo de texto da biblioteca padrão, declarado em <string>. Esses tipos são antecipações, não serão exigidos na implementação desta aula."
+              "text": "`int hp{100};` inicializa por chaves. A forma `int hp{2.5};` é inválida por conversão estreitante (narrowing): o tipo de destino não conserva a fração. `double progress{3 / 8};` não muda o cálculo inteiro anterior: o zero é convertido para double. `float` e `double` são tipos de ponto flutuante; 30.0f é um literal float, enquanto 30.0 é double. Muitas frações não são exatamente representáveis; não presuma igualdade exata de resultados calculados. `char` representa uma unidade de caractere (não necessariamente um caractere Unicode completo); `std::string` é um tipo de texto da biblioteca padrão, declarado em <string>. Esses tipos são antecipações, não serão exigidos na implementação desta aula."
             },
             {
               "type": "check",
@@ -349,7 +354,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Divisão fracionária",
-              "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    std::cout << hp / 100.0 << \"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nint main() {\n    int collected{3};\n    std::cout << collected / 8.0 << \"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 5,
@@ -361,13 +366,13 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada",
-              "code": "0.75"
+              "code": "0.375"
             },
             {
               "type": "code",
               "context": "cpp-standard",
               "title": "Resto de munição",
-              "code": "#include <iostream>\n\nint main() {\n    int rounds{17};\n    std::cout << rounds % 5 << \"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nint main() {\n    int rounds{44};\n    std::cout << rounds % 9 << \"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 5,
@@ -379,7 +384,7 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada",
-              "code": "2"
+              "code": "8"
             },
             {
               "type": "p",
@@ -389,7 +394,7 @@
               "type": "code",
               "title": "Conversão antes e depois",
               "context": "cpp-standard",
-              "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    double late = hp / 100;\n    double early{hp / 100.0};\n    std::cout << late << \"\\n\";\n    std::cout << early << \"\\n\";\n    return 0;\n}\n",
+              "code": "#include <iostream>\n\nint main() {\n    int collected{3};\n    double late = collected / 8;\n    double early{collected / 8.0};\n    std::cout << late << \"\\n\";\n    std::cout << early << \"\\n\";\n    return 0;\n}\n",
               "notes": [
                 {
                   "line": 5,
@@ -405,7 +410,7 @@
               "type": "code",
               "title": "Saída esperada",
               "context": "output",
-              "code": "0\n0.75",
+              "code": "0\n0.375",
               "notes": []
             }
           ]
@@ -421,13 +426,13 @@
             },
             {
               "type": "p",
-              "text": "Este fragmento pode ficar dentro de uma função C++ existente na Unreal. Não depende da UI: a razão será usada mais tarde por uma barra. UE_LOG, LogTemp, Display e TEXT foram introduzidos como antecipação na primeira aula. %f pede a formatação do número de ponto flutuante; %.2f limita a exibição a duas casas, sem alterar o valor armazenado."
+              "text": "Este fragmento pode ficar dentro de uma função C++ existente na Unreal. Não depende da UI: a razão será usada mais tarde por um indicador de progresso. UE_LOG, LogTemp, Display e TEXT foram introduzidos como antecipação na primeira aula. %f pede a formatação do número de ponto flutuante; %.2f limita a exibição a duas casas, sem alterar o valor armazenado."
             },
             {
               "type": "code",
               "title": "Trecho C++ da Unreal — ilustrativo, não compilado nesta revisão",
               "context": "unreal",
-              "code": "int hp{75};\ndouble ratio{hp / 100.0};\nUE_LOG(LogTemp, Display, TEXT(\"Health ratio: %.2f\"), ratio);",
+              "code": "int collected{3};\ndouble progress{collected / 8.0};\nUE_LOG(LogTemp, Display, TEXT(\"Progress: %.2f\"), progress);",
               "notes": [
                 {
                   "line": 2,
@@ -435,13 +440,30 @@
                 },
                 {
                   "line": 3,
-                  "text": "O log arredonda a representação textual; ratio não é reatribuído."
+                  "text": "O log arredonda a representação textual; progress não é reatribuído."
                 }
               ]
             },
             {
               "type": "p",
               "text": "Em Blueprint, confira os tipos dos pinos antes de comparar as operações. Um nó de conversão conectado depois da divisão inteira não recupera a fração."
+            }
+          ]
+        },
+        {
+          "id": "problem",
+          "title": "O problema de engenharia",
+          "kind": "problem",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Você quer calcular a fração concluída de uma coleta: o jogador reuniu 3 dos 8 cristais que a missão pede. Em JavaScript, 3 / 8 dá 0.375. Em C++, com dois int, dá 0. O defeito pode passar despercebido se o indicador de progresso for calculado com a operação errada."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "Objetivo",
+              "text": "Escolher tipos básicos e prever expressões sem adivinhar."
             }
           ]
         }
@@ -593,7 +615,7 @@
             "Razão de ponto flutuante e divisor não inteiro.",
             "bool para porta aberta."
           ],
-          "modelAnswer": "Use int para pontos, double para razão calculada com pelo menos um operando double e bool para a porta. Explique o que aconteceria se dividisse dois inteiros."
+          "modelAnswer": "Use int para os pontos de vida; double para a porcentagem, calculada com divisor não inteiro (por exemplo, `vida / 100.0`); e bool para a porta aberta. Com dois operandos int, a divisão descartaria a fração antes de o resultado chegar à variável double."
         }
       ],
       "exercises": [
@@ -797,6 +819,48 @@
             }
           ]
         }
+      ],
+      "mistakes": [
+        {
+          "title": "Progresso zerado",
+          "symptom": "O indicador de coleta fica em 0 até o último item.",
+          "cause": "Divisão inteira do coletado pelo total necessário.",
+          "fix": "Converter um operando antes da divisão."
+        },
+        {
+          "title": "Resto errado",
+          "symptom": "Código imprime quociente.",
+          "cause": "Uso de / em vez de %.",
+          "fix": "Use % para sobra de inteiros."
+        },
+        {
+          "title": "Conversão recusada",
+          "symptom": "O compilador recusa int com chaves e fração.",
+          "cause": "Conversão estreitante.",
+          "fix": "Escolha double ou uma conversão deliberada."
+        },
+        {
+          "title": "Prioridade errada",
+          "symptom": "Dano total não coincide com a intenção.",
+          "cause": "Expressão sem parênteses necessários.",
+          "fix": "Agrupe explicitamente a operação desejada."
+        }
+      ],
+      "summary": [
+        "Reconhecer int, double e bool e escolher um tipo pelo significado.",
+        "Avaliar divisão inteira, resto e parênteses.",
+        "Distinguir inicializar, atribuir e converter um valor.",
+        "3/8 não chega a 1 como inteiro.",
+        "A conversão ocorre antes de dividir.",
+        "O operador % não calcula percentual."
+      ],
+      "glossary": [
+        {
+          "id": "cerne-intro-types-term-3",
+          "term": "Boolean",
+          "definition": "Tipo lógico com dois valores, true e false.",
+          "usage": "The boolean indicates whether the enemy is alerted."
+        }
       ]
     }
   ],
@@ -804,30 +868,30 @@
     {
       "lessonId": "cerne-intro-types",
       "title": "Divisão inteira",
-      "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    int maxHp{100};\n    std::cout << hp / maxHp << \"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nint main() {\n    int collected{3};\n    int required{8};\n    std::cout << collected / required << \"\\n\";\n    return 0;\n}",
       "stdin": "",
       "stdout": "0\n"
     },
     {
       "lessonId": "cerne-intro-types",
       "title": "Divisão fracionária",
-      "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    std::cout << hp / 100.0 << \"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nint main() {\n    int collected{3};\n    std::cout << collected / 8.0 << \"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "0.75\n"
+      "stdout": "0.375\n"
     },
     {
       "lessonId": "cerne-intro-types",
       "title": "Resto de munição",
-      "code": "#include <iostream>\n\nint main() {\n    int rounds{17};\n    std::cout << rounds % 5 << \"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nint main() {\n    int rounds{44};\n    std::cout << rounds % 9 << \"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "2\n"
+      "stdout": "8\n"
     },
     {
       "lessonId": "cerne-intro-types",
       "title": "Conversão antes e depois",
-      "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    double late = hp / 100;\n    double early{hp / 100.0};\n    std::cout << late << \"\\n\";\n    std::cout << early << \"\\n\";\n    return 0;\n}\n",
+      "code": "#include <iostream>\n\nint main() {\n    int collected{3};\n    double late = collected / 8;\n    double early{collected / 8.0};\n    std::cout << late << \"\\n\";\n    std::cout << early << \"\\n\";\n    return 0;\n}\n",
       "stdin": "",
-      "stdout": "0\n0.75\n"
+      "stdout": "0\n0.375\n"
     }
   ]
 }

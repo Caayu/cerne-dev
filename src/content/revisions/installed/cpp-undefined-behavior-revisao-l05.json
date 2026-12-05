@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-undefined-behavior-revisao-l05",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Undefined behavior — revisão pedagógica",
-  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes.",
+  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes. Release 1.1.0 (etapa 08.2): o exemplo de índice validado passa a usar pontos de patrulha, para não antecipar a avaliação de domínio, e o modelo da questão aberta lista as fronteiras e a limitação dos testes.",
   "authors": [
-    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)"
+    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -192,7 +193,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Comportamento dependente de implementação é diferente: a implementação documenta uma escolha permitida, como certas propriedades de tipos. Comportamento não especificado oferece possibilidades permitidas sem exigir escolha documentada. Para evitar UB, valide pré-condições antes de acesso e mantenha lifetime correto. int a[3]{10,20,30} cria array de três elementos; índices válidos são 0,1,2. &a[0] é ponteiro ao primeiro; a[3] não é elemento válido."
+              "text": "Comportamento dependente de implementação é diferente: a implementação documenta uma escolha permitida, como certas propriedades de tipos. Comportamento não especificado oferece possibilidades permitidas sem exigir escolha documentada. Para evitar UB, valide pré-condições antes de acesso e mantenha lifetime correto. int patrol[6]{12,18,25,31,44,52} cria um array com seis pontos de patrulha; os índices válidos vão de 0 a 5. &patrol[0] é ponteiro ao primeiro; patrol[6] não é elemento válido."
             },
             {
               "type": "figure",
@@ -205,7 +206,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Índice validado",
-              "code": "#include <iostream>\n\nint main() {\n    int a[3]{10,20,30};\n    int index{3};\n    if(index>=0 && index<3){\n        std::cout<<a[index]<<\"\\n\";\n    }else{\n        std::cout<<\"Invalid\\n\";\n    }\n    return 0;\n}",
+              "code": "#include <iostream>\n\nint main() {\n    int patrol[6]{12,18,25,31,44,52};\n    int next{6};\n    if(next>=0 && next<6){\n        std::cout<<patrol[next]<<\"\\n\";\n    }else{\n        std::cout<<\"No waypoint\\n\";\n    }\n    return 0;\n}",
               "notes": [
                 {
                   "line": 6,
@@ -217,7 +218,7 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada do exemplo",
-              "code": "Invalid"
+              "code": "No waypoint"
             },
             {
               "type": "p",
@@ -695,7 +696,7 @@
             "Testar -1, 0, size-1, size e tamanho zero.",
             "Rodar ferramentas suportadas e registrar limitações."
           ],
-          "modelAnswer": "Rejeite índices negativos e índices iguais ou maiores que size antes de acesso. Teste fronteiras e coleção vazia. Use warnings, sanitizers e debugger quando suportados, sem tratar resultados limpos como prova formal."
+          "modelAnswer": "Antes de qualquer acesso, rejeite índice negativo e índice maior ou igual a size: o acesso só é válido quando `0 <= index && index < size`, e a falha é devolvida explicitamente ao chamador. Teste -1, 0, size - 1, size e a coleção vazia (size zero, em que todo índice é rejeitado, inclusive 0). Rode esses casos com warnings e, onde houver suporte, com sanitizers e debugger, e registre a limitação: um resultado limpo cobre apenas as entradas e os caminhos exercitados, não prova que não há UB."
         }
       ],
       "exercises": [
@@ -963,9 +964,9 @@
     {
       "lessonId": "cpp-undefined-behavior",
       "title": "Índice validado",
-      "code": "#include <iostream>\n\nint main() {\n    int a[3]{10,20,30};\n    int index{3};\n    if(index>=0 && index<3){\n        std::cout<<a[index]<<\"\\n\";\n    }else{\n        std::cout<<\"Invalid\\n\";\n    }\n    return 0;\n}",
+      "code": "#include <iostream>\n\nint main() {\n    int patrol[6]{12,18,25,31,44,52};\n    int next{6};\n    if(next>=0 && next<6){\n        std::cout<<patrol[next]<<\"\\n\";\n    }else{\n        std::cout<<\"No waypoint\\n\";\n    }\n    return 0;\n}",
       "stdin": "",
-      "stdout": "Invalid\n"
+      "stdout": "No waypoint\n"
     },
     {
       "lessonId": "cpp-undefined-behavior",

@@ -2,22 +2,22 @@ import type { TraceCase } from "../cerne-content-kit/model";
 export const cases: TraceCase[] = [
   {
     "title": "Índice validado",
-    "code": "#include <iostream>\n\nint main() {\n    int a[3]{10,20,30};\n    int index{3};\n    if(index>=0 && index<3){std::cout<<a[index]<<\"\\n\";}else{std::cout<<\"Invalid\\n\";}\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nint main() {\n    int patrol[6]{12,18,25,31,44,52};\n    int next{6};\n    if(next>=0 && next<6){std::cout<<patrol[next]<<\"\\n\";}else{std::cout<<\"No waypoint\\n\";}\n    return 0;\n}\n",
     "steps": [
       [
-        "índice=3",
-        "Limites válidos 0..2."
+        "índice=6",
+        "Limites válidos 0..5."
       ],
       [
         "false",
-        "A condição rejeita 3."
+        "A condição rejeita 6."
       ],
       [
-        "Invalid",
+        "No waypoint",
         "Nenhum acesso indevido ocorre."
       ]
     ],
-    "output": "Invalid\n"
+    "output": "No waypoint\n"
   },
   {
     "title": "Ponteiro nulo",

@@ -1,12 +1,12 @@
 import { TraceFigure } from "@/labs/cerne-content-kit/TraceFigure";
 export function LessonFigure() { return <TraceFigure title="Divisão inteira" steps={[
   [
-    "hp = 75",
-    "Inicializa o inteiro com 75."
+    "collected = 3",
+    "Inicializa o inteiro com 3."
   ],
   [
-    "maxHp = 100",
-    "Inicializa o máximo."
+    "required = 8",
+    "Inicializa o total necessário."
   ],
   [
     "0",

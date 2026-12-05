@@ -8,7 +8,7 @@ export const meta: LabMeta = {
   "experiments": [
     {
       "do": "Selecione Índice validado. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: 'Invalid\\n'. A checagem precisa preceder o acesso."
+      "observe": "Saída esperada: 'No waypoint\\n'. A checagem precisa preceder o acesso."
     },
     {
       "do": "Selecione Ponteiro nulo. Leia o código, preveja a saída e avance até o fim.",

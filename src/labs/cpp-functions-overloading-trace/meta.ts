@@ -8,11 +8,11 @@ export const meta: LabMeta = {
   "experiments": [
     {
       "do": "Selecione Correspondência exata. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '8\\n'. O compilador seleciona pela chamada."
+      "observe": "Saída esperada: '12\\n'. O compilador seleciona pela chamada."
     },
     {
       "do": "Selecione Argumento double. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '6\\n'. Mudar o tipo altera a seleção."
+      "observe": "Saída esperada: '1.5\\n'. Mudar o tipo altera a seleção."
     },
     {
       "do": "Selecione Constante verificada. Leia o código, preveja a saída e avance até o fim.",

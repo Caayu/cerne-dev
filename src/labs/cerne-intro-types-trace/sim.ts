@@ -2,15 +2,15 @@ import type { TraceCase } from "../cerne-content-kit/model";
 export const cases: TraceCase[] = [
   {
     "title": "Divisão inteira",
-    "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    int maxHp{100};\n    std::cout << hp / maxHp << \"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nint main() {\n    int collected{3};\n    int required{8};\n    std::cout << collected / required << \"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "hp = 75",
-        "Inicializa o inteiro com 75."
+        "collected = 3",
+        "Inicializa o inteiro com 3."
       ],
       [
-        "maxHp = 100",
-        "Inicializa o máximo."
+        "required = 8",
+        "Inicializa o total necessário."
       ],
       [
         "0",
@@ -21,40 +21,40 @@ export const cases: TraceCase[] = [
   },
   {
     "title": "Divisão fracionária",
-    "code": "#include <iostream>\n\nint main() {\n    int hp{75};\n    std::cout << hp / 100.0 << \"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nint main() {\n    int collected{3};\n    std::cout << collected / 8.0 << \"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "hp = 75",
+        "collected = 3",
         "O valor inicial é inteiro."
       ],
       [
-        "100.0",
+        "8.0",
         "O literal com ponto tem tipo double."
       ],
       [
-        "0.75",
+        "0.375",
         "A divisão é fracionária."
       ]
     ],
-    "output": "0.75\n"
+    "output": "0.375\n"
   },
   {
     "title": "Resto de munição",
-    "code": "#include <iostream>\n\nint main() {\n    int rounds{17};\n    std::cout << rounds % 5 << \"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nint main() {\n    int rounds{44};\n    std::cout << rounds % 9 << \"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "17",
+        "44",
         "Munição total."
       ],
       [
-        "5",
+        "9",
         "Capacidade por grupo."
       ],
       [
-        "2",
-        "Sobram dois após três grupos completos."
+        "8",
+        "Sobram oito após quatro grupos completos."
       ]
     ],
-    "output": "2\n"
+    "output": "8\n"
   }
 ];

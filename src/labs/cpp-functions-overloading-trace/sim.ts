@@ -2,41 +2,41 @@ import type { TraceCase } from "../cerne-content-kit/model";
 export const cases: TraceCase[] = [
   {
     "title": "Correspondência exata",
-    "code": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(4) << \"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nint staminaGain(int points) { return points+5; }\ndouble staminaGain(double restSeconds) { return restSeconds*0.25; }\n\nint main() {\n    std::cout << staminaGain(7) << \"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "damage(int), damage(double)",
+        "staminaGain(int), staminaGain(double)",
         "Duas candidatas."
       ],
       [
-        "4 tem tipo int",
+        "7 tem tipo int",
         "Correspondência exata com int."
       ],
       [
-        "8",
+        "12",
         "O corpo int executa."
       ]
     ],
-    "output": "8\n"
+    "output": "12\n"
   },
   {
     "title": "Argumento double",
-    "code": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(4.0) << \"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nint staminaGain(int points) { return points+5; }\ndouble staminaGain(double restSeconds) { return restSeconds*0.25; }\n\nint main() {\n    std::cout << staminaGain(6.0) << \"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "4.0",
+        "6.0",
         "Literal double."
       ],
       [
-        "damage(double)",
+        "staminaGain(double)",
         "Melhor correspondência."
       ],
       [
-        "6",
+        "1.5",
         "Resultado da outra fórmula."
       ]
     ],
-    "output": "6\n"
+    "output": "1.5\n"
   },
   {
     "title": "Constante verificada",

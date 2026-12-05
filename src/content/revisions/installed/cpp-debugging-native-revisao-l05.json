@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-debugging-native-revisao-l05",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Debugging nativo — revisão pedagógica",
-  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes.",
+  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes. Release 1.1.0 (etapa 08.2): os exemplos de chamada duplicada passam a usar munição de uma arma, para não antecipar a avaliação de domínio, e o modelo da questão aberta explicita expectativa, breakpoint e call stack.",
   "authors": [
-    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)"
+    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -42,7 +43,8 @@
         "flashcards/f-4": "a434d2cbb08c28a6",
         "flashcards/f-5": "56f434a2cfb6b49f",
         "flashcards/f-7": "9d6d73fb3fc93326",
-        "flashcards/f-8": "efa3f2b2a2dfc8d7"
+        "flashcards/f-8": "efa3f2b2a2dfc8d7",
+        "sections/problem": "db9af4691c8d98e1"
       },
       "duration": 100,
       "references": [
@@ -95,7 +97,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Breakpoint é um ponto onde o debugger tenta interromper a execução. Step into entra em uma chamada quando possível; step over executa a chamada como uma etapa; step out continua até retornar da função selecionada. Call stack mostra a cadeia de chamadas observável com informações disponíveis. Locals e Watch mostram valores de variáveis e expressões; avaliar expressões com efeitos colaterais pode modificar o programa, portanto prefira inspeção passiva."
+              "text": "Breakpoint é um ponto onde o debugger tenta interromper a execução. Step into entra em uma chamada quando possível; step over executa a chamada como uma etapa; step out continua até retornar da função selecionada. Call stack mostra a cadeia de chamadas observável com informações disponíveis. Locals e Watch mostram valores de variáveis e expressões; avaliar expressões com efeitos colaterais pode modificar o programa, portanto prefira inspeção passiva. Nas verificações e nos exercícios, o mesmo método é aplicado a um cálculo de dano feito por uma função `hit`."
             },
             {
               "type": "table",
@@ -184,7 +186,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Comece com entrada reproduzível e expectativa: hp=100, amount=30, resultado=70. Coloque breakpoint antes da função e dentro dela. Observe argumentos e valor depois de cada alteração. Se uma função é chamada duas vezes, o estado pode ir de 100 a 70 e depois 40. Um breakpoint condicional restringe pausas a uma condição; data breakpoint, quando suportado, pode pausar em alterações de região de memória. Recursos dependem do debugger, arquitetura e configuração."
+              "text": "Comece com entrada reproduzível e expectativa: ammo=48, rounds=7, resultado=41. Coloque breakpoint antes da função e dentro dela. Observe argumentos e valor depois de cada alteração. Se uma função é chamada duas vezes, o estado pode ir de 48 a 41 e depois a 34. Um breakpoint condicional restringe pausas a uma condição; data breakpoint, quando suportado, pode pausar em alterações de região de memória. Recursos dependem do debugger, arquitetura e configuração."
             },
             {
               "type": "figure",
@@ -197,7 +199,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Regra correta",
-              "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nint fire(int ammo,int rounds){return ammo-rounds;}\n\nint main() {\n    int ammo=48;\n    ammo=fire(ammo,7);\n    std::cout<<ammo<<\"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 7,
@@ -209,11 +211,11 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada do exemplo",
-              "code": "70"
+              "code": "41"
             },
             {
               "type": "p",
-              "text": "Escreva uma tabela de observações: número da parada, função e linha, hp antes, hp depois e hipótese que essa parada sustenta. No exemplo “Chamada duplicada”, mais adiante, as duas chamadas recebem o mesmo amount, mas o segundo hp de entrada já é 70. Não altere `hit` sem evidência: sua regra está correta para o domínio do exemplo."
+              "text": "Escreva uma tabela de observações: número da parada, função e linha, ammo antes, ammo depois e hipótese que essa parada sustenta. No exemplo “Chamada duplicada”, mais adiante, as duas chamadas recebem o mesmo rounds, mas o segundo ammo de entrada já é 41. Não altere `fire` sem evidência: sua regra está correta para o domínio do exemplo."
             },
             {
               "type": "check",
@@ -314,7 +316,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Chamada duplicada",
-              "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nint fire(int ammo,int rounds){return ammo-rounds;}\n\nint main() {\n    int ammo=48;\n    ammo=fire(ammo,7);\n    ammo=fire(ammo,7);\n    std::cout<<ammo<<\"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 8,
@@ -326,13 +328,13 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada",
-              "code": "40"
+              "code": "34"
             },
             {
               "type": "code",
               "context": "cpp-standard",
               "title": "Correção com evidência",
-              "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    if(hp==70){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    return 0;\n}",
+              "code": "#include <iostream>\n\nint fire(int ammo,int rounds){return ammo-rounds;}\n\nint main() {\n    int ammo=48;\n    ammo=fire(ammo,7);\n    if(ammo==41){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    return 0;\n}",
               "notes": [
                 {
                   "line": 8,
@@ -367,7 +369,7 @@
             },
             {
               "type": "code",
-              "code": "void ADebugTrainingActor::BeginPlay()\n{\n    Super::BeginPlay();\n    int32 Health = 100;\n    Health -= 30;\n    UE_LOG(LogTemp, Log, TEXT(\"Health: %d\"), Health);\n}",
+              "code": "void ADebugTrainingActor::BeginPlay()\n{\n    Super::BeginPlay();\n    int32 Ammo = 48;\n    Ammo -= 7;\n    UE_LOG(LogTemp, Log, TEXT(\"Ammo: %d\"), Ammo);\n}",
               "title": "Breakpoint em código próprio — ilustrativo, não compilado na Unreal",
               "context": "unreal",
               "notes": [
@@ -377,13 +379,30 @@
                 },
                 {
                   "line": 5,
-                  "text": "Compare o valor observado após um passo com a previsão 70."
+                  "text": "Compare o valor observado após um passo com a previsão 41."
                 }
               ]
             },
             {
               "type": "p",
-              "text": "No header, a declaração correspondente é `virtual void BeginPlay() override;`. Ajuste o nome ao Actor criado e use um build com símbolos. Inspecione a variável Health após a declaração; se estiver indisponível em um build otimizado, anote isso e compare com configuração apropriada. Não espere que a engine preserve necessariamente uma variável local no código de máquina."
+              "text": "No header, a declaração correspondente é `virtual void BeginPlay() override;`. Ajuste o nome ao Actor criado e use um build com símbolos. Inspecione a variável Ammo após a declaração; se estiver indisponível em um build otimizado, anote isso e compare com configuração apropriada. Não espere que a engine preserve necessariamente uma variável local no código de máquina."
+            }
+          ]
+        },
+        {
+          "id": "problem",
+          "title": "O problema de engenharia",
+          "kind": "problem",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma arma com 48 balas dispara uma rajada de 7 mas termina com 34. Não basta ler o resultado final: precisamos localizar onde o estado divergiu da regra. O debugger nativo permite interromper a execução e inspecionar estado sem depender de mensagens espalhadas."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "Objetivo",
+              "text": "Investigar um defeito com hipótese, breakpoint, call stack e valores observáveis."
             }
           ]
         }
@@ -691,7 +710,7 @@
             "Colocar breakpoint na operação e inspecionar call stack de cada chamada.",
             "Corrigir duplicação e verificar contagem em teste."
           ],
-          "modelAnswer": "Capture duas pausas para o mesmo evento, compare os chamadores e confirme registro duplicado ou fluxo repetido. Corrija o ponto comprovado e teste que um evento produz exatamente uma abertura."
+          "modelAnswer": "Antes de depurar, declare a expectativa: um único evento reproduzível deve produzir exatamente uma abertura. Coloque um breakpoint na operação que abre a porta, dispare o evento uma vez e, em cada parada, inspecione a call stack para saber quem chamou. Compare as duas pilhas: chamadores diferentes apontam dois fluxos; chamadores iguais pedem subir pelos frames para descobrir se o evento foi registrado ou disparado duas vezes. Corrija apenas o ponto comprovado e escreva um teste de regressão que dispare um evento e conte exatamente uma abertura: ele deve falhar antes da correção e passar depois."
         },
         {
           "id": "m-debug-control",
@@ -900,21 +919,21 @@
     {
       "lessonId": "cpp-debugging-native",
       "title": "Regra correta",
-      "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nint fire(int ammo,int rounds){return ammo-rounds;}\n\nint main() {\n    int ammo=48;\n    ammo=fire(ammo,7);\n    std::cout<<ammo<<\"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "70\n"
+      "stdout": "41\n"
     },
     {
       "lessonId": "cpp-debugging-native",
       "title": "Chamada duplicada",
-      "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    hp=hit(hp,30);\n    std::cout<<hp<<\"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nint fire(int ammo,int rounds){return ammo-rounds;}\n\nint main() {\n    int ammo=48;\n    ammo=fire(ammo,7);\n    ammo=fire(ammo,7);\n    std::cout<<ammo<<\"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "40\n"
+      "stdout": "34\n"
     },
     {
       "lessonId": "cpp-debugging-native",
       "title": "Correção com evidência",
-      "code": "#include <iostream>\n\nint hit(int hp,int amount){return hp-amount;}\n\nint main() {\n    int hp=100;\n    hp=hit(hp,30);\n    if(hp==70){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    return 0;\n}",
+      "code": "#include <iostream>\n\nint fire(int ammo,int rounds){return ammo-rounds;}\n\nint main() {\n    int ammo=48;\n    ammo=fire(ammo,7);\n    if(ammo==41){std::cout<<\"PASS\\n\";}else{std::cout<<\"FAIL\\n\";}\n    return 0;\n}",
       "stdin": "",
       "stdout": "PASS\n"
     }

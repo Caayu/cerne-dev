@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lotes editoriais 01 a 08 e etapa 08.1 integrados (33 das 38 aulas com revisão; 2 ainda em 79 na rubrica); sem tag `v1.0` |
+| Fase atual | Lotes editoriais 01 a 08 e etapas 08.1 e 08.2 integrados (33 das 38 aulas com revisão; 2 ainda em 79 na rubrica); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | `fix/editorial-assessment-integrity` integrada por fast-forward |
+| main | `fix/editorial-assessment-integrity-remaining` integrada por fast-forward |
 | Atualizado em | 2026-12-05 (horário local do Windows) |
 
 ## Fases
@@ -183,6 +183,31 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Progresso preservado no Chrome (156 verificações); nenhuma evidência reabriu. Revisão assistida por IA, sem revisão humana.
 - Relatório, evidências e varredura em `docs/editorial/integridade-avaliacoes/`.
 
+## Etapa 08.2 — integridade das avaliações das demais aulas, no Windows (2026-12-05)
+
+- As 28 aulas fora de Modern C++ lidas por inteiro (246 questões de domínio): 155 coincidências (34 altas, 30 médias, 91
+  baixas).
+- 21 aulas em release 1.1.0; 30 ocorrências altas e médias corrigidas ou corrigidas em parte, 12 mantidas com
+  justificativa; 16 modelos completados ou corrigidos. 25 arquivos de laboratório e figura editados direto no código.
+- Progresso preservado no Chrome; nenhuma evidência reabriu. Revisão assistida por IA, sem revisão humana.
+- Relatório e inventário em `docs/editorial/integridade-avaliacoes-restantes/`.
+
+## Para os lotes 09 e 10 (achados da etapa 08.2, aulas sem revisão)
+
+- `ue-actors-components`: altas `m-design-door`, `m-needs-tick`, `m-isvalid`, `m-investigate-light`; médias
+  `m-ctor-count`, `m-debug-startup`.
+- `ue-blueprint-cpp-bridge`: altas `m-order-safe-rename`, `m-investigate-linker`; média `m-explain-cost`.
+- `perf-methodology`: altas `m-predict-3` (no exercício `ex-quantile`), `m-open`; médias `m-lines`, `m-multi`.
+- `perf-frame-anatomy`: alta `m-open`.
+- `ue-project-anatomy`: altas `m-review-build-cs`, `m-wrong-target`; médias `m-invalidated`, `m-commit-binaries`.
+- Modelos que não cobrem a própria rubrica e possíveis erros técnicos dessas aulas: ver o relatório da etapa.
+
+## Defeitos de avaliação que exigem mudar a questão (registrados na etapa 08.2)
+
+- `m-classify-c2065`, `m-order` de copy-move e de intro-files, compreensão `q4` de intro-files, `m-lines` de
+  debugging-native e de intro-types, `m-explain-scope-exit`, `m-order-virtual-delete`, `task-console`, dica de `ex-2` de
+  intro-loops. Detalhes no relatório da etapa 08.2.
+
 ## Pendências editoriais (registradas na etapa 08.1, sem alteração)
 
 - **Exercícios que passam sem utilizar a técnica solicitada** (a verificação só compara stdout e código de saída):
@@ -194,16 +219,15 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - **Exercícios suscetíveis a comportamento indefinido que aparentam produzir a saída correta:** `ex-stored-damage`
   (capturar por referência o parâmetro local).
 - O desafio de investigação repete o enunciado de `m-open` nas 10 aulas de Modern C++.
-- **Exposições fora de Modern C++:** `cpp-types-memory` (`m-signed-unsigned`, `m-timer-drift`), `ue-actors-components`
-  (`m-design-door`, parcial), `cerne-intro-functions` (`m-multi`, leve) e o padrão `m-lines` dos lotes 01 a 05 (11 aulas com a
-  correção visível, 5 parciais). Mantidas dentro do escopo: `m-debug` de `cpp-generic-design` e de `cpp-concurrency`.
+- **Exposições fora de Modern C++:** tratadas na etapa 08.2. Mantidas dentro do escopo da 08.1: `m-debug` de
+  `cpp-generic-design` e de `cpp-concurrency`.
 
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
 2. Revisão editorial das 5 aulas que faltam das 38: `perf-frame-anatomy` e `perf-methodology` (em 79) e
    `ue-project-anatomy`, `ue-actors-components` e `ue-blueprint-cpp-bridge` (97 e 98), por `cerne-content-revision`
-   (`content export` → escrever → `import --sandbox`), com revisão de mérito contra as fontes. À parte, decidir o que fazer
+   (`content export` → escrever → `import --sandbox`), com revisão de mérito contra as fontes e os achados da etapa 08.2. À parte, decidir o que fazer
    com as "Pendências editoriais" acima. O próximo lote só começa quando os JSONs chegarem.
 3. `npm run verify:cpp` inteiro, em lotes.
 4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
@@ -228,6 +252,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Fase 6: `npm test` no Mac (os testes de `cli/unreal` são puros e devem passar; os comandos reais recusam fora do Windows).
 - Identidade das variáveis: `debug build` e `verify:debugger` em linux/arm64.
 - Etapa 08.1: `npm test` e build no Mac.
+- Etapa 08.2: `npm test` e build no Mac.
 
 ## Decisões
 

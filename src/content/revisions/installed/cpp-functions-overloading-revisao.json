@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-functions-overloading-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Sobrecarga, inline e avaliação constante",
-  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores.",
+  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores. Release 1.1.0 (etapa 08.2): os overloads passam a ser ensinados no domínio de stamina, sem as funções e fórmulas das questões de domínio; dois modelos de resposta corrigidos e completados.",
   "authors": [
-    "ChatGPT"
+    "ChatGPT",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -43,7 +44,8 @@
         "flashcards/f-7": "12b58fffc89350ad",
         "flashcards/f-8": "d2afa0339aa4140d",
         "unrealTasks/field-toolchain": "676d2a93303e62db",
-        "unrealTasks/field-unreal": "7276811971a2d55b"
+        "unrealTasks/field-unreal": "7276811971a2d55b",
+        "sections/problem": "80e279da34a5cff3"
       },
       "summary": [
         "Distinguir candidatos, viabilidade e conversões usuais.",
@@ -186,7 +188,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Correspondência exata",
-              "code": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(4) << \"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nint staminaGain(int points) { return points+5; }\ndouble staminaGain(double restSeconds) { return restSeconds*0.25; }\n\nint main() {\n    std::cout << staminaGain(7) << \"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 7,
@@ -198,7 +200,7 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada do exemplo",
-              "code": "8"
+              "code": "12"
             }
           ]
         },
@@ -289,7 +291,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Argumento double",
-              "code": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(4.0) << \"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n\nint staminaGain(int points) { return points+5; }\ndouble staminaGain(double restSeconds) { return restSeconds*0.25; }\n\nint main() {\n    std::cout << staminaGain(6.0) << \"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 7,
@@ -301,7 +303,7 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada",
-              "code": "6"
+              "code": "1.5"
             },
             {
               "type": "code",
@@ -364,12 +366,12 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Neste fragmento de um .cpp de módulo Unreal, int32 é o tipo inteiro de 32 bits da engine. `HitValue(4)` escolhe a versão inteira (int32 corresponde a int no alvo Windows x64 considerado); `HitValue(4.0)` escolhe double. Use apenas valores pequenos para evitar overflow. Não exponha estes dois nomes como UFUNCTIONs sem verificar as restrições de reflexão da versão; a alternativa de design é usar nomes explícitos como HitInteger e HitScaled. O fragmento não precisa de Blueprint nem de UObject."
+              "text": "Neste fragmento de um .cpp de módulo Unreal, int32 é o tipo inteiro de 32 bits da engine. `StaminaGain(7)` escolhe a versão inteira (int32 corresponde a int no alvo Windows x64 considerado); `StaminaGain(6.0)` escolhe double. Use apenas valores pequenos para evitar overflow. Não exponha estes dois nomes como UFUNCTIONs sem verificar as restrições de reflexão da versão; a alternativa de design é usar nomes explícitos como StaminaFromPoints e StaminaFromRest. O fragmento não precisa de Blueprint nem de UObject."
             },
             {
               "type": "code",
               "title": "Fragmento Unreal 5.8 — ilustrativo, não compilado nesta revisão",
-              "code": "#include \"CoreMinimal.h\"\n\n// Funções C++ comuns, sem reflexão.\nint32 HitValue(int32 Base) { return Base * 2; }\ndouble HitValue(double Base) { return Base * 1.5; }\nconstexpr int32 BaseHP = 100;\nstatic_assert(BaseHP > 0);\n",
+              "code": "#include \"CoreMinimal.h\"\n\n// Funções C++ comuns, sem reflexão.\nint32 StaminaGain(int32 Points) { return Points + 5; }\ndouble StaminaGain(double RestSeconds) { return RestSeconds * 0.25; }\nconstexpr int32 BaseStamina = 100;\nstatic_assert(BaseStamina > 0);\n",
               "context": "unreal",
               "lang": "cpp",
               "notes": [
@@ -378,6 +380,23 @@
                   "text": "Mesmo nome, parâmetro diferente: a escolha segue o tipo do argumento. Sem UFUNCTION, valem as regras do C++ padrão."
                 }
               ]
+            }
+          ]
+        },
+        {
+          "id": "problem",
+          "title": "O problema de engenharia",
+          "kind": "problem",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma função de ganho de stamina recebe um int para os pontos concedidos por um item e um double para a duração de um descanso, em segundos. Você quer um nome uniforme, sem que uma conversão acidental selecione uma fórmula diferente. Também quer separar custo em runtime de trabalho em build."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "Objetivo",
+              "text": "Escolher overloads por tipos, distinguir inline de otimização e avaliar constexpr."
             }
           ]
         }
@@ -664,7 +683,7 @@
             "Testar chamadas com literais de tipos distintos.",
             "Considerar nomes diferentes se semânticas divergem."
           ],
-          "modelAnswer": "Se dano inteiro e multiplicador são conceitos distintos, nomes damagePoints e scaledDamage podem ser melhores que overloads. Se usar overloads, teste chamadas int e double e documente as conversões aceitas."
+          "modelAnswer": "Defino primeiro o contrato: `damageFromPoints` recebe um `int`, uma quantidade fixa de pontos de dano; `damageFromMultiplier` recebe um `double`, um multiplicador do dano base, e devolve `double`. Como os dois significados são diferentes, nomes distintos são melhores que overloads: quem lê a chamada sabe qual regra pediu. Nomes distintos, porém, não impedem a conversão implícita: `damageFromPoints(2.5)` continua compilando e passa 2. Para que essa perda apareça, compilo com `-Wconversion` e, antes de passar um valor calculado, guardo-o em uma variável inicializada com chaves (`int points{valor};`), em que o narrowing é diagnosticado. Testo cada função com um literal `int` e um literal `double` e documento as conversões aceitas. Se mantiver overloads, uso os mesmos testes para confirmar qual fórmula cada tipo seleciona."
         },
         {
           "id": "m-l04-inline-odr",
@@ -679,7 +698,7 @@
             "Reconhecer que definições diferentes podem violar ODR.",
             "Usar configuração e artefatos reais para investigar."
           ],
-          "modelAnswer": "inline admite múltiplas definições quando as condições da ODR são satisfeitas. Alterar os tokens por macro pode violar a ODR sem diagnóstico obrigatório. Verifique o pré-processamento de cada unidade; a presença ou ausência de call no assembly é uma questão de otimização independente.",
+          "modelAnswer": "inline admite múltiplas definições quando as condições da ODR são satisfeitas. Alterar os tokens por macro pode violar a ODR sem diagnóstico obrigatório. Verifique o pré-processamento de cada unidade; a presença ou ausência de call no assembly é uma questão de otimização independente. Para investigá-la, gero o assembly com o mesmo compilador e as mesmas flags do build (por exemplo, no Compiler Explorer), registro os dois e procuro `call` ou `bl` para `cap` no ponto da chamada. O que eu vir vale para aquele build e não demonstra nada sobre a ODR.",
           "explanation": "A questão exige aplicar a regra de definições a dois arquivos e separar semântica de geração de código."
         }
       ],
@@ -879,16 +898,16 @@
     {
       "lessonId": "cpp-functions-overloading",
       "title": "Correspondência exata",
-      "code": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(4) << \"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nint staminaGain(int points) { return points+5; }\ndouble staminaGain(double restSeconds) { return restSeconds*0.25; }\n\nint main() {\n    std::cout << staminaGain(7) << \"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "8\n"
+      "stdout": "12\n"
     },
     {
       "lessonId": "cpp-functions-overloading",
       "title": "Argumento double",
-      "code": "#include <iostream>\n\nint damage(int v) { return v*2; }\ndouble damage(double v) { return v*1.5; }\n\nint main() {\n    std::cout << damage(4.0) << \"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n\nint staminaGain(int points) { return points+5; }\ndouble staminaGain(double restSeconds) { return restSeconds*0.25; }\n\nint main() {\n    std::cout << staminaGain(6.0) << \"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "6\n"
+      "stdout": "1.5\n"
     },
     {
       "lessonId": "cpp-functions-overloading",

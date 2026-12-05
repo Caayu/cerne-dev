@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-classes-objects-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Classes e objetos — invariantes e polimorfismo",
-  "summary": "Corrige estados iniciais, ordem de construção e custos de dispatch; integra debugger real.",
+  "summary": "Corrige estados iniciais, ordem de construção e custos de dispatch; integra debugger real. Release 1.1.0 (etapa 08.2): o exemplo de composição contra herança na seção deixou de resolver o caso do jogador avaliado no domínio.",
   "authors": [
-    "ChatGPT"
+    "ChatGPT",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -29,7 +30,8 @@
         "mastery/m-true-statements": "20c924e5c22edc45",
         "glossary/vtable": "9b8fb8227d48d4f9",
         "flashcards/f-invariant": "e253e3d73a477b5d",
-        "unrealTasks/t-vfptr": "c310f0f55185f23e"
+        "unrealTasks/t-vfptr": "c310f0f55185f23e",
+        "sections/composicao-heranca": "136d52eae829d889"
       },
       "exercises": [
         {
@@ -927,6 +929,162 @@
             {
               "type": "p",
               "text": "A divisão de trabalho mais comum em produção sai direto desta tabela: uma classe base em C++ guarda o estado, os invariantes e a lógica cara; Blueprints derivados dela escolhem malhas, sons, números de balanceamento e respondem a eventos. Que funções a classe C++ deixa o Blueprint chamar ou sobrescrever é uma decisão de projeto — o assunto da aula *A ponte entre C++ e Blueprint*."
+            }
+          ]
+        },
+        {
+          "id": "composicao-heranca",
+          "title": "Composição e herança: ter-um e ser-um",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Há duas maneiras de construir um tipo a partir de outro. As duas colocam um objeto **dentro** do outro; o que muda é a relação entre os tipos."
+            },
+            {
+              "type": "p",
+              "text": "[[composition|Composição]] é declarar um membro: um `Character` **tem** um `Health`. Os bytes do `Health` ficam dentro do `Character`, são construídos junto com ele (na ordem de declaração) e destruídos com ele. De fora, ninguém enxerga o `Health` — a não ser pelo que `Character` decidir repassar."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Composição",
+              "code": "class Character {\npublic:\n    Character(const char* name, int maxHealth)\n        : m_name(name), m_health(maxHealth) {}\n\n    void takeDamage(int amount) { m_health.takeDamage(amount); }\n    bool isDead() const         { return m_health.isDead(); }\n\nprivate:\n    const char* m_name;\n    Health      m_health;\n};",
+              "notes": [
+                {
+                  "line": 4,
+                  "text": "O membro é construído na lista de inicialização, com os argumentos do construtor dele."
+                },
+                {
+                  "line": 6,
+                  "text": "`Character` escolhe o que expor. Aqui ele repassa `takeDamage`, mas não `heal`: quem tem um `Character` não consegue curá-lo por fora."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "[[inheritance|Herança]] pública é declarar que um tipo **é** um caso particular de outro: um `Bow` **é** um `Weapon`. A classe derivada recebe todos os membros da base, e toda a interface pública da base passa a ser interface dela."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Herança",
+              "code": "class Weapon {\npublic:\n    explicit Weapon(int damage) : m_damage(damage) {}\n\n    int damage() const { return m_damage; }\n\nprivate:\n    int m_damage;\n};\n\nclass Bow : public Weapon {\npublic:\n    explicit Bow(int arrows) : Weapon(12), m_arrows(arrows) {}\n\n    bool canShoot() const { return m_arrows > 0; }\n\nprivate:\n    int m_arrows;\n};\n\nvoid printDamage(const Weapon& weapon) {\n    std::printf(\"%d\\n\", weapon.damage());\n}\n\nint main() {\n    Bow bow{20};\n    printDamage(bow);   // um Bow serve onde se espera um Weapon\n}",
+              "highlight": [
+                11,
+                13,
+                27
+              ],
+              "notes": [
+                {
+                  "line": 11,
+                  "text": "`: public Weapon` declara a classe base. O `public` importa: sem ele, uma `class` herda de forma **privada**, e a conversão da linha 27 deixa de compilar (o GCC diz que `Weapon` é uma “inaccessible base”)."
+                },
+                {
+                  "line": 13,
+                  "text": "O construtor da base é chamado na lista de inicialização, pelo nome da classe. Se você omitir, o compilador tenta o construtor sem argumentos da base — que aqui não existe."
+                },
+                {
+                  "line": 15,
+                  "text": "`Bow` herda `m_damage`, mas não pode citá-lo: ele é `private` de `Weapon`. A derivada usa a base pela interface pública, como qualquer outro código. Existe um nível intermediário, `protected` (visível para derivadas), mas dados protegidos enfraquecem o invariante da base: use-o para funções, raramente para campos."
+                },
+                {
+                  "line": 27,
+                  "text": "Conversão implícita de `Bow&` para `const Weapon&`. É segura porque existe um `Weapon` completo dentro de todo `Bow`."
+                }
+              ]
+            },
+            {
+              "type": "figure",
+              "keep": "composicao-heranca#1",
+              "wide": true,
+              "caption": "Fisicamente, herança e composição são a mesma coisa: um objeto embutido em outro. Um `Bow` contém um `Weapon` inteiro — o subobjeto de base — seguido dos próprios membros. A diferença é o que o sistema de tipos permite fazer com isso.",
+              "simplified": "O desenho omite padding e supõe herança simples, sem funções virtuais. Nesse caso MSVC, GCC e Clang colocam o subobjeto de base no início do objeto derivado; o padrão só garante essa posição para tipos de layout padrão (standard-layout)."
+            },
+            {
+              "type": "p",
+              "text": "A ordem de construção completa agora é: **subobjeto de base → membros na ordem de declaração → corpo do construtor**. A destruição é o espelho: corpo do destrutor → membros na ordem inversa → base. Volte ao laboratório, abra **Herança** e preveja as seis linhas da saída antes de percorrer."
+            },
+            {
+              "type": "h",
+              "text": "Qual das duas?"
+            },
+            {
+              "type": "table",
+              "head": [
+                "",
+                "Composição (ter-um)",
+                "Herança pública (ser-um)"
+              ],
+              "rows": [
+                [
+                  "O que o tipo novo promete",
+                  "Nada sobre o tipo embutido: ele é um detalhe interno.",
+                  "Tudo que a base promete. Qualquer código escrito para a base precisa funcionar com a derivada."
+                ],
+                [
+                  "Acoplamento",
+                  "Só com a interface pública do membro.",
+                  "O mais forte da linguagem: a derivada depende da interface, do layout e da ordem de construção da base."
+                ],
+                [
+                  "Trocar a implementação",
+                  "Local: muda-se o membro e a classe que o contém.",
+                  "Atinge toda a hierarquia e todos os usuários da base."
+                ],
+                [
+                  "Custo em memória",
+                  "Os bytes do membro.",
+                  "Os bytes da base (mais um ponteiro, se houver funções virtuais)."
+                ],
+                [
+                  "Use quando",
+                  "Um tipo precisa das capacidades de outro. É o caso padrão.",
+                  "Vários tipos precisam ser tratados de modo uniforme por código que só conhece a base — e a frase “todo X é um Y” é verdadeira sem ressalvas."
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "O teste da herança não é “X precisa do código de Y”, e sim **substituição**: toda função que recebe um `Weapon&` continua correta se receber um `Bow`? Um `QuestTracker` tem uma linha do tempo de eventos, mas não é uma linha do tempo; `class QuestTracker : public Timeline` daria a todo código do jogo o direito de tratar o rastreador como se ele fosse a própria linha do tempo. Reaproveitar código é motivo para composição."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Ponte com TypeScript — e onde ela quebra",
+              "text": "`class Bow extends Weapon` corresponde a `class Bow : public Weapon`. Mas TypeScript é **estrutural**: um objeto com a forma certa é aceito onde se espera um `Weapon`, tenha ou não declarado isso. C++ é **nominal**: só é um `Weapon` o tipo que herda de `Weapon`. Além disso, em TypeScript todo método pode ser sobrescrito por uma subclasse; em C++, só os que a base declarou `virtual` — o assunto da próxima seção."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-is-a",
+                "kind": "choice",
+                "skill": "design",
+                "concepts": [
+                  "composition-inheritance"
+                ],
+                "prompt": "Qual destas relações de um RPG é mais bem modelada com herança pública?",
+                "options": [
+                  {
+                    "text": "`Character` e `Inventory`",
+                    "why": "Um personagem tem um inventário. Herdar daria a ele toda a interface de uma coleção de itens."
+                  },
+                  {
+                    "text": "`Sword` e `Weapon`, em um jogo cujo código de combate trata todas as armas por meio de `Weapon&`",
+                    "correct": true,
+                    "why": "Toda espada é uma arma, e existe código que precisa tratar armas de modo uniforme: os dois requisitos da herança."
+                  },
+                  {
+                    "text": "`Player` e `Health`",
+                    "why": "O jogador tem vida. `Health` é um detalhe cujo invariante ele não deve expor nem alterar."
+                  },
+                  {
+                    "text": "`QuestLog` e `Quest`",
+                    "why": "Um registro contém missões; ele não é uma missão."
+                  }
+                ],
+                "explanation": "Herança pública afirma substituição: o tipo derivado pode ser usado em qualquer lugar que espere a base. Quando a frase natural é “tem um”, “usa um” ou “contém vários”, a relação é composição."
+              }
             }
           ]
         }

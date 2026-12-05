@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-copy-move-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Cópia, movimento, elisão e regra de zero",
-  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores.",
+  "summary": "Revisão de precisão, prática e avaliações alinhadas aos conceitos, sem alterar os contratos anteriores. Release 1.1.0 (etapa 08.2): a regra de zero e o efeito do destrutor declarado são ensinados com uma rota de patrulha, sem o caso da questão de domínio; modelo de resposta completado.",
   "authors": [
-    "ChatGPT"
+    "ChatGPT",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -313,7 +314,7 @@
             },
             {
               "type": "p",
-              "text": "A regra de zero evita escrever essas funções quando os membros já implementam semântica correta. Um `struct Inventory{std::vector<int> items;};` normalmente usa cópia e movimento gerados de acordo com membros. Um tipo de posse exclusiva pode explicitamente apagar cópia e definir movimento. Não implemente destrutor só para imprimir logs em tipo de produção: um destrutor declarado impede a declaração implícita das operações de movimento, e o que parecia um movimento passa a selecionar a cópia."
+              "text": "A regra de zero evita escrever essas funções quando os membros já implementam semântica correta. Um `struct PatrolRoute{std::vector<int> waypoints;};` normalmente usa cópia e movimento gerados de acordo com membros. Um tipo de posse exclusiva pode explicitamente apagar cópia e definir movimento. Não implemente destrutor só para instrumentar um tipo de produção: um destrutor declarado impede a declaração implícita das operações de movimento, e o que parecia um movimento passa a selecionar a cópia. Em `PatrolRoute`, um destrutor escrito só para contar rotas descartadas já teria esse efeito."
             },
             {
               "type": "p",
@@ -365,18 +366,18 @@
             {
               "type": "code",
               "context": "cpp-standard",
-              "title": "Regra de zero em inventário",
-              "code": "#include <iostream>\n#include <vector>\n#include <utility>\nstruct Inventory {\n    std::vector<int> items;\n};\nint main() {\n    Inventory a{{2,4}};\n    Inventory b=a;\n    b.items[0]=9;\n    Inventory c=std::move(b);\n    std::cout<<a.items[0]<<\" \"<<c.items[0]<<\"\\n\";\n}\n",
+              "title": "Regra de zero em rota de patrulha",
+              "code": "#include <iostream>\n#include <vector>\n#include <utility>\nstruct PatrolRoute {\n    std::vector<int> waypoints;\n};\nint main() {\n    PatrolRoute a{{14,21}};\n    PatrolRoute b=a;\n    b.waypoints[0]=30;\n    PatrolRoute c=std::move(b);\n    std::cout<<a.waypoints[0]<<\" \"<<c.waypoints[0]<<\"\\n\";\n}\n",
               "notes": [
                 {
                   "line": 11,
-                  "text": "O movimento gerado move membro a membro; com um vector, c recebe o conteúdo sem que Inventory declare operação alguma."
+                  "text": "O movimento gerado move membro a membro; com um vector, c recebe o conteúdo sem que PatrolRoute declare operação alguma."
                 }
               ]
             },
             {
               "type": "p",
-              "text": "Saída 2 9. O vector gerencia sua memória; cópia de a é independente, movimento de b não exige implementar cinco operações manualmente. Não consulte conteúdo antigo de b sem restabelecer contrato."
+              "text": "Saída 14 30. O vector gerencia sua memória; cópia de a é independente, movimento de b não exige implementar cinco operações manualmente. Não consulte conteúdo antigo de b sem restabelecer contrato."
             },
             {
               "type": "p",
@@ -757,7 +758,7 @@
             "Explicar o efeito potencial das operações especiais declaradas.",
             "Propor teste de cópia e movimento sem pressupor estado vazio."
           ],
-          "modelAnswer": "Se não houver necessidade de política especial, mantenha a composição por vector e remova as operações especiais manuais, deixando o compilador gerar as apropriadas. Um destrutor ou um construtor de cópia declarado pelo usuário impede a declaração implícita das operações de movimento. Teste independência dos valores copiados e conteúdo do destino movido, sem pressupor que a origem ficou vazia.",
+          "modelAnswer": "O `std::vector<int>` é o dono dos elementos e já os copia, move e destrói corretamente. Se não houver necessidade de política especial, mantenha a composição por vector e remova as operações especiais manuais, deixando o compilador gerar as apropriadas. Um destrutor ou um construtor de cópia declarado pelo usuário impede a declaração implícita das operações de movimento. Teste independência dos valores copiados e conteúdo do destino movido, sem pressupor que a origem ficou vazia.",
           "explanation": "A regra de zero é uma decisão de design, não um contador de chamadas."
         }
       ],
@@ -979,10 +980,10 @@
     },
     {
       "lessonId": "cpp-copy-move",
-      "title": "Regra de zero em inventário",
-      "code": "#include <iostream>\n#include <vector>\n#include <utility>\nstruct Inventory {\n    std::vector<int> items;\n};\nint main() {\n    Inventory a{{2,4}};\n    Inventory b=a;\n    b.items[0]=9;\n    Inventory c=std::move(b);\n    std::cout<<a.items[0]<<\" \"<<c.items[0]<<\"\\n\";\n}\n",
+      "title": "Regra de zero em rota de patrulha",
+      "code": "#include <iostream>\n#include <vector>\n#include <utility>\nstruct PatrolRoute {\n    std::vector<int> waypoints;\n};\nint main() {\n    PatrolRoute a{{14,21}};\n    PatrolRoute b=a;\n    b.waypoints[0]=30;\n    PatrolRoute c=std::move(b);\n    std::cout<<a.waypoints[0]<<\" \"<<c.waypoints[0]<<\"\\n\";\n}\n",
       "stdin": "",
-      "stdout": "2 9\n"
+      "stdout": "14 30\n"
     },
     {
       "lessonId": "cpp-copy-move",

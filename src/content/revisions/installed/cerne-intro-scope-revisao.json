@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cerne-intro-scope-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Escopo, nomes e biblioteca padrão — revisão editorial",
-  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal.",
+  "summary": "Aprender a prever, executar e explicar o comportamento antes de avançar; conectar o modelo mental ao debugger e à Unreal. Release 1.1.0 (etapa 08.2): o modelo da questão aberta de domínio explica por que nomes genéricos podem conflitar.",
   "authors": [
-    "ChatGPT (revisão assistida por IA; mérito humano pendente)"
+    "ChatGPT (revisão assistida por IA; mérito humano pendente)",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -614,7 +615,7 @@
             "Qualificar chamadas com ::.",
             "Explicar por que nomes genéricos podem conflitar."
           ],
-          "modelAnswer": "Defina quest::score e combat::score; cada chamador seleciona explicitamente o namespace. Evite diretivas using abrangentes em headers."
+          "modelAnswer": "Defina quest::score e combat::score; cada chamador seleciona explicitamente o namespace. Um nome genérico como score é escolha natural em vários sistemas: no mesmo escopo, duas definições com o mesmo nome e os mesmos parâmetros colidem, e diretivas using que tragam os dois namespaces tornam ambígua a chamada sem qualificação. Evite diretivas using abrangentes em headers."
         },
         {
           "id": "m-header-diagnosis",

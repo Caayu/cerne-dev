@@ -8,15 +8,15 @@ export const meta: LabMeta = {
   "experiments": [
     {
       "do": "Selecione Divisão inteira. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '0\\n'. 75/100 não chega a 1 como inteiro."
+      "observe": "Saída esperada: '0\\n'. 3/8 não chega a 1 como inteiro."
     },
     {
       "do": "Selecione Divisão fracionária. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '0.75\\n'. A conversão ocorre antes de dividir."
+      "observe": "Saída esperada: '0.375\\n'. A conversão ocorre antes de dividir."
     },
     {
       "do": "Selecione Resto de munição. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '2\\n'. O operador % não calcula percentual."
+      "observe": "Saída esperada: '8\\n'. O operador % não calcula percentual."
     }
   ]
 };

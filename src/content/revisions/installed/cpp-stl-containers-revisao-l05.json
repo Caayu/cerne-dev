@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-stl-containers-revisao-l05",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "STL: containers, iteradores e algoritmos — revisão pedagógica",
-  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes.",
+  "summary": "Verificações contextualizadas, aplicação a gameplay, atividades e exercício adicional; preservação do conteúdo e contratos existentes. Release 1.1.0 (etapa 08.2): o exemplo de reserve e push_back passa a usar uma lista de recargas, para não antecipar a avaliação de domínio.",
   "authors": [
-    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)"
+    "ChatGPT (revisão editorial assistida por IA; mérito independente pendente)",
+    "Claude (etapa 08.2, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -190,7 +191,7 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Vector e capacidade",
-              "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v;\n    v.reserve(5);\n    v.push_back(7);\n    std::cout<<v.size()<<\" \"<<v[0]<<\"\\n\";\n    return 0;\n}",
+              "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<double> cooldowns;\n    cooldowns.reserve(3);\n    cooldowns.push_back(1.5);\n    std::cout<<cooldowns.size()<<\" \"<<cooldowns[0]<<\"\\n\";\n    return 0;\n}",
               "notes": [
                 {
                   "line": 6,
@@ -198,7 +199,7 @@
                 },
                 {
                   "line": 7,
-                  "text": "A inserção cria o elemento, por isso v[0] passa a ser válido."
+                  "text": "A inserção cria o elemento, por isso cooldowns[0] passa a ser válido."
                 }
               ]
             },
@@ -206,7 +207,7 @@
               "type": "code",
               "context": "output",
               "title": "Saída esperada do exemplo",
-              "code": "1 7"
+              "code": "1 1.5"
             },
             {
               "type": "p",
@@ -899,9 +900,9 @@
     {
       "lessonId": "cpp-stl-containers",
       "title": "Vector e capacidade",
-      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v;\n    v.reserve(5);\n    v.push_back(7);\n    std::cout<<v.size()<<\" \"<<v[0]<<\"\\n\";\n    return 0;\n}",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<double> cooldowns;\n    cooldowns.reserve(3);\n    cooldowns.push_back(1.5);\n    std::cout<<cooldowns.size()<<\" \"<<cooldowns[0]<<\"\\n\";\n    return 0;\n}",
       "stdin": "",
-      "stdout": "1 7\n"
+      "stdout": "1 1.5\n"
     },
     {
       "lessonId": "cpp-stl-containers",

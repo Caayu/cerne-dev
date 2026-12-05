@@ -8,15 +8,15 @@ export const meta: LabMeta = {
   "experiments": [
     {
       "do": "Selecione Despacho por referência. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '30\\n'. O tipo estático da referência não elimina despacho virtual."
+      "observe": "Saída esperada: '18\\n'. O tipo estático da referência não elimina despacho virtual."
     },
     {
       "do": "Selecione Cópia por valor. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '10\\n'. O slicing muda o tipo do novo objeto."
+      "observe": "Saída esperada: '5\\n'. O slicing muda o tipo do novo objeto."
     },
     {
       "do": "Selecione Interface reutilizável. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '30\\n'. A função não precisa conhecer o tipo concreto."
+      "observe": "Saída esperada: '18\\n'. A função não precisa conhecer o tipo concreto."
     }
   ]
 };

@@ -40,21 +40,21 @@ export const cases: TraceCase[] = [
   },
   {
     "title": "Observador expira",
-    "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto a=std::make_shared<int>(9);\n    std::weak_ptr<int> w=a;\n    a.reset();\n    if (w.lock()) { std::cout<<\"Live\\n\"; } else { std::cout<<\"Expired\\n\"; }\n    return 0;\n}\n",
+    "code": "#include <iostream>\n#include <memory>\n\nint main() {\n    auto shield=std::make_shared<int>(40);\n    std::weak_ptr<int> hud=shield;\n    shield.reset();\n    auto seen=hud.lock();\n    if (seen) { std::cout<<\"Shield \"<<*seen<<\"\\n\"; } else { std::cout<<\"No shield\\n\"; }\n    return 0;\n}\n",
     "steps": [
       [
-        "a forte, w fraco",
-        "Observador não mantém objeto vivo."
+        "shield forte, hud fraco",
+        "Observador não mantém o escudo vivo."
       ],
       [
-        "a.reset()",
+        "shield.reset()",
         "Último owner forte liberado."
       ],
       [
-        "Expired",
+        "No shield",
         "lock retorna shared_ptr vazio."
       ]
     ],
-    "output": "Expired\n"
+    "output": "No shield\n"
   }
 ];

@@ -21,40 +21,40 @@ export const cases: TraceCase[] = [
   },
   {
     "title": "Cópia do inteiro",
-    "code": "#include <iostream>\n\nvoid reduce(int hp) { hp -= 5; std::cout << hp << \"\\n\"; }\n\nint main() {\n    int hp{20};\n    reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nvoid spend(int mana) { mana -= 8; std::cout << mana << \"\\n\"; }\n\nint main() {\n    int mana{45};\n    spend(mana);\n    std::cout << mana << \"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "hp=20",
+        "mana=45",
         "Variável no chamador."
       ],
       [
-        "hp local=15",
-        "A função altera seu parâmetro e imprime 15."
+        "mana local=37",
+        "A função altera seu parâmetro e imprime 37."
       ],
       [
-        "hp=20",
-        "O original permanece; main imprime 20."
+        "mana=45",
+        "O original permanece; main imprime 45."
       ]
     ],
-    "output": "15\n20\n"
+    "output": "37\n45\n"
   },
   {
     "title": "Capturando o retorno",
-    "code": "#include <iostream>\n\nint reduce(int hp) { return hp - 5; }\n\nint main() {\n    int hp{20};\n    hp = reduce(hp);\n    std::cout << hp << \"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nint spend(int mana) { return mana - 8; }\n\nint main() {\n    int mana{45};\n    mana = spend(mana);\n    std::cout << mana << \"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "hp=20",
+        "mana=45",
         "Estado inicial."
       ],
       [
-        "return 15",
+        "return 37",
         "A função calcula um novo valor."
       ],
       [
-        "hp=15",
+        "mana=37",
         "Atribuição no chamador."
       ]
     ],
-    "output": "15\n"
+    "output": "37\n"
   }
 ];

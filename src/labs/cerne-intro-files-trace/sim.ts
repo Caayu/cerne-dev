@@ -40,10 +40,10 @@ export const cases: TraceCase[] = [
   },
   {
     "title": "Duas regras",
-    "code": "#include <iostream>\n\nint heal(int);\nint hit(int);\nint heal(int hp) { return hp+5; }\nint hit(int hp) { return hp-5; }\n\nint main() {\n    std::cout << heal(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nint recharge(int);\nint hit(int);\nint recharge(int shield) { return shield+5; }\nint hit(int shield) { return shield-5; }\n\nint main() {\n    std::cout << recharge(30) << \" \" << hit(30) << \"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "heal e hit",
+        "recharge e hit",
         "Duas declarações."
       ],
       [
