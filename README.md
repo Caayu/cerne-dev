@@ -8,6 +8,8 @@ O Debugger Workbench e o Performance Lab usam um serviço opcional, que você in
 
 ## Rodar
 
+Plataforma-alvo: **Windows 11 x64**. O suporte que já existe a outros sistemas permanece, sem manutenção nem teste.
+
 Requer Node.js 20.19+ (ou 22.12+).
 
 ```powershell
@@ -35,7 +37,7 @@ Abra http://localhost:5173. Build de produção: `npm run build` e depois `npm r
 | `npm run verify:debugger` | Depura de verdade, com GDB em containers Docker locais, as demonstrações, os exercícios e os cenários do Debugger Workbench. Sem Docker ou sem a imagem, termina bloqueada (código 3) |
 | `npm run verify:performance` | Compila, mede e confere **de verdade** o Performance Lab: cada compilador desta máquina e o Cerne Sandbox, as falhas, os limites, o cancelamento e os 31 experimentos. Nenhum tempo absoluto nem speedup é exigido. Sem Docker, verifica só o nativo e termina bloqueada (código 3) |
 | `npm run verify:browser` | Abre os Workbenches em um Chrome real: todo controle com efeito, uma investigação completa por experimento, ida e volta pelo Debugger com GDB, larguras, desempenho e memória. Sem Chrome ou sem Docker, termina bloqueada (código 3). `-- --shots <pasta>` guarda capturas; `-- --remote` inclui o Compiler Explorer (rede) |
-| `npm run validate:platform` | Todos os portões acima (menos `verify:cpp`), em sequência, com a evidência gravada em `docs/fase-3`: PASS, FAIL ou BLOCKED por portão. Igual no macOS e no Windows |
+| `npm run validate:platform` | Todos os portões acima (menos `verify:cpp`), em sequência, com a evidência gravada em `docs/fase-3`: PASS, FAIL ou BLOCKED por portão |
 | `npm run build` | Typecheck + build de produção |
 
 Para verificar uma aula só: `npm run verify:cpp -- -t "cpp-build-pipeline"`.

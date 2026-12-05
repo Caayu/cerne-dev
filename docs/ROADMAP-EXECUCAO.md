@@ -8,7 +8,8 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 | --- | --- |
 | Fase atual | Lotes editoriais 01 a 10 e etapas 08.1 e 08.2 integrados (38 das 38 aulas produzidas com revisão; mínima 97 na rubrica); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | contém o lote editorial 10 e o complemento de validação no editor (fast-forward sobre `31dd696`) |
+| main | contém o lote editorial 10, o complemento de validação no editor, a correção sobre nós pure e os critérios da v1.0 |
+| Plataforma-alvo | Windows 11 x64, e só ela (2026-12-05) |
 | Atualizado em | 2026-12-05 (horário local do Windows) |
 
 ## Fases
@@ -16,13 +17,13 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 | Fase | Branch | Estado |
 | --- | --- | --- |
 | 1A, 1B, 1C, 2 | — | integradas na main |
-| 3 Performance Lab | `feat/cerne-performance` | integrada na main (`c95ea4f`); aprovação provisória (pendências do Mac) |
-| 4 Adaptive Learning 2.0 | `feat/cerne-adaptive-learning` | integrada na main (`40d21fb`); aprovação provisória (pendências do Mac) |
-| 5 Content Manager | `feat/cerne-content-manager` | integrada na main (`2d6ac9f`, correção de fim de linha em `20a2004`); aprovação provisória |
+| 3 Performance Lab | `feat/cerne-performance` | integrada na main (`c95ea4f`); Windows PASS |
+| 4 Adaptive Learning 2.0 | `feat/cerne-adaptive-learning` | integrada na main (`40d21fb`); Windows PASS |
+| 5 Content Manager | `feat/cerne-content-manager` | integrada na main (`2d6ac9f`, correção de fim de linha em `20a2004`); Windows PASS |
 | 6 Unreal Bridge | `feat/cerne-unreal-bridge` | integrada na main (`a2666e6`); detecção, doctor, sonda, compilação, testes e trace PASS na UE 5.4.4 e 5.8.4 (ver "Fase 6 — bloqueios resolvidos") |
-| 7 Revisão pedagógica | `feat/cerne-pedagogical-revision` | auditoria estrutural concluída (média 82,6/100); revisão de mérito e reescrita das 30 aulas pendentes |
+| 7 Revisão pedagógica | `feat/cerne-pedagogical-revision` | auditoria estrutural concluída; 38 de 38 aulas revisadas (lotes 01 a 10); revisão de mérito humana ou independente pendente |
 | Correção | `fix/debugger-ctrl-c-windows` | integrada na main (`54f71d5`): Ctrl+C real no teste de encerramento do Debugger |
-| Auditoria 1.0 | `audit/cerne-1.0` | concluída e integrada (`docs/auditoria-final/RELATORIO.md`); veredito: sem tag `v1.0` (Mac, `verify:cpp` e conteúdo) |
+| Auditoria 1.0 | `audit/cerne-1.0` | concluída e integrada (`docs/auditoria-final/RELATORIO.md`); veredito na data: sem tag `v1.0` (Mac, `verify:cpp` e conteúdo); o Mac saiu dos critérios em 2026-12-05 |
 
 ## Fase 3 — concluído no Windows
 
@@ -32,7 +33,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
   `f0b4068` (registro da validação), `c901be6` (pasta temporária do benchmark).
 - Terceira execução completa de `validate:platform` sobre `c901be6`, árvore limpa: os oito portões e a portabilidade PASS
   (`docs/fase-3/validacao-win32-x64.json`).
-- Conferência manual 4.1–4.10: PASS no Windows; troca de backup e de resultado com o Mac BLOCKED.
+- Conferência manual 4.1–4.10: PASS no Windows; troca de backup e de resultado com o Mac BLOCKED na data (hoje fora de escopo).
 - Investigação de colisões repetida no Ryzen (Clang, MSVC e Sandbox GCC), resultados em `docs/fase-3/resultados/`.
 - Limitação registrada: a linha de cache não é detectada no Windows ("não informada").
 
@@ -243,42 +244,48 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - **Exposições fora de Modern C++:** tratadas na etapa 08.2. Mantidas dentro do escopo da 08.1: `m-debug` de
   `cpp-generic-design` e de `cpp-concurrency`.
 
+## Critérios de aprovação da v1.0
+
+**Windows 11 x64 é a única plataforma-alvo.** Não há gate no macOS nem em outro sistema, e não se executam testes
+multiplataforma. A compatibilidade que já existe fica no código, sem investimento em mantê-la ou testá-la. Os containers
+Linux do Sandbox, do Debugger e do Performance Lab fazem parte da experiência no Windows e continuam nos portões.
+
+Prioridades, nesta plataforma: estabilidade, desempenho e experiência de aprendizagem. Não há limiar numérico definido
+para desempenho nem para experiência de aprendizagem; nenhum é critério enquanto não for definido.
+
+Todos sobre a `main` com árvore limpa, no Windows 11 x64; BLOCKED não vale como PASS:
+
+1. `npm run validate:platform` completo, com os oito portões PASS (`typecheck`, `test`, `verify:runtime`, `verify:sandbox`,
+   `verify:debugger`, `verify:performance`, `verify:browser`, `build`). A linha `portabilidade`, que só relê resultados de
+   outra plataforma já gravados, não é critério.
+2. `npm run verify:cpp` inteiro, em lotes.
+3. `node cli/cerne.mjs content verify` coerente.
+4. Decisão registrada sobre as "Pendências editoriais", os defeitos de avaliação e os residuais dos lotes.
+5. Revisão de mérito humana ou independente.
+
+A tag `v1.0` só é criada com 1 a 5 atendidos.
+
 ## Próxima ação exata
 
-1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
+1. `npm run validate:platform` completo na `main` atual (Docker Desktop aberto; máquina ociosa e sem o editor Unreal, por
+   causa do `verify:performance`). As execuções registradas são de commits anteriores.
 2. `npm run verify:cpp` inteiro, em lotes.
-3. Decidir o que fazer com as "Pendências editoriais", os defeitos de avaliação e os residuais dos lotes; revisão de mérito
-   humana ou independente.
-4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
+3. Critérios 4 e 5; depois, a tag.
 
 Não há mais lote de revisão das aulas existentes. As 160 aulas planejadas não foram iniciadas.
 
 ## Pendências Unreal
 
-- macOS: a ponte não foi implementada para o Mac.
 - Lote 10: não executada a mudança de layout com reinstancing desativado; não testado remover um Core Redirect depois de
   salvar todos os assets; não investigados o timer preso ao corpo antigo em PIE reinstanciado, a violação de acesso em
   `UnrealEditor-Water.dll` e as duas quedas por combinação de plugins no projeto descartável.
 
-## Pendências no Mac (acumuladas)
+## Fora de escopo: macOS
 
-- Repetir `npm run validate:platform` sobre o commit integrado (código mudou depois de `f6eae90`: tar, layout, parser de Assembly,
-  builds iniciais do MSVC, inatividade do Debugger, teste de SIGINT, registro da validação, aviso de pasta).
-- Importar no Mac os resultados medidos no Windows (`docs/fase-3/resultados/*-win32-x64*`, `*-linux-x64*`).
-- Backup entre as máquinas, nos dois sentidos.
-- Fase 4: `npm test`, build e `verify:browser` no Mac; backup v2 Windows → Mac e Mac → Windows.
-- Fase 5: `npm test`, build, `verify:runtime` e `verify:browser` no Mac; `content import --dry-run --sandbox` do pacote de
-  demonstração (Sandbox linux/arm64).
-- Fase 7: `npm test` e build no Mac.
-- Etapa 8C: `npm test` e build no Mac; `content import --dry-run --sandbox examples/content/cpp-copy-move.cerne-revision.json`
-  (Sandbox linux/arm64).
-- Auditoria: `verify:debugger` no Mac exercita de novo os casos de SIGINT/SIGTERM com `kill()` (pulados no Windows desde `54f71d5`).
-- Fase 6: `npm test` no Mac (os testes de `cli/unreal` são puros e devem passar; os comandos reais recusam fora do Windows).
-- Identidade das variáveis: `debug build` e `verify:debugger` em linux/arm64.
-- Etapa 08.1: `npm test` e build no Mac.
-- Etapa 08.2 e correção de persistência: `npm test` e build no Mac; recarregar logo após concluir uma avaliação.
-- Lote 09: `npm test` e build no Mac; as duas aulas no navegador.
-- Lote 10: `npm test` e build no Mac; as três aulas no navegador.
+Encerrado em 2026-12-05 por decisão do aluno. As pendências acumuladas (validação das fases 3 a 7, backup e resultados
+entre máquinas, Sandbox e Debugger em linux/arm64, testes, build e navegador dos lotes, ponte Unreal para o Mac) **não
+serão executadas**. A lista que estava aqui continua no histórico do Git deste arquivo (até `80fffd4`). O que nunca foi
+conferido no Mac continua não conferido: nada disso vira PASS.
 
 ## Decisões
 
@@ -288,5 +295,7 @@ Não há mais lote de revisão das aulas existentes. As 160 aulas planejadas nã
   quando só algumas pedem, a recusa é o conteúdo e continua.
 - A inatividade do Debugger começa quando a sessão fica pronta; a duração máxima conta desde o pedido.
 - A linha de cache no Windows fica "não informada" em vez de uma nova detecção: só aparece na tela, e mudar `cli/bench` pediria
-  repetir `verify:performance` nas duas plataformas.
-- Integração provisória da Fase 3 com as pendências do Mac documentadas, conforme a autorização desta execução.
+  repetir `verify:performance`.
+- Integração provisória da Fase 3 com as pendências do Mac documentadas, conforme a autorização daquela execução.
+- 2026-12-05: Windows 11 x64 como única plataforma-alvo; gates e pendências do macOS encerrados como fora de escopo. Vale
+  sobre as menções ao Mac nos relatórios anteriores, que ficam como registro.

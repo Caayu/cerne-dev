@@ -1,5 +1,10 @@
 # Auditoria final — Cerne 1.0
 
+> **Nota de 2026-12-05.** Este relatório é o registro da auditoria de 2026-12-04 e não foi reescrito. Os critérios da
+> `v1.0` mudaram: Windows 11 x64 é a única plataforma-alvo, o macOS está fora de escopo (o bloqueio 1 e o passo 1 de "Para
+> a tag" não valem mais) e as 38 aulas já foram revisadas. Os critérios vigentes estão em
+> [ROADMAP-EXECUCAO.md](../ROADMAP-EXECUCAO.md), "Critérios de aprovação da v1.0".
+
 **Veredito: a Cerne ainda não recebe a tag `v1.0`.** Todas as fases do plano foram implementadas e integradas na `main`, e os
 portões executáveis no Windows passaram, incluindo a compilação, os testes e o trace da Unreal e o Performance Lab. Restam três
 bloqueios: o macOS não repetiu as fases 3 a 7, `verify:cpp` não foi rodado inteiro nesta auditoria e 30 das 38 aulas têm faltas
