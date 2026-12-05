@@ -1,0 +1,7 @@
+# Horários em UTC (hora local = UTC-3). Linhas filtradas do log do editor.
+LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
+18:15:11 LogWindows: Error: === Critical error: ===
+18:15:11 LogWindows: Error: Unhandled Exception: EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000000
+18:15:11 LogWindows: Error: [Callstack] 0x00007ffb0a66b4f7 UnrealEditor-AnimGraph.dll!UAnimBlueprintExtension_PropertyAccess::HandleStartCompilingClass() [D:\build\++UE5\Sync\Engine\Source\Editor\AnimGraph\Private\AnimBlueprintExtension_PropertyAccess.cpp:160]
+18:15:11 LogWindows: Error: [Callstack] 0x00007ffb0a65890d UnrealEditor-AnimGraph.dll!UAnimBlueprintExtension::ForEachExtension() [D:\build\++UE5\Sync\Engine\Source\Editor\AnimGraph\Private\AnimBlueprintExtension.cpp:150]
+18:15:11 LogWindows: Error: [Callstack] 0x00007ffb0a69046c UnrealEditor-AnimGraph.dll!FAnimBlueprintCompilerContext::SpawnNewClass() [D:\build\++UE5\Sync\Engine\Source\Editor\AnimGraph\Private\AnimBlueprintCompiler.cpp:1383]

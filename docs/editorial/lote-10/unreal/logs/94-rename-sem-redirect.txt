@@ -1,0 +1,4 @@
+# Horários em UTC (hora local = UTC-3). Linhas filtradas do log do editor.
+LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
+18:29:08 LogBlueprint: Error: [AssetLog] <PROJETO>\Content\Lote10Rename_Blueprint.uasset: [Compiler] In use pin  <Unnamed>  no longer exists on node  Ping . Please refresh node or break links to remove pin.
+18:29:08 LogBlueprint: Error: [AssetLog] <PROJETO>\Content\Lote10Rename_Blueprint.uasset: [Compiler] Could not find a function named "Ping" in 'Lote10Rename_Blueprint_C'.

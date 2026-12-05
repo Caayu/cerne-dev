@@ -1,0 +1,4 @@
+# Horários em UTC (hora local = UTC-3). Linhas filtradas do log do editor.
+LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
+18:00:55 LogTemp: Display: [live] body=A world=Editor actor=Lote10LiveProbe ptr=0000029F97497800 class=Lote10LiveProbe | CtorDefault=10 HeaderDefault=5 ReflectedState=2 PlainState=0 | CDO CtorDefault=10 HeaderDefault=5
+18:01:00 LogTemp: Display: [live] body=A world=Editor actor=Lote10LiveProbe2 ptr=0000029F97498200 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=5 ReflectedState=0 PlainState=0 | CDO CtorDefault=10 HeaderDefault=5

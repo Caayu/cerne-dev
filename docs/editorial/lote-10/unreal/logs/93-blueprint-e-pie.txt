@@ -1,0 +1,25 @@
+# Horários em UTC (hora local = UTC-3). Linhas filtradas do log do editor.
+LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
+18:21:18 Cmd: OBJ SAVEPACKAGE PACKAGE="/Game/Lote10Vault_Blueprint"
+18:22:00 Cmd: OBJ SAVEPACKAGE PACKAGE="/Game/Lote10Live"
+18:22:06 PIE: Play in editor total start time 0.094 seconds.
+18:22:40 LogPlayLevel: Display: Shutting down PIE online subsystems
+18:22:51 PIE: Play in editor total start time 0.072 seconds.
+18:23:04 LogTemp: Display: [vault] class=Lote10Vault_Blueprint_C TryOpen=0 IsOpen=0 OpenCount=0
+18:23:13 LogPlayLevel: Display: Shutting down PIE online subsystems
+18:23:54 Cmd: OBJ SAVEPACKAGE PACKAGE="/Game/Lote10Vault_Blueprint"
+18:24:12 PIE: Play in editor total start time 0.073 seconds.
+18:24:25 LogTemp: Display: [vault] trancado
+18:25:15 LogTemp: Display: [vault] class=Lote10Vault_Blueprint_C TryOpen=0 IsOpen=0 OpenCount=0
+18:25:24 LogTemp: Display: [vault] destrancado
+18:25:29 LogBlueprintUserMessages: [Lote10Vault_Blueprint_C_0] BP: OnOpened chamado
+18:25:29 LogTemp: Display: [vault] class=Lote10Vault_Blueprint_C TryOpen=1 IsOpen=1 OpenCount=1
+18:25:29 LogTemp: Display: [vault] class=Lote10Vault_Blueprint_C TryOpen=0 IsOpen=1 OpenCount=1
+18:25:37 LogTemp: Display: [vault] class=Lote10Vault_Blueprint_C TryOpen=0 IsOpen=1 OpenCount=1
+18:25:37 LogTemp: Display: [vault] class=Lote10Vault_Blueprint_C TryOpen=0 IsOpen=1 OpenCount=1
+18:25:50 LogPlayLevel: Display: Shutting down PIE online subsystems
+18:27:21 Cmd: OBJ SAVEPACKAGE PACKAGE="/Game/Lote10Rename_Blueprint"
+18:27:45 Cmd: OBJ SAVEPACKAGE PACKAGE="/Game/Lote10Live"
+18:27:51 LogTemp: Display: [rename] chamada nativa, valor=33.0 classe=Lote10Rename_Blueprint_C
+18:27:51 PIE: Play in editor total start time 0.079 seconds.
+18:28:02 LogPlayLevel: Display: Shutting down PIE online subsystems

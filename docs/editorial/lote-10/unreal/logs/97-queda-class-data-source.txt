@@ -1,0 +1,7 @@
+# Horários em UTC (hora local = UTC-3). Linhas filtradas do log do editor.
+LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
+18:09:09 LogWindows: Error: === Critical error: ===
+18:09:09 LogWindows: Error: Unhandled Exception: EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000000
+18:09:09 LogWindows: Error: [Callstack] 0x0000025053384a92 UnrealEditor-ContentBrowserClassDataSource.dll!ContentBrowserClassData::GetClassFileItemAttribute() [D:\build\++UE5\Sync\Engine\Plugins\Editor\ContentBrowser\ContentBrowserClassDataSource\Source\ContentBrowserClassDataSource\Private\ContentBrowserClassDataCore.cpp:582]
+18:09:09 LogWindows: Error: [Callstack] 0x0000025053387fd3 UnrealEditor-ContentBrowserClassDataSource.dll!ContentBrowserClassData::GetItemAttribute() [D:\build\++UE5\Sync\Engine\Plugins\Editor\ContentBrowser\ContentBrowserClassDataSource\Source\ContentBrowserClassDataSource\Private\ContentBrowserClassDataCore.cpp:486]
+18:09:09 LogWindows: Error: [Callstack] 0x0000025053388078 UnrealEditor-ContentBrowserClassDataSource.dll!UContentBrowserClassDataSource::GetItemAttribute() [D:\build\++UE5\Sync\Engine\Plugins\Editor\ContentBrowser\ContentBrowserClassDataSource\Source\ContentBrowserClassDataSource\Private\ContentBrowserClassDataSource.cpp:539]

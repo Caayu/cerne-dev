@@ -1,0 +1,10 @@
+# Horários em UTC (hora local = UTC-3). Linhas filtradas do log do editor.
+LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
+18:37:28 LogTemp: Display: [live] body=I world=Editor actor=Lote10LiveProbe ptr=0000017B1DE2F000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=2 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Renamed=42
+18:37:34 Cmd: LiveCoding.Compile
+18:37:34 LogLiveCoding: Display: Starting Live Coding compile.
+18:37:50 Display: Reload/Re-instancing Complete: No object changes detected
+18:37:50 LogLiveCoding: Display: Live coding succeeded
+18:38:28 LogTemp: Display: [live] body=J world=Editor actor=Lote10LiveProbe ptr=0000017B1DE2F000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=2 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Renamed=42
+18:38:32 LogTemp: Display: [live] body=J world=Editor actor=Lote10LiveProbe2 ptr=0000017B1DE2EB00 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=0 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Renamed=3
+18:38:51 LogTemp: Display: [live] body=J world=Editor actor=Lote10LiveProbe5 ptr=0000017B82674600 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=9 ReflectedState=0 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Renamed=3

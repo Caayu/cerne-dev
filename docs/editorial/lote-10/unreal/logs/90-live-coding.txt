@@ -1,0 +1,214 @@
+# Horários em UTC (hora local = UTC-3). Linhas filtradas do log do editor.
+LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
+17:34:21 Cmd: OBJ SAVEPACKAGE PACKAGE="/Game/Lote10Live"
+17:35:32 LogTemp: Display: [watch] UPROPERTY=0000023847F0BE00 weak=0000023847F0BE00 weakValid=1 raw=0000023847F0BE00 rawIgualUPROPERTY=1
+17:36:07 LogTemp: Display: [live] body=A world=Editor actor=Lote10LiveProbe ptr=0000023847F0BE00 class=Lote10LiveProbe | CtorDefault=10 HeaderDefault=5 ReflectedState=1 PlainState=1 | CDO CtorDefault=10 HeaderDefault=5
+17:36:09 LogTemp: Display: [live] body=A world=Editor actor=Lote10LiveProbe ptr=0000023847F0BE00 class=Lote10LiveProbe | CtorDefault=10 HeaderDefault=5 ReflectedState=2 PlainState=2 | CDO CtorDefault=10 HeaderDefault=5
+17:36:20 LogTemp: Display: [live] body=A world=Editor actor=Lote10LiveProbe2 ptr=000002383877A500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=5 ReflectedState=0 PlainState=0 | CDO CtorDefault=10 HeaderDefault=5
+17:36:28 Cmd: OBJ SAVEPACKAGE PACKAGE="/Game/Lote10Live"
+17:36:36 LogLiveCoding: Display: Starting Live Coding compile.
+17:36:43 Display: Reload/Re-instancing Complete: No object changes detected
+17:36:43 LogLiveCoding: Display: Live coding succeeded
+17:42:00 LogTemp: Display: [live] body=B world=Editor actor=Lote10LiveProbe2 ptr=000002383877A500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=5 ReflectedState=0 PlainState=0 | CDO CtorDefault=10 HeaderDefault=5
+17:42:06 LogTemp: Display: [live] body=B world=Editor actor=Lote10LiveProbe ptr=0000023847F0BE00 class=Lote10LiveProbe | CtorDefault=10 HeaderDefault=5 ReflectedState=2 PlainState=2 | CDO CtorDefault=10 HeaderDefault=5
+17:42:12 LogLiveCoding: Display: Starting Live Coding compile.
+17:42:18 Display: Reload/Re-instancing Complete: No object changes detected
+17:42:18 LogLiveCoding: Display: Live coding succeeded
+17:42:44 LogTemp: Display: [live] body=B world=Editor actor=Lote10LiveProbe ptr=0000023847F0BE00 class=Lote10LiveProbe | CtorDefault=10 HeaderDefault=5 ReflectedState=2 PlainState=2 | CDO CtorDefault=10 HeaderDefault=5
+17:42:48 LogTemp: Display: [live] body=B world=Editor actor=Lote10LiveProbe2 ptr=000002383877A500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=5 ReflectedState=0 PlainState=0 | CDO CtorDefault=10 HeaderDefault=5
+17:42:53 LogTemp: Display: [live] body=B world=Editor actor=Lote10LiveProbe3 ptr=00000238F2085F00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=5 ReflectedState=0 PlainState=0 | CDO CtorDefault=10 HeaderDefault=5
+17:44:59 Cmd: LiveCoding.Compile
+17:44:59 LogLiveCoding: Display: Starting Live Coding compile.
+17:45:10 Display: Reload/Re-instancing Complete: 1 package changed, 17 classes unchanged, 3 scriptstructs unchanged, 16 functions remapped, 3 scriptstructs remapped
+17:45:10 LogLiveCoding: Display: Live coding succeeded
+17:45:39 LogTemp: Display: [live] body=B world=Editor actor=Lote10LiveProbe ptr=0000023847F0BE00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=2 PlainState=2 | CDO CtorDefault=25 HeaderDefault=8
+17:45:43 LogTemp: Display: [live] body=B world=Editor actor=Lote10LiveProbe2 ptr=000002383877A500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=0 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8
+17:45:46 LogTemp: Display: [live] body=B world=Editor actor=Lote10LiveProbe3 ptr=00000238F2085F00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=0 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8
+17:45:51 LogTemp: Display: [live] body=B world=Editor actor=Lote10LiveProbe4 ptr=000002389A81E100 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=0 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8
+17:48:04 Cmd: LiveCoding.Compile
+17:48:04 LogLiveCoding: Display: Starting Live Coding compile.
+17:48:18 LogClass: Could not find existing class Lote10LiveProbe in package /Script/Lote10Game for reload, assuming new or modified class
+17:48:18 Re-instancing Lote10LiveProbe after reload.
+17:48:18 Display: Reload/Re-instancing Complete: 1 package changed, 1 class changed, 16 classes unchanged, 3 scriptstructs unchanged, 14 functions remapped, 3 scriptstructs remapped
+17:48:18 LogLiveCoding: Warning: Live coding succeeded, data type changes may cause packaging to fail if assets reference the new or updated data types
+17:48:56 LogTemp: Display: [live] body=C world=Editor actor=Lote10LiveProbe4 ptr=000002389B682800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=0 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:48:58 LogTemp: Display: [live] body=C world=Editor actor=Lote10LiveProbe4 ptr=000002389B682800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=0 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:48:59 LogTemp: Display: [live] body=C world=Editor actor=Lote10LiveProbe4 ptr=000002389B682800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=0 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:49:06 LogTemp: Display: [live] body=C world=Editor actor=Lote10LiveProbe3 ptr=000002389B78C800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=0 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:49:09 LogTemp: Display: [live] body=C world=Editor actor=Lote10LiveProbe2 ptr=000002389B78F500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=0 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:49:28 LogTemp: Display: [live] body=C world=Editor actor=Lote10LiveProbe ptr=000002389B78EB00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=2 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:49:35 LogTemp: Display: [watch] UPROPERTY=000002389B78EB00 weak=0000000000000000 weakValid=0 raw=0000023847F0BE00 rawIgualUPROPERTY=0
+17:50:00 Cmd: OBJ SAVEPACKAGE PACKAGE="/Game/Lote10Live"
+17:50:13 PIE: Play in editor total start time 9.043 seconds.
+17:50:18 LogTemp: Display: [live] body=C world=PIE actor=Lote10LiveProbe4 ptr=000002389C1AC800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:50:18 LogTemp: Display: [live] body=C world=PIE actor=Lote10LiveProbe ptr=000002389C1AA000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:50:18 LogTemp: Display: [live] body=C world=PIE actor=Lote10LiveProbe3 ptr=000002389C1A7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:50:18 LogTemp: Display: [live] body=C world=PIE actor=Lote10LiveProbe2 ptr=000002389C1AAF00 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+         … 4 batidas iguais omitidas
+17:50:28 Cmd: LiveCoding.Compile
+17:50:28 LogLiveCoding: Display: Starting Live Coding compile.
+         … 8 batidas iguais omitidas
+17:50:38 Display: Reload/Re-instancing Complete: 1 package changed, 17 classes unchanged, 3 scriptstructs unchanged, 16 functions remapped, 3 scriptstructs remapped
+17:50:38 LogLiveCoding: Display: Live coding succeeded
+17:50:40 LogTemp: Display: [live] body=D world=PIE actor=Lote10LiveProbe3 ptr=000002389C1A7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:50:40 LogTemp: Display: [live] body=D world=PIE actor=Lote10LiveProbe2 ptr=000002389C1AAF00 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:50:40 LogTemp: Display: [live] body=D world=PIE actor=Lote10LiveProbe4 ptr=000002389C1AC800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:50:40 LogTemp: Display: [live] body=D world=PIE actor=Lote10LiveProbe ptr=000002389C1AA000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+         … 24 batidas iguais omitidas
+17:51:14 Cmd: LiveCoding.Compile
+17:51:14 LogLiveCoding: Display: Starting Live Coding compile.
+         … 12 batidas iguais omitidas
+17:51:28 LogClass: Could not find existing class Lote10LiveProbe in package /Script/Lote10Game for reload, assuming new or modified class
+17:51:28 Re-instancing Lote10LiveProbe after reload.
+17:51:28 Display: Reload/Re-instancing Complete: 1 package changed, 1 class changed, 16 classes unchanged, 3 scriptstructs unchanged, 14 functions remapped, 3 scriptstructs remapped
+17:51:28 LogLiveCoding: Warning: Live coding succeeded, data type changes may cause packaging to fail if assets reference the new or updated data types
+17:51:34 LogTemp: Display: [live] body=E world=PIE actor=Lote10LiveProbe4 ptr=00000238DD624100 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:51:34 LogTemp: Display: [live] body=E world=PIE actor=Lote10LiveProbe2 ptr=00000238DD624600 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:51:34 LogTemp: Display: [live] body=E world=PIE actor=Lote10LiveProbe3 ptr=00000238DD62FA00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:51:34 LogTemp: Display: [live] body=E world=PIE actor=Lote10LiveProbe ptr=00000238DD620500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=100 PlainState=200 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+         … 40 batidas iguais omitidas
+17:52:29 Cmd: LiveCoding.Compile
+17:52:29 LogLiveCoding: Display: Starting Live Coding compile.
+         … 8 batidas iguais omitidas
+17:52:39 Display: Reload/Re-instancing Complete: 1 package changed, 17 classes unchanged, 3 scriptstructs unchanged, 16 functions remapped, 3 scriptstructs remapped
+17:52:39 LogLiveCoding: Display: Live coding succeeded
+         … 44 batidas iguais omitidas
+17:53:41 LogTemp: Display: [live] body=F world=Editor actor=Lote10LiveProbe ptr=00000238DD626900 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=2 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:53:45 LogTemp: Display: [live] BeginPlay actor=Lote10LiveProbe4 ptr=0000023848267D00 antes ReflectedState=0 PlainState=0
+17:53:45 LogTemp: Display: [live] BeginPlay actor=Lote10LiveProbe ptr=000002384826D200 antes ReflectedState=2 PlainState=0
+17:53:45 LogTemp: Display: [live] BeginPlay actor=Lote10LiveProbe2 ptr=00000238F05CF500 antes ReflectedState=0 PlainState=0
+17:53:45 LogTemp: Display: [live] BeginPlay actor=Lote10LiveProbe3 ptr=00000238F05CA000 antes ReflectedState=0 PlainState=0
+17:53:45 PIE: Play in editor total start time 0.039 seconds.
+17:53:50 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe4 ptr=0000023848267D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=101 PlainState=201 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:53:50 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe ptr=000002384826D200 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=101 PlainState=201 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:53:50 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe3 ptr=00000238F05CA000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=101 PlainState=201 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:53:50 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe2 ptr=00000238F05CF500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=101 PlainState=201 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:53:55 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe ptr=000002384826D200 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=102 PlainState=202 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:53:55 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe3 ptr=00000238F05CA000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=102 PlainState=202 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:53:55 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe2 ptr=00000238F05CF500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=102 PlainState=202 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:53:55 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe4 ptr=0000023848267D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=102 PlainState=202 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:00 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe3 ptr=00000238F05CA000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=103 PlainState=203 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:00 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe2 ptr=00000238F05CF500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=103 PlainState=203 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:00 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe4 ptr=0000023848267D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=103 PlainState=203 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:00 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe ptr=000002384826D200 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=103 PlainState=203 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:05 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe2 ptr=00000238F05CF500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=104 PlainState=204 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:05 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe4 ptr=0000023848267D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=104 PlainState=204 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:05 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe ptr=000002384826D200 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=104 PlainState=204 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:05 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe3 ptr=00000238F05CA000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=104 PlainState=204 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:10 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe4 ptr=0000023848267D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=105 PlainState=205 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:10 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe ptr=000002384826D200 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=105 PlainState=205 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:10 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe3 ptr=00000238F05CA000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=105 PlainState=205 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:10 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe2 ptr=00000238F05CF500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=105 PlainState=205 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:15 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe ptr=000002384826D200 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=106 PlainState=206 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:15 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe3 ptr=00000238F05CA000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=106 PlainState=206 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:15 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe2 ptr=00000238F05CF500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=106 PlainState=206 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:15 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe4 ptr=0000023848267D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=106 PlainState=206 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:16 Cmd: LiveCoding.Compile
+17:54:16 LogLiveCoding: Display: Starting Live Coding compile.
+17:54:21 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe3 ptr=00000238F05CA000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=107 PlainState=207 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:21 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe2 ptr=00000238F05CF500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=107 PlainState=207 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:21 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe4 ptr=0000023848267D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=107 PlainState=207 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:21 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe ptr=000002384826D200 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=107 PlainState=207 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:26 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe ptr=000002384826D200 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=108 PlainState=208 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:26 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe4 ptr=0000023848267D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=108 PlainState=208 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:26 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe2 ptr=00000238F05CF500 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=108 PlainState=208 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:26 LogTemp: Display: [live] body=F world=PIE actor=Lote10LiveProbe3 ptr=00000238F05CA000 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=108 PlainState=208 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:29 LogClass: Could not find existing class Lote10LiveProbe in package /Script/Lote10Game for reload, assuming new or modified class
+17:54:29 Re-instancing Lote10LiveProbe after reload.
+17:54:29 LogTemp: Display: [live] BeginPlay actor=Lote10LiveProbe3 ptr=00000238F23D7800 antes ReflectedState=108 PlainState=0
+17:54:29 LogTemp: Display: [live] BeginPlay actor=Lote10LiveProbe4 ptr=00000238F23D5500 antes ReflectedState=108 PlainState=0
+17:54:29 LogTemp: Display: [live] BeginPlay actor=Lote10LiveProbe ptr=00000238F23D7D00 antes ReflectedState=108 PlainState=0
+17:54:29 LogTemp: Display: [live] BeginPlay actor=Lote10LiveProbe2 ptr=00000238F23DB400 antes ReflectedState=108 PlainState=0
+17:54:30 Display: Reload/Re-instancing Complete: 1 package changed, 1 class changed, 16 classes unchanged, 3 scriptstructs unchanged, 14 functions remapped, 3 scriptstructs remapped
+17:54:30 LogLiveCoding: Warning: Live coding succeeded, data type changes may cause packaging to fail if assets reference the new or updated data types
+17:54:35 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=101 PlainState=201 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:35 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=101 PlainState=201 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:35 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=101 PlainState=201 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:35 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=101 PlainState=201 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:40 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=102 PlainState=202 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:40 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=102 PlainState=202 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:40 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=102 PlainState=202 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:40 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=102 PlainState=202 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:45 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=103 PlainState=203 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:45 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=103 PlainState=203 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:45 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=103 PlainState=203 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:45 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=103 PlainState=203 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:50 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=104 PlainState=204 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:50 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=104 PlainState=204 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:50 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=104 PlainState=204 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:50 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=104 PlainState=204 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:55 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=105 PlainState=205 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:55 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=105 PlainState=205 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:55 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=105 PlainState=205 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:54:55 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=105 PlainState=205 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:00 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=106 PlainState=206 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:00 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=106 PlainState=206 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:00 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=106 PlainState=206 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:00 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=106 PlainState=206 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:05 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=107 PlainState=207 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:05 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=107 PlainState=207 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:05 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=107 PlainState=207 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:05 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=107 PlainState=207 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:10 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=108 PlainState=208 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:10 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=108 PlainState=208 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:10 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=108 PlainState=208 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:10 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=108 PlainState=208 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:15 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=109 PlainState=209 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:15 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=109 PlainState=209 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:15 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=109 PlainState=209 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:15 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=109 PlainState=209 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:16 Cmd: LiveCoding.Compile
+17:55:16 LogLiveCoding: Display: Starting Live Coding compile.
+17:55:21 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=110 PlainState=210 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:21 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=110 PlainState=210 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:21 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=110 PlainState=210 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:21 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=110 PlainState=210 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:26 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=111 PlainState=211 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:26 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=111 PlainState=211 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:26 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=111 PlainState=211 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:26 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=111 PlainState=211 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:27 Display: Reload/Re-instancing Complete: 1 package changed, 17 classes unchanged, 3 scriptstructs unchanged, 16 functions remapped, 3 scriptstructs remapped
+17:55:27 LogLiveCoding: Display: Live coding succeeded
+17:55:32 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=112 PlainState=212 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:32 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=112 PlainState=212 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:32 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=112 PlainState=212 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:32 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=112 PlainState=212 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:37 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=113 PlainState=213 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:37 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=113 PlainState=213 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:37 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=113 PlainState=213 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:37 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=113 PlainState=213 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:42 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=114 PlainState=214 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:42 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=114 PlainState=214 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:42 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=114 PlainState=214 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:42 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=114 PlainState=214 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:47 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=115 PlainState=215 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:47 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=115 PlainState=215 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:47 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=115 PlainState=215 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:47 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=115 PlainState=215 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:52 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=116 PlainState=216 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:52 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=116 PlainState=216 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:52 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=116 PlainState=216 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:52 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=116 PlainState=216 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:57 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=117 PlainState=217 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:57 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=117 PlainState=217 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:57 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=117 PlainState=217 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:55:57 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=117 PlainState=217 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:56:02 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=118 PlainState=218 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:56:02 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=118 PlainState=218 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:56:02 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=118 PlainState=218 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:56:02 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=118 PlainState=218 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:56:07 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe4 ptr=00000238F23D5500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=119 PlainState=219 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:56:07 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe2 ptr=00000238F23DB400 class=Lote10LiveProbe | CtorDefault=77 HeaderDefault=8 ReflectedState=119 PlainState=219 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:56:07 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe3 ptr=00000238F23D7800 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=119 PlainState=219 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:56:07 LogTemp: Display: [live] body=G world=PIE actor=Lote10LiveProbe ptr=00000238F23D7D00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=119 PlainState=219 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:56:12 LogTemp: Display: [live] body=H world=Editor actor=Lote10LiveProbe ptr=00000238F23DA500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=2 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Added=3
+17:56:25 LogTemp: Display: [live] body=H world=Editor actor=Lote10LiveProbe ptr=00000238F23DA500 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=2 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Added=42
+17:56:36 Cmd: LiveCoding.Compile
+17:56:36 LogLiveCoding: Display: Starting Live Coding compile.
+17:56:48 LogClass: Could not find existing class Lote10LiveProbe in package /Script/Lote10Game for reload, assuming new or modified class
+17:56:48 Re-instancing Lote10LiveProbe after reload.
+17:56:49 Display: Reload/Re-instancing Complete: 1 package changed, 1 class changed, 16 classes unchanged, 3 scriptstructs unchanged, 14 functions remapped, 3 scriptstructs remapped
+17:56:49 LogLiveCoding: Warning: Live coding succeeded, data type changes may cause packaging to fail if assets reference the new or updated data types
+17:57:31 LogTemp: Display: [live] body=I world=Editor actor=Lote10LiveProbe ptr=000002389981B900 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=2 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Renamed=3
+17:58:27 LogTemp: Display: [live] body=I world=Editor actor=Lote10LiveProbe ptr=000002389981B900 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=2 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Renamed=42
+17:58:29 Cmd: OBJ SAVEPACKAGE PACKAGE="/Game/Lote10Live"

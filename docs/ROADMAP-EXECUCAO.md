@@ -8,7 +8,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 | --- | --- |
 | Fase atual | Lotes editoriais 01 a 10 e etapas 08.1 e 08.2 integrados (38 das 38 aulas produzidas com revisão; mínima 97 na rubrica); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | contém o lote editorial 10 (fast-forward sobre `37a2849`) |
+| main | contém o lote editorial 10 e o complemento de validação no editor (fast-forward sobre `31dd696`) |
 | Atualizado em | 2026-12-05 (horário local do Windows) |
 
 ## Fases
@@ -213,12 +213,13 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - `ue-project-anatomy`, `ue-actors-components` e `ue-blueprint-cpp-bridge` revisadas, com as revisões escritas localmente
   por IA: rubrica 98 → 98, 97 → 97 e 98 → 97 (média das 38 aulas 99,7; mínima 97).
 - Revisão integral: 38 das 38 aulas produzidas.
-- Validação com UBT, UHT e testes no editor sem janela (UE 5.8.4). **Não é validação completa:** Live Coding e reinstancing
-  BLOCKED (procedimento em `docs/editorial/lote-10/unreal/LEIA-ME.md`) e nada observado no editor com interface.
+- Validação com UBT, UHT e testes no editor sem janela (UE 5.8.4), complementada em `fix/cerne-unreal-validation-final` com
+  Live Coding, reinstancing, PIE, Blueprint e rename com Core Redirect no editor (`docs/editorial/lote-10/unreal/EDITOR.md`).
 - `m-review-pickup` afirmava que um `new UStaticMeshComponent()` compila; não compila, e foi corrigido.
 - Praticada e estudada reabrem nas três. Nenhum laboratório, figura ou infraestrutura foi editado.
 - Residuais: `m-wrong-target`, `m-needs-tick`, `m-isvalid`, `m-ctor-count` (médias), `e-build-cs` próximo de
-  `m-review-build-cs`, laboratório `reflection-bridge` ainda com a regra imprecisa do nó pure.
+  `m-review-build-cs`, trechos anteriores de `ue-blueprint-cpp-bridge` ainda com "a cada conexão" para o nó pure (o
+  laboratório `reflection-bridge` foi corrigido em `4cbb290`).
 - Relatório e pendências em `docs/editorial/lote-10/`.
 
 ## Defeitos de avaliação que exigem mudar a questão (registrados na etapa 08.2)
@@ -244,20 +245,19 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
-2. No Windows, com o editor aberto: o procedimento de Live Coding do lote 10 (ver "Pendências Unreal").
-3. `npm run verify:cpp` inteiro, em lotes.
-4. Decidir o que fazer com as "Pendências editoriais", os defeitos de avaliação e os residuais dos lotes; revisão de mérito
+2. `npm run verify:cpp` inteiro, em lotes.
+3. Decidir o que fazer com as "Pendências editoriais", os defeitos de avaliação e os residuais dos lotes; revisão de mérito
    humana ou independente.
-5. Só com 1 a 4 resolvidos: tag `v1.0` sobre a `main`.
+4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
 
 Não há mais lote de revisão das aulas existentes. As 160 aulas planejadas não foram iniciadas.
 
 ## Pendências Unreal
 
 - macOS: a ponte não foi implementada para o Mac.
-- Lote 10: Live Coding e reinstancing no editor (BLOCKED); recarregar um asset salvo depois de um Core Redirect; observar no
-  editor com interface o que só foi testado sem janela; violação de acesso em `UnrealEditor-Water.dll` ao compilar Blueprint
-  sem janela, não investigada.
+- Lote 10: não executada a mudança de layout com reinstancing desativado; não testado remover um Core Redirect depois de
+  salvar todos os assets; não investigados o timer preso ao corpo antigo em PIE reinstanciado, a violação de acesso em
+  `UnrealEditor-Water.dll` e as duas quedas por combinação de plugins no projeto descartável.
 
 ## Pendências no Mac (acumuladas)
 

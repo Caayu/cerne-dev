@@ -5,9 +5,9 @@ ZIP externo). São as três últimas aulas sem revisão: **38 das 38 aulas produ
 reescrito, nenhum id mudou, nenhum starter, requisito, gabarito ou caso de teste antigo mudou e nenhuma tentativa
 histórica foi recalculada. Nenhum laboratório, figura ou infraestrutura foi editado.
 
-**A validação na Unreal não é completa.** Há compilação real com UBT/UHT e testes executados no editor sem janela, mas
-**Live Coding e reinstancing estão BLOCKED** e nada foi observado no editor com interface. Detalhes em
-[unreal/LEIA-ME.md](unreal/LEIA-ME.md).
+Na integração, a validação na Unreal era só de compilação com UBT/UHT e testes sem janela. O complemento do fim deste
+relatório fez o que estava BLOCKED (Live Coding, reinstancing e editor com interface). Detalhes em
+[unreal/LEIA-ME.md](unreal/LEIA-ME.md) e [unreal/EDITOR.md](unreal/EDITOR.md).
 
 ## Como foi instalado
 
@@ -119,13 +119,12 @@ Game (Development). Projeto descartável fora dos projetos pessoais; só arquivo
 | --- | --- |
 | Compilado | três módulos, dependências e erros reais (C1083, LNK2019, LNK2005, C2084, C2665, recusas do UBT e do UHT), unity, exemplos novos |
 | Executado | 14 testes de automação, todos aprovados na última execução (`logs/testes-automacao.txt`): CDO, lifecycle, transforms, Tick e timer, GC e referência fraca (sem desreferenciar objeto destruído), delegates, reflexão, `ClampMax`, override em Blueprint criado pelo teste, Core Redirects lidos, retenção em `USTRUCT` |
-| Observado no editor | **nada** (nenhum clique, nenhum PIE, nenhum asset salvo) |
+| Observado no editor | nada na integração; depois, o descrito em [unreal/EDITOR.md](unreal/EDITOR.md) |
 | Documentação, header ou fonte | `UnrealEd`/unity por padrão, Client e Server, `GetWorldTimerManager`, `GetActorLocation` sem raiz, nó pure |
 | Só compilado | alavanca e armadilha, marcador de quest, memória de guarda |
 | Ilustrativo, não compilado | `ADoor`, `ComputeCarriedWeight`/`GetStacks`, `AWeatherDirector` |
-| **BLOCKED** | Live Coding e reinstancing (procedimento pendente no LEIA-ME) |
 
-Também não testado: recarregar um asset salvo depois de um rename. Com os plugins padrão, compilar um Blueprint sem janela
+Com os plugins padrão, compilar um Blueprint sem janela
 derrubou o editor dentro de `UnrealEditor-Water.dll`; o projeto desligou os plugins padrão e a causa não foi investigada.
 Nenhuma medição de desempenho foi feita.
 
@@ -180,11 +179,29 @@ essa mudança de texto.
 
 ## Limitações e pendências
 
-- Live Coding e reinstancing: BLOCKED; nenhuma observação no editor com interface.
 - Revisão de mérito independente e humana.
-- O laboratório `reflection-bridge` (`sim.ts`) ainda diz que o nó pure roda "uma vez por conexão" ou "várias vezes" sem a
-  regra por nó; a figura de `BlueprintNativeEvent` simplifica o caminho e é corrigida pelo parágrafo seguinte. Nenhum dos
-  dois foi editado.
+- A figura de `BlueprintNativeEvent` simplifica o caminho e é corrigida pelo parágrafo seguinte; não foi editada.
+- A aula `ue-blueprint-cpp-bridge` ainda diz, em trechos anteriores ao lote (seção de `UFUNCTION`, custo, erro comum,
+  cartão), que o nó pure roda "a cada conexão". Ligar dois fios ao mesmo nó não dobra a avaliação no compilador lido.
+  Corrigir pede outra revisão da aula.
 - `ue-project-layout` e `ue-iteration-loop` sem exercício de programação.
 - Resíduos de avaliação acima pedem questões ou exercícios substitutos.
 - Mac e outros navegadores, junto das pendências acumuladas do roadmap.
+
+## Complemento: validação no editor (2026-12-05)
+
+Branch `fix/cerne-unreal-validation-final`, sobre `31dd696`. Evidências em [unreal/EDITOR.md](unreal/EDITOR.md).
+
+- **Live Coding e reinstancing:** observados no editor 5.8.4. Padrão de construtor não chegou às instâncias existentes nem
+  ao CDO; padrão de header chegou; propriedade nova substituiu as instâncias, zerou o estado não refletido, invalidou o
+  `TWeakObjectPtr` e não tratou o ponteiro cru; rename de propriedade perdeu o valor; reabrir sem build voltou à DLL
+  anterior. No PIE já reinstanciado, o timer continuou no corpo antigo depois de um patch (2 de 2).
+- **Editor:** hierarquia, transforms, Details, `BlueprintNativeEvent`, `BlueprintImplementableEvent`, override e
+  invariante nativa em PIE conferidos.
+- **Core Redirect:** asset salvo antes do rename quebrou sem redirect e abriu com os valores preservados com ele.
+- **Laboratório `reflection-bridge`:** explicação do nó pure corrigida em commit próprio (`4cbb290`).
+- **Navegador:** o laboratório corrigido e a explicação de `m-review-turret` conferidos.
+- **Não executado:** mudança de layout com reinstancing desativado. Duas quedas do editor durante a preparação, por
+  combinação de plugins do projeto descartável; não investigadas.
+
+São observações de uma versão e de um projeto. As afirmações das aulas sobre Live Coding não foram reabertas.

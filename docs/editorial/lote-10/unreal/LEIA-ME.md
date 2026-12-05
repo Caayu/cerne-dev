@@ -35,7 +35,8 @@ UnrealEditor-Cmd.exe <PROJETO>\CerneLote10.uproject -ExecCmds="Automation RunTes
 - **Header/fonte**: lido no código-fonte da instalação, sem execução própria.
 - **BLOCKED**: exige interação manual que não foi feita.
 
-Nada aqui foi observado no editor com interface (nenhum clique, nenhum PIE, nenhum Blueprint salvo em disco).
+As tabelas deste arquivo são da validação **sem janela**. Live Coding, reinstancing, PIE, Blueprint salvo e rename com
+Core Redirect foram observados depois, no editor com interface: ver [EDITOR.md](EDITOR.md).
 
 ## Anatomia de projeto
 
@@ -60,7 +61,7 @@ Nada aqui foi observado no editor com interface (nenhum clique, nenhum PIE, nenh
 | Client e Server na engine do Launcher | Header/fonte (`BaseEngine.ini`, `InstalledPlatformConfigurations`) | Não aparecem para Win64. Não executado |
 | `UnrealEd` em módulo Runtime | Compilado — `logs/25` e `logs/26` | Editor compila; `Game` falha: "Unable to instantiate UnrealEd module for non-editor targets." |
 | Binários por configuração | Compilado — `logs/40` | `UnrealEditor-<Módulo>-Win64-DebugGame.dll` ao lado dos de Development |
-| Live Coding e reinstancing | **BLOCKED** | Ver abaixo |
+| Live Coding e reinstancing | Observado no editor | [EDITOR.md](EDITOR.md) |
 
 ## Actors e Components
 
@@ -98,7 +99,7 @@ Nada aqui foi observado no editor com interface (nenhum clique, nenhum PIE, nenh
 | `UPROPERTY` e specifiers viram flags; membro sem macro não tem `FProperty` | Executado | Confirmado |
 | `ClampMin`/`ClampMax` não limitam escrita em runtime | Executado | Escrita por reflexão (400) e `ImportText` (500) passaram do limite 180 |
 | Override em Blueprint não fura a regra nativa | Executado | Blueprint criado e compilado no teste: o override é obedecido, mas o cofre trancado não abre |
-| Core Redirects de função e propriedade são lidos | Executado | `FCoreRedirects` resolve os nomes. **Não** foi testado recarregar um asset salvo depois de um rename |
+| Core Redirects de função e propriedade são lidos | Executado | `FCoreRedirects` resolve os nomes. O asset salvo antes de um rename foi recarregado depois, no editor ([EDITOR.md](EDITOR.md)) |
 | Definir o corpo de um evento no `.cpp` | Compilado — `logs/29`, `logs/30`, `logs/32` | Sem unity: LNK2005 contra o `.gen.cpp`. Com unity: C2084 já na compilação |
 | `BlueprintReadOnly` em membro privado sem `AllowPrivateAccess` | Compilado — `logs/31` | O UHT recusa |
 | Exemplos com `USTRUCT` | Compilado — `logs/62`, `logs/64` | Passam |
@@ -115,20 +116,9 @@ Nenhuma medição de custo foi feita: o lote não afirma fator de velocidade ent
 
 - Com os plugins padrão da engine ligados, compilar um Blueprint no editor sem janela terminou em violação de acesso
   dentro de `UnrealEditor-Water.dll` (`logs/falha-plugin-water.txt`). O projeto passou a usar
-  `"DisableEnginePluginsByDefault": true`; a causa não foi investigada.
+  `"DisableEnginePluginsByDefault": true`; a causa não foi investigada. A validação no editor trocou essa opção por
+  desligar só `Water` e `ChaosCloth` ([EDITOR.md](EDITOR.md)).
 - A numeração dos logs é a ordem das execuções. `logs/testes-automacao.txt` é a última execução completa (14 testes,
   todos aprovados).
 - O filtro de automação casa por prefixo: o teste fatal precisa de um nome fora de `Cerne.Lote10`.
 - O editor acrescenta seções ao `Config/DefaultEngine.ini` do projeto; só `[CoreRedirects]` foi versionada.
-
-## BLOCKED — Live Coding e reinstancing
-
-Exige o editor com interface e um atalho de teclado. Procedimento pendente:
-
-1. Abrir `CerneLote10.uproject` no editor (5.8.4) e conferir que o Live Coding está ligado.
-2. Alterar o corpo de `ALote10Vault::TryOpen`, compilar com Ctrl+Alt+F11 e conferir o novo comportamento no PIE.
-3. Alterar o construtor (por exemplo o valor de `OpenAngle`), repetir e conferir o valor em uma instância já colocada
-   e em uma recém-criada.
-4. Acrescentar uma `UPROPERTY` ao header, repetir e anotar o que o editor avisa.
-
-Até isso ser feito, o que a aula diz sobre Live Coding vem só da documentação oficial.

@@ -1,0 +1,6 @@
+# Horários em UTC (hora local = UTC-3). Linhas filtradas do log do editor.
+LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
+18:34:20 Cmd: OBJ SAVEPACKAGE PACKAGE="/Game/Lote10Rename_Blueprint"
+18:34:39 LogTemp: Display: [rename] chamada nativa, valor=33.0 classe=Lote10Rename_Blueprint_C
+18:34:39 PIE: Play in editor total start time 0.078 seconds.
+18:34:49 LogPlayLevel: Display: Shutting down PIE online subsystems

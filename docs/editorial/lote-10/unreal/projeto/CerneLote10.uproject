@@ -7,5 +7,8 @@
     { "Name": "Lote10Game", "Type": "Runtime", "LoadingPhase": "Default" },
     { "Name": "Lote10Editor", "Type": "Editor", "LoadingPhase": "Default" }
   ],
-  "DisableEnginePluginsByDefault": true
+  "Plugins": [
+    { "Name": "Water", "Enabled": false },
+    { "Name": "ChaosCloth", "Enabled": false }
+  ]
 }

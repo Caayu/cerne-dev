@@ -1,0 +1,4 @@
+# Horários em UTC (hora local = UTC-3). Linhas filtradas do log do editor.
+LogInit: Engine Version: 5.8.4-58902052+++UE5+Release-5.8
+18:03:13 LogTemp: Display: [live] body=I world=Editor actor=Lote10LiveProbe ptr=0000014F7EB4DC00 class=Lote10LiveProbe | CtorDefault=25 HeaderDefault=8 ReflectedState=2 PlainState=0 | CDO CtorDefault=25 HeaderDefault=8 | Renamed=42
+18:06:39 Cmd: OBJ SAVEPACKAGE PACKAGE="/Game/Lote10Live"
