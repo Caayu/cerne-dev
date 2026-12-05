@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lotes editoriais 01 a 07 integrados (30 das 38 aulas com revisão; 5 ainda em 79 na rubrica); sem tag `v1.0` |
+| Fase atual | Lotes editoriais 01 a 08 integrados (33 das 38 aulas com revisão; 2 ainda em 79 na rubrica); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | `feat/cerne-editorial-lote-07` integrada por fast-forward |
+| main | `feat/cerne-editorial-lote-08` integrada por fast-forward |
 | Atualizado em | 2026-12-04 (horário local do Windows) |
 
 ## Fases
@@ -166,14 +166,25 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Pendência das 10 aulas de Modern C++: a resposta modelo da questão aberta de domínio aparece no texto da aula.
 - Relatório e pendências em `docs/editorial/lote-07/`.
 
+## Lote editorial 08 — integrado no Windows (2026-12-04)
+
+- `cpp-allocators`, `-data-oriented` e `-concurrency` revisadas: 79 → 100 nas três (rubrica estrutural; média das 38 aulas
+  96,9 → 98,6).
+- Revisão integral: 33 das 38 aulas.
+- Correções na integração (jthread sem handler, caso de teste que faltava na compactação, entre outras); práticas com MSVC
+  e Clang contra oráculos independentes, preservação de progresso e navegador aprovados. Nenhum benchmark executado.
+- As três aulas não exibem mais a resposta modelo da questão aberta; as outras 7 de Modern C++ ainda exibem.
+- Relatório e pendências em `docs/editorial/lote-08/`.
+
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
-2. Revisão editorial das 8 aulas que faltam das 38: `perf-frame-anatomy`, `perf-methodology`, `cpp-allocators`,
-   `cpp-data-oriented` e `cpp-concurrency` (em 79) e `ue-project-anatomy`, `ue-actors-components` e
-   `ue-blueprint-cpp-bridge` (97 e 98), por `cerne-content-revision` (`content export` → escrever → `import --sandbox`), na
-   ordem dos achados de `docs/fase-7/RELATORIO.md`, com revisão de mérito contra as fontes. O próximo lote só começa
-   quando os JSONs chegarem.
+2. Revisão editorial das 5 aulas que faltam das 38: `perf-frame-anatomy` e `perf-methodology` (em 79) e
+   `ue-project-anatomy`, `ue-actors-components` e `ue-blueprint-cpp-bridge` (97 e 98), por `cerne-content-revision`
+   (`content export` → escrever → `import --sandbox`), com revisão de mérito contra as fontes. À parte, uma etapa editorial
+   para a resposta modelo exposta nas 7 aulas de Modern C++ (`templates`, `lambdas-callables`, `value-categories`,
+   `error-handling`, `generic-design`, `metaprogramming`, `memory-layout`), partindo das releases instaladas. O próximo
+   lote só começa quando os JSONs chegarem.
 3. `npm run verify:cpp` inteiro, em lotes.
 4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
 

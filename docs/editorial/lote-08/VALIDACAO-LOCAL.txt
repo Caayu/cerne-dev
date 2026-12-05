@@ -1,0 +1,52 @@
+cpp-allocators comprehension: 2/2/4
+cpp-allocators mastery: 6/4/4
+cpp-data-oriented comprehension: 2/4/1
+cpp-data-oriented mastery: 6/4/4
+cpp-concurrency comprehension: 3/2/2
+cpp-concurrency mastery: 4/5/4
+g++ (Debian 14.2.0-19) 14.2.0
+g++: cpp-allocators / Bump alinhado OK
+g++: cpp-allocators / Pool de slots OK
+g++: cpp-allocators / Recurso monotônico OK
+g++: cpp-allocators / ex-1 4 casos OK; starter reprovado
+g++: cpp-allocators / ex-2 4 casos OK; starter reprovado
+g++: cpp-allocators / ex-frame-batch 6 casos OK; starter reprovado
+g++: cpp-data-oriented / AoS OK
+g++: cpp-data-oriented / SoA equivalente OK
+g++: cpp-data-oriented / Compactação sincronizada OK
+g++: cpp-data-oriented / ex-1 3 casos OK; starter reprovado
+g++: cpp-data-oriented / ex-2 3 casos OK; starter reprovado
+g++: cpp-data-oriented / ex-compact-identity 6 casos OK; starter reprovado
+g++: cpp-concurrency / Contador seguro OK
+g++: cpp-concurrency / Protegendo dois campos OK
+g++: cpp-concurrency / Publicação única OK
+g++: cpp-concurrency / Perda de atualização sem data race OK
+g++: cpp-concurrency / ex-1 4 casos OK; starter reprovado
+g++: cpp-concurrency / ex-2 4 casos OK; starter reprovado
+g++: cpp-concurrency / ex-joined-proposals 5 casos OK; starter reprovado
+clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)
+clang++: cpp-allocators / Bump alinhado OK
+clang++: cpp-allocators / Pool de slots OK
+clang++: cpp-allocators / Recurso monotônico OK
+clang++: cpp-allocators / ex-1 4 casos OK; starter reprovado
+clang++: cpp-allocators / ex-2 4 casos OK; starter reprovado
+clang++: cpp-allocators / ex-frame-batch 6 casos OK; starter reprovado
+clang++: cpp-data-oriented / AoS OK
+clang++: cpp-data-oriented / SoA equivalente OK
+clang++: cpp-data-oriented / Compactação sincronizada OK
+clang++: cpp-data-oriented / ex-1 3 casos OK; starter reprovado
+clang++: cpp-data-oriented / ex-2 3 casos OK; starter reprovado
+clang++: cpp-data-oriented / ex-compact-identity 6 casos OK; starter reprovado
+clang++: cpp-concurrency / Contador seguro OK
+clang++: cpp-concurrency / Protegendo dois campos OK
+clang++: cpp-concurrency / Publicação única OK
+clang++: cpp-concurrency / Perda de atualização sem data race OK
+clang++: cpp-concurrency / ex-1 4 casos OK; starter reprovado
+clang++: cpp-concurrency / ex-2 4 casos OK; starter reprovado
+clang++: cpp-concurrency / ex-joined-proposals 5 casos OK; starter reprovado
+{'examples': 20, 'solution_cases': 78, 'starters': 18, 'controlled_variant': 10, 'controlled_repeats': 10, 'ubsan': 24}
+
+g++: cpp-allocators — 50 casos com oráculo Python e UBSan OK
+g++: cpp-data-oriented — 50 casos com oráculo Python e UBSan OK
+clang++: cpp-allocators — 50 casos com oráculo Python e UBSan OK
+clang++: cpp-data-oriented — 50 casos com oráculo Python e UBSan OK

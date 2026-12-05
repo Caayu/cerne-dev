@@ -268,5 +268,66 @@
     "sha256": "55f628e29550e5f10598015ca7a7808ed224d8609feee1b998840c113d94ed96",
     "verification": "vitest run src/content e tsc --noEmit aprovados; 8 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
     "backup": ".cerne/content-backups/2026-12-05T01-15-41-304Z-revisao"
+  },
+  {
+    "at": "2026-12-05T02:02:45.647Z",
+    "revisionId": "cpp-allocators-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "fad4bfb23487faef165829668378ccd6b13cf25fbffc949f75f16b2c2d2c13f3",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 7 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T02-02-45-647Z-revisao"
+  },
+  {
+    "at": "2026-12-05T02:03:27.919Z",
+    "revisionId": "cpp-data-oriented-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "8da197ba0eab35abc10129bd15acda1efa73b0e00aa180b54995384d90a258f8",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 9 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T02-03-27-919Z-revisao"
+  },
+  {
+    "at": "2026-12-05T02:04:47.315Z",
+    "revisionId": "cpp-concurrency-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "f0bc669b3193fb0ea39202953dcfedf260ea979ea8db9e0753f3646aa2c43425",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 10 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T02-04-47-315Z-revisao"
+  },
+  {
+    "at": "2026-12-05T02:12:08.964Z",
+    "revisionId": "cpp-data-oriented-revisao",
+    "action": "revert",
+    "from": "1.0.0",
+    "verification": "vitest run src/content e tsc --noEmit aprovados",
+    "backup": ".cerne/content-backups/2026-12-05T02-12-08-964Z-revisao"
+  },
+  {
+    "at": "2026-12-05T02:13:17.321Z",
+    "revisionId": "cpp-data-oriented-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "c055a8c6b7afa2999313d2a30e11332001424cb5025969707c6a03f336b4924f",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 9 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T02-13-17-321Z-revisao"
+  },
+  {
+    "at": "2026-12-05T02:22:17.731Z",
+    "revisionId": "cpp-allocators-revisao",
+    "action": "revert",
+    "from": "1.0.0",
+    "verification": "vitest run src/content e tsc --noEmit aprovados",
+    "backup": ".cerne/content-backups/2026-12-05T02-22-17-731Z-revisao"
+  },
+  {
+    "at": "2026-12-05T02:23:10.823Z",
+    "revisionId": "cpp-allocators-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "a1ef62d50b25440e6bf84dad80fdd7e63aa38de989d2680267164d0e961ed07f",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 7 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T02-23-10-823Z-revisao"
   }
 ]

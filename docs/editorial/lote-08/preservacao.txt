@@ -1,0 +1,120 @@
+navegador: Chrome/158.0.8127.108
+semeado no conteúdo antigo: 42 tentativas, 24 cartões, rascunhos cpp-allocators/ex-1 cpp-allocators/ex-2 cpp-data-oriented/ex-1 cpp-data-oriented/ex-2 cpp-concurrency/ex-1 cpp-concurrency/ex-2
+ok    preservado: attempts
+ok    preservado: drafts
+ok    preservado: notes
+ok    preservado: cards
+ok    preservado: milestones
+ok    preservado: interview
+ok    preservado: favorites
+ok    cpp-allocators: sectionsSeen
+ok    cpp-allocators: answers
+ok    cpp-allocators: exercises
+ok    cpp-allocators: tasks
+ok    cpp-allocators: masteryAttempts
+ok    cpp-data-oriented: sectionsSeen
+ok    cpp-data-oriented: answers
+ok    cpp-data-oriented: exercises
+ok    cpp-data-oriented: tasks
+ok    cpp-data-oriented: masteryAttempts
+ok    cpp-concurrency: sectionsSeen
+ok    cpp-concurrency: answers
+ok    cpp-concurrency: exercises
+ok    cpp-concurrency: tasks
+ok    cpp-concurrency: masteryAttempts
+      cpp-allocators level: mastered  =>  mastered
+      cpp-allocators studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-allocators understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  false · 86% em compreensão (6/7 respondidas; mínimo 80%)
+      cpp-allocators practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      cpp-allocators mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-data-oriented level: mastered  =>  mastered
+      cpp-data-oriented studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-data-oriented understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  false · 86% em compreensão (6/7 respondidas; mínimo 80%)
+      cpp-data-oriented practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/2 práticas de campo
+      cpp-data-oriented mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+      cpp-concurrency level: mastered  =>  mastered
+      cpp-concurrency studied: true · 8 de 8 seções percorridas  =>  true · 8 de 8 seções percorridas
+      cpp-concurrency understood: true · 100% em compreensão (6/6 respondidas; mínimo 80%)  =>  false · 86% em compreensão (6/7 respondidas; mínimo 80%)
+      cpp-concurrency practiced: true · 2/2 exercícios de programação · 2/2 práticas de campo  =>  false · 2/3 exercícios de programação · 2/3 práticas de campo
+      cpp-concurrency mastered: true · 90% na avaliação de domínio mais recente (mínimo 85%)  =>  true · 90% na avaliação de domínio mais recente (mínimo 85%)
+
+cpp-allocators
+ok    cpp-allocators: página, figuras e marcação — 13 seções, 8 elementos de figura, 3 editores, marcação crua 0
+ok    cpp-allocators: verificações rápidas — 3/3
+ok    cpp-allocators: laboratório × modelo, teclado e restaurar — 32/5/4/8 -> OK | 8 | 12 | 3; 1/0/0/1 -> OK | 0 | 0 | 0; 128/128/64/32 -> FAIL | — | 128 | 0; seta 32->33
+ok    cpp-allocators: resposta modelo de m-open não aparece na aula — []
+ok    cpp-allocators: práticas de campo visíveis — 2/2
+ok    cpp-allocators: editores — ex-1=rascunho ex-2=rascunho ex-frame-batch=starter
+ok    cpp-allocators: desktop sem rolagem horizontal da página — sobra 0px
+      desktop: menor fonte em texto e código 10.3125px
+      blocos de código com rolagem própria no desktop: 0
+ok    cpp-allocators: desktop1280 sem rolagem horizontal da página — sobra 0px
+      desktop1280: menor fonte em texto e código 10.3125px
+      blocos de código com rolagem própria no desktop: 0
+ok    cpp-allocators: mobile sem rolagem horizontal da página — sobra 0px
+      mobile: menor fonte em texto e código 10.3125px
+
+cpp-data-oriented
+ok    cpp-data-oriented: página, figuras e marcação — 13 seções, 8 elementos de figura, 3 editores, marcação crua 0
+ok    cpp-data-oriented: verificações rápidas — 3/3
+ok    cpp-data-oriented: laboratório × modelo, teclado e restaurar — 64/32/8 -> 32 | 8 | 512 | 1536; 0/8/1 -> 0 | 0 | 0 | 0; 256/128/64 -> 256 | 256 | 16384 | 0; seta 64->65
+ok    cpp-data-oriented: resposta modelo de m-open não aparece na aula — []
+ok    cpp-data-oriented: práticas de campo visíveis — 2/2
+ok    cpp-data-oriented: editores — ex-1=rascunho ex-2=rascunho ex-compact-identity=starter
+ok    cpp-data-oriented: desktop sem rolagem horizontal da página — sobra 0px
+      desktop: menor fonte em texto e código 10.3125px
+      blocos de código com rolagem própria no desktop: 0
+ok    cpp-data-oriented: desktop1280 sem rolagem horizontal da página — sobra 0px
+      desktop1280: menor fonte em texto e código 10.3125px
+      blocos de código com rolagem própria no desktop: 0
+ok    cpp-data-oriented: mobile sem rolagem horizontal da página — sobra 0px
+      mobile: menor fonte em texto e código 10.3125px
+
+cpp-concurrency
+ok    cpp-concurrency: página, figuras e marcação — 13 seções, 10 elementos de figura, 3 editores, marcação crua 0
+ok    cpp-concurrency: verificações rápidas — 3/3
+ok    cpp-concurrency: laboratório × modelo, teclado e restaurar — 0/0/0 -> 2 | 1 | 1 | ler A · ler B · gravar A · gravar B; 0/0/0 -> 2 | 1 | 1 | ler A · ler B · gravar A · gravar B; 20/1/1 -> 22 | 22 | 0 | RMW A · RMW B; seta 0->1
+ok    cpp-concurrency: resposta modelo de m-open não aparece na aula — []
+ok    cpp-concurrency: práticas de campo visíveis — 3/3
+ok    cpp-concurrency: editores — ex-1=rascunho ex-2=rascunho ex-joined-proposals=starter
+ok    cpp-concurrency: desktop sem rolagem horizontal da página — sobra 0px
+      desktop: menor fonte em texto e código 10.3125px
+      blocos de código com rolagem própria no desktop: 0
+ok    cpp-concurrency: desktop1280 sem rolagem horizontal da página — sobra 0px
+      desktop1280: menor fonte em texto e código 10.3125px
+      blocos de código com rolagem própria no desktop: 0
+ok    cpp-concurrency: mobile sem rolagem horizontal da página — sobra 0px
+      mobile: menor fonte em texto e código 10.3125px
+ok    respostas novas foram gravadas
+ok    cpp-allocators: respostas persistem após recarregar
+ok    cpp-data-oriented: respostas persistem após recarregar
+ok    cpp-concurrency: respostas persistem após recarregar
+ok    rascunhos e notas intactos após o percurso
+ok    tentativas históricas não recalculadas — 42 antigas de 51
+
+compilação pela interface (Compiler Explorer)
+ok    cpp-allocators/ex-frame-batch starter — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never A verificação não pass
+ok    cpp-allocators/ex-frame-batch solução — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never Compilou sem warnings 
+ok    cpp-data-oriented/ex-compact-identity starter — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never A verificação não pass
+ok    cpp-data-oriented/ex-compact-identity solução — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never Compilou sem warnings 
+ok    cpp-concurrency/ex-joined-proposals starter — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never A verificação não pass
+ok    cpp-concurrency/ex-joined-proposals solução — COMPILAÇÃO REAL via Compiler Explorer x86-64 gcc 16.2 -std=c++20 -O1 -Wall -Wextra -pthread -fdiagnostics-color=never Compilou sem warnings 
+
+atividades
+      _workbenches_memoria_heap: Voltar à aula: Allocators Workbenches MEMORY WORKBENCH Stack e chamadas de função Ponteiros, referências e cópias Heap: alocação e fragmentação Ownership: quem libera o quê Layout: alinhamento, padding e ABI AoS × SoA: que bytes o laço toca Heap: alocação e fragmentação Calculado pelo modelo Ver por que um pedido pode ser recusado com bytes de sobra, e descobrir o que a política do alocador muda — e o que não muda. Laboratório → Resultados → Código, execução real e debugger → Modelo e limites Re
+ok    cpp-allocators: /workbenches/memoria/heap e volta a #debug — topo da seção a 150px
+      _performance_memoria_alocacao: Voltar à aula: Allocators Performance Lab MEMORY LAB Percurso: em ordem, embaralhado e encadeado Stride: o passo do percurso Linhas × colunas: transpor uma matriz AoS × SoA: integrar posições Seleção de atributos: quantos você usa? Padding: a ordem dos membros Alocação: uma a uma, em bloco e em arena vector: crescer, reservar, reaproveitar Banda: ler, escrever e copiar MEMORY LAB Alocação: uma a uma, em bloco e em arena Um tiroteio cria e destrói centenas de projéteis por segundo. Cada um com se
+ok    cpp-allocators: /performance/memoria/alocacao e volta a #debug — topo da seção a 150px
+      _workbenches_memoria_aos-soa: Voltar à aula: Programação orientada a dados Workbenches MEMORY WORKBENCH Stack e chamadas de função Ponteiros, referências e cópias Heap: alocação e fragmentação Ownership: quem libera o quê Layout: alinhamento, padding e ABI AoS × SoA: que bytes o laço toca AoS × SoA: que bytes o laço toca Calculado pelo modelo Decidir a organização de dados a partir do padrão de acesso, e encontrar o caso em que SoA é pior. Laboratório → Resultados → Código, execução real e debugger → Modelo e limites Reinici
+ok    cpp-data-oriented: /workbenches/memoria/aos-soa e volta a #debug — topo da seção a 150px
+      _performance_memoria_aos-soa: Voltar à aula: Programação orientada a dados Performance Lab MEMORY LAB Percurso: em ordem, embaralhado e encadeado Stride: o passo do percurso Linhas × colunas: transpor uma matriz AoS × SoA: integrar posições Seleção de atributos: quantos você usa? Padding: a ordem dos membros Alocação: uma a uma, em bloco e em arena vector: crescer, reservar, reaproveitar Banda: ler, escrever e copiar MEMORY LAB AoS × SoA: integrar posições A entidade tem 64 bytes; integrar a posição usa 24. Em AoS, os outros
+ok    cpp-data-oriented: /performance/memoria/aos-soa e volta a #debug — topo da seção a 150px
+      _workbenches_concorrencia_interleaving: Voltar à aula: Concorrência e modelo de memória Workbenches CONCURRENCY WORKBENCH Concorrência e paralelismo: o escalonador Interleaving: escolha a ordem Deadlock: ciclo de espera Ordem de memória: o que C++ permite Job system: dependências e caminho crítico Interleaving: escolha a ordem Simulação didática Construir, passo a passo, uma ordem de execução que perde uma atualização, e reconhecer que proteção elimina todas elas. Laboratório → Resultados → Código, execução real e debugger → Modelo e 
+ok    cpp-concurrency: /workbenches/concorrencia/interleaving e volta a #debug — topo da seção a 150px
+      _workbenches_concorrencia_memory-order: Voltar à aula: Concorrência e modelo de memória Workbenches CONCURRENCY WORKBENCH Concorrência e paralelismo: o escalonador Interleaving: escolha a ordem Deadlock: ciclo de espera Ordem de memória: o que C++ permite Job system: dependências e caminho crítico Ordem de memória: o que C++ permite Calculado pelo modelo Decidir se um resultado é permitido, proibido ou indefinido, pelas relações entre leituras e escritas, e não por uma ordem única de execução. Laboratório → Resultados → Código, execuç
+ok    cpp-concurrency: /workbenches/concorrencia/memory-order e volta a #debug — topo da seção a 150px
+      _performance_paralelo_contencao: Voltar à aula: Concorrência e modelo de memória Performance Lab PARALLEL LAB Escala: serial × paralelo Balanceamento: trabalho desigual Contenção: mutex, atômico e acumulador local False sharing: contadores vizinhos Granularidade: o tamanho da tarefa Despacho: quanto custa pedir ajuda Particionamento: blocos × intercalado PARALLEL LAB Contenção: mutex, atômico e acumulador local Cada thread processa golpes e soma o dano no total do grupo. As três formas são corretas e livres de data race. O que 
+ok    cpp-concurrency: /performance/paralelo/contencao e volta a #debug — topo da seção a 150px
+ok    erros de página — []
+
+falhas: 0 · erros de página: 0

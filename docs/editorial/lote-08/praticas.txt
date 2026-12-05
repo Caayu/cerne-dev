@@ -1,0 +1,319 @@
+'vswhere.exe' n�o � reconhecido como um comando interno
+ou externo, um programa oper�vel ou um arquivo em lotes.
+'vswhere.exe' n�o � reconhecido como um comando interno
+ou externo, um programa oper�vel ou um arquivo em lotes.
+
+== VS2026 MSVC 14.52.37025
+cpp-allocators
+  ok   exemplo "Bump alinhado" "8 12\n"
+  ok   exemplo "Pool de slots" "1\n"
+  ok   exemplo "Recurso monotônico" "7\n"
+  ok   ex-1 solução 4/4
+  ok   ex-1 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-2 solução 4/4
+  ok   ex-2 inicial 3/4 sem Werror; com Werror 3/4
+  ok   ex-2 errada "nunca libera": 3/4
+  ok   ex-frame-batch solução 6/6
+  ok   ex-frame-batch inicial 0/6 sem Werror; com Werror 0/6
+  ok   ex-frame-batch errada "publica o avanço do primeiro quando o segundo falha": 5/6
+  ok   ex-frame-batch errada "sem padding": 1/6
+  ok   ex-frame-batch errada "padding sem o segundo resto": 4/6
+  ok   ex-frame-batch errada "capacidade exata recusada": 5/6
+  ok   ex-frame-batch errada "padding fora da checagem de espaço": 5/6
+  ok   ex-frame-batch errada "pedido zero não alinha": 5/6
+  nota ex-frame-batch fora da técnica ("calcula com long long e confere só no fim, sem cursor de trabalho nem checagem antes de somar") passa em 6/6
+cpp-data-oriented
+  ok   exemplo "AoS" "3 9\n"
+  ok   exemplo "SoA equivalente" "3 9\n"
+  ok   exemplo "Compactação sincronizada" "30 3 2\n"
+  ok   ex-1 solução 3/3
+  ok   ex-1 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-2 solução 3/3
+  ok   ex-2 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-compact-identity solução 7/7
+  ok   ex-compact-identity inicial 0/7 sem Werror; com Werror 0/7
+  ok   ex-compact-identity errada "não move a velocidade": 5/7
+  ok   ex-compact-identity errada "não move a posição": 5/7
+  ok   ex-compact-identity errada "não move o id": 4/7
+  ok   ex-compact-identity errada "não reduz o tamanho lógico": 3/7
+  ok   ex-compact-identity errada "procura por índice em vez de id": 4/7
+  ok   ex-compact-identity errada "remove o último quando o id não existe": 4/7
+  ok   ex-compact-identity errada "atualiza só os dois primeiros": 6/7
+  nota ex-compact-identity fora da técnica ("std::map por id, sem arrays paralelos nem compactação") passa em 7/7
+cpp-concurrency
+  ok   exemplo "Contador seguro" "200\n"
+  ok   exemplo "Protegendo dois campos" "0 2\n"
+  ok   exemplo "Publicação única" "42\n"
+  ok   exemplo "Perda de atualização sem data race" "1 2\n"
+  ok   ex-1 solução 4/4
+  ok   ex-1 inicial 1/4 sem Werror; com Werror 1/4
+  ok   ex-1 errada "um worker ignorado": 1/4
+  ok   ex-1 errada "um incremento a mais por worker": 0/4
+  nota ex-1 fora da técnica ("soma sem threads") passa em 4/4
+  ok   ex-2 solução 4/4
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-joined-proposals solução 5/5
+  ok   ex-joined-proposals inicial 0/5 sem Werror; com Werror 0/5
+  ok   ex-joined-proposals errada "segundo lote repete o primeiro": 1/5
+  ok   ex-joined-proposals errada "total só de um lote": 1/5
+  ok   ex-joined-proposals errada "resultados trocados": 1/5
+  ok   ex-joined-proposals errada "um item de cada lote": 1/5
+  nota ex-joined-proposals fora da técnica ("uma única thread, sem jthread") passa em 5/5
+oráculos independentes
+  ok   reserva dupla × oráculo BigInt: 811/811
+       esgota no primeiro pedido: 10 5 8 3 0 -> FAIL 5
+       esgota no primeiro por padding: 7 5 8 0 0 -> FAIL 5
+       esgota no segundo pedido: 16 0 8 8 9 -> FAIL 0
+       esgota no segundo por padding: 15 0 8 9 0 -> FAIL 0
+       padding nos dois: 64 3 16 1 1 -> 16 32 33
+       capacidade exata: 24 1 8 8 8 -> 8 16 24
+       capacidade exata com cursor no fim: 16 16 8 0 0 -> 16 16 16
+       pedido zero alinhado: 8 8 8 0 0 -> 8 8 8
+       pedido zero que exige padding impossível: 9 9 8 0 0 -> FAIL 9
+       máximos: 1000000000 0 1 1000000000 0 -> 0 1000000000 1000000000
+       máximos com alinhamento máximo: 1000000000 1 1000000000 0 1 -> FAIL 1
+  ok   compactação × oráculo por identidade: 649/649
+  ok   compactação recusa ids repetidos, valores fora do domínio e entrada curta
+  ok   redução após join × oráculo: 300/300
+  ok   leitura dos resultados (linha 22) depois do último join (linha 20), sem acumulador comum
+  ok   ex-1 SoA nos limites de int
+perda de atualização
+  ok   original: saída "1 2\n" em 200/200 execuções
+  ok   variante fetch_add sem barreira: saída "2 2\n" em 200/200 execuções
+
+== VS2026 clang version 22.1.3 (https://github.com/llvm/llvm-project e9846648fd6183ee6d8cbdb4502213fcf902a211)
+cpp-allocators
+  ok   exemplo "Bump alinhado" "8 12\n"
+  ok   exemplo "Pool de slots" "1\n"
+  ok   exemplo "Recurso monotônico" "7\n"
+  ok   ex-1 solução 4/4
+  ok   ex-1 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-2 solução 4/4
+  ok   ex-2 inicial 3/4 sem Werror; com Werror 3/4
+  ok   ex-2 errada "nunca libera": 3/4
+  ok   ex-frame-batch solução 6/6
+  ok   ex-frame-batch inicial 0/6 sem Werror; com Werror 0/6
+  ok   ex-frame-batch errada "publica o avanço do primeiro quando o segundo falha": 5/6
+  ok   ex-frame-batch errada "sem padding": 1/6
+  ok   ex-frame-batch errada "padding sem o segundo resto": 4/6
+  ok   ex-frame-batch errada "capacidade exata recusada": 5/6
+  ok   ex-frame-batch errada "padding fora da checagem de espaço": 5/6
+  ok   ex-frame-batch errada "pedido zero não alinha": 5/6
+  nota ex-frame-batch fora da técnica ("calcula com long long e confere só no fim, sem cursor de trabalho nem checagem antes de somar") passa em 6/6
+cpp-data-oriented
+  ok   exemplo "AoS" "3 9\n"
+  ok   exemplo "SoA equivalente" "3 9\n"
+  ok   exemplo "Compactação sincronizada" "30 3 2\n"
+  ok   ex-1 solução 3/3
+  ok   ex-1 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-2 solução 3/3
+  ok   ex-2 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-compact-identity solução 7/7
+  ok   ex-compact-identity inicial 0/7 sem Werror; com Werror 0/7
+  ok   ex-compact-identity errada "não move a velocidade": 5/7
+  ok   ex-compact-identity errada "não move a posição": 5/7
+  ok   ex-compact-identity errada "não move o id": 4/7
+  ok   ex-compact-identity errada "não reduz o tamanho lógico": 3/7
+  ok   ex-compact-identity errada "procura por índice em vez de id": 4/7
+  ok   ex-compact-identity errada "remove o último quando o id não existe": 4/7
+  ok   ex-compact-identity errada "atualiza só os dois primeiros": 6/7
+  nota ex-compact-identity fora da técnica ("std::map por id, sem arrays paralelos nem compactação") passa em 7/7
+cpp-concurrency
+  ok   exemplo "Contador seguro" "200\n"
+  ok   exemplo "Protegendo dois campos" "0 2\n"
+  ok   exemplo "Publicação única" "42\n"
+  ok   exemplo "Perda de atualização sem data race" "1 2\n"
+  ok   ex-1 solução 4/4
+  ok   ex-1 inicial 1/4 sem Werror; com Werror 1/4
+  ok   ex-1 errada "um worker ignorado": 1/4
+  ok   ex-1 errada "um incremento a mais por worker": 0/4
+  nota ex-1 fora da técnica ("soma sem threads") passa em 4/4
+  ok   ex-2 solução 4/4
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-joined-proposals solução 5/5
+  ok   ex-joined-proposals inicial 0/5 sem Werror; com Werror 0/5
+  ok   ex-joined-proposals errada "segundo lote repete o primeiro": 1/5
+  ok   ex-joined-proposals errada "total só de um lote": 1/5
+  ok   ex-joined-proposals errada "resultados trocados": 1/5
+  ok   ex-joined-proposals errada "um item de cada lote": 1/5
+  nota ex-joined-proposals fora da técnica ("uma única thread, sem jthread") passa em 5/5
+oráculos independentes
+  ok   reserva dupla × oráculo BigInt: 811/811
+       esgota no primeiro pedido: 10 5 8 3 0 -> FAIL 5
+       esgota no primeiro por padding: 7 5 8 0 0 -> FAIL 5
+       esgota no segundo pedido: 16 0 8 8 9 -> FAIL 0
+       esgota no segundo por padding: 15 0 8 9 0 -> FAIL 0
+       padding nos dois: 64 3 16 1 1 -> 16 32 33
+       capacidade exata: 24 1 8 8 8 -> 8 16 24
+       capacidade exata com cursor no fim: 16 16 8 0 0 -> 16 16 16
+       pedido zero alinhado: 8 8 8 0 0 -> 8 8 8
+       pedido zero que exige padding impossível: 9 9 8 0 0 -> FAIL 9
+       máximos: 1000000000 0 1 1000000000 0 -> 0 1000000000 1000000000
+       máximos com alinhamento máximo: 1000000000 1 1000000000 0 1 -> FAIL 1
+  ok   compactação × oráculo por identidade: 649/649
+  ok   compactação recusa ids repetidos, valores fora do domínio e entrada curta
+  ok   redução após join × oráculo: 300/300
+  ok   leitura dos resultados (linha 22) depois do último join (linha 20), sem acumulador comum
+  ok   ex-1 SoA nos limites de int
+perda de atualização
+  ok   original: saída "1 2\n" em 200/200 execuções
+  ok   variante fetch_add sem barreira: saída "2 2\n" em 200/200 execuções
+
+== VS2022 MSVC 14.38.33130
+cpp-allocators
+  ok   exemplo "Bump alinhado" "8 12\n"
+  ok   exemplo "Pool de slots" "1\n"
+  ok   exemplo "Recurso monotônico" "7\n"
+  ok   ex-1 solução 4/4
+  ok   ex-1 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-2 solução 4/4
+  ok   ex-2 inicial 3/4 sem Werror; com Werror 3/4
+  ok   ex-2 errada "nunca libera": 3/4
+  ok   ex-frame-batch solução 6/6
+  ok   ex-frame-batch inicial 0/6 sem Werror; com Werror 0/6
+  ok   ex-frame-batch errada "publica o avanço do primeiro quando o segundo falha": 5/6
+  ok   ex-frame-batch errada "sem padding": 1/6
+  ok   ex-frame-batch errada "padding sem o segundo resto": 4/6
+  ok   ex-frame-batch errada "capacidade exata recusada": 5/6
+  ok   ex-frame-batch errada "padding fora da checagem de espaço": 5/6
+  ok   ex-frame-batch errada "pedido zero não alinha": 5/6
+  nota ex-frame-batch fora da técnica ("calcula com long long e confere só no fim, sem cursor de trabalho nem checagem antes de somar") passa em 6/6
+cpp-data-oriented
+  ok   exemplo "AoS" "3 9\n"
+  ok   exemplo "SoA equivalente" "3 9\n"
+  ok   exemplo "Compactação sincronizada" "30 3 2\n"
+  ok   ex-1 solução 3/3
+  ok   ex-1 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-2 solução 3/3
+  ok   ex-2 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-compact-identity solução 7/7
+  ok   ex-compact-identity inicial 0/7 sem Werror; com Werror 0/7
+  ok   ex-compact-identity errada "não move a velocidade": 5/7
+  ok   ex-compact-identity errada "não move a posição": 5/7
+  ok   ex-compact-identity errada "não move o id": 4/7
+  ok   ex-compact-identity errada "não reduz o tamanho lógico": 3/7
+  ok   ex-compact-identity errada "procura por índice em vez de id": 4/7
+  ok   ex-compact-identity errada "remove o último quando o id não existe": 4/7
+  ok   ex-compact-identity errada "atualiza só os dois primeiros": 6/7
+  nota ex-compact-identity fora da técnica ("std::map por id, sem arrays paralelos nem compactação") passa em 7/7
+cpp-concurrency
+  ok   exemplo "Contador seguro" "200\n"
+  ok   exemplo "Protegendo dois campos" "0 2\n"
+  ok   exemplo "Publicação única" "42\n"
+  ok   exemplo "Perda de atualização sem data race" "1 2\n"
+  ok   ex-1 solução 4/4
+  ok   ex-1 inicial 1/4 sem Werror; com Werror 1/4
+  ok   ex-1 errada "um worker ignorado": 1/4
+  ok   ex-1 errada "um incremento a mais por worker": 0/4
+  nota ex-1 fora da técnica ("soma sem threads") passa em 4/4
+  ok   ex-2 solução 4/4
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-joined-proposals solução 5/5
+  ok   ex-joined-proposals inicial 0/5 sem Werror; com Werror 0/5
+  ok   ex-joined-proposals errada "segundo lote repete o primeiro": 1/5
+  ok   ex-joined-proposals errada "total só de um lote": 1/5
+  ok   ex-joined-proposals errada "resultados trocados": 1/5
+  ok   ex-joined-proposals errada "um item de cada lote": 1/5
+  nota ex-joined-proposals fora da técnica ("uma única thread, sem jthread") passa em 5/5
+oráculos independentes
+  ok   reserva dupla × oráculo BigInt: 811/811
+       esgota no primeiro pedido: 10 5 8 3 0 -> FAIL 5
+       esgota no primeiro por padding: 7 5 8 0 0 -> FAIL 5
+       esgota no segundo pedido: 16 0 8 8 9 -> FAIL 0
+       esgota no segundo por padding: 15 0 8 9 0 -> FAIL 0
+       padding nos dois: 64 3 16 1 1 -> 16 32 33
+       capacidade exata: 24 1 8 8 8 -> 8 16 24
+       capacidade exata com cursor no fim: 16 16 8 0 0 -> 16 16 16
+       pedido zero alinhado: 8 8 8 0 0 -> 8 8 8
+       pedido zero que exige padding impossível: 9 9 8 0 0 -> FAIL 9
+       máximos: 1000000000 0 1 1000000000 0 -> 0 1000000000 1000000000
+       máximos com alinhamento máximo: 1000000000 1 1000000000 0 1 -> FAIL 1
+  ok   compactação × oráculo por identidade: 649/649
+  ok   compactação recusa ids repetidos, valores fora do domínio e entrada curta
+  ok   redução após join × oráculo: 300/300
+  ok   leitura dos resultados (linha 22) depois do último join (linha 20), sem acumulador comum
+  ok   ex-1 SoA nos limites de int
+perda de atualização
+  ok   original: saída "1 2\n" em 200/200 execuções
+  ok   variante fetch_add sem barreira: saída "2 2\n" em 200/200 execuções
+
+== VS2022 clang version 19.1.5
+cpp-allocators
+  ok   exemplo "Bump alinhado" "8 12\n"
+  ok   exemplo "Pool de slots" "1\n"
+  ok   exemplo "Recurso monotônico" "7\n"
+  ok   ex-1 solução 4/4
+  ok   ex-1 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-2 solução 4/4
+  ok   ex-2 inicial 3/4 sem Werror; com Werror 3/4
+  ok   ex-2 errada "nunca libera": 3/4
+  ok   ex-frame-batch solução 6/6
+  ok   ex-frame-batch inicial 0/6 sem Werror; com Werror 0/6
+  ok   ex-frame-batch errada "publica o avanço do primeiro quando o segundo falha": 5/6
+  ok   ex-frame-batch errada "sem padding": 1/6
+  ok   ex-frame-batch errada "padding sem o segundo resto": 4/6
+  ok   ex-frame-batch errada "capacidade exata recusada": 5/6
+  ok   ex-frame-batch errada "padding fora da checagem de espaço": 5/6
+  ok   ex-frame-batch errada "pedido zero não alinha": 5/6
+  nota ex-frame-batch fora da técnica ("calcula com long long e confere só no fim, sem cursor de trabalho nem checagem antes de somar") passa em 6/6
+cpp-data-oriented
+  ok   exemplo "AoS" "3 9\n"
+  ok   exemplo "SoA equivalente" "3 9\n"
+  ok   exemplo "Compactação sincronizada" "30 3 2\n"
+  ok   ex-1 solução 3/3
+  ok   ex-1 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-2 solução 3/3
+  ok   ex-2 inicial 1/3 sem Werror; com Werror 1/3
+  ok   ex-compact-identity solução 7/7
+  ok   ex-compact-identity inicial 0/7 sem Werror; com Werror 0/7
+  ok   ex-compact-identity errada "não move a velocidade": 5/7
+  ok   ex-compact-identity errada "não move a posição": 5/7
+  ok   ex-compact-identity errada "não move o id": 4/7
+  ok   ex-compact-identity errada "não reduz o tamanho lógico": 3/7
+  ok   ex-compact-identity errada "procura por índice em vez de id": 4/7
+  ok   ex-compact-identity errada "remove o último quando o id não existe": 4/7
+  ok   ex-compact-identity errada "atualiza só os dois primeiros": 6/7
+  nota ex-compact-identity fora da técnica ("std::map por id, sem arrays paralelos nem compactação") passa em 7/7
+cpp-concurrency
+  ok   exemplo "Contador seguro" "200\n"
+  ok   exemplo "Protegendo dois campos" "0 2\n"
+  ok   exemplo "Publicação única" "42\n"
+  ok   exemplo "Perda de atualização sem data race" "1 2\n"
+  ok   ex-1 solução 4/4
+  ok   ex-1 inicial 1/4 sem Werror; com Werror 1/4
+  ok   ex-1 errada "um worker ignorado": 1/4
+  ok   ex-1 errada "um incremento a mais por worker": 0/4
+  nota ex-1 fora da técnica ("soma sem threads") passa em 4/4
+  ok   ex-2 solução 4/4
+  ok   ex-2 inicial 2/4 sem Werror; com Werror 2/4
+  ok   ex-joined-proposals solução 5/5
+  ok   ex-joined-proposals inicial 0/5 sem Werror; com Werror 0/5
+  ok   ex-joined-proposals errada "segundo lote repete o primeiro": 1/5
+  ok   ex-joined-proposals errada "total só de um lote": 1/5
+  ok   ex-joined-proposals errada "resultados trocados": 1/5
+  ok   ex-joined-proposals errada "um item de cada lote": 1/5
+  nota ex-joined-proposals fora da técnica ("uma única thread, sem jthread") passa em 5/5
+oráculos independentes
+  ok   reserva dupla × oráculo BigInt: 811/811
+       esgota no primeiro pedido: 10 5 8 3 0 -> FAIL 5
+       esgota no primeiro por padding: 7 5 8 0 0 -> FAIL 5
+       esgota no segundo pedido: 16 0 8 8 9 -> FAIL 0
+       esgota no segundo por padding: 15 0 8 9 0 -> FAIL 0
+       padding nos dois: 64 3 16 1 1 -> 16 32 33
+       capacidade exata: 24 1 8 8 8 -> 8 16 24
+       capacidade exata com cursor no fim: 16 16 8 0 0 -> 16 16 16
+       pedido zero alinhado: 8 8 8 0 0 -> 8 8 8
+       pedido zero que exige padding impossível: 9 9 8 0 0 -> FAIL 9
+       máximos: 1000000000 0 1 1000000000 0 -> 0 1000000000 1000000000
+       máximos com alinhamento máximo: 1000000000 1 1000000000 0 1 -> FAIL 1
+  ok   compactação × oráculo por identidade: 649/649
+  ok   compactação recusa ids repetidos, valores fora do domínio e entrada curta
+  ok   redução após join × oráculo: 300/300
+  ok   leitura dos resultados (linha 22) depois do último join (linha 20), sem acumulador comum
+  ok   ex-1 SoA nos limites de int
+perda de atualização
+  ok   original: saída "1 2\n" em 200/200 execuções
+  ok   variante fetch_add sem barreira: saída "2 2\n" em 200/200 execuções
+  ok   variante mantém std::atomic e os dois joins
+
+falhas: 0

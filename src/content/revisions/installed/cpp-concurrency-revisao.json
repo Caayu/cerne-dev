@@ -1,0 +1,997 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-concurrency-revisao",
+  "release": "1.0.0",
+  "title": "Concorrência e modelo de memória — revisão de contratos e investigação",
+  "summary": "Preserva as explicações úteis e introduz verificações, cenários de transferência, integração e exercícios independentes.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-concurrency",
+      "reason": "Aprofundar o contrato técnico e avaliar transferência sem antecipar a resposta de domínio.",
+      "expects": {
+        "mistakes": "54babd1d92c103e9",
+        "references": "740250d573c80bc6",
+        "sections/intuition": "47fe893a4906bc50",
+        "sections/model": "b554c99e0cccac49",
+        "sections/deep": "3636edb7ffb795bb",
+        "sections/cpp": "cbdeb02154b97239",
+        "sections/unreal": "d5569330a76196a3",
+        "sections/debug": "dfd55e7eb4c2396e",
+        "comprehension/c-2": "232b961ca8401d91",
+        "comprehension/c-3": "2c401f9db229199d",
+        "comprehension/c-4": "41e316ee281e8eff",
+        "comprehension/c-5": "15cb2179121a0caa",
+        "comprehension/c-6": "cc916e6811493078",
+        "mastery/m-choice-1": "0f9a6faa60478bb0",
+        "mastery/m-choice-3": "6f6a507a4872c34e",
+        "mastery/m-predict": "18eade95c089b240",
+        "mastery/m-multi": "42ad15d144b00a07",
+        "mastery/m-order": "bf4cfba8c6291085",
+        "mastery/m-open": "bf218af00a044a29",
+        "exercises/ex-1": "2b367a7a63fb47d7",
+        "exercises/ex-2": "7afbc548e4b46e63",
+        "unrealTasks/field-ue": "52211b26081ebb9a",
+        "unrealTasks/field-toolchain": "9512d6c92f3ef242"
+      },
+      "mistakes": [
+        {
+          "title": "Separar load e store",
+          "symptom": "O contador atomic termina abaixo da quantidade esperada.",
+          "cause": "Atomicidade individual não cobre a sequência read-modify-write.",
+          "fix": "Use fetch_add ou proteja toda a operação."
+        },
+        {
+          "title": "Confundir join com cancelamento",
+          "symptom": "A interface fica esperando o worker acabar.",
+          "cause": "Join aguarda conclusão, não interrompe o trabalho.",
+          "fix": "Planeje término cooperativo e fronteiras de espera."
+        },
+        {
+          "title": "Ordem de locks inconsistente",
+          "symptom": "Duas tarefas podem ficar esperando indefinidamente.",
+          "cause": "Cada uma mantém um mutex necessário à outra.",
+          "fix": "Adote ordem global ou scoped_lock para o conjunto, sem outros locks conflitantes."
+        },
+        {
+          "title": "Tratar TSan limpo como prova",
+          "symptom": "Uma execução sem relatório ainda pode esconder falhas em caminhos não exercitados.",
+          "cause": "O detector observa execuções instrumentadas, não todos os escalonamentos.",
+          "fix": "Revise happens-before e teste cenários relevantes; registre limitações da ferramenta."
+        }
+      ],
+      "references": [
+        {
+          "title": "C++20 — data races",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/intro.races",
+          "source": "ISO C++"
+        },
+        {
+          "title": "Multithreaded executions",
+          "url": "https://en.cppreference.com/w/cpp/language/multithread",
+          "source": "cppreference"
+        },
+        {
+          "title": "memory_order",
+          "url": "https://en.cppreference.com/w/cpp/atomic/memory_order",
+          "source": "cppreference"
+        },
+        {
+          "title": "lock_guard",
+          "url": "https://en.cppreference.com/w/cpp/thread/lock_guard",
+          "source": "cppreference"
+        },
+        {
+          "title": "thread::join",
+          "url": "https://en.cppreference.com/w/cpp/thread/thread/join",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "Tasks System",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/tasks-systems-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "N4861 — ordem de memória",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/atomics.order",
+          "source": "ISO C++"
+        },
+        {
+          "title": "N4861 — join",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/thread.thread.member",
+          "source": "ISO C++"
+        },
+        {
+          "title": "N4861 — jthread",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/thread.jthread.class",
+          "source": "ISO C++"
+        },
+        {
+          "title": "N4861 — barrier",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/thread.barrier",
+          "source": "ISO C++"
+        },
+        {
+          "title": "UE Tasks Launch",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/UE__Tasks__Launch?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Tasks System Reference 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/tasks-system-references-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Da intuição à linguagem",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Concorrência significa trabalhos que podem progredir independentemente; paralelismo significa execução simultânea. Data race em C++ envolve avaliações conflitantes potencialmente concorrentes sobre uma localização de memória (incluindo início/fim de lifetime), com ao menos uma não atômica e sem ordenação happens-before necessária. O programa tem comportamento indefinido. O exemplo didático read/add/write não é previsão de um programa C++ inválido: é um modelo para visualizar atualização perdida."
+            },
+            {
+              "type": "p",
+              "text": "`std::mutex` protege uma seção crítica se todos os acessos relevantes seguem o mesmo protocolo. `std::lock_guard<std::mutex> guard(m);` adquire no construtor e libera no destrutor. Se duas variáveis representam uma invariante (por exemplo itens disponíveis e reservados), proteja a operação composta inteira, não cada campo isoladamente. `std::thread` cria fluxo de execução; join espera conclusão e sincroniza com ela. `std::jthread` em C++20 oferece gerenciamento de join e suporte a stop cooperativo; não torna todas as operações canceláveis."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Ponte com TypeScript",
+              "text": "`Promise.all` no JavaScript coordena resultados assíncronos, mas não implica que dois callbacks executem simultaneamente no mesmo agente. Workers JavaScript podem compartilhar memória via APIs específicas; em C++, threads podem acessar os mesmos objetos comuns, e cada acesso conflitante precisa respeitar o modelo de memória. Não transfira a expectativa de uma única fila de eventos para o C++."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l08-1",
+                "concepts": [
+                  "cpp-concurrency-c1"
+                ],
+                "skill": "review",
+                "prompt": "Dois workers escrevem o mesmo int comum sem sincronização entre as escritas. O que a linguagem garante?",
+                "explanation": "Acessos conflitantes potencialmente concorrentes, sem ordenação exigida e ao menos um não atômico, constituem data race.",
+                "options": [
+                  {
+                    "text": "Apenas um incremento será perdido",
+                    "why": "A perda de exatamente um incremento é possível em alguns modelos, mas C++ com data race não tem resultado garantido."
+                  },
+                  {
+                    "text": "Há data race e comportamento indefinido",
+                    "correct": true,
+                    "why": "Acessos conflitantes potencialmente concorrentes, sem ordenação exigida e ao menos um não atômico, constituem data race."
+                  },
+                  {
+                    "text": "O último worker sempre vence",
+                    "why": "Data race não impõe uma ordem final nem uma regra de vencedor."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e contratos",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "`std::atomic<int>` permite operações atômicas no contador. `fetch_add(1)` é uma operação read-modify-write indivisível no modelo; `load` seguido de `store` não é uma única operação composta, mesmo ambos atômicos. `memory_order_relaxed` pode servir para contagem isolada sem publicar outros dados. Não use relaxed para publicar um payload sem outro protocolo."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Representação dos parâmetros e resultados do modelo de Concorrência e modelo de memória.",
+              "simplified": "Simula operações atômicas separadas ou RMW, não executa threads reais nem simula UB; não representa toda ordenação de memória."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l08-2",
+                "concepts": [
+                  "cpp-concurrency-c2"
+                ],
+                "skill": "review",
+                "prompt": "Dois workers fazem load seguido de store no mesmo atomic. Por que ainda podem perder um incremento?",
+                "explanation": "As operações individuais são atômicas, mas ambos podem ler o mesmo valor antes de gravar.",
+                "options": [
+                  {
+                    "text": "Atomic desativa o cache",
+                    "why": "Atomic não desativa cache; o problema é a sequência de duas operações."
+                  },
+                  {
+                    "text": "A sequência inteira não é uma RMW atômica",
+                    "correct": true,
+                    "why": "As operações individuais são atômicas, mas ambos podem ler o mesmo valor antes de gravar."
+                  },
+                  {
+                    "text": "Cada operação é uma transação composta",
+                    "why": "Somente cada operação isolada é atômica, não a sequência completa."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Limites, custos e decisões",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Publicação simples, um produtor e um consumidor: produtor escreve dados comuns e faz ready.store(true, std::memory_order_release); consumidor observa true por ready.load(std::memory_order_acquire) que lê da publicação relevante, então pode ler payload desde que não haja escrita concorrente posterior. A relação sincronizes-with gera happens-before para os acessos anteriores. Não generalize para múltiplos produtores, reset de flag ou reutilização sem protocolo. `seq_cst` é ordem padrão mais forte, não torna invariantes de múltiplos objetos automaticamente atômicas."
+            },
+            {
+              "type": "p",
+              "text": "Deadlock pode surgir quando A mantém lock X esperando Y e B mantém Y esperando X. Use ordem global ou `std::scoped_lock` para conjunto de mutexes, com contratos coerentes. Reduza granularidade só depois de medir contenção. ThreadSanitizer pode detectar certas data races em builds suportadas; sucesso não prova ausência. Nunca execute deliberadamente data race para observar um número específico."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l08-3",
+                "concepts": [
+                  "cpp-concurrency-c3"
+                ],
+                "skill": "review",
+                "prompt": "Um consumidor vê true de uma store release por load acquire. Quando pode ler payload comum?",
+                "explanation": "A sincronização ordena a escrita anterior ao acesso do consumidor; o protocolo precisa impedir novas escritas conflitantes.",
+                "options": [
+                  {
+                    "text": "Sempre que qualquer atomic vale true",
+                    "why": "O consumidor precisa observar a publicação relevante, não qualquer flag."
+                  },
+                  {
+                    "text": "Quando a leitura observa a publicação relevante e não há escrita posterior concorrente",
+                    "correct": true,
+                    "why": "A sincronização ordena a escrita anterior ao acesso do consumidor; o protocolo precisa impedir novas escritas conflitantes."
+                  },
+                  {
+                    "text": "Somente com volatile",
+                    "why": "Volatile não estabelece a sincronização necessária."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "p",
+              "text": "Um `std::thread` ainda joinable ao ser destruído chama `std::terminate`; por isso os exemplos assumem que os lançamentos tiveram sucesso. `std::jthread`, de `<thread>` no C++20, pede parada e faz join ao ser destruído se ainda estiver joinable. Declare dados referenciados antes dos handles. Um pedido de parada não interrompe automaticamente a função: ela precisa cooperar. O exercício usa join explícito, sem cancelamento."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Código C++20: experimente",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Contador seguro",
+              "code": "#include <iostream>\n#include <atomic>\n#include <thread>\n#include <mutex>\nint main() {\n    std::atomic<int> n{0};\n    std::thread a([&] {\n        for(int i=0;i<100;++i)n.fetch_add(1,std::memory_order_relaxed);\n    });\n    std::thread b([&] {\n        for(int i=0;i<100;++i)n.fetch_add(1,std::memory_order_relaxed);\n    });\n    a.join();\n    b.join();\n    std::cout<<n.load()<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 15,
+                  "text": "Inclua <atomic> e <thread>; 200 após ambos joins. Contagem isolada não publica outro payload."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Protegendo dois campos",
+              "code": "#include <iostream>\n#include <atomic>\n#include <thread>\n#include <mutex>\nint main() {\n    std::mutex m;\n    int available=2,reserved=0;\n    auto reserve=[&] {\n        std::lock_guard<std::mutex> lock(m);\n        if(available>0) {\n            --available;\n            ++reserved;\n        }\n    };\n    std::thread a(reserve),b(reserve);\n    a.join();\n    b.join();\n    std::cout<<available<<\" \"<<reserved<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 18,
+                  "text": "Inclua <mutex> e <thread>; a invariante soma=2 é mantida sob mesmo lock. Saída 0 2."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Publicação única",
+              "code": "#include <iostream>\n#include <atomic>\n#include <thread>\n#include <mutex>\nint main() {\n    int payload=0;\n    std::atomic<bool> ready{false};\n    std::thread producer([&] {\n        payload=42;ready.store(true,std::memory_order_release);\n    });\n    while(!ready.load(std::memory_order_acquire))std::this_thread::yield();\n    std::cout<<payload<<\"\\n\";\n    producer.join();\n}\n",
+              "notes": [
+                {
+                  "line": 12,
+                  "text": "A espera ativa é exemplo pequeno, não estratégia universal de espera. A publicação única sincroniza leitura. Saída 42."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "A seguir, `<barrier>` fornece `std::barrier<>`, uma fronteira de sincronização para um número esperado de participantes. `arrive_and_wait()` registra a chegada e aguarda o fim da fase. A thread principal também participa, então são dois participantes e somente uma thread adicional precisa ser criada. Neste experimento, ambas as leituras terminam antes de qualquer gravação. Não há data race: todas as operações sobre `n` são atômicas. Mesmo assim, uma atualização é perdida."
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Perda de atualização sem data race",
+              "code": "#include <atomic>\n#include <barrier>\n#include <iostream>\n#include <thread>\n\nint main() {\n    std::atomic<int> n{0};\n    std::barrier<> loaded(2);\n    auto split = [&] {\n        const int old = n.load(std::memory_order_relaxed);\n        loaded.arrive_and_wait();\n        n.store(old + 1, std::memory_order_relaxed);\n    };\n    std::thread worker(split);\n    split();\n    worker.join();\n    std::cout << n.load() << ' ';\n\n    n.store(0);\n    auto increment = [&] { n.fetch_add(1, std::memory_order_relaxed); };\n    std::thread other(increment);\n    increment();\n    other.join();\n    std::cout << n.load() << '\\n';\n}\n",
+              "notes": [
+                {
+                  "line": 10,
+                  "text": "A leitura guarda o valor antigo localmente."
+                },
+                {
+                  "line": 11,
+                  "text": "A barreira obriga ambas as leituras a acontecerem antes das stores."
+                },
+                {
+                  "line": 12,
+                  "text": "Cada gravação é atômica, mas a sequência não é indivisível."
+                },
+                {
+                  "line": 20,
+                  "text": "fetch_add combina leitura e atualização numa operação atômica."
+                },
+                {
+                  "line": 24,
+                  "text": "Saída 1 2. O primeiro resultado é controlado pela barreira; o segundo usa RMW."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Entrada dos exercícios",
+              "text": "std::cin lê valores da entrada padrão. `std::cin >> x` tenta ler x; `if (!(std::cin >> x)) return 1;` encerra com falha se não houver valor válido. A Cerne fornece entradas separadas para cada caso. Não imprima prompts; compare saída e código de retorno."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação à Unreal (prática local)",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Na Unreal, a política de thread affinity é parte do contrato: não mova mutações de Actors/UObjects arbitrariamente para workers. Trabalhe com snapshots de dados simples e aplique resultados na thread apropriada. Consulte Tasks System e compare dependências de tarefas com join; APIs e comportamento exatos devem ser verificados na instalação."
+            },
+            {
+              "type": "p",
+              "text": "O Tasks System permite lançar trabalho e obter o resultado via handle. `UE_SOURCE_LOCATION` é uma macro da engine que identifica a origem da tarefa; a captura por valor mantém a cópia independente. O exemplo não acessa Actors ou UObjects. Não presume uma thread física exclusiva nem garante execução simultânea. Verifique thread affinity para qualquer aplicação do resultado."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Resultado de uma tarefa — ilustrativo, não compilado pela Cerne",
+              "code": "#include \"CoreMinimal.h\"\n#include \"Tasks/Task.h\"\n\nint32 InspectScore()\n{\n    const int32 Snapshot = 21;\n    auto Task = UE::Tasks::Launch(UE_SOURCE_LOCATION,\n        [Snapshot] { return Snapshot * 2; });\n    return Task.GetResult();\n}\n",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "Launch recebe um corpo chamável e retorna um handle. UE_SOURCE_LOCATION fornece identificação de origem."
+                },
+                {
+                  "line": 9,
+                  "text": "GetResult pode aguardar conclusão; não use esta espera indiscriminadamente no Game Thread."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "debug",
+          "title": "Diagnóstico e revisão",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ferramentas cobrem execuções e classes de falhas, não todos os caminhos."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "Investigue outro cenário",
+              "text": "Uma tarefa de navegação calcula uma distância enquanto a cena pode mudar. Faça uma tabela com produtor, consumidor, localização de memória e condição de validade. Marque onde um resultado antigo deve ser recusado e onde a espera poderia bloquear o frame. Separe a hipótese de segurança do teste de desempenho; explique um caso em que o resultado parece correto por acaso."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo",
+                "Definição"
+              ],
+              "rows": [
+                [
+                  "Thread",
+                  "Fluxo de execução que pode progredir concorrentemente a outros."
+                ],
+                [
+                  "Data race",
+                  "Acessos conflitantes potencialmente concorrentes, ao menos um não atômico, sem ordenação exigida."
+                ],
+                [
+                  "Happens-before",
+                  "Relação formal que ordena avaliações e permite visibilidade conforme o modelo de memória."
+                ],
+                [
+                  "Mutex",
+                  "Mecanismo de exclusão mútua usado sob protocolo consistente."
+                ],
+                [
+                  "Critical section",
+                  "Região de código protegida por mecanismo de sincronização."
+                ],
+                [
+                  "Atomic operation",
+                  "Operação com garantias atômicas definidas para o objeto atômico."
+                ],
+                [
+                  "Release-acquire",
+                  "Par de operações que pode sincronizar publicação quando a leitura observa a escrita relevante."
+                ],
+                [
+                  "Deadlock",
+                  "Espera circular ou situação em que trabalhos não podem progredir por dependência de recursos."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Inglês técnico",
+              "text": "“The invariant is protected by the same mutex.” A invariante é protegida pelo mesmo mutex. “Completion synchronizes with join.” A conclusão sincroniza com o retorno bem-sucedido de join."
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "concorrencia/interleaving",
+              "text": "Use o modelo de interleaving para comparar duas atualizações read/add/write. Preveja o total quando ambas leem antes de gravar. Distinga perda de atualização de data race: o modelo não executa C++ inválido. Compare depois com a operação indivisível."
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "concorrencia/memory-order",
+              "text": "Compare as possibilidades que o modelo mostra para a publicação. Identifique a escrita de payload e a operação sobre a flag; não use a visualização como prova de que determinada execução é obrigatória num processador real."
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "paralelo/contencao",
+              "text": "Inspecione as variantes de mutex, atômico e acumulador local. Antes de medir, preveja onde existe estado compartilhado e qual trabalho foi mantido equivalente. Registre a metodologia; não assuma que atomics são sempre lock-free ou mais rápidos."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-2",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-concurrency-c1"
+          ],
+          "prompt": "volatile resolve data race?",
+          "options": [
+            {
+              "text": "Sim em Windows"
+            },
+            {
+              "text": "Sim para inteiros"
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "volatile não fornece sincronização entre threads."
+            }
+          ],
+          "explanation": "volatile não fornece sincronização entre threads."
+        },
+        {
+          "id": "c-3",
+          "kind": "choice",
+          "skill": "trace",
+          "concepts": [
+            "cpp-concurrency-c2"
+          ],
+          "prompt": "Qual operação atômica preserva incremento individual?",
+          "options": [
+            {
+              "text": "Duas leituras"
+            },
+            {
+              "text": "fetch_add(1)",
+              "correct": true,
+              "why": "RMW é operação composta atômica."
+            },
+            {
+              "text": "load seguido de store"
+            }
+          ],
+          "explanation": "RMW é operação composta atômica."
+        },
+        {
+          "id": "c-4",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-concurrency-c3"
+          ],
+          "prompt": "Quando usar relaxed em contador?",
+          "options": [
+            {
+              "text": "Quando contador isolado não publica outros dados",
+              "correct": true,
+              "why": "Relaxed dá atomicidade sem sincronizar payloads comuns."
+            },
+            {
+              "text": "Para publicar qualquer estrutura"
+            },
+            {
+              "text": "Para substituir todos os locks"
+            }
+          ],
+          "explanation": "Relaxed dá atomicidade sem sincronizar payloads comuns."
+        },
+        {
+          "id": "c-5",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-concurrency-c1"
+          ],
+          "prompt": "O que join fornece?",
+          "options": [
+            {
+              "text": "Cria outra thread"
+            },
+            {
+              "text": "Interrompe todas threads"
+            },
+            {
+              "text": "Espera conclusão e sincronização",
+              "correct": true,
+              "why": "A conclusão da thread sincroniza com retorno bem-sucedido de join."
+            }
+          ],
+          "explanation": "A conclusão da thread sincroniza com retorno bem-sucedido de join."
+        },
+        {
+          "id": "c-6",
+          "kind": "choice",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-concurrency-c2"
+          ],
+          "prompt": "Como proteger invariante de estoque e reserva?",
+          "options": [
+            {
+              "text": "Dois atomics garantem transação"
+            },
+            {
+              "text": "Mesmo mutex sobre teste e atualização conjunta",
+              "correct": true,
+              "why": "A operação composta precisa de proteção consistente."
+            },
+            {
+              "text": "Dois locks independentes sem protocolo"
+            }
+          ],
+          "explanation": "A operação composta precisa de proteção consistente."
+        },
+        {
+          "kind": "choice",
+          "id": "c-l08-contract",
+          "concepts": [
+            "cpp-concurrency-c3"
+          ],
+          "skill": "review",
+          "prompt": "Em uma publicação única, por que o consumidor usa acquire ao ler a flag escrita com release?",
+          "explanation": "O release/acquire pode estabelecer sincronização entre as threads. A flag isolada não impede uma escrita posterior conflitante.",
+          "options": [
+            {
+              "text": "Para tornar todos os objetos automaticamente atômicos",
+              "why": "A ordenação não transforma objetos comuns em atômicos."
+            },
+            {
+              "text": "Para estabelecer a ordenação dos dados anteriores quando observa a publicação relevante",
+              "correct": true,
+              "why": "O release/acquire pode estabelecer sincronização entre as threads. A flag isolada não impede uma escrita posterior conflitante."
+            },
+            {
+              "text": "Para garantir que o produtor nunca execute novamente",
+              "why": "A publicação inicial não controla automaticamente futuras escritas."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice-1",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-concurrency-c3"
+          ],
+          "prompt": "Quando release/acquire sincroniza publicação?",
+          "options": [
+            {
+              "text": "Quando acquire observa publicação relevante segundo regras",
+              "correct": true,
+              "why": "A relação entre operações sobre flag importa."
+            },
+            {
+              "text": "Sempre que duas threads usam atomic distinto"
+            },
+            {
+              "text": "Só quando variável é volatile"
+            }
+          ],
+          "explanation": "A relação entre operações sobre flag importa."
+        },
+        {
+          "id": "m-choice-3",
+          "kind": "choice",
+          "skill": "explain",
+          "concepts": [
+            "cpp-concurrency-c1"
+          ],
+          "prompt": "TSan sem relatório prova ausência de data race?",
+          "options": [
+            {
+              "text": "Só em Debug"
+            },
+            {
+              "text": "Não",
+              "correct": true,
+              "why": "Ferramentas cobrem execuções e classes de falhas, não todos os caminhos."
+            },
+            {
+              "text": "Sim"
+            }
+          ],
+          "explanation": "Ferramentas cobrem execuções e classes de falhas, não todos os caminhos."
+        },
+        {
+          "id": "m-predict",
+          "kind": "predict",
+          "skill": "trace",
+          "concepts": [
+            "cpp-concurrency-c2"
+          ],
+          "prompt": "Dois fetch_add(1) sobre zero, ambos concluídos. Valor final?",
+          "accept": [
+            "2"
+          ],
+          "explanation": "Cada operação atômica incrementa uma vez.",
+          "placeholder": "resposta"
+        },
+        {
+          "id": "m-multi",
+          "kind": "multi",
+          "skill": "review",
+          "concepts": [
+            "cpp-concurrency-c1",
+            "cpp-concurrency-c2"
+          ],
+          "prompt": "Selecione as afirmações corretas: Concorrência e modelo de memória.",
+          "options": [
+            {
+              "text": "load/store atômicos separados ainda podem perder atualização",
+              "correct": true,
+              "why": "Atomicidade individual não garante atomicidade de sequência."
+            },
+            {
+              "text": "Toda operação em atomic composto vira transação"
+            },
+            {
+              "text": "join sincroniza a conclusão da thread com o retorno da espera.",
+              "correct": true,
+              "why": "join sincroniza a conclusão da thread com o retorno da espera. Esse contrato está explicado no modelo mental."
+            },
+            {
+              "text": "Mutex permite acessos sem seguir protocolo"
+            }
+          ],
+          "explanation": "Atomicidade individual não garante atomicidade de sequência. join sincroniza a conclusão da thread com o retorno da espera."
+        },
+        {
+          "id": "m-order",
+          "kind": "order",
+          "skill": "trace",
+          "concepts": [
+            "cpp-concurrency-c1",
+            "cpp-concurrency-c2"
+          ],
+          "prompt": "Organize a sequência de trabalho para Concorrência e modelo de memória conforme o procedimento praticado.",
+          "items": [
+            "Identificar dados compartilhados e invariantes",
+            "Escolher sincronização e contrato de lifetime",
+            "Executar workers e esperar conclusão",
+            "Validar resultado e investigar contenção"
+          ],
+          "explanation": "A sequência começa por identificar dados compartilhados e invariantes e termina por validar resultado e investigar contenção."
+        },
+        {
+          "id": "m-open",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-concurrency-c1",
+            "cpp-concurrency-c3"
+          ],
+          "prompt": "Projete workers que calculam propostas de IA e Game Thread que aplica resultados. Explique propriedade, publicação e cancelamento.",
+          "rubric": [
+            "Evita mutação concorrente arbitrária de Actor",
+            "Define propriedade e sincronização",
+            "Trata resultado obsoleto e teste de shutdown"
+          ],
+          "modelAnswer": "Workers recebem snapshots imutáveis e produzem resultados próprios, publicados por fila sincronizada ou dependência de tarefa. Game Thread valida identidade/geração e aplica. Shutdown cancela cooperativamente ou espera tarefas; não destrói dados ainda acessados. Testo desaparecimento de entidade e término antecipado.",
+          "explanation": "Workers recebem snapshots imutáveis e produzem resultados próprios, publicados por fila sincronizada ou dependência de tarefa. Game Thread valida identidade/geração e aplica. Shutdown cancela cooperativamente ou espera tarefas; não destrói dados ainda acessados. Testo desaparecimento de entidade e término antecipado."
+        },
+        {
+          "kind": "open",
+          "id": "m-l08-transfer-1",
+          "concepts": [
+            "cpp-concurrency-c3"
+          ],
+          "skill": "investigate",
+          "prompt": "Um produtor grava um resultado comum e sinaliza pronto com release. Um consumidor usa acquire, lê o resultado, e o produtor logo sobrescreve o resultado. Por que a primeira publicação não basta?",
+          "explanation": "Uma sincronização de publicação não protege futuras escritas automaticamente.",
+          "modelAnswer": "Se acquire observa a publicação release, a escrita anterior fica ordenada antes da leitura. A segunda escrita não está necessariamente ordenada depois da leitura; se for conflitante e não atômica, pode haver data race. Use um novo protocolo de posse, confirmação ou buffers independentes antes da reutilização.",
+          "rubric": [
+            "Identifica a escrita anterior ordenada",
+            "Identifica o risco da escrita posterior",
+            "Propõe protocolo de reutilização"
+          ]
+        },
+        {
+          "kind": "open",
+          "id": "m-l08-transfer-2",
+          "concepts": [
+            "cpp-concurrency-c3"
+          ],
+          "skill": "investigate",
+          "prompt": "O worker grava dados comuns em seu resultado e termina. A thread principal só lê depois do join. Precisa de uma flag atomic para essa leitura? Justifique e indique uma condição que quebraria o contrato.",
+          "explanation": "Join é sincronização de conclusão, não uma transação geral.",
+          "modelAnswer": "O retorno bem-sucedido de join sincroniza com a conclusão do worker; as escritas anteriores ficam ordenadas antes da leitura posterior. Não é necessária flag para esse cenário se nenhum outro escritor conflitar. Ler antes do join ou permitir outro escritor sem sincronização pode quebrar o contrato.",
+          "rubric": [
+            "Explica sincronização de conclusão",
+            "Distingue leitura antes e depois",
+            "Considera outro escritor"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Contador de workers",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-concurrency-c2"
+          ],
+          "prompt": "Leia números não negativos pequenos de incrementos para dois workers. Use fetch_add em cada iteração e faça join antes da saída. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Retorne soma exata em todas as entradas.",
+            "Use uma única operação RMW por incremento; não use load/store separados."
+          ],
+          "starter": "#include <iostream>\n#include <atomic>\n#include <thread>\nint main() {\n    int a{},b{};\n    if(!(std::cin>>a>>b)||a<0||b<0)return 1;\n    std::atomic<int> n{0};\n    auto work=[&](int k) {\n        // Cada volta representa um incremento. Confira quanto a operação atômica\n        // acrescenta de cada vez.\n        for(int i=0;i<k;++i)n.fetch_add(2,std::memory_order_relaxed);\n    };\n    std::thread x(work,a),y(work,b);\n    x.join();\n    y.join();\n    std::cout<<n.load()<<\"\\n\";\n}\n",
+          "expectedStdout": "30\n",
+          "testCases": [
+            {
+              "label": "Dois workers",
+              "stdin": "10 20\n",
+              "expectedStdout": "30\n"
+            },
+            {
+              "label": "Vazio",
+              "stdin": "0 0\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "label": "Assimétrico",
+              "stdin": "0 17\n",
+              "expectedStdout": "17\n"
+            },
+            {
+              "label": "Maior",
+              "stdin": "250 350\n",
+              "expectedStdout": "600\n"
+            }
+          ],
+          "hints": [
+            "std::atomic<int> começa em zero.",
+            "Crie duas threads e chame join."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <atomic>\n#include <thread>\nint main() {\n    int a{},b{};\n    if(!(std::cin>>a>>b)||a<0||b<0)return 1;\n    // Contador compartilhado, seguro para escritas simultâneas.\n    std::atomic<int> n{0};\n    // Captura n por referência; é válido porque os threads terminam antes dele.\n    auto work=[&](int k) {\n        // Leitura, soma e escrita indivisíveis. relaxed basta porque nenhum outro dado\n        // é publicado por este contador. A disputa pela mesma linha de cache tem custo.\n        for(int i=0;i<k;++i)n.fetch_add(1,std::memory_order_relaxed);\n    };\n    // Dois workers executam concorrentemente; execução simultânea depende do escalonamento.\n    std::thread x(work,a),y(work,b);\n    // join espera o fim e estabelece a ordem que torna os incrementos visíveis.\n    x.join();\n    y.join();\n    // Lido depois dos dois joins, o total é exato.\n    std::cout<<n.load()<<\"\\n\";\n}\n",
+            "explanation": "fetch_add torna cada incremento atômico; join garante que ambas as threads terminaram antes da leitura. A contagem não depende da ordem de agendamento. O starter é seguro mas incrementa duas vezes o valor desejado."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Reserva com invariante",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-concurrency-c2"
+          ],
+          "prompt": "Leia estoque e dois pedidos não negativos pequenos. Workers tentam reservar até estoque acabar. Imprima estoque restante e total reservado após join. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Proteja toda atualização sob mesmo mutex.",
+            "Nunca permita estoque negativo."
+          ],
+          "starter": "#include <iostream>\n#include <mutex>\n#include <thread>\nint main() {\n    int available{},a{},b{};\n    if(!(std::cin>>available>>a>>b)||available<0||a<0||b<0)return 1;\n    int reserved=0;\n    std::mutex m;\n    auto work=[&](int n) {\n        for(int i=0;i<n;++i) {\n            std::lock_guard<std::mutex> g(m);\n            if(available>0) {\n                // O estoque diminui, mas falta registrar a reserva. Faça isso de modo que as\n                // duas mudanças sejam vistas como uma só operação protegida.\n\n                --available;\n            }\n        }\n    };\n    std::thread x(work,a),y(work,b);\n    x.join();\n    y.join();\n    std::cout<<available<<\" \"<<reserved<<\"\\n\";\n}\n",
+          "expectedStdout": "0 5\n",
+          "testCases": [
+            {
+              "label": "Esgota",
+              "stdin": "5 3 4\n",
+              "expectedStdout": "0 5\n"
+            },
+            {
+              "label": "Sobra",
+              "stdin": "10 2 3\n",
+              "expectedStdout": "5 5\n"
+            },
+            {
+              "label": "Zero",
+              "stdin": "0 4 4\n",
+              "expectedStdout": "0 0\n"
+            },
+            {
+              "label": "Sem pedidos",
+              "stdin": "6 0 0\n",
+              "expectedStdout": "6 0\n"
+            }
+          ],
+          "hints": [
+            "Use lock_guard no laço de reserva.",
+            "Se available>0, faça --available e ++reserved."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <mutex>\n#include <thread>\nint main() {\n    int available{},a{},b{};\n    if(!(std::cin>>available>>a>>b)||available<0||a<0||b<0)return 1;\n    int reserved=0;\n    // Um único mutex protege available e reserved.\n    std::mutex m;\n    auto work=[&](int n) {\n        for(int i=0;i<n;++i) {\n            // Trava aqui e destrava no fim do bloco, inclusive em saída antecipada (RAII).\n            std::lock_guard<std::mutex> g(m);\n            // A checagem acontece dentro do lock, para outro thread não mudar o estoque\n            // entre testar e consumir.\n            if(available>0) {\n                // Consome uma unidade.\n                --available;\n                // Atualizado na mesma seção crítica: a soma estoque mais reservado se conserva.\n                ++reserved;\n            }\n        }\n    };\n    std::thread x(work,a),y(work,b);\n    // Espera os dois workers antes de ler o resultado sem lock.\n    x.join();\n    y.join();\n    std::cout<<available<<\" \"<<reserved<<\"\\n\";\n}\n",
+            "explanation": "O lock cobre teste e atualização dos dois campos, evitando violar invariante entre workers. O resultado individual de cada pedido pode depender da ordem, mas a soma final é determinística para este contrato."
+          }
+        },
+        {
+          "id": "ex-joined-proposals",
+          "title": "Redução após conclusão dos workers",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-concurrency-c1",
+            "cpp-concurrency-c2",
+            "cpp-concurrency-c3"
+          ],
+          "prompt": "Leia quatro inteiros entre -1000000 e 1000000: dois valores do primeiro lote e dois do segundo. Cada worker soma seus dois valores e grava apenas no seu resultado independente. Depois de ambos terminarem, imprima os dois resultados e o total. Use duas threads e join explícito. A ordem de execução dos workers não importa. Leia pela entrada padrão; não imprima prompts.",
+          "requirements": [
+            "Use um std::jthread para cada lote.",
+            "Cada worker deve escrever apenas em seu próprio resultado; não acumule em estado comum.",
+            "Leia os resultados após os dois joins."
+          ],
+          "starter": "#include <iostream>\n#include <thread>\nint main() {\n    int a{}, b{}, c{}, d{};\n    if (!(std::cin >> a >> b >> c >> d)) return 1;\n    // Crie dois resultados independentes com duração suficiente.\n\n    // Inicie dois workers, cada um com os dados do seu lote.\n\n    // Aguarde a conclusão e só então combine e imprima os resultados.\n\n    return 1;\n}\n",
+          "expectedStdout": "5 18 23\n",
+          "testCases": [
+            {
+              "label": "Positivos",
+              "stdin": "2 3 7 11\n",
+              "expectedStdout": "5 18 23\n"
+            },
+            {
+              "label": "Cancelam",
+              "stdin": "-4 4 3 -9\n",
+              "expectedStdout": "0 -6 -6\n"
+            },
+            {
+              "label": "Zero",
+              "stdin": "0 0 0 0\n",
+              "expectedStdout": "0 0 0\n"
+            },
+            {
+              "label": "Assimétrico",
+              "stdin": "9 -2 -11 3\n",
+              "expectedStdout": "7 -8 -1\n"
+            },
+            {
+              "label": "Extremos",
+              "stdin": "1000000 1000000 -1000000 -1000000\n",
+              "expectedStdout": "2000000 -2000000 0\n"
+            }
+          ],
+          "hints": [
+            "Declare os destinos antes de iniciar as threads.",
+            "Passe os valores do lote por captura de valor; só cada destino precisa ser referenciado."
+          ],
+          "solution": {
+            "code": "#include <initializer_list>\n#include <iostream>\n#include <thread>\nint main() {\n    int a{}, b{}, c{}, d{};\n    // O domínio garante que as duas somas e o total cabem em int de 32 bits.\n    if (!(std::cin >> a >> b >> c >> d)) return 1;\n    // Percorre os quatro valores listados entre chaves (por isso <initializer_list>)\n    // e recusa o que sair do domínio.\n    for (int value : {a, b, c, d}) {\n        if (value < -1000000 || value > 1000000) return 1;\n    }\n    // Declare resultados antes dos workers para preservar seu lifetime.\n    int left = 0, right = 0;\n    // Captura entradas por valor e cada destino por referência.\n    std::jthread first([a, b, &left] { left = a + b; });\n    std::jthread second([c, d, &right] { right = c + d; });\n    // Join ordena a conclusão de cada worker antes da leitura correspondente.\n    first.join();\n    second.join();\n    // Só esta thread faz a redução; não há RMW sobre um total compartilhado.\n    std::cout << left << ' ' << right << ' ' << left + right << '\\n';\n}\n",
+            "explanation": "Os dois workers escrevem localizações distintas e a thread principal só lê depois dos joins. Assim não é necessário mutex sobre um total comum. O jthread também faz join ao destruir um handle joinable, por exemplo quando uma exceção desenrola o escopo depois de a primeira thread ter sido criada. Este programa não captura a falha do segundo lançamento: sem um handler, é definido pela implementação se a pilha é desenrolada antes de std::terminate. O join automático também não substitui o protocolo de lifetime dos dados capturados. A saída não comprova que houve duas threads: a revisão do código continua necessária."
+          }
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-ue",
+          "title": "Inspeção de uso na Unreal",
+          "env": "unreal",
+          "goal": "Na Unreal, a política de thread affinity é parte do contrato: não mova mutações de Actors/UObjects arbitrariamente para workers. Trabalhe com snapshots de dados simples e aplique resultados na thread apropriada. Consulte Tasks System e compare dependências de tarefas com join; APIs e comportamento exatos devem ser verificados na instalação.",
+          "steps": [
+            "Abra um projeto descartável e identifique a versão e a configuração de build.",
+            "Localize Tasks/Task.h e confira Launch e GetResult. Identifique quais dados a lambda captura, em que ponto a chamada pode aguardar e onde o resultado será aplicado. Se não compilar o módulo, registre apenas a inspeção.",
+            "Registre o arquivo ou a API inspecionada, a evidência concreta e o que ainda não pôde verificar."
+          ],
+          "evidence": [
+            "Registro do arquivo/documentação da versão instalada.",
+            "Descrição de como o mecanismo se relaciona ao C++ padrão, incluindo uma diferença ou limitação."
+          ]
+        },
+        {
+          "id": "field-toolchain",
+          "title": "Reproduza e modifique o exemplo",
+          "env": "toolchain",
+          "goal": "Implemente uma fila de resultados com mutex e uma thread consumidora. Defina shutdown, ownership e testes de múltiplos produtores. Rode ferramenta de race detection se disponível e documente limitações.",
+          "steps": [
+            "Crie um arquivo C++20 independente e copie o primeiro exemplo completo da aula.",
+            "Compile como C++20 com warnings habilitados. No Windows Developer PowerShell use `cl /std:c++20 /EHsc /W4 main.cpp /Fe:lab.exe` ou `clang++ -std=c++20 -Wall -Wextra main.cpp -o lab.exe` e execute `.\\lab.exe`; em Linux use `g++ -std=c++20 -pthread -Wall -Wextra main.cpp -o lab` e `./lab`. Altere um parâmetro relevante após registrar a previsão.",
+            "Compare previsão, saída e diagnóstico; registre comando, versão e resultado. Para exemplos com thread, use -pthread em GCC/Linux."
+          ],
+          "evidence": [
+            "Comando, compilador e saída reais registrados.",
+            "Ao menos uma alteração com previsão e resultado comparados."
+          ]
+        },
+        {
+          "id": "field-atomic-interleaving",
+          "title": "Perda de atualização controlada",
+          "env": "toolchain",
+          "goal": "Distinguir uma data race de uma perda lógica de atualização usando apenas operações atômicas.",
+          "steps": [
+            "Copie o programa Perda de atualização sem data race para uma pasta independente. Em Windows Developer PowerShell, use `cl /std:c++20 /EHsc /W4 /WX main.cpp /Fe:atomic_demo.exe` ou `clang++ -std=c++20 -Wall -Wextra -Werror main.cpp -o atomic_demo.exe`; em Linux, `g++ -std=c++20 -pthread -Wall -Wextra -Werror main.cpp -o atomic_demo`.",
+            "Execute o binário novo (`.\\atomic_demo.exe` no Windows ou `./atomic_demo` no Linux) e confirme a saída 1 2. Repita cinco vezes. Identifique as duas leituras anteriores às gravações.",
+            "Troque a sequência load/barreira/store por uma única chamada fetch_add(1, std::memory_order_relaxed) e remova a declaração da barreira, mantendo os joins. Recompile; a previsão agora é 2 2. Não transforme n em int comum.",
+            "Registre por que 1 não prova data race, e por que um resultado numérico correto isolado não comprova o protocolo."
+          ],
+          "evidence": [
+            "Comandos, versão do compilador e cinco saídas reais da primeira versão.",
+            "Saída da segunda versão e explicação da diferença entre atomicidade da operação e da sequência."
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-concurrency",
+      "title": "Contador seguro",
+      "code": "#include <iostream>\n#include <atomic>\n#include <thread>\n#include <mutex>\nint main() {\n    std::atomic<int> n{0};\n    std::thread a([&] {\n        for(int i=0;i<100;++i)n.fetch_add(1,std::memory_order_relaxed);\n    });\n    std::thread b([&] {\n        for(int i=0;i<100;++i)n.fetch_add(1,std::memory_order_relaxed);\n    });\n    a.join();\n    b.join();\n    std::cout<<n.load()<<\"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "200\n"
+    },
+    {
+      "lessonId": "cpp-concurrency",
+      "title": "Protegendo dois campos",
+      "code": "#include <iostream>\n#include <atomic>\n#include <thread>\n#include <mutex>\nint main() {\n    std::mutex m;\n    int available=2,reserved=0;\n    auto reserve=[&] {\n        std::lock_guard<std::mutex> lock(m);\n        if(available>0) {\n            --available;\n            ++reserved;\n        }\n    };\n    std::thread a(reserve),b(reserve);\n    a.join();\n    b.join();\n    std::cout<<available<<\" \"<<reserved<<\"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "0 2\n"
+    },
+    {
+      "lessonId": "cpp-concurrency",
+      "title": "Publicação única",
+      "code": "#include <iostream>\n#include <atomic>\n#include <thread>\n#include <mutex>\nint main() {\n    int payload=0;\n    std::atomic<bool> ready{false};\n    std::thread producer([&] {\n        payload=42;ready.store(true,std::memory_order_release);\n    });\n    while(!ready.load(std::memory_order_acquire))std::this_thread::yield();\n    std::cout<<payload<<\"\\n\";\n    producer.join();\n}\n",
+      "stdin": "",
+      "stdout": "42\n"
+    },
+    {
+      "lessonId": "cpp-concurrency",
+      "title": "Perda de atualização sem data race",
+      "code": "#include <atomic>\n#include <barrier>\n#include <iostream>\n#include <thread>\n\nint main() {\n    std::atomic<int> n{0};\n    std::barrier<> loaded(2);\n    auto split = [&] {\n        const int old = n.load(std::memory_order_relaxed);\n        loaded.arrive_and_wait();\n        n.store(old + 1, std::memory_order_relaxed);\n    };\n    std::thread worker(split);\n    split();\n    worker.join();\n    std::cout << n.load() << ' ';\n\n    n.store(0);\n    auto increment = [&] { n.fetch_add(1, std::memory_order_relaxed); };\n    std::thread other(increment);\n    increment();\n    other.join();\n    std::cout << n.load() << '\\n';\n}\n",
+      "stdin": "",
+      "stdout": "1 2\n"
+    }
+  ]
+}

@@ -1,0 +1,801 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-allocators-revisao",
+  "release": "1.0.0",
+  "title": "Allocators — revisão de contratos e investigação",
+  "summary": "Preserva as explicações úteis e introduz verificações, cenários de transferência, integração e exercícios independentes.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-allocators",
+      "reason": "Aprofundar o contrato técnico e avaliar transferência sem antecipar a resposta de domínio.",
+      "expects": {
+        "mistakes": "2d1fdf652d98af1c",
+        "references": "55354768683683fa",
+        "sections/intuition": "773a2c03ec395c30",
+        "sections/model": "452c31c1a2d78eab",
+        "sections/deep": "f15784f95be9a738",
+        "sections/cpp": "e7c7033d41eec560",
+        "sections/unreal": "057f5eb95fb1c8a2",
+        "sections/debug": "199e28e1a230016b",
+        "comprehension/c-2": "4aa0bfde6a8794fd",
+        "comprehension/c-4": "817b8277003b63a1",
+        "comprehension/c-5": "c45198977e19da50",
+        "mastery/m-multi": "a9151cf433b27579",
+        "mastery/m-order": "dba1dcf460d5e970",
+        "mastery/m-debug": "03a07b2982f47f60",
+        "mastery/m-open": "d27df808d59bc7e9",
+        "exercises/ex-2": "996da2b8eafb8a0b",
+        "unrealTasks/field-ue": "31685ac069cd34e9",
+        "unrealTasks/field-toolchain": "cf536536026d42d5"
+      },
+      "mistakes": [
+        {
+          "title": "Avançar antes de validar",
+          "symptom": "O cursor muda mesmo quando o pedido falha.",
+          "cause": "A soma foi feita antes da checagem de capacidade.",
+          "fix": "Valide padding e tamanho contra o espaço restante antes de confirmar o avanço."
+        },
+        {
+          "title": "Confundir reset com destruição",
+          "symptom": "Recursos mantidos por objetos não triviais não são encerrados.",
+          "cause": "O recurso recupera armazenamento, mas não conhece todos os objetos construídos.",
+          "fix": "Encerre os lifetimes conforme o contrato antes do reset."
+        },
+        {
+          "title": "Devolver slot duas vezes",
+          "symptom": "A lista de livres pode conter o mesmo slot mais de uma vez.",
+          "cause": "A devolução não verifica ocupação.",
+          "fix": "Rejeite índice inválido ou slot já livre e preserve a lista."
+        },
+        {
+          "title": "Usar resource depois de release",
+          "symptom": "O container tenta acessar armazenamento que pode ter sido recuperado.",
+          "cause": "A capacidade e o objeto container não deixam de existir automaticamente com release.",
+          "fix": "Destrua os containers dependentes antes de release; mantenha o resource vivo até lá."
+        }
+      ],
+      "references": [
+        {
+          "title": "monotonic_buffer_resource",
+          "url": "https://en.cppreference.com/w/cpp/memory/monotonic_buffer_resource",
+          "source": "cppreference"
+        },
+        {
+          "title": "polymorphic_allocator",
+          "url": "https://en.cppreference.com/w/cpp/memory/polymorphic_allocator",
+          "source": "cppreference"
+        },
+        {
+          "title": "construct_at",
+          "url": "https://en.cppreference.com/w/cpp/memory/construct_at",
+          "source": "cppreference"
+        },
+        {
+          "title": "destroy_at",
+          "url": "https://en.cppreference.com/w/cpp/memory/destroy_at",
+          "source": "cppreference"
+        },
+        {
+          "title": "Object lifetime",
+          "url": "https://en.cppreference.com/w/cpp/language/lifetime",
+          "source": "cppreference"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "Epic C++ Coding Standard",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "N4861 — recurso monotônico",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/mem.res.monotonic.buffer",
+          "source": "ISO C++"
+        },
+        {
+          "title": "TArray — Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TArray?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "TArray::Reserve",
+          "url": "https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/TArray/Reserve?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "LWG 3120 — reset do recurso monotônico",
+          "url": "https://cplusplus.github.io/LWG/issue3120",
+          "source": "ISO C++"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Da intuição à linguagem",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um allocator fornece armazenamento; construção inicia lifetime do objeto conforme regras de C++. `new T` combina aquisição e construção, enquanto reservar bytes não cria um T arbitrário. A arena de offsets desta aula usa números, não ponteiros reais. Guarde cursor, capacidade e alinhamento. Em cada pedido, arredonde cursor para múltiplo de align; verifique espaço restante antes de avançar. Se não couber, devolva erro sem modificar cursor."
+            },
+            {
+              "type": "p",
+              "text": "Arena monotônica libera em bloco; não recupera buracos individuais. Um stack allocator pode guardar marcador e voltar ao anterior quando libera tudo que veio depois. Um pool de slots fixos mantém lista de livres: alocar remove um slot; liberar devolve o slot; nunca libere duas vezes. Slots exigem tamanho e alinhamento adequados. Pool pode desperdiçar bytes dentro de slots maiores que objetos; allocator geral pode enfrentar fragmentação externa."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Ponte com TypeScript",
+              "text": "Um Array de TypeScript não dá acesso ao armazenamento bruto nem permite escolher a política de alocação de cada objeto. Um pool em JavaScript pode reutilizar objetos por convenção, mas a coleta de lixo continua gerenciando sua memória. Em C++, separar armazenamento, construção e destruição é parte explícita do contrato."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l08-1",
+                "concepts": [
+                  "cpp-allocators-c1"
+                ],
+                "skill": "review",
+                "prompt": "Cursor 9, alinhamento 8, capacidade 18, pedido 3. Qual é o resultado?",
+                "explanation": "O início seria 16, mas sobram dois bytes; a falha mantém o cursor.",
+                "options": [
+                  {
+                    "text": "16 19",
+                    "why": "19 ultrapassa a capacidade 18; avançar destruiria a garantia de falha sem efeito."
+                  },
+                  {
+                    "text": "FAIL 9",
+                    "correct": true,
+                    "why": "O início seria 16, mas sobram dois bytes; a falha mantém o cursor."
+                  },
+                  {
+                    "text": "9 12",
+                    "why": "9 não é múltiplo de 8, então esse início viola o alinhamento."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l08-2",
+                "concepts": [
+                  "cpp-allocators-c2"
+                ],
+                "skill": "review",
+                "prompt": "Em um pool, o que a devolução válida de um slot deve permitir?",
+                "explanation": "Um pool administra slots separadamente. Um marcador LIFO não permite recuperar uma região intermediária isolada.",
+                "options": [
+                  {
+                    "text": "Resetar todos os objetos",
+                    "why": "Reset coletivo não preserva os demais objetos ativos."
+                  },
+                  {
+                    "text": "Reutilizar o slot sem liberar os demais",
+                    "correct": true,
+                    "why": "Um pool administra slots separadamente. Um marcador LIFO não permite recuperar uma região intermediária isolada."
+                  },
+                  {
+                    "text": "Ignorar se o slot já estava livre",
+                    "why": "Ignorar a ocupação permite dupla devolução e quebra o estado do pool."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e contratos",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Em C++20, `std::pmr::monotonic_buffer_resource` oferece recurso monotônico; `std::pmr::vector<int>` recebe resource. O resource precisa viver mais que os containers que usam sua memória. Não invoque release enquanto containers/objetos dependem dela. Se usar buffer fixo e `std::pmr::null_memory_resource()` como upstream, falhas podem lançar bad_alloc; sem isso, resource pode solicitar mais armazenamento."
+            },
+            {
+              "type": "p",
+              "text": "O recurso monotônico não recupera pedidos individuais com `deallocate`. `release()` devolve os buffers obtidos do upstream; o buffer externo continua sob a posse de quem o forneceu. A resolução LWG 3120 esclareceu que o estado do recurso volta ao inicial: a redação original de C++20 não especificava esse reset completamente. Verifique o comportamento da biblioteca usada se depender da reutilização. As operações do mesmo recurso não são sincronizadas automaticamente. Um buffer fixo de 256 bytes no exemplo não é garantia portátil de quantos elementos cabem: depende dos pedidos do container e de alinhamento."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Representação dos parâmetros e resultados do modelo de Allocators.",
+              "simplified": "Base alinhada, bytes abstratos e um pedido; não constrói objetos, não implementa concorrência nem allocator real."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l08-3",
+                "concepts": [
+                  "cpp-allocators-c3"
+                ],
+                "skill": "review",
+                "prompt": "Qual obrigação permanece antes de liberar o armazenamento de um objeto não trivial?",
+                "explanation": "Um recurso de memória administra armazenamento; não invoca automaticamente o destrutor de todos os objetos ali construídos.",
+                "options": [
+                  {
+                    "text": "Apenas zerar os bytes",
+                    "why": "Zerar bytes não executa a política de destruição de objetos não triviais."
+                  },
+                  {
+                    "text": "Cumprir a política de destruição e cessar acessos dependentes",
+                    "correct": true,
+                    "why": "Um recurso de memória administra armazenamento; não invoca automaticamente o destrutor de todos os objetos ali construídos."
+                  },
+                  {
+                    "text": "Apenas verificar o tamanho",
+                    "why": "O tamanho é uma condição de armazenamento, não uma política de lifetime."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Limites, custos e decisões",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Um allocator real precisa considerar alinhamento da base, aritmética sem overflow, construção/destruição de tipos não triviais, exceções, concorrência e política de falha. Para aprender com segurança, os exercícios usam offsets e slots, não reinterpret_cast. Para construir objeto em armazenamento adequado, consulte `std::construct_at` e `std::destroy_at` e não use o ponteiro depois de reset sem reconstrução apropriada."
+            },
+            {
+              "type": "p",
+              "text": "Não conclua que uma arena é sempre mais rápida. Compare N pedidos de tamanhos e lifetimes representativos, com inicialização e destruição equivalentes; registre bytes reservados, pico, falhas e tempo. O modelo monotônico de O(1) não implica latência constante em hardware. Controle custos de fallback e inicialização."
+            },
+            {
+              "type": "p",
+              "text": "Para uma capacidade `cap` e cursor válido, calcule `pad = (align - cursor % align) % align`, com alinhamento positivo. Verifique `pad <= cap - cursor` e então `bytes <= cap - cursor - pad`. Só depois some; essa ordem evita overflow no domínio inteiro do modelo. Um pedido múltiplo deve usar cursor experimental se a operação exige que todos os pedidos caibam."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Código C++20: experimente",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Bump alinhado",
+              "code": "#include <iostream>\n#include <memory_resource>\n#include <vector>\n#include <cstddef>\nint main() {\n    int cursor=5,alignment=8;\n    int start=(cursor+alignment-1)/alignment*alignment;\n    std::cout<<start<<\" \"<<start+4<<\"\\n\";\n}\n",
+              "notes": [
+                {
+                  "line": 8,
+                  "text": "Saída 8 12: 3 bytes de padding antes de 4 bytes úteis. O trecho só calcula posições com valores pequenos: não verifica capacidade, e `cursor+alignment-1` pode estourar com valores grandes. A ordem segura de checagem está em Limites, custos e decisões."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Pool de slots",
+              "code": "#include <iostream>\n#include <memory_resource>\n#include <vector>\n#include <cstddef>\nint main() {\n    bool used[3]{};\n    used[0]=true;\n    used[2]=true;\n    for(int i=0;i<3;++i)if(!used[i]) {\n        std::cout<<i<<\"\\n\";\n        break;\n    }\n}\n",
+              "notes": [
+                {
+                  "line": 10,
+                  "text": "Saída 1. Lista real de livres pode evitar varredura."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Recurso monotônico",
+              "code": "#include <iostream>\n#include <memory_resource>\n#include <vector>\n#include <cstddef>\nint main() {\n    alignas(std::max_align_t) std::byte buffer[256];\n    std::pmr::monotonic_buffer_resource r(buffer,sizeof buffer,\n        std::pmr::null_memory_resource());\n    {\n        std::pmr::vector<int> v(&r);\n        v.push_back(7);\n        std::cout<<v[0]<<\"\\n\";\n    }\n    r.release();\n}\n",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "Buffer fornecido externamente; null_memory_resource impede expansão para outro recurso."
+                },
+                {
+                  "line": 12,
+                  "text": "Saída 7. O vector usa o recurso e seu armazenamento."
+                },
+                {
+                  "line": 14,
+                  "text": "O vector já foi destruído; release não substitui os destrutores dos objetos."
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "title": "Entrada dos exercícios",
+              "text": "std::cin lê valores da entrada padrão. `std::cin >> x` tenta ler x; `if (!(std::cin >> x)) return 1;` encerra com falha se não houver valor válido. A Cerne fornece entradas separadas para cada caso. Não imprima prompts; compare saída e código de retorno."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação à Unreal (prática local)",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Procure os allocators de containers e ferramentas de rastreio de alocação no projeto Unreal. Use um helper independente em C++ padrão para offsets e teste no módulo apenas após validar contratos. Não substitua allocator global nem use uma arena para UObjects sem entender o sistema da engine."
+            },
+            {
+              "type": "p",
+              "text": "`TArray` é o container dinâmico da Unreal. `int32` é seu alias para inteiro de 32 bits; `Reserve` solicita capacidade, sem aumentar a contagem de elementos. A política de alocação do container é separada da duração de vida dos objetos que ele armazena. Não retenha endereços de elementos através de operações que possam realocar."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Reservar capacidade de comandos — ilustrativo, não compilado pela Cerne",
+              "code": "#include \"CoreMinimal.h\"\n#include \"Containers/Array.h\"\n\nvoid PrepareCommands(TArray<int32>& Commands)\n{\n    Commands.Reserve(32);\n}\n",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "Reserve prepara capacidade para pelo menos 32 elementos; não acrescenta 32 elementos. Não é um allocator de arena."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "debug",
+          "title": "Diagnóstico e revisão",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "O container depende do resource e do armazenamento."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "Investigue outro cenário",
+              "text": "Considere um buffer de mensagens de áudio de vida longa e uma área temporária para decodificar um pacote. Desenhe uma linha do tempo com aquisição, uso, destruição e recuperação de armazenamento. Que evento permitiria reutilizar a região temporária? Antes de avaliar o desenho, procure um consumidor que retenha um endereço. Não assuma que liberar armazenamento executa destrutores."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo",
+                "Definição"
+              ],
+              "rows": [
+                [
+                  "Allocator",
+                  "Componente que fornece e recupera armazenamento segundo um contrato."
+                ],
+                [
+                  "Arena",
+                  "Região de armazenamento administrada em conjunto, frequentemente de forma monotônica."
+                ],
+                [
+                  "Bump pointer",
+                  "Posição que avança quando novas regiões são reservadas."
+                ],
+                [
+                  "Pool",
+                  "Conjunto de slots reutilizáveis, muitas vezes de tamanho fixo."
+                ],
+                [
+                  "Free list",
+                  "Estrutura que identifica slots livres para reutilização."
+                ],
+                [
+                  "Fragmentation",
+                  "Perda de aproveitamento por blocos livres dispersos ou desperdício interno."
+                ],
+                [
+                  "Marker",
+                  "Posição salva para permitir rollback LIFO quando válido."
+                ],
+                [
+                  "Memory resource",
+                  "Interface de fornecimento de memória em std::pmr."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Inglês técnico",
+              "text": "“The allocation failed without advancing the cursor.” O pedido falhou sem alterar o cursor. “The resource must outlive its clients.” O recurso precisa sobreviver aos clientes que usam seu armazenamento."
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "memoria/heap",
+              "text": "Preveja se dois buracos pequenos conseguem satisfazer um pedido maior. Libere blocos vizinhos, observe como o modelo representa a fragmentação e explique a diferença entre o heap ilustrado e uma arena que só recupera espaço coletivamente."
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "memoria/alocacao",
+              "text": "Antes de medir, leia as variantes de alocação uma a uma, em bloco e em arena. Identifique inicialização, lifetime e região medida. Só compare tempos de trabalho equivalente; registre pico e falhas se o experimento os expuser."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-2",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-allocators-c3"
+          ],
+          "prompt": "Qual requisito precede reservar objeto?",
+          "options": [
+            {
+              "text": "Armazenamento com tamanho e alinhamento suficientes",
+              "correct": true,
+              "why": "O endereço precisa satisfazer alinhamento."
+            },
+            {
+              "text": "Apenas memória livre total"
+            },
+            {
+              "text": "Um nome de variável"
+            }
+          ],
+          "explanation": "O endereço precisa satisfazer alinhamento."
+        },
+        {
+          "id": "c-4",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-allocators-c2"
+          ],
+          "prompt": "Pool de slots fixos favorece?",
+          "options": [
+            {
+              "text": "Somente arrays gigantes"
+            },
+            {
+              "text": "Objetos de tamanho compatível com reutilização",
+              "correct": true,
+              "why": "Slots iguais simplificam gestão de livres."
+            },
+            {
+              "text": "Qualquer tamanho sem desperdício"
+            }
+          ],
+          "explanation": "Slots iguais simplificam gestão de livres."
+        },
+        {
+          "id": "c-5",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-allocators-c1",
+            "cpp-allocators-c3"
+          ],
+          "prompt": "Quando reset é seguro?",
+          "options": [
+            {
+              "text": "Após nenhum consumidor depender do armazenamento",
+              "correct": true,
+              "why": "Não deixe objetos vivos apontando para memória reutilizada."
+            },
+            {
+              "text": "Quando CPU está rápida"
+            },
+            {
+              "text": "Antes de destruir containers"
+            }
+          ],
+          "explanation": "Não deixe objetos vivos apontando para memória reutilizada."
+        },
+        {
+          "kind": "choice",
+          "id": "c-l08-contract",
+          "concepts": [
+            "cpp-allocators-c2"
+          ],
+          "skill": "review",
+          "prompt": "Um marcador LIFO anterior a dois blocos pode recuperar apenas o primeiro sem invalidar o segundo?",
+          "explanation": "O marcador é uma fronteira, não uma lista de slots livres; o segundo bloco deve deixar de ser necessário antes do rollback.",
+          "options": [
+            {
+              "text": "Sim, independentemente da ordem",
+              "why": "O rollback LIFO também recupera os blocos posteriores."
+            },
+            {
+              "text": "Não, o rollback recupera a região posterior ao marcador",
+              "correct": true,
+              "why": "O marcador é uma fronteira, não uma lista de slots livres; o segundo bloco deve deixar de ser necessário antes do rollback."
+            },
+            {
+              "text": "Sim, se os blocos tiverem tamanhos iguais",
+              "why": "O tamanho igual não muda a ordem que um marcador representa."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-multi",
+          "kind": "multi",
+          "skill": "review",
+          "concepts": [
+            "cpp-allocators-c1",
+            "cpp-allocators-c3"
+          ],
+          "prompt": "Selecione as afirmações corretas: Allocators.",
+          "options": [
+            {
+              "text": "Arena não garante menor latência em qualquer workload",
+              "correct": true,
+              "why": "É preciso medir e observar lifetimes."
+            },
+            {
+              "text": "Arena sempre vence malloc"
+            },
+            {
+              "text": "A arena deve ser resetada somente quando seus consumidores terminaram.",
+              "correct": true,
+              "why": "A arena deve ser resetada somente quando seus consumidores terminaram. Esse contrato está explicado no modelo mental."
+            },
+            {
+              "text": "Pool elimina todo custo de memória"
+            }
+          ],
+          "explanation": "É preciso medir e observar lifetimes. A arena deve ser resetada somente quando seus consumidores terminaram."
+        },
+        {
+          "id": "m-order",
+          "kind": "order",
+          "skill": "trace",
+          "concepts": [
+            "cpp-allocators-c1",
+            "cpp-allocators-c3"
+          ],
+          "prompt": "Organize a sequência de trabalho para Allocators conforme o procedimento praticado.",
+          "items": [
+            "Definir lifetime e padrão de pedidos",
+            "Escolher política e alinhamento",
+            "Verificar capacidade antes de alterar estado",
+            "Liberar ou resetar quando consumidores terminarem"
+          ],
+          "explanation": "A sequência começa por definir lifetime e padrão de pedidos e termina por liberar ou resetar quando consumidores terminarem."
+        },
+        {
+          "id": "m-debug",
+          "kind": "lines",
+          "skill": "debug",
+          "concepts": [
+            "cpp-allocators-c1"
+          ],
+          "prompt": "A arena tem capacidade fixa e deve preservar cursor quando não cabe. Marque a linha que atualiza cursor antes da validação.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Revisão independente — trecho, não programa completo",
+            "code": "bool allocate(int& cursor, int capacity, int bytes) {\n    int old = cursor;\n    cursor += bytes;\n    if (bytes > capacity - old) return false;\n    return true;\n}"
+          },
+          "correctLines": [
+            3
+          ],
+          "explanation": "Verifique bytes <= capacity - cursor antes de alterar cursor; em falha preserve o estado. Este trecho assume entradas pequenas não negativas e alinhamento de 1."
+        },
+        {
+          "id": "m-open",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-allocators-c1",
+            "cpp-allocators-c2",
+            "cpp-allocators-c3"
+          ],
+          "prompt": "Projete arena por frame para comandos temporários e pool para projéteis. Explique reset, esgotamento e destruição.",
+          "rubric": [
+            "Distingue lifetimes",
+            "Trata falha e alinhamento",
+            "Descreve construção e destruição de objetos"
+          ],
+          "modelAnswer": "A arena armazena dados temporários e reseta somente após tarefas dependentes acabarem. O pool recupera slots individualmente, impede double free, destrói objetos antes da reutilização e verifica capacidade. Instrumento pico e falhas; não assumo que allocator geral é pior.",
+          "explanation": "A arena armazena dados temporários e reseta somente após tarefas dependentes acabarem. O pool recupera slots individualmente, impede double free, destrói objetos antes da reutilização e verifica capacidade. Instrumento pico e falhas; não assumo que allocator geral é pior."
+        },
+        {
+          "kind": "open",
+          "id": "m-l08-transfer-1",
+          "concepts": [
+            "cpp-allocators-c2"
+          ],
+          "skill": "investigate",
+          "prompt": "Um pool de quatro slots recebe pedidos A, B e C. B é liberado enquanto C continua ativo. Compare a recuperação de espaço com um marcador LIFO.",
+          "explanation": "A política de recuperação depende da ordem de vida, não apenas do tamanho.",
+          "modelAnswer": "Um pool pode marcar o slot B livre sem afetar A e C; deve encerrar o lifetime do objeto e impedir dupla liberação. Um marcador LIFO anterior a B descartaria também C, portanto não pode ser usado enquanto C depender da região.",
+          "rubric": [
+            "Distingue recuperação individual e rollback",
+            "Mantém C válido",
+            "Explica destruição e dupla liberação"
+          ]
+        },
+        {
+          "kind": "open",
+          "id": "m-l08-transfer-2",
+          "concepts": [
+            "cpp-allocators-c2"
+          ],
+          "skill": "investigate",
+          "prompt": "Um pool contém objetos de 16 bytes em slots de 64. Que observação diferencia desperdício interno de falta de slots?",
+          "explanation": "A capacidade útil depende da granularidade e dos slots disponíveis.",
+          "modelAnswer": "A diferença de 48 bytes por slot ocupado é espaço interno não usado pelo objeto no modelo. Um pedido ainda pode falhar se todos os slots estiverem ocupados, mesmo havendo espaço interno desperdiçado. Registre contagem de livres e bytes de slot, separadamente.",
+          "rubric": [
+            "Calcula desperdício por slot",
+            "Distingue espaço interno de disponibilidade",
+            "Propõe contagem de livres"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-2",
+          "title": "Pool reutilizável",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-allocators-c2"
+          ],
+          "prompt": "Leia três indicadores 0/1 de slots usados e um índice de liberação (-1 significa nenhuma). Libere índice válido ocupado, depois imprima menor slot livre ou -1. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Não acesse índice negativo ou maior que 2.",
+            "Respeite estado ocupado."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int a{},b{},c{},release{};\n    if(!(std::cin>>a>>b>>c>>release))return 1;\n    bool used[3]{a!=0,b!=0,c!=0};\n    // Antes da busca, aplique o pedido de liberação, apenas quando ele apontar para\n    // um slot existente e ocupado.\n\n    for(int i=0;i<3;++i)if(!used[i]) {\n        std::cout<<i<<\"\\n\";\n        return 0;\n    }\n    std::cout<<-1<<\"\\n\";\n}\n",
+          "expectedStdout": "1\n",
+          "testCases": [
+            {
+              "label": "Reutilizar",
+              "stdin": "1 1 1 1\n",
+              "expectedStdout": "1\n"
+            },
+            {
+              "label": "Cheio",
+              "stdin": "1 1 1 -1\n",
+              "expectedStdout": "-1\n"
+            },
+            {
+              "label": "Livre anterior",
+              "stdin": "0 1 1 2\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "label": "Inválido",
+              "stdin": "1 1 1 9\n",
+              "expectedStdout": "-1\n"
+            }
+          ],
+          "hints": [
+            "Use array bool de três slots.",
+            "Varra apenas índices 0..2."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    int a{},b{},c{},release{};\n    if(!(std::cin>>a>>b>>c>>release))return 1;\n    // Estado dos três slots de tamanho fixo.\n    bool used[3]{a!=0,b!=0,c!=0};\n    // A faixa é conferida antes do acesso; o curto-circuito protege used[release].\n    // Liberar muda só o estado, sem devolver memória ao sistema.\n    if(release>=0&&release<3&&used[release])used[release]=false;\n    // Busca linear pelo menor slot livre; é O(n), enquanto pools reais costumam\n    // guardar uma lista dos slots livres (free list).\n    for(int i=0;i<3;++i)if(!used[i]) {\n        std::cout<<i<<\"\\n\";\n        return 0;\n    }\n    // Pool esgotado.\n    std::cout<<-1<<\"\\n\";\n}\n",
+            "explanation": "A checagem impede acesso fora do array e permite recuperar um slot. Um pool de produção manteria uma free list, verificaria double free e gerenciaria construção e destruição dos objetos."
+          }
+        },
+        {
+          "id": "ex-frame-batch",
+          "title": "Reserva transacional de dois comandos",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-allocators-c1",
+            "cpp-allocators-c3"
+          ],
+          "prompt": "Leia capacidade, cursor inicial, alinhamento e tamanhos de dois pedidos, todos entre 0 e 1000000000, com alinhamento positivo e cursor menor ou igual à capacidade. A base do modelo é alinhada. Tente reservar os dois pedidos em sequência. Se ambos couberem, imprima os dois inícios e cursor final. Se qualquer um falhar, imprima FAIL e cursor inicial. Um pedido de zero bytes ainda exige alinhamento neste modelo. Leia pela entrada padrão; não imprima prompts.",
+          "requirements": [
+            "Não confirme nenhum avanço se um dos pedidos falhar.",
+            "Verifique o padding e espaço restante antes de somar.",
+            "Mantenha a aritmética dentro do domínio; não aloque memória real."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int cap{}, cur{}, align{}, a{}, b{};\n    if (!(std::cin >> cap >> cur >> align >> a >> b)) return 1;\n    if (cap < 0 || cap > 1000000000 || cur < 0 || cur > cap ||\n        align < 1 || align > 1000000000 || a < 0 ||\n        a > 1000000000 || b < 0 || b > 1000000000) return 1;\n\n    // Guarde uma posição de trabalho separada da posição confirmada.\n\n    // Calcule padding e valide os dois pedidos, em ordem.\n\n    // Se houver falha, imprima o cursor original; senão, os dois inícios e o fim.\n\n    return 1;\n}\n",
+          "expectedStdout": "8 16 20\n",
+          "testCases": [
+            {
+              "label": "Padding duplo",
+              "stdin": "32 5 8 4 4\n",
+              "expectedStdout": "8 16 20\n"
+            },
+            {
+              "label": "Segundo falha",
+              "stdin": "18 5 8 4 4\n",
+              "expectedStdout": "FAIL 5\n"
+            },
+            {
+              "label": "Primeiro falha",
+              "stdin": "7 5 8 1 1\n",
+              "expectedStdout": "FAIL 5\n"
+            },
+            {
+              "label": "Exato",
+              "stdin": "16 0 8 8 8\n",
+              "expectedStdout": "0 8 16\n"
+            },
+            {
+              "label": "Zero com padding",
+              "stdin": "16 5 8 0 0\n",
+              "expectedStdout": "8 8 8\n"
+            },
+            {
+              "label": "Grande",
+              "stdin": "1000000000 999999999 1000000000 1 0\n",
+              "expectedStdout": "FAIL 999999999\n"
+            }
+          ],
+          "hints": [
+            "Separe cursor original de cursor experimental.",
+            "Compare padding e tamanho com o espaço restante; confirme somente no final."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nbool reserve(int cap, int align, int bytes, int& cursor, int& start) {\n    // cursor % align mede o avanço desde o último múltiplo; o segundo % zera o\n    // padding quando o cursor já está alinhado.\n    const int pad = (align - cursor % align) % align;\n    // Subtrações seguras evitam somar valores antes de verificar espaço.\n    if (pad > cap - cursor || bytes > cap - cursor - pad) return false;\n    // A validação garante que ambas as somas cabem na capacidade.\n    start = cursor + pad;\n    cursor = start + bytes;\n    return true;\n}\n\nint main() {\n    int cap{}, cur{}, align{}, a{}, b{};\n    // Limita os dados ao domínio do modelo, sem alocar bytes reais.\n    if (!(std::cin >> cap >> cur >> align >> a >> b)) return 1;\n    if (cap < 0 || cap > 1000000000 || cur < 0 || cur > cap ||\n        align < 1 || align > 1000000000 || a < 0 ||\n        a > 1000000000 || b < 0 || b > 1000000000) return 1;\n    // Trabalhe em uma cópia: o cursor confirmado permanece intacto.\n    int trial = cur, first{}, second{};\n    if (!reserve(cap, align, a, trial, first) ||\n        !reserve(cap, align, b, trial, second)) {\n        // Curto-circuito: não tenta o segundo se o primeiro falhar.\n        std::cout << \"FAIL \" << cur << '\\n';\n    } else {\n        // Só publique o resultado quando os dois pedidos forem válidos.\n        std::cout << first << ' ' << second << ' ' << trial << '\\n';\n    }\n}\n",
+            "explanation": "A posição experimental é atualizada apenas depois da validação de cada pedido; o resultado final só é publicado se ambos couberem. O modelo usa offsets e não cria objetos, de modo que rollback aqui não precisa executar destrutores. Num allocator real, a transação também precisa controlar os objetos construídos."
+          }
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-ue",
+          "title": "Inspeção de uso na Unreal",
+          "env": "unreal",
+          "goal": "Procure os allocators de containers e ferramentas de rastreio de alocação no projeto Unreal. Use um helper independente em C++ padrão para offsets e teste no módulo apenas após validar contratos. Não substitua allocator global nem use uma arena para UObjects sem entender o sistema da engine.",
+          "steps": [
+            "Abra um projeto descartável e identifique a versão e a configuração de build.",
+            "Abra Containers/Array.h e localize Reserve e a política de allocator de TArray. Compare Num e capacidade antes/depois em um módulo descartável, se a toolchain estiver disponível; caso contrário registre apenas a inspeção do header.",
+            "Registre o arquivo ou a API inspecionada, a evidência concreta e o que ainda não pôde verificar."
+          ],
+          "evidence": [
+            "Registro do arquivo/documentação da versão instalada.",
+            "Descrição de como o mecanismo se relaciona ao C++ padrão, incluindo uma diferença ou limitação."
+          ]
+        },
+        {
+          "id": "field-toolchain",
+          "title": "Reproduza e modifique o exemplo",
+          "env": "toolchain",
+          "goal": "Implemente uma arena de offsets com reset e marcador LIFO; depois um pool com free list. Teste alinhamento, falha, double free e reutilização. Não manipule objetos não triviais até definir contrato de lifetime.",
+          "steps": [
+            "Crie um arquivo C++20 independente e copie o primeiro exemplo completo da aula.",
+            "Compile como C++20 com warnings habilitados. No Windows Developer PowerShell use `cl /std:c++20 /EHsc /W4 main.cpp /Fe:lab.exe` ou `clang++ -std=c++20 -Wall -Wextra main.cpp -o lab.exe` e execute `.\\lab.exe`; em Linux use `g++ -std=c++20 -pthread -Wall -Wextra main.cpp -o lab` e `./lab`. Altere um parâmetro relevante após registrar a previsão.",
+            "Compare previsão, saída e diagnóstico; registre comando, versão e resultado. Para exemplos com thread, use -pthread em GCC/Linux."
+          ],
+          "evidence": [
+            "Comando, compilador e saída reais registrados.",
+            "Ao menos uma alteração com previsão e resultado comparados."
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-allocators",
+      "title": "Bump alinhado",
+      "code": "#include <iostream>\n#include <memory_resource>\n#include <vector>\n#include <cstddef>\nint main() {\n    int cursor=5,alignment=8;\n    int start=(cursor+alignment-1)/alignment*alignment;\n    std::cout<<start<<\" \"<<start+4<<\"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "8 12\n"
+    },
+    {
+      "lessonId": "cpp-allocators",
+      "title": "Pool de slots",
+      "code": "#include <iostream>\n#include <memory_resource>\n#include <vector>\n#include <cstddef>\nint main() {\n    bool used[3]{};\n    used[0]=true;\n    used[2]=true;\n    for(int i=0;i<3;++i)if(!used[i]) {\n        std::cout<<i<<\"\\n\";\n        break;\n    }\n}\n",
+      "stdin": "",
+      "stdout": "1\n"
+    },
+    {
+      "lessonId": "cpp-allocators",
+      "title": "Recurso monotônico",
+      "code": "#include <iostream>\n#include <memory_resource>\n#include <vector>\n#include <cstddef>\nint main() {\n    alignas(std::max_align_t) std::byte buffer[256];\n    std::pmr::monotonic_buffer_resource r(buffer,sizeof buffer,\n        std::pmr::null_memory_resource());\n    {\n        std::pmr::vector<int> v(&r);\n        v.push_back(7);\n        std::cout<<v[0]<<\"\\n\";\n    }\n    r.release();\n}\n",
+      "stdin": "",
+      "stdout": "7\n"
+    }
+  ]
+}

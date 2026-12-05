@@ -1,0 +1,882 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "cpp-data-oriented-revisao",
+  "release": "1.0.0",
+  "title": "Programação orientada a dados — revisão de contratos e investigação",
+  "summary": "Preserva as explicações úteis e introduz verificações, cenários de transferência, integração e exercícios independentes.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "cpp-data-oriented",
+      "reason": "Aprofundar o contrato técnico e avaliar transferência sem antecipar a resposta de domínio.",
+      "expects": {
+        "mistakes": "b179ac6e7a6d15ff",
+        "references": "2498cf79889420a1",
+        "sections/intuition": "b8409695806b5bd7",
+        "sections/model": "6861098858e78c47",
+        "sections/deep": "8d2c6a6c8b849b8f",
+        "sections/unreal": "cc5cfcacb9426bdb",
+        "sections/debug": "19fd4cfca9e2d583",
+        "comprehension/c-1": "58f211b37413caed",
+        "comprehension/c-2": "8778a981b1f41db5",
+        "comprehension/c-3": "c803b73bdb400c21",
+        "comprehension/c-4": "cc8d2192248f260c",
+        "comprehension/c-6": "bb42e1b8d058ca2c",
+        "mastery/m-choice-1": "d5199924865cdcc5",
+        "mastery/m-choice-2": "bd51a92af3460543",
+        "mastery/m-choice-3": "fa8a30f2d4a263a5",
+        "mastery/m-multi": "cfe23c8cef0d2934",
+        "mastery/m-debug": "9f63d9cde1bf05e5",
+        "mastery/m-open": "0dfbcfc9df96036d",
+        "exercises/ex-1": "5d71e3ba49c82510",
+        "exercises/ex-2": "ac02bcc4f4350d90",
+        "unrealTasks/field-ue": "445e82f681577fb0",
+        "unrealTasks/field-toolchain": "fcfc198b4fb9f3a5"
+      },
+      "mistakes": [
+        {
+          "title": "Compactar só um array",
+          "symptom": "A entidade movida herda HP de outra.",
+          "cause": "O índice mudou apenas para alguns campos.",
+          "fix": "Mova os campos juntos e atualize o mapa de identidade."
+        },
+        {
+          "title": "Tratar índice como id",
+          "symptom": "Um handle antigo seleciona outra entidade após remoção.",
+          "cause": "Índices de armazenamento mudam com compactação.",
+          "fix": "Use uma associação explícita entre identidade e índice; trate reutilização."
+        },
+        {
+          "title": "Contar linhas como misses",
+          "symptom": "O modelo prevê menos linhas e o tempo não melhora.",
+          "cause": "A contagem não modela estado de cache, prefetch e execução.",
+          "fix": "Compare o pass real, com condições controladas."
+        },
+        {
+          "title": "Comparar só a soma",
+          "symptom": "Dois resultados agregados coincidem apesar de estados diferentes.",
+          "cause": "A agregação esconde permutações de campos.",
+          "fix": "Compare estado por id, inclusive remoções e casos extremos."
+        }
+      ],
+      "references": [
+        {
+          "title": "std::vector",
+          "url": "https://en.cppreference.com/w/cpp/container/vector",
+          "source": "cppreference"
+        },
+        {
+          "title": "std::array",
+          "url": "https://en.cppreference.com/w/cpp/container/array",
+          "source": "cppreference"
+        },
+        {
+          "title": "alignof",
+          "url": "https://en.cppreference.com/w/cpp/language/alignof",
+          "source": "cppreference"
+        },
+        {
+          "title": "Object",
+          "url": "https://en.cppreference.com/w/cpp/language/object",
+          "source": "cppreference"
+        },
+        {
+          "title": "GCC optimization options",
+          "url": "https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html",
+          "source": "Compilador"
+        },
+        {
+          "title": "C++ Core Guidelines",
+          "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "source": "Core Guidelines"
+        },
+        {
+          "title": "Mass Entity overview",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/overview-of-mass-entity-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "N4861 — vector contíguo",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/vector.overview",
+          "source": "ISO C++"
+        },
+        {
+          "title": "N4861 — invalidação",
+          "url": "https://timsong-cpp.github.io/cppwp/n4861/vector.modifiers",
+          "source": "ISO C++"
+        },
+        {
+          "title": "TArray — Unreal 5.8",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TArray?application_version=5.8",
+          "source": "Epic"
+        }
+      ],
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Da intuição à linguagem",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Array of Structures (AoS) organiza dados como `Entity entities[N]`, cada entidade contém x, velocity e outros campos. Structure of Arrays (SoA) organiza `x[N]`, `velocity[N]` e demais campos separadamente. A transformação não muda por si só a regra física: x[i] += v[i]. A indexação deve continuar associando campos à mesma entidade."
+            },
+            {
+              "type": "p",
+              "text": "No modelo simplificado: N entidades, stride AoS 32, dois campos quentes de 4 bytes. Em linhas de 64 bytes, percorrer todas as entidades toca cerca de N/2 linhas por AoS; dois arrays contíguos cobrem cerca de 2*ceil(4N/64) linhas se bases alinhadas. O ganho não é 4x em FPS: cobertura não é tempo. Se pass usa todos os campos de uma entidade, AoS pode ser apropriado."
+            },
+            {
+              "type": "p",
+              "text": "A conta N/2 pressupõe N par ou arredondamento para cima, base alinhada, stride exatamente 32 e campos quentes dentro de cada linha. Para os dois arrays separados, a soma de tetos supõe bases alinhadas e regiões de linhas disjuntas. O laboratório usa uma simplificação de array quente agregado; não confunda os dois modelos quando N é pequeno."
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Ponte com TypeScript",
+              "text": "Um array de objetos TypeScript e vários arrays numéricos podem expressar a mesma associação lógica. O JavaScript não garante o layout dos objetos na memória como um array de structs C++; typed arrays têm representação própria. Não deduza stride ou bytes de cache de uma coleção JavaScript comum."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l08-2",
+                "concepts": [
+                  "cpp-data-oriented-c2"
+                ],
+                "skill": "review",
+                "prompt": "Com base alinhada, quatro registros de stride 64 B e leitura de 4 B no início de cada registro, quantas linhas de 64 B são cobertas?",
+                "explanation": "Cada registro começa em outra linha. São 16 bytes úteis e quatro linhas distintas, não uma medida de cache misses.",
+                "options": [
+                  {
+                    "text": "1",
+                    "why": "A distância de 64 B entre inícios põe os quatro campos em linhas diferentes."
+                  },
+                  {
+                    "text": "4",
+                    "correct": true,
+                    "why": "Cada registro começa em outra linha. São 16 bytes úteis e quatro linhas distintas, não uma medida de cache misses."
+                  },
+                  {
+                    "text": "16",
+                    "why": "16 é o número de bytes úteis, não o número de linhas."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e contratos",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ao remover por swap-and-pop, mova todos os campos sincronizados e atualize o mapa de identidade. Índices não são handles estáveis por padrão. Um handle com índice em tabela e geração pode detectar reutilização, mas precisa de política de overflow e validade. O laboratório desta aula não implementa ECS completo."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Representação dos parâmetros e resultados do modelo de Programação orientada a dados.",
+              "simplified": "Modelo de linhas 64 B, base alinhada, campos quentes contíguos e no início de cada registro; SoA é um único array quente agregado, não mede tempo."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l08-1",
+                "concepts": [
+                  "cpp-data-oriented-c1"
+                ],
+                "skill": "review",
+                "prompt": "Ao compactar três arrays paralelos, o que deve acompanhar o id movido?",
+                "explanation": "Mover somente um campo mistura dados de entidades diferentes, mesmo quando todos os índices continuam válidos.",
+                "options": [
+                  {
+                    "text": "Apenas o endereço do array",
+                    "why": "Um endereço físico não representa todos os campos associados ao id."
+                  },
+                  {
+                    "text": "Todos os campos associados à entidade",
+                    "correct": true,
+                    "why": "Mover somente um campo mistura dados de entidades diferentes, mesmo quando todos os índices continuam válidos."
+                  },
+                  {
+                    "text": "Somente a posição X",
+                    "why": "Mover somente X pode deixar velocidade e outros atributos em outra identidade."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Limites, custos e decisões",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Data-oriented design começa por padrões de acesso e dependências. Separe hot/cold quando o pass não usa metadados, agrupe operações e evite acessos indiretos desnecessários. Um layout híbrido AoSoA agrupa blocos de elementos; pode facilitar vetorização sem transformar todos os acessos em gather. Não force SoA se a maioria das tarefas usa todos os campos de um registro."
+            },
+            {
+              "type": "p",
+              "text": "Prove equivalência com fixtures: inicialize os mesmos estados e velocidades, execute passos idênticos, compare cada posição e identidade. Depois meça throughput em conjunto representativo, com compilação otimizada, resultado observável e repetições. Alocação, inicialização e renderização são outros custos: isole o pass. Não invente ganho de performance antes de medir."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "choice",
+                "id": "check-l08-3",
+                "concepts": [
+                  "cpp-data-oriented-c3"
+                ],
+                "skill": "review",
+                "prompt": "Dois layouts produzem a mesma soma total. Isso basta para validar a troca?",
+                "explanation": "Somas podem coincidir mesmo quando campos foram atribuídos à entidade errada.",
+                "options": [
+                  {
+                    "text": "Sim, sempre",
+                    "why": "A soma não detecta permutações de valores entre entidades."
+                  },
+                  {
+                    "text": "Não, compare também o estado por identidade",
+                    "correct": true,
+                    "why": "Somas podem coincidir mesmo quando campos foram atribuídos à entidade errada."
+                  },
+                  {
+                    "text": "Sim, se o FPS subir",
+                    "why": "Um FPS maior não prova que o estado por id foi preservado."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "p",
+              "text": "Uma soma de posições pode coincidir mesmo com identidades permutadas. Compare pares id e estado por entidade e inclua remoção do meio, remoção do último e consulta de id ausente. Em arrays de tamanho fixo, reduzir o tamanho lógico não destrói automaticamente os objetos fora dele; o exemplo usa inteiros."
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação à Unreal (prática local)",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Mass Entity é um contexto futuro para processamento orientado a dados na Unreal. Leia a arquitetura instalada e observe como entidades e fragmentos agrupam dados. Não presuma que todo Actor deva migrar para Mass; escolha baseada no volume, operações e interação com sistemas existentes."
+            },
+            {
+              "type": "p",
+              "text": "`TArray<float>` contém elementos float; `Num()` devolve o número de elementos. Este exemplo pressupõe arrays correspondentes e valores finitos apropriados ao domínio, e demonstra um único pass; não implementa Mass Entity nem garante ganhos de performance. O fragmento apenas retorna sem atualizar nada e sem avisar; em um sistema real, trate tamanho incompatível como violação de contrato e sinalize o erro, em vez de ignorá-lo em silêncio."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Arrays paralelos para dados de simulação — ilustrativo, não compilado pela Cerne",
+              "code": "#include \"CoreMinimal.h\"\n#include \"Containers/Array.h\"\n\nvoid Integrate(TArray<float>& X, const TArray<float>& V)\n{\n    if (X.Num() != V.Num()) return;\n    for (int32 I = 0; I < X.Num(); ++I)\n    {\n        X[I] += V[I];\n    }\n}\n",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "Num informa a quantidade de elementos; o contrato exige correspondência por índice."
+                },
+                {
+                  "line": 9,
+                  "text": "Exemplo de um passo de tempo unitário. A função não modifica o tamanho dos arrays."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "debug",
+          "title": "Diagnóstico e revisão",
+          "kind": "debug",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "É preciso mapear identidade e geração quando necessário."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "Investigue outro cenário",
+              "text": "Uma tabela de partículas contém cor, idade e posição. Um pass atualiza idade e outro desenha posição e cor. Antes de escolher um layout, escreva uma matriz de campos lidos/escritos pelos dois passes. Proponha duas organizações candidatas e um teste de equivalência para cada uma; deixe a conclusão para depois da medição."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo",
+                "Definição"
+              ],
+              "rows": [
+                [
+                  "AoS",
+                  "Array de estruturas que agrupa campos de uma entidade em cada elemento."
+                ],
+                [
+                  "SoA",
+                  "Estrutura de arrays que agrupa valores de um campo por sequência."
+                ],
+                [
+                  "Hot data",
+                  "Dados acessados frequentemente no caminho de execução estudado."
+                ],
+                [
+                  "Cold data",
+                  "Dados pouco usados naquele workload."
+                ],
+                [
+                  "Data-oriented design",
+                  "Projeto guiado pelos dados e pelas transformações que o trabalho executa."
+                ],
+                [
+                  "Gather",
+                  "Operação de coletar dados de posições dispersas."
+                ],
+                [
+                  "Stable handle",
+                  "Identificador que pode permanecer válido apesar de movimentação física, se houver protocolo."
+                ],
+                [
+                  "Batch",
+                  "Grupo de operações semelhantes processadas em conjunto."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Inglês técnico",
+              "text": "“Keep the identity mapping consistent across compaction.” Preserve a associação de identidade ao compactar. “Measure the hot pass, not the entire frame.” Meça o trecho quente, não o frame inteiro."
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "memoria/aos-soa",
+              "text": "Fixe a quantidade de elementos. Preveja quais bytes são úteis para o pass, compare AoS e SoA na representação e depois aumente a quantidade de atributos usados. Explique por que a cobertura estimada não determina tempo ou FPS."
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "memoria/aos-soa",
+              "text": "Antes de executar a medição de integração de posições, compare o cálculo das variantes e a validação do resultado. Fixe N e configuração de compilação. Se medir, registre dispersão e unidade; não atribua qualquer diferença a cache sem evidência adicional."
+            }
+          ]
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "c-1",
+          "kind": "choice",
+          "skill": "explain",
+          "concepts": [
+            "cpp-data-oriented-c2"
+          ],
+          "prompt": "Qual pergunta vem antes de escolher layout?",
+          "options": [
+            {
+              "text": "Qual nome é mais moderno?"
+            },
+            {
+              "text": "Quais campos cada pass lê e escreve?",
+              "correct": true,
+              "why": "O padrão de trabalho determina localidade."
+            },
+            {
+              "text": "Qual classe tem mais métodos?"
+            }
+          ],
+          "explanation": "O padrão de trabalho determina localidade."
+        },
+        {
+          "id": "c-2",
+          "kind": "choice",
+          "skill": "read",
+          "concepts": [
+            "cpp-data-oriented-c1"
+          ],
+          "prompt": "SoA organiza dados por?",
+          "options": [
+            {
+              "text": "Campo",
+              "correct": true,
+              "why": "Campos homogêneos ficam em sequências separadas."
+            },
+            {
+              "text": "Método virtual"
+            },
+            {
+              "text": "Arquivo de código"
+            }
+          ],
+          "explanation": "Campos homogêneos ficam em sequências separadas."
+        },
+        {
+          "id": "c-3",
+          "kind": "choice",
+          "skill": "trace",
+          "concepts": [
+            "cpp-data-oriented-c1"
+          ],
+          "prompt": "O que deve ser preservado após compactar SoA?",
+          "options": [
+            {
+              "text": "Endereço físico sempre"
+            },
+            {
+              "text": "Ordem original obrigatória"
+            },
+            {
+              "text": "Associação de todos os campos à entidade",
+              "correct": true,
+              "why": "Mover só um campo corrompe identidade."
+            }
+          ],
+          "explanation": "Mover só um campo corrompe identidade."
+        },
+        {
+          "id": "c-4",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-data-oriented-c2"
+          ],
+          "prompt": "Qual pass tende a beneficiar SoA?",
+          "options": [
+            {
+              "text": "Apenas carregamento de UI"
+            },
+            {
+              "text": "Percurso de um pequeno subconjunto de campos",
+              "correct": true,
+              "why": "Dados quentes contíguos podem reduzir tráfego."
+            },
+            {
+              "text": "Qualquer pass de qualquer tamanho"
+            }
+          ],
+          "explanation": "Dados quentes contíguos podem reduzir tráfego."
+        },
+        {
+          "id": "c-6",
+          "kind": "choice",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-data-oriented-c2"
+          ],
+          "prompt": "O que é hot data?",
+          "options": [
+            {
+              "text": "Dados sempre em GPU"
+            },
+            {
+              "text": "Todos os objetos maiores"
+            },
+            {
+              "text": "Campos acessados frequentemente naquele workload",
+              "correct": true,
+              "why": "Hot/cold depende do pass."
+            }
+          ],
+          "explanation": "Hot/cold depende do pass."
+        },
+        {
+          "kind": "choice",
+          "id": "c-l08-contract",
+          "concepts": [
+            "cpp-data-oriented-c3"
+          ],
+          "skill": "review",
+          "prompt": "Que evidência detecta a troca de HP entre duas entidades mesmo quando a soma de HP coincide?",
+          "explanation": "O total é invariante sob permutação; a associação por id detecta essa corrupção.",
+          "options": [
+            {
+              "text": "Comparar só a soma",
+              "why": "A soma é igual para qualquer permutação dos mesmos valores."
+            },
+            {
+              "text": "Comparar o estado associado a cada id",
+              "correct": true,
+              "why": "O total é invariante sob permutação; a associação por id detecta essa corrupção."
+            },
+            {
+              "text": "Comparar apenas duração do frame",
+              "why": "A duração do frame nada demonstra sobre associação entre id e estado."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice-1",
+          "kind": "choice",
+          "skill": "design",
+          "concepts": [
+            "cpp-data-oriented-c1",
+            "cpp-data-oriented-c2"
+          ],
+          "prompt": "Qual caso pode favorecer AoS?",
+          "options": [
+            {
+              "text": "Nenhum"
+            },
+            {
+              "text": "Uso frequente de todos os campos por entidade",
+              "correct": true,
+              "why": "Localidade de todos os campos pode ser útil."
+            },
+            {
+              "text": "Sempre acesso a um byte"
+            }
+          ],
+          "explanation": "Localidade de todos os campos pode ser útil."
+        },
+        {
+          "id": "m-choice-2",
+          "kind": "choice",
+          "skill": "review",
+          "concepts": [
+            "cpp-data-oriented-c3"
+          ],
+          "prompt": "Como validar transformação?",
+          "options": [
+            {
+              "text": "Comparar estados e identidades em entradas equivalentes",
+              "correct": true,
+              "why": "Correção vem antes da medição."
+            },
+            {
+              "text": "Comparar apenas FPS"
+            },
+            {
+              "text": "Comparar nomes de classes"
+            }
+          ],
+          "explanation": "Correção vem antes da medição."
+        },
+        {
+          "id": "m-choice-3",
+          "kind": "choice",
+          "skill": "explain",
+          "concepts": [
+            "cpp-data-oriented-c1"
+          ],
+          "prompt": "Qual risco de usar índice como handle estável?",
+          "options": [
+            {
+              "text": "Índices nunca mudam"
+            },
+            {
+              "text": "O compilador proíbe índices"
+            },
+            {
+              "text": "Remoção pode mudar qual entidade ocupa índice",
+              "correct": true,
+              "why": "É preciso mapear identidade e geração quando necessário."
+            }
+          ],
+          "explanation": "É preciso mapear identidade e geração quando necessário."
+        },
+        {
+          "id": "m-multi",
+          "kind": "multi",
+          "skill": "review",
+          "concepts": [
+            "cpp-data-oriented-c1",
+            "cpp-data-oriented-c2"
+          ],
+          "prompt": "Selecione as afirmações corretas: Programação orientada a dados.",
+          "options": [
+            {
+              "text": "Um layout híbrido pode equilibrar acessos",
+              "correct": true,
+              "why": "Escolha depende de workload e hardware."
+            },
+            {
+              "text": "SoA sempre ganha"
+            },
+            {
+              "text": "O índice de uma entidade pode mudar após compactação.",
+              "correct": true,
+              "why": "O índice de uma entidade pode mudar após compactação. Esse contrato está explicado no modelo mental."
+            },
+            {
+              "text": "AoS sempre aloca por entidade"
+            }
+          ],
+          "explanation": "Escolha depende de workload e hardware. O índice de uma entidade pode mudar após compactação."
+        },
+        {
+          "id": "m-debug",
+          "kind": "lines",
+          "skill": "debug",
+          "concepts": [
+            "cpp-data-oriented-c1"
+          ],
+          "prompt": "Ao remover a entidade i, todos os campos quentes devem seguir o id do último elemento. Marque a operação que deixa hp incoerente.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Revisão independente — trecho, não programa completo",
+            "code": "void remove(int* id, int* hp, int i, int last) {\n    id[i] = id[last];\n    hp[i] = hp[i];\n}"
+          },
+          "correctLines": [
+            3
+          ],
+          "explanation": "O campo hp também deve receber hp[last]. Mover apenas id cria uma combinação inválida de identidade e dados."
+        },
+        {
+          "id": "m-open",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-data-oriented-c1",
+            "cpp-data-oriented-c2",
+            "cpp-data-oriented-c3"
+          ],
+          "prompt": "Projete dados para 100 mil NPCs: posição e velocidade atualizadas a cada frame, nome e inventário raramente lidos. Justifique layout e remoção.",
+          "rubric": [
+            "Separa campos por padrão de acesso",
+            "Preserva identidade e sincroniza remoção",
+            "Define teste de equivalência e benchmark"
+          ],
+          "modelAnswer": "Agrupo posição/velocidade em arrays quentes e mantenho metadados por id separado. Compacto todos os arrays quentes de forma coerente, atualizando mapa de id. Testo remoções e passos de simulação equivalentes; meço o pass com mesmo conjunto de NPCs.",
+          "explanation": "Agrupo posição/velocidade em arrays quentes e mantenho metadados por id separado. Compacto todos os arrays quentes de forma coerente, atualizando mapa de id. Testo remoções e passos de simulação equivalentes; meço o pass com mesmo conjunto de NPCs."
+        },
+        {
+          "kind": "open",
+          "id": "m-l08-transfer-1",
+          "concepts": [
+            "cpp-data-oriented-c3"
+          ],
+          "skill": "investigate",
+          "prompt": "Após trocar AoS por SoA, a soma de HP é igual mas dois NPCs trocaram seus valores. Como demonstrar o defeito e separar correção de performance?",
+          "explanation": "Uma soma agregada não identifica permutações que violam o contrato de identidade.",
+          "modelAnswer": "Compare pares id e HP antes e depois usando o mesmo estado inicial e operações. Inclua remoção de elemento intermediário, não apenas o último. Só depois de demonstrar equivalência por identidade, meça o mesmo pass com compilação e dados equivalentes.",
+          "rubric": [
+            "Compara por id",
+            "Inclui caso de compactação",
+            "Separa teste de correção de medição"
+          ]
+        },
+        {
+          "kind": "open",
+          "id": "m-l08-transfer-2",
+          "concepts": [
+            "cpp-data-oriented-c2"
+          ],
+          "skill": "investigate",
+          "prompt": "Em 8 registros de stride 32 B e base alinhada a 64 B, lê-se um campo de 4 B no início de cada registro. Compare cobertura de AoS com um array alinhado só desse campo.",
+          "explanation": "Os dois layouts executam a mesma leitura lógica, mas a distribuição espacial é diferente.",
+          "modelAnswer": "AoS cobre quatro linhas de 64 B e lê 32 bytes úteis. O array separado de 8 campos de 4 B cobre uma linha. Essa é uma contagem de linhas no modelo, sem prever misses, tráfego real ou tempo.",
+          "rubric": [
+            "Calcula quatro linhas AoS",
+            "Calcula uma linha SoA e 32 bytes úteis",
+            "Não equipara cobertura a tempo"
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Atualização em SoA",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-data-oriented-c1"
+          ],
+          "prompt": "Leia duas posições e duas velocidades; aplique dois passos de x+=v a cada entidade. Imprima posições finais. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Mantenha arrays separados.",
+            "Atualize cada índice duas vezes."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int x[2]{},v[2]{};\n    if(!(std::cin>>x[0]>>x[1]>>v[0]>>v[1]))return 1;\n    // O laço atual simula um único passo para cada entidade. Organize a repetição\n    // para o número de passos pedido, mantendo os arrays separados.\n    for(int i=0;i<2;++i)x[i]+=v[i];\n    std::cout<<x[0]<<\" \"<<x[1]<<\"\\n\";\n}\n",
+          "expectedStdout": "5 8\n",
+          "testCases": [
+            {
+              "label": "Movimento oposto",
+              "stdin": "1 10 2 -1\n",
+              "expectedStdout": "5 8\n"
+            },
+            {
+              "label": "Parados",
+              "stdin": "3 8 0 0\n",
+              "expectedStdout": "3 8\n"
+            },
+            {
+              "label": "Negativos",
+              "stdin": "-1 -5 1 2\n",
+              "expectedStdout": "1 -1\n"
+            }
+          ],
+          "hints": [
+            "Laço externo de passos, interno de índices.",
+            "Não troque velocidades entre entidades."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    // Structure of arrays: posições contíguas em um array, velocidades em outro.\n    int initial[2]{}, v[2]{};\n    if(!(std::cin>>initial[0]>>initial[1]>>v[0]>>v[1]))return 1;\n    // Em alvos com int de 32 bits, long long comporta dois passos com entradas int.\n    long long x[2]{initial[0], initial[1]};\n    // O laço externo é o tempo e o interno percorre as entidades em ordem, o que\n    // mantém acesso sequencial e favorece cache e vetorização.\n    for(int step=0;step<2;++step)for(int i=0;i<2;++i)x[i]+=v[i];\n    // O mesmo índice identifica a mesma entidade nos dois arrays.\n    std::cout<<x[0]<<\" \"<<x[1]<<\"\\n\";\n}\n",
+            "explanation": "Os dados de posição e velocidade usam o mesmo índice. O passo de atualização não precisa acessar dados frios. Os testes incluem sinais diferentes e zero para demonstrar equivalência. A solução alarga as posições antes das somas para os alvos int de 32 bits usados na Cerne; o starter continua sujeito ao domínio de int. Num sistema com outro domínio, defina a política de overflow explicitamente."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Remoção coerente",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "cpp-data-oriented-c1"
+          ],
+          "prompt": "Leia três ids e três valores hp; remova o índice recebido (0,1,2) por troca com último. Imprima dois pares restantes no formato id:hp. As entradas são fornecidas pela entrada padrão (stdin); use std::cin como no código inicial e escreva somente a saída pedida.",
+          "requirements": [
+            "Mova todos os campos.",
+            "Remova um elemento lógico, sem acesso fora do array."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int id[3]{},hp[3]{},r{};\n    for(int& x:id)if(!(std::cin>>x))return 1;\n    for(int& x:hp)if(!(std::cin>>x))return 1;\n    if(!(std::cin>>r)||r<0||r>2)return 1;\n    // Uma entidade é descrita por mais de um array. Mantenha todos os campos dela\n    // juntos na troca.\n\n    id[r]=id[2];\n    std::cout<<id[0]<<\":\"<<hp[0]<<\" \"<<id[1]<<\":\"<<hp[1]<<\"\\n\";\n}\n",
+          "expectedStdout": "30:3 20:2\n",
+          "testCases": [
+            {
+              "label": "Primeiro",
+              "stdin": "10 20 30 1 2 3 0\n",
+              "expectedStdout": "30:3 20:2\n"
+            },
+            {
+              "label": "Meio",
+              "stdin": "1 2 3 7 8 9 1\n",
+              "expectedStdout": "1:7 3:9\n"
+            },
+            {
+              "label": "Último",
+              "stdin": "1 2 3 7 8 9 2\n",
+              "expectedStdout": "1:7 2:8\n"
+            }
+          ],
+          "hints": [
+            "O último índice é 2.",
+            "Copie id e hp para a posição removida."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    int id[3]{},hp[3]{},r{};\n    // Lê o array de identificadores.\n    for(int& x:id)if(!(std::cin>>x))return 1;\n    // Lê o array paralelo de vida.\n    for(int& x:hp)if(!(std::cin>>x))return 1;\n    // Valida o índice antes de escrever.\n    if(!(std::cin>>r)||r<0||r>2)return 1;\n    // Traz o último para a posição removida: O(1), mas a ordem não é preservada.\n    id[r]=id[2];\n    // Move o campo correspondente; esquecer isto associaria a vida a outro id.\n    hp[r]=hp[2];\n    // Só as duas primeiras posições fazem parte do conjunto lógico.\n    std::cout<<id[0]<<\":\"<<hp[0]<<\" \"<<id[1]<<\":\"<<hp[1]<<\"\\n\";\n}\n",
+            "explanation": "O swap-and-pop preserva correspondência entre arrays; remover o último não altera os dois primeiros. Um sistema real também atualizaria mapas de identidade e validaria handles existentes."
+          }
+        },
+        {
+          "id": "ex-compact-identity",
+          "title": "Compactação seguida de atualização por identidade",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "cpp-data-oriented-c1",
+            "cpp-data-oriented-c3"
+          ],
+          "prompt": "Leia três ids distintos, três posições, três velocidades, um id a remover e um id a procurar. Todos os valores estão entre -1000000 e 1000000. Remova a entidade encontrada por troca com a última; se não existir, mantenha as três. Atualize cada entidade restante uma vez por x += v. Imprima a posição do id procurado ou AUSENTE, depois o número de entidades restantes. Leia pela entrada padrão; não imprima prompts.",
+          "requirements": [
+            "Mantenha arrays paralelos de id, posição e velocidade.",
+            "Se houver compactação, mova os três campos e reduza o tamanho lógico.",
+            "Procure pelo id, não pelo índice, após atualizar os sobreviventes."
+          ],
+          "starter": "#include <iostream>\nint main() {\n    int id[3]{}, x[3]{}, v[3]{};\n    int removeId{}, targetId{};\n    for (int& item : id) if (!(std::cin >> item)) return 1;\n    for (int& item : x) if (!(std::cin >> item)) return 1;\n    for (int& item : v) if (!(std::cin >> item)) return 1;\n    if (!(std::cin >> removeId >> targetId)) return 1;\n    // Procure a entidade a remover e compacte os campos juntos.\n\n    // Atualize apenas os elementos ainda ativos.\n\n    // Procure o id alvo e imprima posição e tamanho lógico, ou AUSENTE.\n\n    return 1;\n}\n",
+          "expectedStdout": "107 2\n",
+          "testCases": [
+            {
+              "label": "Movido",
+              "stdin": "10 20 30 1 10 100 2 -1 7 10 30\n",
+              "expectedStdout": "107 2\n"
+            },
+            {
+              "label": "Removido",
+              "stdin": "10 20 30 1 10 100 2 -1 7 20 20\n",
+              "expectedStdout": "AUSENTE 2\n"
+            },
+            {
+              "label": "Último",
+              "stdin": "10 20 30 1 10 100 2 -1 7 30 20\n",
+              "expectedStdout": "9 2\n"
+            },
+            {
+              "label": "Sem remoção",
+              "stdin": "10 20 30 1 10 100 2 -1 7 99 10\n",
+              "expectedStdout": "3 3\n"
+            },
+            {"label":"Terceira sem remoção","stdin":"10 20 30 1 10 100 2 -1 7 99 30\n","expectedStdout":"107 3\n"},
+            {
+              "label": "Sem alvo",
+              "stdin": "10 20 30 1 10 100 2 -1 7 99 99\n",
+              "expectedStdout": "AUSENTE 3\n"
+            },
+            {
+              "label": "Extremo",
+              "stdin": "10 20 30 1000000 0 -1000000 1000000 1 -1000000 20 30\n",
+              "expectedStdout": "-2000000 2\n"
+            }
+          ],
+          "hints": [
+            "Separe o tamanho lógico da capacidade física de três elementos.",
+            "A posição e a velocidade do último devem acompanhar o id antes de diminuir o tamanho."
+          ],
+          "solution": {
+            "code": "#include <iostream>\nint main() {\n    int id[3]{}, x[3]{}, v[3]{};\n    int removeId{}, targetId{};\n    // Leia os campos em arrays paralelos.\n    for (int& item : id) if (!(std::cin >> item)) return 1;\n    for (int& item : x) if (!(std::cin >> item)) return 1;\n    for (int& item : v) if (!(std::cin >> item)) return 1;\n    if (!(std::cin >> removeId >> targetId)) return 1;\n    // Rejeite valores fora do domínio para manter a soma representável.\n    for (int i = 0; i < 3; ++i) {\n        if (x[i] < -1000000 || x[i] > 1000000 ||\n            v[i] < -1000000 || v[i] > 1000000) return 1;\n    }\n    // Ids repetidos tornariam ambíguas a remoção e a busca por identidade.\n    if (id[0] == id[1] || id[0] == id[2] || id[1] == id[2]) return 1;\n    // Busque pelo id; só índices menores que n são ativos.\n    int n = 3;\n    for (int i = 0; i < n; ++i) {\n        if (id[i] == removeId) {\n            // Copie todos os campos do último registro antes de reduzir n.\n            id[i] = id[n - 1];\n            x[i] = x[n - 1];\n            v[i] = v[n - 1];\n            --n;\n            break;\n        }\n    }\n    // Percurso contíguo dos campos usados neste pass.\n    for (int i = 0; i < n; ++i) x[i] += v[i];\n    // A busca usa a identidade atual, não o índice antigo.\n    for (int i = 0; i < n; ++i) {\n        if (id[i] == targetId) {\n            std::cout << x[i] << ' ' << n << '\\n';\n            return 0;\n        }\n    }\n    // Id ausente não é uma posição numérica válida.\n    std::cout << \"AUSENTE \" << n << '\\n';\n}\n",
+            "explanation": "O exercício distingue identidade lógica de posição física. Copiar os três campos mantém o registro coerente; a busca por id depois do pass não depende da ordem original. O domínio limita a aritmética; os testes não provam que o aluno utilizou arrays paralelos, por isso a revisão do código continua necessária."
+          }
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-ue",
+          "title": "Inspeção de uso na Unreal",
+          "env": "unreal",
+          "goal": "Mass Entity é um contexto futuro para processamento orientado a dados na Unreal. Leia a arquitetura instalada e observe como entidades e fragmentos agrupam dados. Não presuma que todo Actor deva migrar para Mass; escolha baseada no volume, operações e interação com sistemas existentes.",
+          "steps": [
+            "Abra um projeto descartável e identifique a versão e a configuração de build.",
+            "Localize a documentação Mass Entity da versão instalada e identifique o significado de entidade, fragmento e processor. Compare com os arrays paralelos do exemplo, sem presumir que Actor e Mass sejam intercambiáveis.",
+            "Registre o arquivo ou a API inspecionada, a evidência concreta e o que ainda não pôde verificar."
+          ],
+          "evidence": [
+            "Registro do arquivo/documentação da versão instalada.",
+            "Descrição de como o mecanismo se relaciona ao C++ padrão, incluindo uma diferença ou limitação."
+          ]
+        },
+        {
+          "id": "field-toolchain",
+          "title": "Reproduza e modifique o exemplo",
+          "env": "toolchain",
+          "goal": "Implemente duas versões da atualização de 2D positions em AoS e SoA. Valide igualdade de resultado e benchmark em Release, variando N. Documente quando AoS pode ser melhor.",
+          "steps": [
+            "Crie um arquivo C++20 independente e copie o primeiro exemplo completo da aula.",
+            "Compile como C++20 com warnings habilitados. No Windows Developer PowerShell use `cl /std:c++20 /EHsc /W4 main.cpp /Fe:lab.exe` ou `clang++ -std=c++20 -Wall -Wextra main.cpp -o lab.exe` e execute `.\\lab.exe`; em Linux use `g++ -std=c++20 -pthread -Wall -Wextra main.cpp -o lab` e `./lab`. Altere um parâmetro relevante após registrar a previsão.",
+            "Compare previsão, saída e diagnóstico; registre comando, versão e resultado. Para exemplos com thread, use -pthread em GCC/Linux."
+          ],
+          "evidence": [
+            "Comando, compilador e saída reais registrados.",
+            "Ao menos uma alteração com previsão e resultado comparados."
+          ]
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "cpp-data-oriented",
+      "title": "AoS",
+      "code": "#include <iostream>\nstruct Entity {\n    int x,v;\n};\nint main() {\n    Entity a[]={{1,2},{10,-1}};\n    for(auto& e:a)e.x+=e.v;\n    std::cout<<a[0].x<<\" \"<<a[1].x<<\"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "3 9\n"
+    },
+    {
+      "lessonId": "cpp-data-oriented",
+      "title": "SoA equivalente",
+      "code": "#include <iostream>\nint main() {\n    int x[]={1,10};\n    int v[]={2,-1};\n    for(int i=0;i<2;++i)x[i]+=v[i];\n    std::cout<<x[0]<<\" \"<<x[1]<<\"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "3 9\n"
+    },
+    {
+      "lessonId": "cpp-data-oriented",
+      "title": "Compactação sincronizada",
+      "code": "#include <iostream>\nint main() {\n    int id[]={10,20,30},hp[]={1,2,3};\n    int n=3;\n    id[0]=id[n-1];\n    hp[0]=hp[n-1];\n    --n;\n    std::cout<<id[0]<<\" \"<<hp[0]<<\" \"<<n<<\"\\n\";\n}\n",
+      "stdin": "",
+      "stdout": "30 3 2\n"
+    }
+  ]
+}

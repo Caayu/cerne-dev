@@ -271,6 +271,33 @@
         "cpp-memory-layout"
       ],
       "importedAt": "2026-12-05T01:15:41.304Z"
+    },
+    {
+      "id": "cpp-concurrency-revisao",
+      "release": "1.0.0",
+      "sha256": "f0bc669b3193fb0ea39202953dcfedf260ea979ea8db9e0753f3646aa2c43425",
+      "lessons": [
+        "cpp-concurrency"
+      ],
+      "importedAt": "2026-12-05T02:04:47.315Z"
+    },
+    {
+      "id": "cpp-data-oriented-revisao",
+      "release": "1.0.0",
+      "sha256": "c055a8c6b7afa2999313d2a30e11332001424cb5025969707c6a03f336b4924f",
+      "lessons": [
+        "cpp-data-oriented"
+      ],
+      "importedAt": "2026-12-05T02:13:17.321Z"
+    },
+    {
+      "id": "cpp-allocators-revisao",
+      "release": "1.0.0",
+      "sha256": "a1ef62d50b25440e6bf84dad80fdd7e63aa38de989d2680267164d0e961ed07f",
+      "lessons": [
+        "cpp-allocators"
+      ],
+      "importedAt": "2026-12-05T02:23:10.823Z"
     }
   ]
 }
