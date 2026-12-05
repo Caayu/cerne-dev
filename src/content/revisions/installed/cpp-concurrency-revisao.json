@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-concurrency-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Concorrência e modelo de memória — revisão de contratos e investigação",
-  "summary": "Preserva as explicações úteis e introduz verificações, cenários de transferência, integração e exercícios independentes.",
+  "summary": "Preserva as explicações úteis e introduz verificações, cenários de transferência, integração e exercícios independentes. Release 1.1.0: retira respostas antecipadas antes da avaliação de domínio.",
   "authors": [
-    "ChatGPT (revisão assistida por IA)"
+    "ChatGPT (revisão assistida por IA)",
+    "Claude (etapa 08.1, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -35,7 +36,8 @@
         "exercises/ex-1": "2b367a7a63fb47d7",
         "exercises/ex-2": "7afbc548e4b46e63",
         "unrealTasks/field-ue": "52211b26081ebb9a",
-        "unrealTasks/field-toolchain": "9512d6c92f3ef242"
+        "unrealTasks/field-toolchain": "9512d6c92f3ef242",
+        "summary": "bc05a77a0208e357"
       },
       "mistakes": [
         {
@@ -391,7 +393,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Ferramentas cobrem execuções e classes de falhas, não todos os caminhos."
+              "text": "Ao revisar código com threads, comece pela lista de dados compartilhados e por quem escreve em cada um."
             },
             {
               "type": "callout",
@@ -961,6 +963,13 @@
             "Saída da segunda versão e explicação da diferença entre atomicidade da operação e da sequência."
           ]
         }
+      ],
+      "summary": [
+        "Identificar acessos conflitantes e relação happens-before.",
+        "Proteger invariantes com mutex e escolher atomics para operações adequadas.",
+        "Explicar release/acquire e distinguir ordem de execução de segurança de memória.",
+        "Dizer, para cada dado compartilhado, qual operação o publica e qual o observa.",
+        "Revisar em que ordem cada caminho adquire seus mutexes."
       ]
     }
   ],

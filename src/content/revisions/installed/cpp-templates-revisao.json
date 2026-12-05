@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-templates-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Templates e instanciação — revisão de precisão e prática",
-  "summary": "Aprofundar dedução, identidade de tipos e instanciação, com investigação de código gerado e exercícios de tamanhos distintos.",
+  "summary": "Aprofundar dedução, identidade de tipos e instanciação, com investigação de código gerado e exercícios de tamanhos distintos. Release 1.1.0: retira respostas antecipadas antes da avaliação de domínio e completa o modelo que não cobria a própria rubrica.",
   "authors": [
-    "ChatGPT (revisão assistida por IA)"
+    "ChatGPT (revisão assistida por IA)",
+    "Claude (etapa 08.1, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -36,7 +37,9 @@
         "flashcards/f-3": "6cba9f4e2d8ce0d4",
         "flashcards/f-4": "65a245610019df9f",
         "flashcards/f-5": "a6c170711eb9e024",
-        "flashcards/f-7": "09db6fd95cd31dfd"
+        "flashcards/f-7": "09db6fd95cd31dfd",
+        "summary": "a0ada779d1c2bb82",
+        "mistakes": "a89af8b576105542"
       },
       "references": [
         {
@@ -279,11 +282,11 @@
               "type": "code",
               "context": "cpp-standard",
               "title": "Argumento explícito",
-              "code": "#include <iostream>\ntemplate<class T> T twice(T x) {\n    return x+x;\n}\nint main() {\n    std::cout << twice<double>(3) << \"\\n\";\n}\n",
+              "code": "#include <iostream>\ntemplate<class T> T half(T x) {\n    return x/2;\n}\nint main() {\n    std::cout << half<double>(7) << \"\\n\";\n}\n",
               "notes": [
                 {
                   "line": 6,
-                  "text": "T foi indicado explicitamente como double; 3 é convertido para double. Saída: 6."
+                  "text": "T foi indicado explicitamente como double; 7 é convertido para double antes da divisão, que por isso não é a divisão inteira. Saída: 3.5."
                 }
               ]
             },
@@ -337,13 +340,13 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Ao revisar um template que falha, separe três perguntas: T foi deduzido sem conflito? A definição está disponível onde a especialização é exigida? Se o conjunto de tipos é fechado, ele pode permitir centralizar as instanciações."
+              "text": "Ao revisar um template que falha, separe duas perguntas: T foi deduzido sem conflito? A definição está disponível onde a especialização é exigida?"
             },
             {
               "type": "callout",
-              "tone": "pitfall",
-              "title": "Verifique o contrato",
-              "text": "Um Bag<T,N> usa N positivo e verifica índice menor que N; testa as capacidades 1 e 4 com dois tipos. A definição fica no header ou as especializações permitidas são instanciadas explicitamente. Testo a chamada em duas TUs e o binário sem inferir tamanho pelo número de chamadas."
+              "tone": "insight",
+              "title": "Investigue outro cenário",
+              "text": "Um personagem guarda os espaços de equipamento em `Item slots[4]`. A tela passa o array a uma função intermediária declarada como `void show(const Item slots[])`, que tenta chamar o seu `template<int N> int count(const Item (&items)[N])`. Antes de compilar, diga em qual passagem a quantidade ainda é conhecida, o que o compilador consegue ou não deduzir e que diagnóstico você espera. Proponha duas assinaturas para a função intermediária que preservem a informação, compare o que cada uma exige de quem chama e confirme compilando."
             },
             {
               "type": "table",
@@ -605,8 +608,8 @@
             "Define limites e acesso seguro",
             "Explica visibilidade da definição e teste de linking"
           ],
-          "modelAnswer": "Um Bag<T,N> usa N positivo e verifica índice menor que N; testa as capacidades 1 e 4 com dois tipos. A definição fica no header ou as especializações permitidas são instanciadas explicitamente. Testo a chamada em duas TUs e o binário sem inferir tamanho pelo número de chamadas.",
-          "explanation": "Um Bag<T,N> usa N positivo e verifica índice menor que N; testa as capacidades 1 e 4 com dois tipos. A definição fica no header ou as especializações permitidas são instanciadas explicitamente. Testo a chamada em duas TUs e o binário sem inferir tamanho pelo número de chamadas."
+          "modelAnswer": "Um Bag<T,N> deixa o tipo do item como parâmetro de tipo, porque inventários de itens diferentes seguem a mesma regra, e a capacidade como parâmetro de valor, porque ela é fixa e conhecida na compilação. N é positivo e cada acesso confere que o índice não é negativo e é menor que N; testa as capacidades 1 e 4 com dois tipos. A definição fica no header ou as especializações permitidas são instanciadas explicitamente. Testo a chamada em duas TUs e o binário sem inferir tamanho pelo número de chamadas.",
+          "explanation": "Um Bag<T,N> deixa o tipo do item como parâmetro de tipo, porque inventários de itens diferentes seguem a mesma regra, e a capacidade como parâmetro de valor, porque ela é fixa e conhecida na compilação. N é positivo e cada acesso confere que o índice não é negativo e é menor que N; testa as capacidades 1 e 4 com dois tipos. A definição fica no header ou as especializações permitidas são instanciadas explicitamente. Testo a chamada em duas TUs e o binário sem inferir tamanho pelo número de chamadas."
         },
         {
           "id": "m-l06-instantiation-boundary",
@@ -838,6 +841,39 @@
             "Build após acrescentar a instanciação double, saída 5.5 e explicação sobre a disponibilidade da definição."
           ]
         }
+      ],
+      "summary": [
+        "Deduzir T a partir de argumentos sem confundir dedução com conversão.",
+        "Relacionar especializações concretas à compilação e ao linking.",
+        "Projetar tipos genéricos e parâmetros de valor sem duplicação manual.",
+        "Conferir, em cada chamada, de onde vem cada argumento de template: deduzido ou escrito por quem chama.",
+        "Ler um diagnóstico de template separando o que depende de T do que vale para qualquer instância."
+      ],
+      "mistakes": [
+        {
+          "title": "Double não pode aparecer em templates",
+          "symptom": "Por que limit(2, 4.0) falha no exemplo?",
+          "cause": "A interpretação “Double não pode aparecer em templates” não corresponde ao contrato.",
+          "fix": "Cada argumento fornece um T diferente."
+        },
+        {
+          "title": "Para forçar runtime dinâmico",
+          "symptom": "Por que definições costumam estar em headers?",
+          "cause": "A interpretação “Para forçar runtime dinâmico” não corresponde ao contrato.",
+          "fix": "A TU que precisa instanciar geralmente precisa da definição."
+        },
+        {
+          "title": "Exigir de T uma operação que ele não tem",
+          "symptom": "O template funciona com int e passa a falhar, dentro do corpo, quando alguém o usa com um struct próprio.",
+          "cause": "A definição genérica usa uma operação, como `>`, que só é conferida para os T com que o template é de fato instanciado.",
+          "fix": "Declare quais operações a interface exige, compile um caso com cada tipo suportado e leia no diagnóstico qual instanciação provocou o erro."
+        },
+        {
+          "title": "Passar um valor de execução como argumento do template",
+          "symptom": "`Bag<int, n>`, com `n` lido da entrada, não compila.",
+          "cause": "Um argumento de template precisa ser conhecido durante a compilação; o valor lido só existe quando o programa executa.",
+          "fix": "Para um tamanho decidido em execução, use um contêiner de tamanho dinâmico."
+        }
       ]
     }
   ],
@@ -859,9 +895,9 @@
     {
       "lessonId": "cpp-templates",
       "title": "Argumento explícito",
-      "code": "#include <iostream>\ntemplate<class T> T twice(T x) {\n    return x+x;\n}\nint main() {\n    std::cout << twice<double>(3) << \"\\n\";\n}\n",
+      "code": "#include <iostream>\ntemplate<class T> T half(T x) {\n    return x/2;\n}\nint main() {\n    std::cout << half<double>(7) << \"\\n\";\n}\n",
       "stdin": "",
-      "stdout": "6\n"
+      "stdout": "3.5\n"
     }
   ]
 }

@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-allocators-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Allocators — revisão de contratos e investigação",
-  "summary": "Preserva as explicações úteis e introduz verificações, cenários de transferência, integração e exercícios independentes.",
+  "summary": "Preserva as explicações úteis e introduz verificações, cenários de transferência, integração e exercícios independentes. Release 1.1.0: retira respostas antecipadas antes da avaliação de domínio e completa o modelo que não cobria a própria rubrica.",
   "authors": [
-    "ChatGPT (revisão assistida por IA)"
+    "ChatGPT (revisão assistida por IA)",
+    "Claude (etapa 08.1, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -30,7 +31,8 @@
         "mastery/m-open": "d27df808d59bc7e9",
         "exercises/ex-2": "996da2b8eafb8a0b",
         "unrealTasks/field-ue": "31685ac069cd34e9",
-        "unrealTasks/field-toolchain": "cf536536026d42d5"
+        "unrealTasks/field-toolchain": "cf536536026d42d5",
+        "summary": "d6207777e9a3f716"
       },
       "mistakes": [
         {
@@ -352,7 +354,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "O container depende do resource e do armazenamento."
+              "text": "Ao revisar o encerramento, escreva quem usa cada região e em que ordem os objetos terminam."
             },
             {
               "type": "callout",
@@ -599,8 +601,8 @@
             "Trata falha e alinhamento",
             "Descreve construção e destruição de objetos"
           ],
-          "modelAnswer": "A arena armazena dados temporários e reseta somente após tarefas dependentes acabarem. O pool recupera slots individualmente, impede double free, destrói objetos antes da reutilização e verifica capacidade. Instrumento pico e falhas; não assumo que allocator geral é pior.",
-          "explanation": "A arena armazena dados temporários e reseta somente após tarefas dependentes acabarem. O pool recupera slots individualmente, impede double free, destrói objetos antes da reutilização e verifica capacidade. Instrumento pico e falhas; não assumo que allocator geral é pior."
+          "modelAnswer": "Os comandos temporários vivem um frame; cada projétil tem vida própria. A arena alinha cada pedido, e um pedido que não cabe falha explicitamente sem alterar o cursor. Os comandos são construídos no armazenamento obtido, os que não são triviais têm o lifetime encerrado antes do reset, e o reset só acontece depois que as tarefas dependentes acabaram. O pool usa slots com tamanho e alinhamento de projétil, informa quando não há slot livre, constrói o objeto no slot e o destrói antes de devolvê-lo, impedindo devolução dupla. Instrumento pico e falhas; não assumo que allocator geral é pior.",
+          "explanation": "Os comandos temporários vivem um frame; cada projétil tem vida própria. A arena alinha cada pedido, e um pedido que não cabe falha explicitamente sem alterar o cursor. Os comandos são construídos no armazenamento obtido, os que não são triviais têm o lifetime encerrado antes do reset, e o reset só acontece depois que as tarefas dependentes acabaram. O pool usa slots com tamanho e alinhamento de projétil, informa quando não há slot livre, constrói o objeto no slot e o destrói antes de devolvê-lo, impedindo devolução dupla. Instrumento pico e falhas; não assumo que allocator geral é pior."
         },
         {
           "kind": "open",
@@ -772,6 +774,13 @@
             "Ao menos uma alteração com previsão e resultado comparados."
           ]
         }
+      ],
+      "summary": [
+        "Calcular alocação monotônica alinhada, tratar esgotamento e reset em fronteira segura.",
+        "Distinguir reutilização por slots fixos de liberação em ordem inversa.",
+        "Separar storage e lifetime, medir custos e definir limites de alocador.",
+        "Refazer à mão o cálculo de um pedido antes de confiar no alocador.",
+        "Escolher o tamanho de slot a partir dos pedidos que o sistema de fato faz."
       ]
     }
   ],

@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-memory-layout-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Layout de memória e cache — revisão de mérito",
-  "summary": "Verificações contextualizadas, exercícios com entradas variadas, ponte com TypeScript e investigação verificável.",
+  "summary": "Verificações contextualizadas, exercícios com entradas variadas, ponte com TypeScript e investigação verificável. Release 1.1.0: retira respostas antecipadas antes da avaliação de domínio e completa o modelo que não cobria a própria rubrica.",
   "authors": [
-    "ChatGPT (revisão assistida por IA)"
+    "ChatGPT (revisão assistida por IA)",
+    "Claude (etapa 08.1, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -38,14 +39,16 @@
         "exercises/ex-1": "75c15c9f3de00691",
         "exercises/ex-2": "9b7e241c8b1ec089",
         "glossary/cpp-memory-layout-term-7": "bf951ebdbdae33b5",
-        "sections/cpp": "dbef2076d5f4abc9"
+        "sections/cpp": "dbef2076d5f4abc9",
+        "mistakes": "96e4c245be1ca9af",
+        "mastery/m-open": "99859fcbe2f4c7de"
       },
       "summary": [
         "Calcular alinhamento e padding num modelo e medir sizeof/alignof reais.",
         "Relacionar padrão de acesso a linhas de cache e tráfego estimado.",
         "Explicar interferência entre threads e distinguir modelo de medição.",
-        "Mais padding pode prejudicar localidade.",
-        "Controle outras variáveis e meça.",
+        "Avaliar uma mudança de alinhamento pelo padrão de acesso, não só pelo endereço inicial.",
+        "Escrever a hipótese, e o que contaria contra ela, antes de medir um layout.",
         "Cobertura de linhas conta a união dos intervalos de acesso; não é contagem de misses.",
         "False sharing depende de acessos e coerência, não somente de sizeof."
       ],
@@ -254,7 +257,7 @@
             },
             {
               "type": "p",
-              "text": "False sharing não exige que duas threads escrevam o mesmo objeto: uma escrita pode interferir na leitura ou escrita de outro objeto na mesma unidade de coerência. Não é por si só uma data race. Para a comparação, use objetos distintos e um escritor por contador; leia os totais depois de sincronizar a conclusão das threads. Alterar alinhamento pode separar contadores, mas também aumenta o espaço ocupado. O número de linhas e o custo dependem da máquina."
+              "text": "False sharing não exige que duas threads escrevam o mesmo objeto: uma escrita pode interferir na leitura ou escrita de outro objeto na mesma unidade de coerência. Não é por si só uma data race. Uma data race envolve acessos à mesma posição de memória em threads diferentes, com ao menos uma escrita, sem que ambos sejam atômicos (indivisíveis, tema da aula de concorrência) e sem nada que imponha uma ordem entre eles; o comportamento é indefinido. False sharing envolve posições distintas. Em qualquer programa com threads, confira quem escreve cada posição, quem a lê e o que garante que a leitura final aconteça depois das escritas. Alterar alinhamento pode separar contadores, mas também aumenta o espaço ocupado. O número de linhas e o custo dependem da máquina."
             },
             {
               "type": "callout",
@@ -321,13 +324,13 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Antes de reordenar campos de um tipo já utilizado, lembre: Mudanças de layout podem quebrar dados externos."
+              "text": "Antes de reordenar campos de um tipo já utilizado, liste quem depende da posição atual de cada um."
             },
             {
               "type": "callout",
-              "tone": "pitfall",
-              "title": "Verifique o contrato",
-              "text": "Primeiro garanto que cada contador possui escritor único e leitura sincronizada. Comparo layout junto com layout separado e acumulação local, usando mesmas operações, threads, afinidade quando viável e repetição. Só atribuo ganho a false sharing com evidências adicionais, não ao tamanho isolado."
+              "tone": "insight",
+              "title": "Investigue outro cenário",
+              "text": "Um projétil guarda posição, velocidade, dano, um ponteiro para nome de depuração e um indicador de ativo, e o passe de movimento usa só parte disso. Escreva o tamanho e o alinhamento que você supõe para cada campo, calcule offsets e padding e estime quantas linhas o passe cobre para 1000 projéteis, declarando o tamanho de linha da hipótese. Depois meça `sizeof`, `alignof` e `offsetof` no seu compilador e explique cada diferença. Proponha uma reorganização e diga que parte do programa precisaria ser conferida antes de adotá-la."
             },
             {
               "type": "table",
@@ -697,6 +700,22 @@
             "Distingue evidência de atribuição causal."
           ],
           "modelAnswer": "Confirme resultados e operações equivalentes, mesma quantidade de threads e condições, repita a medição e compare variante de acumulação local. Se houver contadores de coerência pertinentes, registre-os com a metodologia; se não houver, descreva o resultado como compatível com a hipótese, não prova definitiva. O maior working set também pode mudar outros custos."
+        },
+        {
+          "id": "m-open",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "cpp-memory-layout-c3"
+          ],
+          "prompt": "Duas threads atualizam contadores diferentes no mesmo cache line. Proponha duas soluções e um benchmark que não confunda false sharing com data race.",
+          "rubric": [
+            "Distingue objetos separados de linha compartilhada",
+            "Propõe acumulação local e/ou separação",
+            "Controla workload e mede repetidamente"
+          ],
+          "modelAnswer": "São dois objetos distintos que ficam na mesma linha de cache: não há data race entre eles, há interferência de coerência. Primeiro garanto que cada contador possui escritor único e leitura sincronizada. As duas soluções são separar os contadores em linhas diferentes e acumular em uma variável local, publicando o total no fim. Comparo layout junto com layout separado e acumulação local, usando mesmas operações, threads, afinidade quando viável e repetição. Só atribuo ganho a false sharing com evidências adicionais, não ao tamanho isolado.",
+          "explanation": "São dois objetos distintos que ficam na mesma linha de cache: não há data race entre eles, há interferência de coerência. Primeiro garanto que cada contador possui escritor único e leitura sincronizada. As duas soluções são separar os contadores em linhas diferentes e acumular em uma variável local, publicando o total no fim. Comparo layout junto com layout separado e acumulação local, usando mesmas operações, threads, afinidade quando viável e repetição. Só atribuo ganho a false sharing com evidências adicionais, não ao tamanho isolado."
         }
       ],
       "exercises": [
@@ -896,6 +915,32 @@
           "term": "False sharing",
           "definition": "Interferência de coerência entre núcleos que acessam dados distintos na mesma linha, quando ao menos um deles escreve.",
           "usage": "Separate hot counters to reduce false sharing."
+        }
+      ],
+      "mistakes": [
+        {
+          "title": "Tamanho de VRAM",
+          "symptom": "O que alignof informa?",
+          "cause": "A interpretação “Tamanho de VRAM” não corresponde ao contrato.",
+          "fix": "Alinhamento restringe posição inicial."
+        },
+        {
+          "title": "Dois ponteiros iguais",
+          "symptom": "O que é false sharing?",
+          "cause": "A interpretação “Dois ponteiros iguais” não corresponde ao contrato.",
+          "fix": "Coerência opera em granularidade de linha, não só em objetos."
+        },
+        {
+          "title": "Comparar structs byte a byte",
+          "symptom": "`std::memcmp`, que compara os bytes, considera diferentes dois objetos cujos campos são iguais.",
+          "cause": "Os bytes de padding fazem parte do objeto, mas seus valores não são determinados pelos campos.",
+          "fix": "Compare campo a campo, pelo significado de cada um."
+        },
+        {
+          "title": "Presumir o mesmo layout em outro alvo",
+          "symptom": "Um `static_assert` sobre `sizeof` passa em uma plataforma e falha em outra.",
+          "cause": "Tamanhos e alinhamentos de vários tipos, e a disposição resultante, são definidos pela implementação.",
+          "fix": "Registre a plataforma junto de cada medição e confirme no alvo que importa."
         }
       ]
     }

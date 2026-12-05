@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-lambdas-callables-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Lambdas e callables — revisão de precisão e prática",
-  "summary": "Distinguir tipo e estado de closure, captura e lifetime, e contratos de armazenamento de callbacks sem confundir type erasure com alocação obrigatória.",
+  "summary": "Distinguir tipo e estado de closure, captura e lifetime, e contratos de armazenamento de callbacks sem confundir type erasure com alocação obrigatória. Release 1.1.0: retira respostas antecipadas antes da avaliação de domínio e completa o modelo que não cobria a própria rubrica.",
   "authors": [
-    "ChatGPT (revisão assistida por IA)"
+    "ChatGPT (revisão assistida por IA)",
+    "Claude (etapa 08.1, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -37,7 +38,9 @@
         "flashcards/f-5": "d18bc385d8f62919",
         "flashcards/f-6": "6d6619eefb591e6b",
         "flashcards/f-7": "bdff51314a819437",
-        "flashcards/f-8": "8a3b698c99e7a7d4"
+        "flashcards/f-8": "8a3b698c99e7a7d4",
+        "summary": "926b20098884e92b",
+        "mistakes": "1221e050dae75f3e"
       },
       "references": [
         {
@@ -341,13 +344,13 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Ao revisar um callable, pergunte quando ele é chamado e quem precisa continuar vivo até lá. Em chamada síncrona recebida por template, o tipo concreto pode ser usado diretamente."
+              "text": "Ao revisar um callable, pergunte quando ele é chamado e quem precisa continuar vivo até lá. Depois pergunte onde o tipo do callable precisa ser conhecido e se ele precisa ser guardado."
             },
             {
               "type": "callout",
-              "tone": "pitfall",
-              "title": "Verifique o contrato",
-              "text": "Para o filtro síncrono posso referenciar dados garantidamente vivos. Para o callback armazenado copio parâmetros pequenos e uso um mecanismo de validade/propriedade para objetos, evitando capturas de locais. Testo mudança do limite e desaparecimento do alvo."
+              "tone": "insight",
+              "title": "Investigue outro cenário",
+              "text": "A tela de inventário ordena os itens com `std::sort` e um comparador escrito como lambda: o critério vem do menu, e a equipe quer saber quantas comparações cada ordenação faz. Para o critério e para o contador, escreva onde o estado vive, quem o altera e quem precisa enxergar o valor depois da chamada. Preveja o que um programa mínimo imprime com cada escolha de captura, compile e explique a diferença. Não use o número de comparações como saída esperada: ele depende da implementação."
             },
             {
               "type": "table",
@@ -569,8 +572,8 @@
             "Justifica lifetime de cada callback",
             "Propõe testes de alteração e destruição"
           ],
-          "modelAnswer": "Para o filtro síncrono posso referenciar dados garantidamente vivos. Para o callback armazenado copio parâmetros pequenos e uso um mecanismo de validade/propriedade para objetos, evitando capturas de locais. Testo mudança do limite e desaparecimento do alvo.",
-          "explanation": "Para o filtro síncrono posso referenciar dados garantidamente vivos. Para o callback armazenado copio parâmetros pequenos e uso um mecanismo de validade/propriedade para objetos, evitando capturas de locais. Testo mudança do limite e desaparecimento do alvo."
+          "modelAnswer": "Para o filtro síncrono posso referenciar dados garantidamente vivos. Para o callback armazenado copio parâmetros pequenos e uso um mecanismo de validade/propriedade para objetos, sem capturar locais por referência. Testo mudança do limite e desaparecimento do alvo.",
+          "explanation": "Para o filtro síncrono posso referenciar dados garantidamente vivos. Para o callback armazenado copio parâmetros pequenos e uso um mecanismo de validade/propriedade para objetos, sem capturar locais por referência. Testo mudança do limite e desaparecimento do alvo."
         },
         {
           "id": "m-l06-callback-copy",
@@ -790,6 +793,39 @@
           "concepts": [
             "cpp-lambdas-callables-c3"
           ]
+        }
+      ],
+      "summary": [
+        "Explicar lambda como objeto chamável com estado.",
+        "Escolher valor ou referência e garantir lifetime.",
+        "Comparar template, ponteiro de função e std::function.",
+        "Documentar, para cada callback guardado, quem o registra, quando ele pode ser chamado e o que precisa continuar vivo.",
+        "Ler uma lista de captura perguntando o que cada nome dá à lambda e por quanto tempo isso vale."
+      ],
+      "mistakes": [
+        {
+          "title": "Quando x vale zero",
+          "symptom": "Quando [&x] é perigoso?",
+          "cause": "A interpretação “Quando x vale zero” não corresponde ao contrato.",
+          "fix": "A referência não prolonga automaticamente o lifetime."
+        },
+        {
+          "title": "Sempre não há código",
+          "symptom": "Por que template pode facilitar inlining?",
+          "cause": "A interpretação “Sempre não há código” não corresponde ao contrato.",
+          "fix": "O otimizador pode ver o alvo, sem garantia."
+        },
+        {
+          "title": "Alterar uma captura por valor sem `mutable`",
+          "symptom": "O compilador recusa `++calls` dentro de uma lambda que capturou `calls` por valor.",
+          "cause": "Por padrão, o operador de chamada da lambda é const: as cópias guardadas no objeto não podem ser modificadas.",
+          "fix": "Se o estado deve mudar dentro do objeto, declare `mutable` e lembre que a variável externa não muda; se a mudança precisa ser vista fora, reveja a captura."
+        },
+        {
+          "title": "Passar uma lambda com captura onde se espera ponteiro de função",
+          "symptom": "Uma API que recebe `void (*)(int)` aceita a lambda sem captura e a recusa assim que ela passa a capturar algo.",
+          "cause": "Só uma lambda sem captura converte para ponteiro de função; um ponteiro simples não tem onde guardar o estado capturado.",
+          "fix": "Se a API é sua, mude a assinatura; se é de terceiros, passe o estado pelo parâmetro de contexto que ela oferecer."
         }
       ]
     }

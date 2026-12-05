@@ -211,93 +211,93 @@
     },
     {
       "id": "cpp-templates-revisao",
-      "release": "1.0.0",
-      "sha256": "a0e910fef26b6a01c71653993c72803243995162a0f331b059488fccb94d06e0",
+      "release": "1.1.0",
+      "sha256": "2c0566dac89a97267633ff3975ba26247c225d33f57a99f8aaf043f577045144",
       "lessons": [
         "cpp-templates"
       ],
-      "importedAt": "2026-12-04T22:53:55.754Z"
+      "importedAt": "2026-12-05T03:45:15.803Z"
     },
     {
       "id": "cpp-lambdas-callables-revisao",
-      "release": "1.0.0",
-      "sha256": "9b89b13f2c05cfc2d818872b79c030caa09c92ee9b2c9d16111e72a6e5f1a964",
+      "release": "1.1.0",
+      "sha256": "1a61e6c9e3498299823cae7868105dc55050fab4fcff76f5b4ccdf0c88a56fda",
       "lessons": [
         "cpp-lambdas-callables"
       ],
-      "importedAt": "2026-12-04T22:54:41.748Z"
+      "importedAt": "2026-12-05T03:46:02.376Z"
     },
     {
       "id": "cpp-value-categories-revisao",
-      "release": "1.0.0",
-      "sha256": "f495bc91e864b669d4ae30f54ea6710b13077b94718f4de076ed45fdd3be532c",
+      "release": "1.1.0",
+      "sha256": "c4bb660bb5166f6c62840f5f974fdeeb0fa939832ca499edb023cd3755d1f2b1",
       "lessons": [
         "cpp-value-categories"
       ],
-      "importedAt": "2026-12-04T22:55:29.456Z"
+      "importedAt": "2026-12-05T03:46:56.857Z"
     },
     {
       "id": "cpp-error-handling-revisao",
-      "release": "1.0.0",
-      "sha256": "6903a2901e47c8d3923b22aacaa02eac163d07f1cef0ff6f39b2343e0ce36dc1",
+      "release": "1.1.0",
+      "sha256": "c794b094b7f4c0602566514a3b1294da0fea85ca4a3db831cc1d19b634aeb8ce",
       "lessons": [
         "cpp-error-handling"
       ],
-      "importedAt": "2026-12-04T22:56:15.275Z"
+      "importedAt": "2026-12-05T03:47:47.574Z"
     },
     {
       "id": "cpp-generic-design-revisao",
-      "release": "1.0.0",
-      "sha256": "073cd6c0857b269bb7e38ed9b6a0abe35508eabbbd922f2efa03cd195ee81357",
+      "release": "1.1.0",
+      "sha256": "dfc8ee4b8ba4453fc0f04b4f2c9463292c41e7536d2ec2bc310c857742ec7719",
       "lessons": [
         "cpp-generic-design"
       ],
-      "importedAt": "2026-12-05T01:14:44.039Z"
+      "importedAt": "2026-12-05T03:48:33.607Z"
     },
     {
       "id": "cpp-metaprogramming-revisao",
-      "release": "1.0.0",
-      "sha256": "933de598109c1da69b6f371dfa9f7becc3ac5e8be6a5ec52488c0147cced2702",
+      "release": "1.1.0",
+      "sha256": "36ce294c69ced5461ab49de3445aa6b47611d7f90e3e41d54ead5fab1c8f45c6",
       "lessons": [
         "cpp-metaprogramming"
       ],
-      "importedAt": "2026-12-05T01:15:12.632Z"
+      "importedAt": "2026-12-05T03:49:01.129Z"
     },
     {
       "id": "cpp-memory-layout-revisao",
-      "release": "1.0.0",
-      "sha256": "55f628e29550e5f10598015ca7a7808ed224d8609feee1b998840c113d94ed96",
+      "release": "1.1.0",
+      "sha256": "88a445df7a8a860f630d33258205c0058f65e46856f430506588abcea58f46f8",
       "lessons": [
         "cpp-memory-layout"
       ],
-      "importedAt": "2026-12-05T01:15:41.304Z"
+      "importedAt": "2026-12-05T03:49:28.839Z"
     },
     {
       "id": "cpp-concurrency-revisao",
-      "release": "1.0.0",
-      "sha256": "f0bc669b3193fb0ea39202953dcfedf260ea979ea8db9e0753f3646aa2c43425",
+      "release": "1.1.0",
+      "sha256": "9795c64051c309877ea18e903b7d76846cffb049b868786986ea02f62181e1b7",
       "lessons": [
         "cpp-concurrency"
       ],
-      "importedAt": "2026-12-05T02:04:47.315Z"
+      "importedAt": "2026-12-05T03:52:01.232Z"
     },
     {
       "id": "cpp-data-oriented-revisao",
-      "release": "1.0.0",
-      "sha256": "c055a8c6b7afa2999313d2a30e11332001424cb5025969707c6a03f336b4924f",
+      "release": "1.1.0",
+      "sha256": "bbb8c1329a67a01c23f4bc702557a1cbbb47eddd742cedbda1239a95aca5b9c6",
       "lessons": [
         "cpp-data-oriented"
       ],
-      "importedAt": "2026-12-05T02:13:17.321Z"
+      "importedAt": "2026-12-05T03:51:12.742Z"
     },
     {
       "id": "cpp-allocators-revisao",
-      "release": "1.0.0",
-      "sha256": "a1ef62d50b25440e6bf84dad80fdd7e63aa38de989d2680267164d0e961ed07f",
+      "release": "1.1.0",
+      "sha256": "8c6315a66fedb1d7a55b39f313cab4bf5d1b857a4f32f0a6fce3ced029045192",
       "lessons": [
         "cpp-allocators"
       ],
-      "importedAt": "2026-12-05T02:23:10.823Z"
+      "importedAt": "2026-12-05T03:50:33.069Z"
     }
   ]
 }

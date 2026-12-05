@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-generic-design-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Concepts e design genérico — revisão de mérito",
-  "summary": "Verificações contextualizadas, exercícios com entradas variadas, ponte com TypeScript e investigação verificável.",
+  "summary": "Verificações contextualizadas, exercícios com entradas variadas, ponte com TypeScript e investigação verificável. Release 1.1.0: retira respostas antecipadas antes da avaliação de domínio e completa o modelo que não cobria a própria rubrica.",
   "authors": [
-    "ChatGPT (revisão assistida por IA)"
+    "ChatGPT (revisão assistida por IA)",
+    "Claude (etapa 08.1, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -34,16 +35,16 @@
         "flashcards/f-5": "e5f496d6413a8744",
         "flashcards/f-6": "4d32c88af60b4ab2",
         "flashcards/f-7": "ff32b1c2a9997dd8",
-        "flashcards/f-8": "632610c4b91f8f6e"
+        "flashcards/f-8": "632610c4b91f8f6e",
+        "mistakes": "82e16d7abc06b3f1"
       },
       "summary": [
         "Usar concepts para expressar requisitos sintáticos e semânticos.",
         "Entender quando uma restrição elimina candidato e como restrições mais específicas participam da seleção.",
         "Ler substituição inválida no contexto imediato em código legado.",
-        "Conversibilidade admite outros tipos.",
-        "Subsumption usa normalização de restrições.",
-        "Subsumption depende de restrições normalizadas compartilhadas; equivalência intuitiva não basta.",
-        "Falha no corpo selecionado não é o mesmo que falha de substituição no contexto imediato."
+        "Escrever cada requisito de retorno com a rigidez que o contrato precisa.",
+        "Conferir, com um caso para cada tipo representativo, qual overload é escolhido.",
+        "Localizar a expressão que falhou e dizer onde ela está escrita antes de propor a correção."
       ],
       "references": [
         {
@@ -174,7 +175,7 @@
             },
             {
               "type": "p",
-              "text": "Suponha duas funções com parâmetros idênticos: uma exige `HasHealth<T>`; outra exige `HasHealth<T> && HasArmor<T>`. Para um tipo que satisfaz ambas, a segunda é mais restrita nessa comparação: as restrições compartilham o átomo proveniente de HasHealth. Se escrever duas requires-expressions independentes, ainda que o texto seja parecido, não presuma essa ordenação. Outras regras de overload, como conversões dos argumentos, continuam valendo."
+              "text": "Considere declarações com os mesmos parâmetros, restritas por concepts abstratos `A<T>` e `A<T> && B<T>`. A composição é mais restrita porque contém a parte `A<T>` vinda da mesma definição de concept, e é essa origem comum que o compilador reconhece. Expressões escritas separadamente, mesmo com texto igual, são restrições atômicas distintas e não criam essa relação. A ordenação só decide entre candidatos que já são comparáveis; as conversões dos argumentos e as demais regras de overload continuam valendo."
             },
             {
               "type": "figure",
@@ -246,7 +247,7 @@
             },
             {
               "type": "p",
-              "text": "Compare a falha do `decltype(t.health())` no tipo de retorno com a mesma expressão dentro do corpo de um template de retorno explícito `int`. No primeiro caso, a formação do candidato pode falhar por substituição; no segundo, o candidato pode ser selecionado e só depois o corpo se revelar inválido. O erro do corpo não vira fallback automaticamente."
+              "text": "Para cada expressão que depende de T, marque se ela está na declaração (parâmetros, tipo de retorno ou restrição) ou no corpo. Só uma falha ao substituir na declaração, no contexto imediato, retira o candidato sem erro. Um erro encontrado ao instanciar o corpo não pertence a esse contexto: ele interrompe a compilação em vez de passar a vez a outro overload."
             },
             {
               "type": "callout",
@@ -322,7 +323,7 @@
               "notes": [
                 {
                   "line": 14,
-                  "text": "Saída 5 7. Para int, o tipo de retorno não pode ser formado e o template sai da disputa. A saída sozinha não prova isso: mesmo viável, o template perderia o empate para o overload não template. Para observar o descarte, troque `int inspect(int x)` por um fallback `int inspect(...)`, que aceita qualquer argumento e é o último na preferência, devolvendo -1."
+                  "text": "Saída 5 7. Para int, o tipo de retorno não pode ser formado e o template sai da disputa. A saída sozinha não prova isso: mesmo viável, o template perderia o empate para o overload não template. Na resolução de sobrecarga, um parâmetro `...` aceita qualquer argumento e é a correspondência menos preferida."
                 }
               ]
             },
@@ -378,13 +379,13 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Ao investigar por que um candidato não foi selecionado, lembre: O contexto imediato é uma limitação central."
+              "text": "Ao investigar por que um candidato não foi selecionado, comece pela primeira restrição ou expressão que o diagnóstico aponta e anote onde ela está escrita."
             },
             {
               "type": "callout",
-              "tone": "pitfall",
-              "title": "Verifique o contrato",
-              "text": "O concept exige { s.damage() } -> std::same_as<int> sobre const T&. static_assert testa tipos compatíveis e incompatíveis; testes de runtime verificam valores válidos, pois o retorno int não garante dano não negativo."
+              "tone": "insight",
+              "title": "Investigue outro cenário",
+              "text": "Um sistema de interação tem um overload geral e outro restrito a objetos que oferecem `promptId() const` e `range() const`, os dois devolvendo int. Um designer relata que a porta nova cai sempre no geral. Sem alterar os overloads, reduza o tipo ao mínimo que reproduz o problema, escreva um `static_assert` para cada requisito separado e identifique o primeiro que falha. Antes de corrigir, diga se o defeito está no tipo ou no concept e qual teste de compilação impediria a volta dele."
             },
             {
               "type": "table",
@@ -637,8 +638,8 @@
             "Distingue type check de comportamento",
             "Inclui casos aceito, rejeitado e valor fora do domínio"
           ],
-          "modelAnswer": "O concept exige { s.damage() } -> std::same_as<int> sobre const T&. static_assert testa tipos compatíveis e incompatíveis; testes de runtime verificam valores válidos, pois o retorno int não garante dano não negativo.",
-          "explanation": "O concept exige { s.damage() } -> std::same_as<int> sobre const T&. static_assert testa tipos compatíveis e incompatíveis; testes de runtime verificam valores válidos, pois o retorno int não garante dano não negativo."
+          "modelAnswer": "O concept exige { s.damage() } -> std::same_as<int> sobre const T&. static_assert testa tipos compatíveis e incompatíveis, como um cujo damage() devolve double; testes de runtime verificam os valores. O caso fora do domínio é um tipo aceito que devolve dano negativo: o retorno int não o impede.",
+          "explanation": "O concept exige { s.damage() } -> std::same_as<int> sobre const T&. static_assert testa tipos compatíveis e incompatíveis, como um cujo damage() devolve double; testes de runtime verificam os valores. O caso fora do domínio é um tipo aceito que devolve dano negativo: o retorno int não o impede."
         },
         {
           "id": "m-l07-ordering",
@@ -806,6 +807,32 @@
           "concepts": [
             "cpp-generic-design-c1"
           ]
+        }
+      ],
+      "mistakes": [
+        {
+          "title": "<iostream>",
+          "symptom": "Que cabeçalho declara std::same_as?",
+          "cause": "A interpretação “<iostream>” não corresponde ao contrato.",
+          "fix": "É parte dos concepts da biblioteca."
+        },
+        {
+          "title": "Qualquer erro dentro da função",
+          "symptom": "O que SFINAE trata?",
+          "cause": "A interpretação “Qualquer erro dentro da função” não corresponde ao contrato.",
+          "fix": "Falhas fora do contexto imediato podem continuar sendo erros."
+        },
+        {
+          "title": "Testar o requisito com um objeto mais permissivo que o usado",
+          "symptom": "O concept aceita um tipo cujo método não é const e a função que recebe `const T&` falha depois, no corpo.",
+          "cause": "A requires-expression declarou um objeto modificável, diferente daquele que a função realmente usa.",
+          "fix": "Declare os parâmetros da requires-expression com a mesma qualificação do uso, como `requires(const T& t)`."
+        },
+        {
+          "title": "Tratar o concept como uma interface que o tipo declara implementar",
+          "symptom": "Um tipo é aceito por um concept que seu autor nunca quis atender, só porque tem funções com os mesmos nomes.",
+          "cause": "A satisfação é estrutural: nenhuma declaração do tipo diz que ele pretende cumprir aquele papel.",
+          "fix": "Documente junto do concept o significado exigido, dê nomes específicos às operações e revise cada tipo que passa a ser aceito."
         }
       ]
     }

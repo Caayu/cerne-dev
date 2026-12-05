@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-value-categories-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Value categories e perfect forwarding — revisão de precisão e prática",
-  "summary": "Precisar categorias de expressões e colapso, preservar const e demonstrar a seleção de overloads sem confundir encaminhamento com transferência de recursos.",
+  "summary": "Precisar categorias de expressões e colapso, preservar const e demonstrar a seleção de overloads sem confundir encaminhamento com transferência de recursos. Release 1.1.0: retira respostas antecipadas antes da avaliação de domínio e completa o modelo que não cobria a própria rubrica.",
   "authors": [
-    "ChatGPT (revisão assistida por IA)"
+    "ChatGPT (revisão assistida por IA)",
+    "Claude (etapa 08.1, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -39,7 +40,9 @@
         "flashcards/f-5": "2ac5cd5c97bfe8f1",
         "flashcards/f-6": "c6f7e4822fbe0c11",
         "flashcards/f-7": "961fbce5995e0477",
-        "flashcards/f-8": "c45b4a6e4e62032a"
+        "flashcards/f-8": "c45b4a6e4e62032a",
+        "summary": "b901710e86c59fd0",
+        "mistakes": "e953310cada26ae9"
       },
       "references": [
         {
@@ -335,13 +338,13 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Ao revisar um wrapper, compare o que o chamador entregou com o que o destino recebeu. Use std::forward quando essa categoria precisa sobreviver ao encaminhamento."
+              "text": "Ao revisar um wrapper, compare o que o chamador entregou com o que o destino recebeu. Faça isso para cada uso do parâmetro, não só para o primeiro."
             },
             {
               "type": "callout",
-              "tone": "pitfall",
-              "title": "Verifique o contrato",
-              "text": "Uma factory pode receber um lvalue cuja posse não foi oferecida. std::move permitiria consumir esse objeto. std::forward<T> respeita a dedução; ainda é preciso garantir que o objeto construído não armazene referência pendente."
+              "tone": "insight",
+              "title": "Investigue outro cenário",
+              "text": "Um tipo `Item` recebe o nome por valor no construtor: `Item(Name name) : name_(name) {}`. Escreva um `Name` que registre cada cópia e cada movimento. Antes de executar, anote a contagem esperada para uma chamada com uma variável e para outra com um temporário, dizendo a categoria de cada expressão envolvida, inclusive a de `name` dentro do inicializador. Mude só o inicializador, preveja a nova contagem e diga o que quem chama pode afirmar sobre a variável que passou. Compile e explique cada divergência."
             },
             {
               "type": "table",
@@ -652,8 +655,8 @@
             "Descreve consumo acidental",
             "Preserva categoria e lifetime"
           ],
-          "modelAnswer": "Uma factory pode receber um lvalue cuja posse não foi oferecida. std::move permitiria consumir esse objeto. std::forward<T> respeita a dedução; ainda é preciso garantir que o objeto construído não armazene referência pendente.",
-          "explanation": "Uma factory pode receber um lvalue cuja posse não foi oferecida. std::move permitiria consumir esse objeto. std::forward<T> respeita a dedução; ainda é preciso garantir que o objeto construído não armazene referência pendente."
+          "modelAnswer": "Uma factory pode receber um lvalue cuja posse não foi oferecida. Nessa chamada, com um argumento do tipo X, T é deduzido como X& e T&& colapsa para X&. std::move ignoraria essa dedução e permitiria consumir o objeto. std::forward<T> a respeita: o lvalue segue como lvalue e um rvalue segue como xvalue; ainda é preciso garantir que o objeto construído não armazene referência pendente.",
+          "explanation": "Uma factory pode receber um lvalue cuja posse não foi oferecida. Nessa chamada, com um argumento do tipo X, T é deduzido como X& e T&& colapsa para X&. std::move ignoraria essa dedução e permitiria consumir o objeto. std::forward<T> a respeita: o lvalue segue como lvalue e um rvalue segue como xvalue; ainda é preciso garantir que o objeto construído não armazene referência pendente."
         },
         {
           "id": "m-l06-const-forward",
@@ -857,6 +860,39 @@
           "concepts": [
             "cpp-value-categories-c3"
           ]
+        }
+      ],
+      "summary": [
+        "Distinguir lvalue, prvalue e xvalue pela expressão, não apenas pelo tipo.",
+        "Deduzir T e aplicar colapso em parâmetros de forwarding.",
+        "Preservar categoria usando std::forward e evitar transferências acidentais.",
+        "Justificar cada std::move pelo contrato da função em que ele aparece.",
+        "Conferir, para cada referência guardada, quem mantém o objeto vivo."
+      ],
+      "mistakes": [
+        {
+          "title": "Destrói hp",
+          "symptom": "std::move(hp) por si só?",
+          "cause": "A interpretação “Destrói hp” não corresponde ao contrato.",
+          "fix": "Permite seleção de operação de movimento."
+        },
+        {
+          "title": "Sempre rvalue",
+          "symptom": "Dentro de relay, x nomeado é?",
+          "cause": "A interpretação “Sempre rvalue” não corresponde ao contrato.",
+          "fix": "Nomear o parâmetro produz expressão lvalue."
+        },
+        {
+          "title": "Esperar movimento a partir de um objeto const",
+          "symptom": "O código compila, mas o contador registra uma cópia onde se esperava um movimento.",
+          "cause": "`std::move` não retira const: um `const T&&` não se liga ao construtor de movimento `T(T&&)`, e a cópia é selecionada.",
+          "fix": "Não declare const o objeto cujo conteúdo deve poder ser transferido, ou aceite a cópia sabendo que ela existe."
+        },
+        {
+          "title": "Escrever `std::move` no retorno de uma variável local",
+          "symptom": "`return std::move(result);` provoca um movimento que o retorno simples poderia evitar.",
+          "cause": "A expressão deixa de ser o nome do objeto local, e a elisão do retorno nomeado não pode ser aplicada.",
+          "fix": "Devolva o nome da variável: `return result;`."
         }
       ]
     }

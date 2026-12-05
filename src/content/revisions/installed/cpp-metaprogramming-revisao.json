@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-metaprogramming-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Metaprogramação e compile-time — revisão de mérito",
-  "summary": "Verificações contextualizadas, exercícios com entradas variadas, ponte com TypeScript e investigação verificável.",
+  "summary": "Verificações contextualizadas, exercícios com entradas variadas, ponte com TypeScript e investigação verificável. Release 1.1.0: retira respostas antecipadas antes da avaliação de domínio e completa o modelo que não cobria a própria rubrica.",
   "authors": [
-    "ChatGPT (revisão assistida por IA)"
+    "ChatGPT (revisão assistida por IA)",
+    "Claude (etapa 08.1, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -37,16 +38,17 @@
         "flashcards/f-4": "016af4458429552b",
         "flashcards/f-5": "eaeffacc0df55d31",
         "flashcards/f-7": "b7a6275e5abccb8d",
-        "flashcards/f-8": "ef9ce8c524e1a6bf"
+        "flashcards/f-8": "ef9ce8c524e1a6bf",
+        "mistakes": "9edf7368421b451c"
       },
       "summary": [
         "Consultar propriedades de tipos durante compilação.",
         "Selecionar ramo em template e distinguir de if comum.",
         "Usar constexpr, consteval e static_assert para gerar e verificar dados.",
-        "Trade-offs dependem de workload.",
-        "Concepts descrevem requisitos de template.",
+        "Registrar o que se espera ganhar antes de mover um cálculo para a compilação, e conferir o resultado.",
+        "Escrever o requisito de uma interface de template onde quem chama consegue lê-lo.",
         "Normalize cv/ref apenas quando essa for a propriedade desejada.",
-        "A formação de uma especialização e a otimização do código emitido são fenômenos distintos."
+        "Conferir cada ramo de um template com uma especialização representativa."
       ],
       "references": [
         {
@@ -264,7 +266,7 @@
             },
             {
               "type": "p",
-              "text": "Um `if` comum com condição constante ainda precisa formar ambos os ramos da especialização. Em `if constexpr`, a chamada dependente `value.health()` no ramo descartado para `T=int` não é instanciada. A sintaxe permanece sujeita à análise e os nomes não dependentes não ganham imunidade a erros."
+              "text": "Um `if` comum com condição constante não descarta nada ao formar a especialização: os dois ramos precisam ser válidos. O descarte de `if constexpr` é uma regra da linguagem, não uma otimização, e deixa de instanciar o que depende do parâmetro do template no ramo não escolhido. A sintaxe continua sujeita à análise, e nomes que não dependem de T não ganham imunidade a erros."
             },
             {
               "type": "check",
@@ -395,13 +397,13 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Ao comparar os diagnósticos de dois templates, lembre: Otimização não substitui regras de instanciação."
+              "text": "Ao comparar os diagnósticos de dois templates, anote para cada erro a especialização que o provocou e a expressão apontada."
             },
             {
               "type": "callout",
-              "tone": "pitfall",
-              "title": "Verifique o contrato",
-              "text": "Gero std::array constexpr com fórmula definida, static_assert verifica limites de configuração e runtime valida índice. Uso traits para selecionar tipos compatíveis, não para esconder contratos. Comparo código e desempenho com cálculo direto se custo for relevante."
+              "tone": "insight",
+              "title": "Investigue outro cenário",
+              "text": "Um serializador de save grava `int`, `float` e um struct de atributos por uma única função template. Para cada decisão (quantos bytes reservar, que formato escrever, quando recusar um tipo ou um dado), escreva se ela depende só do tipo, do valor ou dos dois, e em que fase um erro deve aparecer. Proponha como um tipo não suportado deve falhar e escreva um caso que demonstre cada decisão."
             },
             {
               "type": "table",
@@ -719,13 +721,13 @@
             "cpp-metaprogramming-c1"
           ],
           "prompt": "Você recebe T=int& num template. Como distinguir a propriedade do tipo original da propriedade do tipo referido?",
-          "explanation": "Consulte is_integral_v<T> para o tipo original, que é referência. Para classificar o valor referido sem qualificação de nível superior, use is_integral_v<remove_cvref_t<T>>. A escolha é uma decisão de contrato; remover const para classificação não autoriza escrever no objeto.",
+          "explanation": "Consulte is_integral_v<T> para o tipo original: como T é int&, uma referência, o resultado é false. Para classificar o valor referido sem qualificação de nível superior, use is_integral_v<remove_cvref_t<T>>. A escolha é uma decisão de contrato; remover const para classificação não autoriza escrever no objeto.",
           "rubric": [
             "Explica o resultado do trait original.",
             "Aplica remove_cvref_t à classificação.",
             "Não confunde classificação com mutação."
           ],
-          "modelAnswer": "Consulte is_integral_v<T> para o tipo original, que é referência. Para classificar o valor referido sem qualificação de nível superior, use is_integral_v<remove_cvref_t<T>>. A escolha é uma decisão de contrato; remover const para classificação não autoriza escrever no objeto."
+          "modelAnswer": "Consulte is_integral_v<T> para o tipo original: como T é int&, uma referência, o resultado é false. Para classificar o valor referido sem qualificação de nível superior, use is_integral_v<remove_cvref_t<T>>. A escolha é uma decisão de contrato; remover const para classificação não autoriza escrever no objeto."
         },
         {
           "id": "m-l07-branch-formation",
@@ -855,6 +857,32 @@
           "concepts": [
             "cpp-metaprogramming-c1"
           ]
+        }
+      ],
+      "mistakes": [
+        {
+          "title": "Todo erro sintático é ignorado",
+          "symptom": "Qual diferença de if constexpr no template?",
+          "cause": "A interpretação “Todo erro sintático é ignorado” não corresponde ao contrato.",
+          "fix": "Seleção ocorre sob condição constante."
+        },
+        {
+          "title": "Função virtual",
+          "symptom": "consteval expressa?",
+          "cause": "A interpretação “Função virtual” não corresponde ao contrato.",
+          "fix": "Chamadas relevantes devem formar expressão constante."
+        },
+        {
+          "title": "Estourar o intervalo durante a avaliação constante",
+          "symptom": "Um cálculo que parecia funcionar em execução vira erro de compilação quando o resultado passa a ser constexpr.",
+          "cause": "Comportamento indefinido, como overflow de inteiro com sinal, não é permitido em uma expressão constante, e o compilador precisa diagnosticá-lo.",
+          "fix": "Reveja o domínio das entradas e o tipo do resultado; trate o diagnóstico como defeito do cálculo, não do compilador."
+        },
+        {
+          "title": "Calcular um valor por recursão de templates",
+          "symptom": "Um cálculo simples vira uma cadeia longa de especializações, difícil de ler e de diagnosticar.",
+          "cause": "A técnica clássica cria uma especialização por passo.",
+          "fix": "Em C++20, prefira uma função constexpr com laço quando o resultado é um valor; reconheça a forma recursiva ao ler código legado."
         }
       ]
     }

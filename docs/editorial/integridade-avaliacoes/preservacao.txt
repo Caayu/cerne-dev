@@ -1,0 +1,191 @@
+navegador: Chrome/158.0.8127.108
+      antigo cpp-templates: 9 de 9 trechos retirados visíveis na página
+      antigo cpp-lambdas-callables: 8 de 8 trechos retirados visíveis na página
+      antigo cpp-value-categories: 8 de 8 trechos retirados visíveis na página
+      antigo cpp-error-handling: 8 de 8 trechos retirados visíveis na página
+      antigo cpp-generic-design: 13 de 13 trechos retirados visíveis na página
+      antigo cpp-metaprogramming: 10 de 10 trechos retirados visíveis na página
+      antigo cpp-memory-layout: 9 de 9 trechos retirados visíveis na página
+      antigo cpp-allocators: 3 de 3 trechos retirados visíveis na página
+      antigo cpp-data-oriented: 3 de 3 trechos retirados visíveis na página
+      antigo cpp-concurrency: 3 de 3 trechos retirados visíveis na página
+semeado no conteúdo antigo: 163 tentativas, 80 cartões, 30 rascunhos, 10 notas
+ok    preservado ao abrir o conteúdo novo: cards
+ok    preservado ao abrir o conteúdo novo: notes
+ok    preservado ao abrir o conteúdo novo: favorites
+ok    preservado ao abrir o conteúdo novo: milestones
+ok    preservado ao abrir o conteúdo novo: interview
+ok    preservado ao abrir o conteúdo novo: drafts
+ok    preservado ao abrir o conteúdo novo: tentativas — 163
+
+cpp-templates
+ok    cpp-templates: nenhum trecho retirado aparece antes da avaliação (erros comuns abertos um a um)
+ok    cpp-templates: os quatro erros comuns foram lidos
+ok    cpp-templates: nenhum modelo de questão aberta de domínio na página
+ok    cpp-templates: sem bloco "Verifique o contrato"
+ok    cpp-templates: resumo, erros comuns e abertura do diagnóstico novos visíveis
+ok    cpp-templates: figuras, editores e marcação — 9 figuras, 3 editores, marcação crua 0
+ok    cpp-templates: desktop sem rolagem horizontal da página — sobra 0px
+ok    cpp-templates: rascunhos antigos nos editores — true true true
+ok    cpp-templates: painel de evidências igual ao do conteúdo antigo — 8 de 8 seções percorridas / 100% em compreensão (6/6 respondidas; mínimo 80%) / 3/3 exercícios de programação · 3/3 práticas de campo / 90% na avaliação de domínio mais recente (mínimo 85%) / 3 exercícios de programação e 3 práticas de campo obrigatórias. Escreva o código você mesmo: nada aqui deve ser resolvido pedindo a uma IA.
+ok    cpp-templates: quatro evidências iguais e nível mantido — mastered => mastered; studied=true understood=true practiced=true mastered=true
+ok    cpp-templates: celular sem rolagem horizontal da página — sobra 0px
+ok    cpp-templates: sem modelo durante a avaliação
+ok    cpp-templates: modelos de domínio aparecem na autoavaliação — 2/2 (2 respondidas)
+ok    cpp-templates: explicações aparecem na correção — 9/9
+
+cpp-lambdas-callables
+ok    cpp-lambdas-callables: nenhum trecho retirado aparece antes da avaliação (erros comuns abertos um a um)
+ok    cpp-lambdas-callables: os quatro erros comuns foram lidos
+ok    cpp-lambdas-callables: nenhum modelo de questão aberta de domínio na página
+ok    cpp-lambdas-callables: sem bloco "Verifique o contrato"
+ok    cpp-lambdas-callables: resumo, erros comuns e abertura do diagnóstico novos visíveis
+ok    cpp-lambdas-callables: figuras, editores e marcação — 6 figuras, 3 editores, marcação crua 0
+ok    cpp-lambdas-callables: desktop sem rolagem horizontal da página — sobra 0px
+ok    cpp-lambdas-callables: rascunhos antigos nos editores — true true true
+ok    cpp-lambdas-callables: painel de evidências igual ao do conteúdo antigo — 8 de 8 seções percorridas / 100% em compreensão (6/6 respondidas; mínimo 80%) / 3/3 exercícios de programação · 2/2 práticas de campo / 90% na avaliação de domínio mais recente (mínimo 85%) / 3 exercícios de programação e 2 práticas de campo obrigatórias. Escreva o código você mesmo: nada aqui deve ser resolvido pedindo a uma IA.
+ok    cpp-lambdas-callables: quatro evidências iguais e nível mantido — mastered => mastered; studied=true understood=true practiced=true mastered=true
+ok    cpp-lambdas-callables: celular sem rolagem horizontal da página — sobra 0px
+ok    cpp-lambdas-callables: sem modelo durante a avaliação
+ok    cpp-lambdas-callables: modelos de domínio aparecem na autoavaliação — 2/2 (2 respondidas)
+ok    cpp-lambdas-callables: explicações aparecem na correção — 9/9
+
+cpp-value-categories
+ok    cpp-value-categories: nenhum trecho retirado aparece antes da avaliação (erros comuns abertos um a um)
+ok    cpp-value-categories: os quatro erros comuns foram lidos
+ok    cpp-value-categories: nenhum modelo de questão aberta de domínio na página
+ok    cpp-value-categories: sem bloco "Verifique o contrato"
+ok    cpp-value-categories: resumo, erros comuns e abertura do diagnóstico novos visíveis
+ok    cpp-value-categories: figuras, editores e marcação — 6 figuras, 3 editores, marcação crua 0
+ok    cpp-value-categories: desktop sem rolagem horizontal da página — sobra 0px
+ok    cpp-value-categories: rascunhos antigos nos editores — true true true
+ok    cpp-value-categories: painel de evidências igual ao do conteúdo antigo — 8 de 8 seções percorridas / 100% em compreensão (6/6 respondidas; mínimo 80%) / 3/3 exercícios de programação · 2/2 práticas de campo / 90% na avaliação de domínio mais recente (mínimo 85%) / 3 exercícios de programação e 2 práticas de campo obrigatórias. Escreva o código você mesmo: nada aqui deve ser resolvido pedindo a uma IA.
+ok    cpp-value-categories: quatro evidências iguais e nível mantido — mastered => mastered; studied=true understood=true practiced=true mastered=true
+ok    cpp-value-categories: celular sem rolagem horizontal da página — sobra 0px
+ok    cpp-value-categories: sem modelo durante a avaliação
+ok    cpp-value-categories: modelos de domínio aparecem na autoavaliação — 2/2 (2 respondidas)
+ok    cpp-value-categories: explicações aparecem na correção — 9/9
+
+cpp-error-handling
+ok    cpp-error-handling: nenhum trecho retirado aparece antes da avaliação (erros comuns abertos um a um)
+ok    cpp-error-handling: os quatro erros comuns foram lidos
+ok    cpp-error-handling: nenhum modelo de questão aberta de domínio na página
+ok    cpp-error-handling: sem bloco "Verifique o contrato"
+ok    cpp-error-handling: resumo, erros comuns e abertura do diagnóstico novos visíveis
+ok    cpp-error-handling: figuras, editores e marcação — 6 figuras, 3 editores, marcação crua 0
+ok    cpp-error-handling: desktop sem rolagem horizontal da página — sobra 0px
+ok    cpp-error-handling: rascunhos antigos nos editores — true true true
+ok    cpp-error-handling: painel de evidências igual ao do conteúdo antigo — 8 de 8 seções percorridas / 100% em compreensão (6/6 respondidas; mínimo 80%) / 3/3 exercícios de programação · 2/2 práticas de campo / 90% na avaliação de domínio mais recente (mínimo 85%) / 3 exercícios de programação e 2 práticas de campo obrigatórias. Escreva o código você mesmo: nada aqui deve ser resolvido pedindo a uma IA.
+ok    cpp-error-handling: quatro evidências iguais e nível mantido — mastered => mastered; studied=true understood=true practiced=true mastered=true
+ok    cpp-error-handling: celular sem rolagem horizontal da página — sobra 0px
+ok    cpp-error-handling: sem modelo durante a avaliação
+ok    cpp-error-handling: modelos de domínio aparecem na autoavaliação — 2/2 (2 respondidas)
+ok    cpp-error-handling: explicações aparecem na correção — 9/9
+
+cpp-generic-design
+ok    cpp-generic-design: nenhum trecho retirado aparece antes da avaliação (erros comuns abertos um a um)
+ok    cpp-generic-design: os quatro erros comuns foram lidos
+ok    cpp-generic-design: nenhum modelo de questão aberta de domínio na página
+ok    cpp-generic-design: sem bloco "Verifique o contrato"
+ok    cpp-generic-design: resumo, erros comuns e abertura do diagnóstico novos visíveis
+ok    cpp-generic-design: figuras, editores e marcação — 8 figuras, 3 editores, marcação crua 0
+ok    cpp-generic-design: desktop sem rolagem horizontal da página — sobra 0px
+ok    cpp-generic-design: rascunhos antigos nos editores — true true true
+ok    cpp-generic-design: painel de evidências igual ao do conteúdo antigo — 8 de 8 seções percorridas / 100% em compreensão (7/7 respondidas; mínimo 80%) / 3/3 exercícios de programação · 2/2 práticas de campo / 90% na avaliação de domínio mais recente (mínimo 85%) / 3 exercícios de programação e 2 práticas de campo obrigatórias. Escreva o código você mesmo: nada aqui deve ser resolvido pedindo a uma IA.
+ok    cpp-generic-design: quatro evidências iguais e nível mantido — mastered => mastered; studied=true understood=true practiced=true mastered=true
+ok    cpp-generic-design: celular sem rolagem horizontal da página — sobra 0px
+ok    cpp-generic-design: sem modelo durante a avaliação
+ok    cpp-generic-design: modelos de domínio aparecem na autoavaliação — 4/4 (4 respondidas)
+ok    cpp-generic-design: explicações aparecem na correção — 12/12
+
+cpp-metaprogramming
+ok    cpp-metaprogramming: nenhum trecho retirado aparece antes da avaliação (erros comuns abertos um a um)
+ok    cpp-metaprogramming: os quatro erros comuns foram lidos
+ok    cpp-metaprogramming: nenhum modelo de questão aberta de domínio na página
+ok    cpp-metaprogramming: sem bloco "Verifique o contrato"
+ok    cpp-metaprogramming: resumo, erros comuns e abertura do diagnóstico novos visíveis
+ok    cpp-metaprogramming: figuras, editores e marcação — 8 figuras, 3 editores, marcação crua 0
+ok    cpp-metaprogramming: desktop sem rolagem horizontal da página — sobra 0px
+ok    cpp-metaprogramming: rascunhos antigos nos editores — true true true
+ok    cpp-metaprogramming: painel de evidências igual ao do conteúdo antigo — 8 de 8 seções percorridas / 100% em compreensão (6/6 respondidas; mínimo 80%) / 3/3 exercícios de programação · 2/2 práticas de campo / 90% na avaliação de domínio mais recente (mínimo 85%) / 3 exercícios de programação e 2 práticas de campo obrigatórias. Escreva o código você mesmo: nada aqui deve ser resolvido pedindo a uma IA.
+ok    cpp-metaprogramming: quatro evidências iguais e nível mantido — mastered => mastered; studied=true understood=true practiced=true mastered=true
+ok    cpp-metaprogramming: celular sem rolagem horizontal da página — sobra 0px
+ok    cpp-metaprogramming: sem modelo durante a avaliação
+ok    cpp-metaprogramming: modelos de domínio aparecem na autoavaliação — 4/4 (4 respondidas)
+ok    cpp-metaprogramming: explicações aparecem na correção — 11/11
+
+cpp-memory-layout
+ok    cpp-memory-layout: nenhum trecho retirado aparece antes da avaliação (erros comuns abertos um a um)
+ok    cpp-memory-layout: os quatro erros comuns foram lidos
+ok    cpp-memory-layout: nenhum modelo de questão aberta de domínio na página
+ok    cpp-memory-layout: sem bloco "Verifique o contrato"
+ok    cpp-memory-layout: resumo, erros comuns e abertura do diagnóstico novos visíveis
+ok    cpp-memory-layout: figuras, editores e marcação — 7 figuras, 3 editores, marcação crua 0
+ok    cpp-memory-layout: desktop sem rolagem horizontal da página — sobra 0px
+ok    cpp-memory-layout: rascunhos antigos nos editores — true true true
+ok    cpp-memory-layout: painel de evidências igual ao do conteúdo antigo — 8 de 8 seções percorridas / 100% em compreensão (6/6 respondidas; mínimo 80%) / 3/3 exercícios de programação · 2/2 práticas de campo / 90% na avaliação de domínio mais recente (mínimo 85%) / 3 exercícios de programação e 2 práticas de campo obrigatórias. Escreva o código você mesmo: nada aqui deve ser resolvido pedindo a uma IA.
+ok    cpp-memory-layout: quatro evidências iguais e nível mantido — mastered => mastered; studied=true understood=true practiced=true mastered=true
+ok    cpp-memory-layout: celular sem rolagem horizontal da página — sobra 0px
+ok    cpp-memory-layout: sem modelo durante a avaliação
+ok    cpp-memory-layout: modelos de domínio aparecem na autoavaliação — 3/3 (3 respondidas)
+ok    cpp-memory-layout: explicações aparecem na correção — 10/10
+
+cpp-allocators
+ok    cpp-allocators: nenhum trecho retirado aparece antes da avaliação (erros comuns abertos um a um)
+ok    cpp-allocators: os quatro erros comuns foram lidos
+ok    cpp-allocators: nenhum modelo de questão aberta de domínio na página
+ok    cpp-allocators: sem bloco "Verifique o contrato"
+ok    cpp-allocators: resumo, erros comuns e abertura do diagnóstico novos visíveis
+ok    cpp-allocators: figuras, editores e marcação — 6 figuras, 3 editores, marcação crua 0
+ok    cpp-allocators: desktop sem rolagem horizontal da página — sobra 0px
+ok    cpp-allocators: rascunhos antigos nos editores — true true true
+ok    cpp-allocators: painel de evidências igual ao do conteúdo antigo — 8 de 8 seções percorridas / 100% em compreensão (7/7 respondidas; mínimo 80%) / 3/3 exercícios de programação · 2/2 práticas de campo / 90% na avaliação de domínio mais recente (mínimo 85%) / 3 exercícios de programação e 2 práticas de campo obrigatórias. Escreva o código você mesmo: nada aqui deve ser resolvido pedindo a uma IA.
+ok    cpp-allocators: quatro evidências iguais e nível mantido — mastered => mastered; studied=true understood=true practiced=true mastered=true
+ok    cpp-allocators: celular sem rolagem horizontal da página — sobra 0px
+ok    cpp-allocators: sem modelo durante a avaliação
+ok    cpp-allocators: modelos de domínio aparecem na autoavaliação — 3/3 (3 respondidas)
+ok    cpp-allocators: explicações aparecem na correção — 10/10
+
+cpp-data-oriented
+ok    cpp-data-oriented: nenhum trecho retirado aparece antes da avaliação (erros comuns abertos um a um)
+ok    cpp-data-oriented: os quatro erros comuns foram lidos
+ok    cpp-data-oriented: nenhum modelo de questão aberta de domínio na página
+ok    cpp-data-oriented: sem bloco "Verifique o contrato"
+ok    cpp-data-oriented: resumo, erros comuns e abertura do diagnóstico novos visíveis
+ok    cpp-data-oriented: figuras, editores e marcação — 6 figuras, 3 editores, marcação crua 0
+ok    cpp-data-oriented: desktop sem rolagem horizontal da página — sobra 0px
+ok    cpp-data-oriented: rascunhos antigos nos editores — true true true
+ok    cpp-data-oriented: painel de evidências igual ao do conteúdo antigo — 8 de 8 seções percorridas / 100% em compreensão (7/7 respondidas; mínimo 80%) / 3/3 exercícios de programação · 2/2 práticas de campo / 90% na avaliação de domínio mais recente (mínimo 85%) / 3 exercícios de programação e 2 práticas de campo obrigatórias. Escreva o código você mesmo: nada aqui deve ser resolvido pedindo a uma IA.
+ok    cpp-data-oriented: quatro evidências iguais e nível mantido — mastered => mastered; studied=true understood=true practiced=true mastered=true
+ok    cpp-data-oriented: celular sem rolagem horizontal da página — sobra 0px
+ok    cpp-data-oriented: sem modelo durante a avaliação
+ok    cpp-data-oriented: modelos de domínio aparecem na autoavaliação — 3/3 (3 respondidas)
+ok    cpp-data-oriented: explicações aparecem na correção — 10/10
+
+cpp-concurrency
+ok    cpp-concurrency: nenhum trecho retirado aparece antes da avaliação (erros comuns abertos um a um)
+ok    cpp-concurrency: os quatro erros comuns foram lidos
+ok    cpp-concurrency: nenhum modelo de questão aberta de domínio na página
+ok    cpp-concurrency: sem bloco "Verifique o contrato"
+ok    cpp-concurrency: resumo, erros comuns e abertura do diagnóstico novos visíveis
+ok    cpp-concurrency: figuras, editores e marcação — 7 figuras, 3 editores, marcação crua 0
+ok    cpp-concurrency: desktop sem rolagem horizontal da página — sobra 0px
+ok    cpp-concurrency: rascunhos antigos nos editores — true true true
+ok    cpp-concurrency: painel de evidências igual ao do conteúdo antigo — 8 de 8 seções percorridas / 100% em compreensão (7/7 respondidas; mínimo 80%) / 3/3 exercícios de programação · 3/3 práticas de campo / 90% na avaliação de domínio mais recente (mínimo 85%) / 3 exercícios de programação e 3 práticas de campo obrigatórias. Escreva o código você mesmo: nada aqui deve ser resolvido pedindo a uma IA.
+ok    cpp-concurrency: quatro evidências iguais e nível mantido — mastered => mastered; studied=true understood=true practiced=true mastered=true
+ok    cpp-concurrency: celular sem rolagem horizontal da página — sobra 0px
+ok    cpp-concurrency: sem modelo durante a avaliação
+ok    cpp-concurrency: modelos de domínio aparecem na autoavaliação — 3/3 (3 respondidas)
+ok    cpp-concurrency: explicações aparecem na correção — 10/10
+
+ok    tentativas históricas não recalculadas — 163 antigas de 262
+ok    intacto após o percurso: notes
+ok    intacto após o percurso: favorites
+ok    intacto após o percurso: milestones
+ok    intacto após o percurso: interview
+ok    intacto após o percurso: drafts
+ok    cartões semeados intactos após o percurso
+ok    respostas, exercícios e a tentativa de domínio antiga intactos
+ok    erros de página — []
+
+falhas: 0

@@ -6,10 +6,10 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lotes editoriais 01 a 08 integrados (33 das 38 aulas com revisão; 2 ainda em 79 na rubrica); sem tag `v1.0` |
+| Fase atual | Lotes editoriais 01 a 08 e etapa 08.1 integrados (33 das 38 aulas com revisão; 2 ainda em 79 na rubrica); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | `feat/cerne-editorial-lote-08` integrada por fast-forward |
-| Atualizado em | 2026-12-04 (horário local do Windows) |
+| main | `fix/editorial-assessment-integrity` integrada por fast-forward |
+| Atualizado em | 2026-12-05 (horário local do Windows) |
 
 ## Fases
 
@@ -176,15 +176,35 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - As três aulas não exibem mais a resposta modelo da questão aberta; as outras 7 de Modern C++ ainda exibem.
 - Relatório e pendências em `docs/editorial/lote-08/`.
 
+## Etapa 08.1 — integridade das avaliações de Modern C++, no Windows (2026-12-05)
+
+- As 10 aulas de Modern C++ em release 1.1.0: 60 exposições de resposta (32 literais, 28 quase literais) retiradas do que se
+  vê antes da avaliação; 9 modelos completados para cobrir a própria rubrica. Enunciados, respostas e rubricas não mudaram.
+- Progresso preservado no Chrome (156 verificações); nenhuma evidência reabriu. Revisão assistida por IA, sem revisão humana.
+- Relatório, evidências e varredura em `docs/editorial/integridade-avaliacoes/`.
+
+## Pendências editoriais (registradas na etapa 08.1, sem alteração)
+
+- **Exercícios que passam sem utilizar a técnica solicitada** (a verificação só compara stdout e código de saída):
+  `ex-constrained-score`, `ex-dependent-branch`, `ex-line-intervals`, `ex-frame-batch`, `ex-compact-identity`,
+  `ex-joined-proposals`, `ex-1` de `cpp-concurrency`, `ex-forward-three-overloads`, `ex-purchase-optional`; do lote 05,
+  `ex-regression-hit` (saída constante). Não prometer verificar técnica por stdout.
+- **Falta de exercício de programação para `cpp-data-oriented-c2`** (bytes úteis e linhas tocadas).
+- **Cobertura de domínio de `cpp-lambdas-callables-c1`:** só 2 questões.
+- **Exercícios suscetíveis a comportamento indefinido que aparentam produzir a saída correta:** `ex-stored-damage`
+  (capturar por referência o parâmetro local).
+- O desafio de investigação repete o enunciado de `m-open` nas 10 aulas de Modern C++.
+- **Exposições fora de Modern C++:** `cpp-types-memory` (`m-signed-unsigned`, `m-timer-drift`), `ue-actors-components`
+  (`m-design-door`, parcial), `cerne-intro-functions` (`m-multi`, leve) e o padrão `m-lines` dos lotes 01 a 05 (11 aulas com a
+  correção visível, 5 parciais). Mantidas dentro do escopo: `m-debug` de `cpp-generic-design` e de `cpp-concurrency`.
+
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
 2. Revisão editorial das 5 aulas que faltam das 38: `perf-frame-anatomy` e `perf-methodology` (em 79) e
    `ue-project-anatomy`, `ue-actors-components` e `ue-blueprint-cpp-bridge` (97 e 98), por `cerne-content-revision`
-   (`content export` → escrever → `import --sandbox`), com revisão de mérito contra as fontes. À parte, uma etapa editorial
-   para a resposta modelo exposta nas 7 aulas de Modern C++ (`templates`, `lambdas-callables`, `value-categories`,
-   `error-handling`, `generic-design`, `metaprogramming`, `memory-layout`), partindo das releases instaladas. O próximo
-   lote só começa quando os JSONs chegarem.
+   (`content export` → escrever → `import --sandbox`), com revisão de mérito contra as fontes. À parte, decidir o que fazer
+   com as "Pendências editoriais" acima. O próximo lote só começa quando os JSONs chegarem.
 3. `npm run verify:cpp` inteiro, em lotes.
 4. Só com 1 a 3 resolvidos: tag `v1.0` sobre a `main`.
 
@@ -207,6 +227,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Auditoria: `verify:debugger` no Mac exercita de novo os casos de SIGINT/SIGTERM com `kill()` (pulados no Windows desde `54f71d5`).
 - Fase 6: `npm test` no Mac (os testes de `cli/unreal` são puros e devem passar; os comandos reais recusam fora do Windows).
 - Identidade das variáveis: `debug build` e `verify:debugger` em linux/arm64.
+- Etapa 08.1: `npm test` e build no Mac.
 
 ## Decisões
 

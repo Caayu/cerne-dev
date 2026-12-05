@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-data-oriented-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Programação orientada a dados — revisão de contratos e investigação",
-  "summary": "Preserva as explicações úteis e introduz verificações, cenários de transferência, integração e exercícios independentes.",
+  "summary": "Preserva as explicações úteis e introduz verificações, cenários de transferência, integração e exercícios independentes. Release 1.1.0: retira respostas antecipadas antes da avaliação de domínio.",
   "authors": [
-    "ChatGPT (revisão assistida por IA)"
+    "ChatGPT (revisão assistida por IA)",
+    "Claude (etapa 08.1, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -34,7 +35,8 @@
         "exercises/ex-1": "5d71e3ba49c82510",
         "exercises/ex-2": "ac02bcc4f4350d90",
         "unrealTasks/field-ue": "445e82f681577fb0",
-        "unrealTasks/field-toolchain": "fcfc198b4fb9f3a5"
+        "unrealTasks/field-toolchain": "fcfc198b4fb9f3a5",
+        "summary": "9da58c3517bb6ab7"
       },
       "mistakes": [
         {
@@ -298,7 +300,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "É preciso mapear identidade e geração quando necessário."
+              "text": "Ao revisar uma mudança de layout, escreva quais índices e identificadores alguém fora do passe ainda guarda."
             },
             {
               "type": "callout",
@@ -800,7 +802,11 @@
               "stdin": "10 20 30 1 10 100 2 -1 7 99 10\n",
               "expectedStdout": "3 3\n"
             },
-            {"label":"Terceira sem remoção","stdin":"10 20 30 1 10 100 2 -1 7 99 30\n","expectedStdout":"107 3\n"},
+            {
+              "label": "Terceira sem remoção",
+              "stdin": "10 20 30 1 10 100 2 -1 7 99 30\n",
+              "expectedStdout": "107 3\n"
+            },
             {
               "label": "Sem alvo",
               "stdin": "10 20 30 1 10 100 2 -1 7 99 99\n",
@@ -853,6 +859,13 @@
             "Ao menos uma alteração com previsão e resultado comparados."
           ]
         }
+      ],
+      "summary": [
+        "Transformar armazenamento de entidades mantendo identidade e resultados.",
+        "Estimar bytes úteis e linhas tocadas por um pass.",
+        "Comparar layouts com testes equivalentes e medições controladas.",
+        "Escolher o layout a partir dos campos que cada passe lê e escreve.",
+        "Definir o critério de equivalência antes de trocar o layout."
       ]
     }
   ],

@@ -2,11 +2,12 @@
   "format": "cerne-content-revision",
   "version": 1,
   "id": "cpp-error-handling-revisao",
-  "release": "1.0.0",
+  "release": "1.1.0",
   "title": "Tratamento de erros — revisão de precisão e prática",
-  "summary": "Separar falhas previstas, representação de resultado, invariantes e garantias, com teste de presença de optional igual a zero.",
+  "summary": "Separar falhas previstas, representação de resultado, invariantes e garantias, com teste de presença de optional igual a zero. Release 1.1.0: retira respostas antecipadas antes da avaliação de domínio e completa o modelo que não cobria a própria rubrica.",
   "authors": [
-    "ChatGPT (revisão assistida por IA)"
+    "ChatGPT (revisão assistida por IA)",
+    "Claude (etapa 08.1, revisão assistida por IA)"
   ],
   "lessons": [
     {
@@ -33,7 +34,9 @@
         "flashcards/f-1": "aab370f84a03da50",
         "flashcards/f-4": "97b397a07e4e5e1f",
         "flashcards/f-5": "90d3ee833b280c1a",
-        "flashcards/f-8": "2eb02498d3868fe4"
+        "flashcards/f-8": "2eb02498d3868fe4",
+        "summary": "3d0a4ad9c0252d26",
+        "mistakes": "3bce5c633219fb1a"
       },
       "sections": [
         {
@@ -308,13 +311,13 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Ao revisar um caminho de falha, confira o que o chamador consegue saber e o que mudou no estado. Quando há várias causas, um status pode representar cada uma."
+              "text": "Ao revisar um caminho de falha, confira o que o chamador consegue saber e o que mudou no estado. Percorra cada saída antecipada da função, não só o caminho de sucesso."
             },
             {
               "type": "callout",
-              "tone": "pitfall",
-              "title": "Verifique o contrato",
-              "text": "Uso enum de erro para saldo insuficiente e inventário cheio. Preparo inserção em estado temporário ou garanto capacidade antes de debitar; se falhar, preservo saldo e itens. Testo fronteiras e erro de alocação conforme política de projeto."
+              "tone": "insight",
+              "title": "Investigue outro cenário",
+              "text": "Um carregador lê um arquivo de configuração de habilidades antes de substituir a tabela em uso. O arquivo pode não existir, ter uma versão antiga ou trazer um custo fora da faixa. Monte uma tabela com cada causa, quem pode tratá-la, o que o chamador recebe e em que estado a tabela em uso precisa estar depois. Marque quais situações são esperadas e quais indicam defeito do programa, e escreva um teste que force cada uma."
             },
             {
               "type": "table",
@@ -558,8 +561,8 @@
             "Valida antes de mutar ou define rollback",
             "Testa saldo exato, inventário cheio e falha de inserção"
           ],
-          "modelAnswer": "Uso enum de erro para saldo insuficiente e inventário cheio. Preparo inserção em estado temporário ou garanto capacidade antes de debitar; se falhar, preservo saldo e itens. Testo fronteiras e erro de alocação conforme política de projeto.",
-          "explanation": "Uso enum de erro para saldo insuficiente e inventário cheio. Preparo inserção em estado temporário ou garanto capacidade antes de debitar; se falhar, preservo saldo e itens. Testo fronteiras e erro de alocação conforme política de projeto."
+          "modelAnswer": "Uso enum de erro para saldo insuficiente e inventário cheio. Preparo inserção em estado temporário ou garanto capacidade antes de debitar; se falhar, preservo saldo e itens. Testo três casos: saldo exatamente igual ao preço, que deve ser aceito e zerar o saldo; inventário cheio, rejeitado sem debitar; e falha durante a inserção, que precisa deixar saldo e itens como antes. Trato erro de alocação conforme a política do projeto.",
+          "explanation": "Uso enum de erro para saldo insuficiente e inventário cheio. Preparo inserção em estado temporário ou garanto capacidade antes de debitar; se falhar, preservo saldo e itens. Testo três casos: saldo exatamente igual ao preço, que deve ser aceito e zerar o saldo; inventário cheio, rejeitado sem debitar; e falha durante a inserção, que precisa deixar saldo e itens como antes. Trato erro de alocação conforme a política do projeto."
         },
         {
           "id": "m-l06-error-representation",
@@ -762,6 +765,39 @@
           "concepts": [
             "cpp-error-handling-c1"
           ]
+        }
+      ],
+      "summary": [
+        "Distinguir falha esperada, violação de contrato e impossibilidade de continuar.",
+        "Usar resultado explícito e std::optional sem esconder motivos importantes.",
+        "Explicar RAII no desenrolar da pilha e preservar invariantes em falhas.",
+        "Declarar, para cada operação, em que estado ela deixa os dados quando falha.",
+        "Revisar cada função marcada noexcept conferindo o que ela chama."
+      ],
+      "mistakes": [
+        {
+          "title": "Variável global",
+          "symptom": "Qual recurso preserva liberação durante unwinding?",
+          "cause": "A interpretação “Variável global” não corresponde ao contrato.",
+          "fix": "Destrutores de objetos automáticos construídos são chamados."
+        },
+        {
+          "title": "Sim, desde C++11",
+          "symptom": "std::expected pertence à baseline C++20?",
+          "cause": "A interpretação “Sim, desde C++11” não corresponde ao contrato.",
+          "fix": "Escolha representação compatível com baseline."
+        },
+        {
+          "title": "Capturar a exceção por valor",
+          "symptom": "O handler perde informação ou comportamento do tipo derivado que foi lançado.",
+          "cause": "`catch (std::exception error)` cria um objeto da classe base e descarta a parte derivada: é object slicing.",
+          "fix": "Capture por referência const: `catch (const std::exception& error)`."
+        },
+        {
+          "title": "Acessar um optional sem conferir a presença",
+          "symptom": "`*result` é executado quando não há valor e o programa se comporta de forma imprevisível.",
+          "cause": "`*` não verifica a presença; usá-lo em um optional vazio é comportamento indefinido.",
+          "fix": "Teste com `if (result)` antes de acessar, ou forneça um substituto explícito com `value_or` quando o domínio tiver um."
         }
       ]
     }
