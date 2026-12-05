@@ -1,0 +1,281 @@
+== VS2026 14.52 MSVC — Microsoft (R) C/C++ Optimizing Compiler Version 19.52.37029 for x64
+  ok   perf-frame-anatomy "Orçamento inteiro em microssegundos" "16666\n"
+  ok   perf-frame-anatomy "Gargalo ideal" "11\n"
+  ok   perf-frame-anatomy "Economia de pixels" "4\n"
+  ok   perf-methodology "Mediana ímpar" "13\n"
+  ok   perf-methodology "P95 nearest-rank" "27\n"
+  ok   perf-methodology "Redução de tempo" "25\n"
+  ok   perf-frame-anatomy-trace "Orçamento inteiro em microssegundos" "16666\n"
+  ok   perf-frame-anatomy-trace "Gargalo ideal" "11\n"
+  ok   perf-frame-anatomy-trace "Economia de pixels" "4\n"
+  ok   perf-methodology-trace "Mediana ímpar" "13\n"
+  ok   perf-methodology-trace "P95 nearest-rank" "27\n"
+  ok   perf-methodology-trace "Redução de tempo" "25\n"
+  ok   perf-frame-anatomy ex-1 solucao 1/1
+  ok   perf-frame-anatomy ex-1 starter com Werror 0/1
+  ok   perf-frame-anatomy ex-1 starter sem Werror 0/1
+  ok   perf-frame-anatomy ex-2 solucao 1/1
+  ok   perf-frame-anatomy ex-2 starter com Werror 0/1
+  ok   perf-frame-anatomy ex-2 starter sem Werror 0/1
+  ok   perf-frame-anatomy ex-frame-budget-cases solucao 4/4
+  ok   perf-frame-anatomy ex-frame-budget-cases starter com Werror 0/4
+  ok   perf-frame-anatomy ex-frame-budget-cases starter sem Werror 0/4
+  ok   perf-frame-anatomy ex-dependent-frame-budget solucao 6/6
+  ok   perf-frame-anatomy ex-dependent-frame-budget starter com Werror 0/6
+  ok   perf-frame-anatomy ex-dependent-frame-budget starter sem Werror 0/6
+  ok   perf-methodology ex-1 solucao 1/1
+  ok   perf-methodology ex-1 starter com Werror 0/1
+  ok   perf-methodology ex-1 starter sem Werror 0/1
+  ok   perf-methodology ex-2 solucao 1/1
+  ok   perf-methodology ex-2 starter com Werror 0/1
+  ok   perf-methodology ex-2 starter sem Werror 0/1
+  ok   perf-methodology ex-quantile solucao 3/3
+  ok   perf-methodology ex-quantile starter com Werror 1/3
+  ok   perf-methodology ex-quantile starter sem Werror 1/3
+  ok   perf-methodology ex-run-quantile-budget solucao 7/7
+  ok   perf-methodology ex-run-quantile-budget starter com Werror 0/7
+  ok   perf-methodology ex-run-quantile-budget starter sem Werror 0/7
+  ok   ex-dependent-frame-budget: 414/414 entradas iguais ao oraculo
+  ok   ex-dependent-frame-budget: 7/7 entradas invalidas recusadas
+  ok   ex-dependent-frame-budget: 6/6 casos publicos iguais ao oraculo
+  ok   ex-dependent-frame-budget errada "soma os ramos paralelos": 2/6
+  ok   ex-dependent-frame-budget errada "ignora a integracao": 1/6
+  ok   ex-dependent-frame-budget errada "ignora a preparacao": 1/6
+  ok   ex-dependent-frame-budget errada "ramo mais curto": 3/6
+  ok   ex-dependent-frame-budget errada "sempre o ramo de IA": 4/6
+  ok   ex-dependent-frame-budget errada "soma CPU e GPU": 1/6
+  ok   ex-dependent-frame-budget errada "ignora a GPU": 4/6
+  ok   ex-dependent-frame-budget errada "sempre a GPU": 4/6
+  ok   ex-dependent-frame-budget errada "margem sem sinal negativo": 4/6
+  ok   ex-dependent-frame-budget errada "orcamento arredondado": 4/6
+  ok   ex-dependent-frame-budget errada "trunca a margem para zero": 5/6
+  nota ex-dependent-frame-budget fora do requisito "sem validar o dominio": publicos 6/6; difere do oraculo em 0/414
+  nota ex-dependent-frame-budget fora do requisito "tipos int em vez de long long": publicos 6/6; difere do oraculo em 0/414
+  ok   ex-run-quantile-budget: 534/534 entradas iguais ao oraculo
+  ok   ex-run-quantile-budget: 10/10 entradas invalidas recusadas
+  ok   ex-run-quantile-budget: 7/7 casos publicos iguais ao oraculo
+  ok   ex-run-quantile-budget errada "posicao por piso": 6/7
+  ok   ex-run-quantile-budget errada "posicao piso mais um": 5/7
+  ok   ex-run-quantile-budget errada "posicao arredondada": 6/7
+  ok   ex-run-quantile-budget errada "sem ordenar": 2/7
+  ok   ex-run-quantile-budget errada "ordem decrescente": 2/7
+  ok   ex-run-quantile-budget errada "igualdade conta como atraso": 2/7
+  ok   ex-run-quantile-budget errada "soma so os atrasados": 1/7
+  ok   ex-run-quantile-budget errada "mediana convencional no P50": 6/7
+  ok   ex-run-quantile-budget errada "quantil e sempre o maximo": 3/7
+  nota ex-run-quantile-budget fora do requisito "ordena a coleta original, sem copia": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "sem validar o dominio": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "soma em int": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "teto em ponto flutuante": publicos 7/7; difere do oraculo em 2/534
+
+== VS2026 Clang — clang version 22.1.3 (https://github.com/llvm/llvm-project e9846648fd6183ee6d8cbdb4502213fcf902a211)
+  ok   perf-frame-anatomy "Orçamento inteiro em microssegundos" "16666\n"
+  ok   perf-frame-anatomy "Gargalo ideal" "11\n"
+  ok   perf-frame-anatomy "Economia de pixels" "4\n"
+  ok   perf-methodology "Mediana ímpar" "13\n"
+  ok   perf-methodology "P95 nearest-rank" "27\n"
+  ok   perf-methodology "Redução de tempo" "25\n"
+  ok   perf-frame-anatomy-trace "Orçamento inteiro em microssegundos" "16666\n"
+  ok   perf-frame-anatomy-trace "Gargalo ideal" "11\n"
+  ok   perf-frame-anatomy-trace "Economia de pixels" "4\n"
+  ok   perf-methodology-trace "Mediana ímpar" "13\n"
+  ok   perf-methodology-trace "P95 nearest-rank" "27\n"
+  ok   perf-methodology-trace "Redução de tempo" "25\n"
+  ok   perf-frame-anatomy ex-1 solucao 1/1
+  ok   perf-frame-anatomy ex-1 starter com Werror 0/1
+  ok   perf-frame-anatomy ex-1 starter sem Werror 0/1
+  ok   perf-frame-anatomy ex-2 solucao 1/1
+  ok   perf-frame-anatomy ex-2 starter com Werror 0/1
+  ok   perf-frame-anatomy ex-2 starter sem Werror 0/1
+  ok   perf-frame-anatomy ex-frame-budget-cases solucao 4/4
+  ok   perf-frame-anatomy ex-frame-budget-cases starter com Werror 0/4
+  ok   perf-frame-anatomy ex-frame-budget-cases starter sem Werror 0/4
+  ok   perf-frame-anatomy ex-dependent-frame-budget solucao 6/6
+  ok   perf-frame-anatomy ex-dependent-frame-budget starter com Werror 0/6
+  ok   perf-frame-anatomy ex-dependent-frame-budget starter sem Werror 0/6
+  ok   perf-methodology ex-1 solucao 1/1
+  ok   perf-methodology ex-1 starter com Werror 0/1
+  ok   perf-methodology ex-1 starter sem Werror 0/1
+  ok   perf-methodology ex-2 solucao 1/1
+  ok   perf-methodology ex-2 starter com Werror 0/1
+  ok   perf-methodology ex-2 starter sem Werror 0/1
+  ok   perf-methodology ex-quantile solucao 3/3
+  ok   perf-methodology ex-quantile starter com Werror 1/3
+  ok   perf-methodology ex-quantile starter sem Werror 1/3
+  ok   perf-methodology ex-run-quantile-budget solucao 7/7
+  ok   perf-methodology ex-run-quantile-budget starter com Werror 0/7
+  ok   perf-methodology ex-run-quantile-budget starter sem Werror 0/7
+  ok   ex-dependent-frame-budget: 414/414 entradas iguais ao oraculo
+  ok   ex-dependent-frame-budget: 7/7 entradas invalidas recusadas
+  ok   ex-dependent-frame-budget: 6/6 casos publicos iguais ao oraculo
+  ok   ex-dependent-frame-budget errada "soma os ramos paralelos": 2/6
+  ok   ex-dependent-frame-budget errada "ignora a integracao": 1/6
+  ok   ex-dependent-frame-budget errada "ignora a preparacao": 1/6
+  ok   ex-dependent-frame-budget errada "ramo mais curto": 3/6
+  ok   ex-dependent-frame-budget errada "sempre o ramo de IA": 4/6
+  ok   ex-dependent-frame-budget errada "soma CPU e GPU": 1/6
+  ok   ex-dependent-frame-budget errada "ignora a GPU": 4/6
+  ok   ex-dependent-frame-budget errada "sempre a GPU": 4/6
+  ok   ex-dependent-frame-budget errada "margem sem sinal negativo": 4/6
+  ok   ex-dependent-frame-budget errada "orcamento arredondado": 4/6
+  ok   ex-dependent-frame-budget errada "trunca a margem para zero": 5/6
+  nota ex-dependent-frame-budget fora do requisito "sem validar o dominio": publicos 6/6; difere do oraculo em 0/414
+  nota ex-dependent-frame-budget fora do requisito "tipos int em vez de long long": publicos 6/6; difere do oraculo em 0/414
+  ok   ex-run-quantile-budget: 534/534 entradas iguais ao oraculo
+  ok   ex-run-quantile-budget: 10/10 entradas invalidas recusadas
+  ok   ex-run-quantile-budget: 7/7 casos publicos iguais ao oraculo
+  ok   ex-run-quantile-budget errada "posicao por piso": 6/7
+  ok   ex-run-quantile-budget errada "posicao piso mais um": 5/7
+  ok   ex-run-quantile-budget errada "posicao arredondada": 6/7
+  ok   ex-run-quantile-budget errada "sem ordenar": 2/7
+  ok   ex-run-quantile-budget errada "ordem decrescente": 2/7
+  ok   ex-run-quantile-budget errada "igualdade conta como atraso": 2/7
+  ok   ex-run-quantile-budget errada "soma so os atrasados": 1/7
+  ok   ex-run-quantile-budget errada "mediana convencional no P50": 6/7
+  ok   ex-run-quantile-budget errada "quantil e sempre o maximo": 3/7
+  nota ex-run-quantile-budget fora do requisito "ordena a coleta original, sem copia": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "sem validar o dominio": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "soma em int": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "teto em ponto flutuante": publicos 7/7; difere do oraculo em 2/534
+
+== VS2022 14.38 MSVC — Microsoft (R) C/C++ Optimizing Compiler Vers�o 19.38.33145 para x64
+  ok   perf-frame-anatomy "Orçamento inteiro em microssegundos" "16666\n"
+  ok   perf-frame-anatomy "Gargalo ideal" "11\n"
+  ok   perf-frame-anatomy "Economia de pixels" "4\n"
+  ok   perf-methodology "Mediana ímpar" "13\n"
+  ok   perf-methodology "P95 nearest-rank" "27\n"
+  ok   perf-methodology "Redução de tempo" "25\n"
+  ok   perf-frame-anatomy-trace "Orçamento inteiro em microssegundos" "16666\n"
+  ok   perf-frame-anatomy-trace "Gargalo ideal" "11\n"
+  ok   perf-frame-anatomy-trace "Economia de pixels" "4\n"
+  ok   perf-methodology-trace "Mediana ímpar" "13\n"
+  ok   perf-methodology-trace "P95 nearest-rank" "27\n"
+  ok   perf-methodology-trace "Redução de tempo" "25\n"
+  ok   perf-frame-anatomy ex-1 solucao 1/1
+  ok   perf-frame-anatomy ex-1 starter com Werror 0/1
+  ok   perf-frame-anatomy ex-1 starter sem Werror 0/1
+  ok   perf-frame-anatomy ex-2 solucao 1/1
+  ok   perf-frame-anatomy ex-2 starter com Werror 0/1
+  ok   perf-frame-anatomy ex-2 starter sem Werror 0/1
+  ok   perf-frame-anatomy ex-frame-budget-cases solucao 4/4
+  ok   perf-frame-anatomy ex-frame-budget-cases starter com Werror 0/4
+  ok   perf-frame-anatomy ex-frame-budget-cases starter sem Werror 0/4
+  ok   perf-frame-anatomy ex-dependent-frame-budget solucao 6/6
+  ok   perf-frame-anatomy ex-dependent-frame-budget starter com Werror 0/6
+  ok   perf-frame-anatomy ex-dependent-frame-budget starter sem Werror 0/6
+  ok   perf-methodology ex-1 solucao 1/1
+  ok   perf-methodology ex-1 starter com Werror 0/1
+  ok   perf-methodology ex-1 starter sem Werror 0/1
+  ok   perf-methodology ex-2 solucao 1/1
+  ok   perf-methodology ex-2 starter com Werror 0/1
+  ok   perf-methodology ex-2 starter sem Werror 0/1
+  ok   perf-methodology ex-quantile solucao 3/3
+  ok   perf-methodology ex-quantile starter com Werror 1/3
+  ok   perf-methodology ex-quantile starter sem Werror 1/3
+  ok   perf-methodology ex-run-quantile-budget solucao 7/7
+  ok   perf-methodology ex-run-quantile-budget starter com Werror 0/7
+  ok   perf-methodology ex-run-quantile-budget starter sem Werror 0/7
+  ok   ex-dependent-frame-budget: 414/414 entradas iguais ao oraculo
+  ok   ex-dependent-frame-budget: 7/7 entradas invalidas recusadas
+  ok   ex-dependent-frame-budget: 6/6 casos publicos iguais ao oraculo
+  ok   ex-dependent-frame-budget errada "soma os ramos paralelos": 2/6
+  ok   ex-dependent-frame-budget errada "ignora a integracao": 1/6
+  ok   ex-dependent-frame-budget errada "ignora a preparacao": 1/6
+  ok   ex-dependent-frame-budget errada "ramo mais curto": 3/6
+  ok   ex-dependent-frame-budget errada "sempre o ramo de IA": 4/6
+  ok   ex-dependent-frame-budget errada "soma CPU e GPU": 1/6
+  ok   ex-dependent-frame-budget errada "ignora a GPU": 4/6
+  ok   ex-dependent-frame-budget errada "sempre a GPU": 4/6
+  ok   ex-dependent-frame-budget errada "margem sem sinal negativo": 4/6
+  ok   ex-dependent-frame-budget errada "orcamento arredondado": 4/6
+  ok   ex-dependent-frame-budget errada "trunca a margem para zero": 5/6
+  nota ex-dependent-frame-budget fora do requisito "sem validar o dominio": publicos 6/6; difere do oraculo em 0/414
+  nota ex-dependent-frame-budget fora do requisito "tipos int em vez de long long": publicos 6/6; difere do oraculo em 0/414
+  ok   ex-run-quantile-budget: 534/534 entradas iguais ao oraculo
+  ok   ex-run-quantile-budget: 10/10 entradas invalidas recusadas
+  ok   ex-run-quantile-budget: 7/7 casos publicos iguais ao oraculo
+  ok   ex-run-quantile-budget errada "posicao por piso": 6/7
+  ok   ex-run-quantile-budget errada "posicao piso mais um": 5/7
+  ok   ex-run-quantile-budget errada "posicao arredondada": 6/7
+  ok   ex-run-quantile-budget errada "sem ordenar": 2/7
+  ok   ex-run-quantile-budget errada "ordem decrescente": 2/7
+  ok   ex-run-quantile-budget errada "igualdade conta como atraso": 2/7
+  ok   ex-run-quantile-budget errada "soma so os atrasados": 1/7
+  ok   ex-run-quantile-budget errada "mediana convencional no P50": 6/7
+  ok   ex-run-quantile-budget errada "quantil e sempre o maximo": 3/7
+  nota ex-run-quantile-budget fora do requisito "ordena a coleta original, sem copia": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "sem validar o dominio": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "soma em int": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "teto em ponto flutuante": publicos 7/7; difere do oraculo em 2/534
+
+== VS2022 Clang — clang version 19.1.5
+  ok   perf-frame-anatomy "Orçamento inteiro em microssegundos" "16666\n"
+  ok   perf-frame-anatomy "Gargalo ideal" "11\n"
+  ok   perf-frame-anatomy "Economia de pixels" "4\n"
+  ok   perf-methodology "Mediana ímpar" "13\n"
+  ok   perf-methodology "P95 nearest-rank" "27\n"
+  ok   perf-methodology "Redução de tempo" "25\n"
+  ok   perf-frame-anatomy-trace "Orçamento inteiro em microssegundos" "16666\n"
+  ok   perf-frame-anatomy-trace "Gargalo ideal" "11\n"
+  ok   perf-frame-anatomy-trace "Economia de pixels" "4\n"
+  ok   perf-methodology-trace "Mediana ímpar" "13\n"
+  ok   perf-methodology-trace "P95 nearest-rank" "27\n"
+  ok   perf-methodology-trace "Redução de tempo" "25\n"
+  ok   perf-frame-anatomy ex-1 solucao 1/1
+  ok   perf-frame-anatomy ex-1 starter com Werror 0/1
+  ok   perf-frame-anatomy ex-1 starter sem Werror 0/1
+  ok   perf-frame-anatomy ex-2 solucao 1/1
+  ok   perf-frame-anatomy ex-2 starter com Werror 0/1
+  ok   perf-frame-anatomy ex-2 starter sem Werror 0/1
+  ok   perf-frame-anatomy ex-frame-budget-cases solucao 4/4
+  ok   perf-frame-anatomy ex-frame-budget-cases starter com Werror 0/4
+  ok   perf-frame-anatomy ex-frame-budget-cases starter sem Werror 0/4
+  ok   perf-frame-anatomy ex-dependent-frame-budget solucao 6/6
+  ok   perf-frame-anatomy ex-dependent-frame-budget starter com Werror 0/6
+  ok   perf-frame-anatomy ex-dependent-frame-budget starter sem Werror 0/6
+  ok   perf-methodology ex-1 solucao 1/1
+  ok   perf-methodology ex-1 starter com Werror 0/1
+  ok   perf-methodology ex-1 starter sem Werror 0/1
+  ok   perf-methodology ex-2 solucao 1/1
+  ok   perf-methodology ex-2 starter com Werror 0/1
+  ok   perf-methodology ex-2 starter sem Werror 0/1
+  ok   perf-methodology ex-quantile solucao 3/3
+  ok   perf-methodology ex-quantile starter com Werror 1/3
+  ok   perf-methodology ex-quantile starter sem Werror 1/3
+  ok   perf-methodology ex-run-quantile-budget solucao 7/7
+  ok   perf-methodology ex-run-quantile-budget starter com Werror 0/7
+  ok   perf-methodology ex-run-quantile-budget starter sem Werror 0/7
+  ok   ex-dependent-frame-budget: 414/414 entradas iguais ao oraculo
+  ok   ex-dependent-frame-budget: 7/7 entradas invalidas recusadas
+  ok   ex-dependent-frame-budget: 6/6 casos publicos iguais ao oraculo
+  ok   ex-dependent-frame-budget errada "soma os ramos paralelos": 2/6
+  ok   ex-dependent-frame-budget errada "ignora a integracao": 1/6
+  ok   ex-dependent-frame-budget errada "ignora a preparacao": 1/6
+  ok   ex-dependent-frame-budget errada "ramo mais curto": 3/6
+  ok   ex-dependent-frame-budget errada "sempre o ramo de IA": 4/6
+  ok   ex-dependent-frame-budget errada "soma CPU e GPU": 1/6
+  ok   ex-dependent-frame-budget errada "ignora a GPU": 4/6
+  ok   ex-dependent-frame-budget errada "sempre a GPU": 4/6
+  ok   ex-dependent-frame-budget errada "margem sem sinal negativo": 4/6
+  ok   ex-dependent-frame-budget errada "orcamento arredondado": 4/6
+  ok   ex-dependent-frame-budget errada "trunca a margem para zero": 5/6
+  nota ex-dependent-frame-budget fora do requisito "sem validar o dominio": publicos 6/6; difere do oraculo em 0/414
+  nota ex-dependent-frame-budget fora do requisito "tipos int em vez de long long": publicos 6/6; difere do oraculo em 0/414
+  ok   ex-run-quantile-budget: 534/534 entradas iguais ao oraculo
+  ok   ex-run-quantile-budget: 10/10 entradas invalidas recusadas
+  ok   ex-run-quantile-budget: 7/7 casos publicos iguais ao oraculo
+  ok   ex-run-quantile-budget errada "posicao por piso": 6/7
+  ok   ex-run-quantile-budget errada "posicao piso mais um": 5/7
+  ok   ex-run-quantile-budget errada "posicao arredondada": 6/7
+  ok   ex-run-quantile-budget errada "sem ordenar": 2/7
+  ok   ex-run-quantile-budget errada "ordem decrescente": 2/7
+  ok   ex-run-quantile-budget errada "igualdade conta como atraso": 2/7
+  ok   ex-run-quantile-budget errada "soma so os atrasados": 1/7
+  ok   ex-run-quantile-budget errada "mediana convencional no P50": 6/7
+  ok   ex-run-quantile-budget errada "quantil e sempre o maximo": 3/7
+  nota ex-run-quantile-budget fora do requisito "ordena a coleta original, sem copia": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "sem validar o dominio": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "soma em int": publicos 7/7; difere do oraculo em 0/534
+  nota ex-run-quantile-budget fora do requisito "teto em ponto flutuante": publicos 7/7; difere do oraculo em 2/534
+
+falhas: 0

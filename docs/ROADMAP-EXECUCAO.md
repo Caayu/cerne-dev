@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lotes editoriais 01 a 08 e etapas 08.1 e 08.2 integrados (33 das 38 aulas com revisão; 2 ainda em 79 na rubrica); sem tag `v1.0` |
+| Fase atual | Lotes editoriais 01 a 09 e etapas 08.1 e 08.2 integrados (35 das 38 aulas com revisão; mínima 97 na rubrica); sem tag `v1.0` |
 | Branch atual | `main` |
-| main | contém a etapa 08.2 e a correção de persistência (fast-forward sobre `96401c3`) |
+| main | contém o lote editorial 09 (fast-forward sobre `b71890e`) |
 | Atualizado em | 2026-12-05 (horário local do Windows) |
 
 ## Fases
@@ -195,13 +195,24 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
   (`33f78eb`, defeito anterior à etapa), com testes de regressão em `src/storage/persistence.test.ts`.
 - As 25 edições de laboratório e figura são reversíveis pelo Git, não pelo `content revert`.
 
-## Para os lotes 09 e 10 (achados da etapa 08.2, aulas sem revisão)
+## Lote editorial 09 — integrado no Windows (2026-12-05)
+
+- `perf-frame-anatomy` e `perf-methodology` revisadas: 79 → 100 nas duas (rubrica estrutural; média das 38 aulas
+  98,6 → 99,7).
+- Revisão integral: 35 das 38 aulas.
+- Correções na integração (taxa agregada cobrada sem ser ensinada, caso de teste que faltava no quantil, entre outras);
+  práticas com MSVC e Clang contra oráculos independentes, preservação de progresso e navegador aprovados. Nenhum
+  benchmark executado.
+- Praticada reabre nas duas pelo exercício novo. Os laboratórios e a figura (`2f03e76`) são reversíveis pelo Git.
+- Residuais: `m-predict-3` (contrato de `ex-quantile`), `ex-1` de metodologia com os dados de `m-lines` e
+  `perf-methodology-c1` sem exercício de programação.
+- Relatório e pendências em `docs/editorial/lote-09/`.
+
+## Para o lote 10 (achados da etapa 08.2, aulas sem revisão)
 
 - `ue-actors-components`: altas `m-design-door`, `m-needs-tick`, `m-isvalid`, `m-investigate-light`; médias
   `m-ctor-count`, `m-debug-startup`.
 - `ue-blueprint-cpp-bridge`: altas `m-order-safe-rename`, `m-investigate-linker`; média `m-explain-cost`.
-- `perf-methodology`: altas `m-predict-3` (no exercício `ex-quantile`), `m-open`; médias `m-lines`, `m-multi`.
-- `perf-frame-anatomy`: alta `m-open`.
 - `ue-project-anatomy`: altas `m-review-build-cs`, `m-wrong-target`; médias `m-invalidated`, `m-commit-binaries`.
 - Modelos que não cobrem a própria rubrica e possíveis erros técnicos dessas aulas: ver o relatório da etapa.
 
@@ -228,8 +239,8 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 ## Próxima ação exata
 
 1. No Mac: `git pull` na `main` e `npm run validate:platform` completo; a lista está em "Pendências no Mac".
-2. Revisão editorial das 5 aulas que faltam das 38: `perf-frame-anatomy` e `perf-methodology` (em 79) e
-   `ue-project-anatomy`, `ue-actors-components` e `ue-blueprint-cpp-bridge` (97 e 98), por `cerne-content-revision`
+2. Revisão editorial das 3 aulas que faltam das 38: `ue-project-anatomy`, `ue-actors-components` e
+   `ue-blueprint-cpp-bridge` (97 e 98), por `cerne-content-revision`
    (`content export` → escrever → `import --sandbox`), com revisão de mérito contra as fontes e os achados da etapa 08.2. À parte, decidir o que fazer
    com as "Pendências editoriais" acima. O próximo lote só começa quando os JSONs chegarem.
 3. `npm run verify:cpp` inteiro, em lotes.
@@ -256,6 +267,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Identidade das variáveis: `debug build` e `verify:debugger` em linux/arm64.
 - Etapa 08.1: `npm test` e build no Mac.
 - Etapa 08.2 e correção de persistência: `npm test` e build no Mac; recarregar logo após concluir uma avaliação.
+- Lote 09: `npm test` e build no Mac; as duas aulas no navegador.
 
 ## Decisões
 

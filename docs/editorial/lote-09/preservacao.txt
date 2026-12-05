@@ -1,0 +1,53 @@
+Chrome/158.0.8127.108
+semeado no conteudo antigo: tentativas 12, cartoes 6, rascunhos 2, notas 2
+ok   preservado: cards
+ok   preservado: notes
+ok   preservado: favorites
+ok   preservado: interview
+ok   preservado: drafts
+ok   preservado: milestones
+ok   preservado: 12 tentativas
+     perf-frame-anatomy evidencias: 8 de 8 seções percorridas | 17% em compreensão (6/6 respondidas; mínimo 80%) | 3/4 exercícios de programação · 2/2 práticas de campo | 90% na avaliação de domínio mais recente (mínimo 85%)
+ok   perf-frame-anatomy: rascunho antigo aparece no editor
+     perf-methodology evidencias: 8 de 8 seções percorridas | 67% em compreensão (6/6 respondidas; mínimo 80%) | 3/4 exercícios de programação · 2/2 práticas de campo | 90% na avaliação de domínio mais recente (mínimo 85%)
+ok   perf-methodology: rascunho antigo aparece no editor
+ok   perf-frame-anatomy 1440px: rolagem horizontal 0, 11 figuras, 4 editores
+ok   perf-methodology 1440px: rolagem horizontal 0, 11 figuras, 4 editores
+ok   perf-frame-anatomy 1280px: rolagem horizontal 0, 11 figuras, 4 editores
+ok   perf-methodology 1280px: rolagem horizontal 0, 11 figuras, 4 editores
+ok   perf-frame-anatomy 390px: rolagem horizontal 0, 11 figuras, 4 editores
+     blocos com rolagem propria (390px): unreal: 1 #include "ProfilingDebugging/CpuProfilerTrace.h" || pratica: 1 2 3 4 5 6 7 8 ⌄ #include <iostream>   int main() || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 ⌄ #include <iostream> i || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 ⌄ ⌄ #
+ok   perf-methodology 390px: rolagem horizontal 0, 11 figuras, 4 editores
+     blocos com rolagem propria (390px): : 1 #include <iostream> 2 #include <vector> 3 #inclu || cpp: 1 #include <iostream> 2 #include <vector> 3 ​ 4 in || cpp: 1 #include <iostream> 2 ​ 3 int main() { 4     int || unreal: 1 #include "ProfilingDebugging/CpuProfilerTrace.h" || pratica: 1 2 3 4 5 6 7 8 9 ⌄ #include <iostream>   int main || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 ⌄ #include <iostream> # || pratica: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
+ok   perf-frame-anatomy-trace "Orçamento inteiro em microssegundos": passos e saida "16666\n"
+ok   perf-frame-anatomy-trace "Gargalo ideal": passos e saida "11\n"
+ok   perf-frame-anatomy-trace "Economia de pixels": passos e saida "4\n"
+ok   perf-frame-anatomy check-l09-budget: ok
+ok   perf-frame-anatomy check-l09-overlap: ok
+ok   perf-frame-anatomy check-l09-join: ok
+ok   perf-frame-anatomy: 3 verificacoes persistem apos recarregar
+ok   rendering/frame-budget: abriu /workbenches/rendering/frame-budget?voltar=%2Faula%2Fperf-frame-anatomy%23model e voltou para /aula/perf-frame-anatomy#model
+ok   concorrencia/jobs: abriu /workbenches/concorrencia/jobs?voltar=%2Faula%2Fperf-frame-anatomy%23dependencies e voltou para /aula/perf-frame-anatomy#dependencies
+ok   perf-methodology-trace "Mediana ímpar": passos e saida "13\n"
+ok   perf-methodology-trace "P95 nearest-rank": passos e saida "27\n"
+ok   perf-methodology-trace "Redução de tempo": passos e saida "25\n"
+ok   figura da metodologia com os dados novos e o passo P50
+ok   perf-methodology check-l09-control: ok
+ok   perf-methodology check-l09-quantile: ok
+ok   perf-methodology check-l09-aa: ok
+ok   perf-methodology: 3 verificacoes persistem apos recarregar
+ok   benchmark/controle-aa: abriu /performance/benchmark/controle-aa?voltar=%2Faula%2Fperf-methodology%23reporting e voltou para /aula/perf-methodology#reporting
+ok   ex-dependent-frame-budget: starter reprovado pela interface
+ok   ex-dependent-frame-budget: solucao verified pela interface (6 casos)
+ok   ex-run-quantile-budget: starter reprovado pela interface
+ok   ex-run-quantile-budget: solucao verified pela interface (7 casos)
+ok   perf-frame-anatomy: avaliacao gravou 10/10 tentativas apos recarga imediata; nota 100%
+ok   perf-methodology: avaliacao gravou 10/10 tentativas apos recarga imediata; nota 100%
+ok   tentativas anteriores intactas (18); total 38
+ok   intacto ao fim: notes
+ok   intacto ao fim: favorites
+ok   intacto ao fim: interview
+ok   cartoes semeados intactos ao fim
+ok   erros de pagina: nenhum
+
+falhas: 0

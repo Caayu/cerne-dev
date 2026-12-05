@@ -1,0 +1,841 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "perf-frame-anatomy-revisao",
+  "release": "1.0.0",
+  "title": "Anatomia de um frame — revisão de performance e avaliação",
+  "summary": "Aprofundamento técnico, verificações e prática com entradas variadas; exemplos didáticos separados dos cenários de domínio.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "perf-frame-anatomy",
+      "reason": "Aprofundar raciocínio de desempenho, integrar investigações reais e separar ensino da avaliação sem alterar contratos de exercícios anteriores.",
+      "expects": {
+        "sections/intuition": "837fee7b7b4f0e8f",
+        "sections/model": "c3e13c6ff9dbb86f",
+        "sections/deep": "de0f9407457ac870",
+        "sections/dependencies": "5ee8d1e334927595",
+        "sections/cpp": "b5be65efeac6f0ba",
+        "sections/unreal": "4b04b35db8b4f822",
+        "mastery/m-choice": "2beb2b048e77c866",
+        "mastery/m-predict-1": "998a5df07d528062",
+        "mastery/m-predict-2": "038d1798f7a36275",
+        "mastery/m-predict-3": "c77a67a7991f2268",
+        "mastery/m-order": "65e10f4757c811e3",
+        "mastery/m-lines": "e96256a919cd33c2",
+        "mastery/m-multi": "2e80dcb0087991db",
+        "mastery/m-open": "0c88ef5f6009fd99",
+        "exercises/ex-1": "fd2f3c5766d48a37",
+        "exercises/ex-2": "e1a38cee9ae01cef",
+        "unrealTasks/field-unreal": "d519409f915ab509",
+        "flashcards/f-2": "71ada5b0cdf52e61",
+        "flashcards/f-3": "6216589a367b63cd",
+        "flashcards/f-4": "e10852cfb8ad5c6a",
+        "flashcards/f-5": "9d147a55f9a81200",
+        "flashcards/f-6": "2319e9842c83f898",
+        "flashcards/f-7": "6c4997c4cbab3d56",
+        "flashcards/f-8": "f5a44299be1fbcd8",
+        "summary": "57ab191cd3a50f57",
+        "references": "3d0075055cc6a7e3"
+      },
+      "sections": [
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Para meta f frames por segundo, orçamento nominal é 1000/f milissegundos. A 30 FPS são 33,33 ms; 60 FPS, 16,67 ms; 120 FPS, 8,33 ms. Game Thread coordena gameplay e simulação; tarefas em workers podem executar física, animação ou outros trabalhos. Render Thread prepara trabalho gráfico; RHI pode registrar/submeter trabalho conforme configuração. GPU executa comandos e escreve recursos; apresentação envia uma imagem ao sistema de exibição. Para uma captura, a taxa agregada é a quantidade de intervalos completos dividida pela soma das durações em segundos: três intervalos que somam 0,1 s dão 30 FPS. Ela não é a média das taxas 1000/duração calculadas intervalo a intervalo."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Frame time",
+                  "Intervalo temporal entre frames conforme ponto de medição definido."
+                ],
+                [
+                  "Frame budget",
+                  "Tempo-alvo por frame dado pela taxa de quadros pretendida."
+                ],
+                [
+                  "Throughput",
+                  "Taxa de produção de frames em regime sustentado."
+                ],
+                [
+                  "Input latency",
+                  "Tempo entre entrada e efeito observável, incluindo filas e apresentação."
+                ],
+                [
+                  "Critical path",
+                  "Cadeia de dependências que limita a conclusão de um trabalho."
+                ],
+                [
+                  "GPU pass",
+                  "Conjunto de trabalho gráfico ou computacional com propósito e dependências de recursos."
+                ],
+                [
+                  "CPU-bound",
+                  "Situação em que trabalho ou espera no lado CPU limita desempenho observado."
+                ],
+                [
+                  "GPU-bound",
+                  "Situação em que execução gráfica limita desempenho observado."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Da web ao frame",
+              "text": "Em TypeScript, medir a duração de um callback com performance.now() pode delimitar trabalho da CPU no ambiente web. Na Unreal, uma chamada que registra comandos gráficos pode retornar antes da execução na GPU. Nem o callback nem o tempo de submissão equivalem ao tempo de apresentação. Separe o relógio e a região medidos."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l09-budget",
+                "concepts": [
+                  "perf-frame-anatomy-c1"
+                ],
+                "skill": "trace",
+                "kind": "choice",
+                "prompt": "Uma captura tem intervalos de 10 e 30 ms. Qual FPS agregado para esses dois intervalos completos?",
+                "explanation": "A taxa agregada divide a contagem de intervalos pela soma de suas durações; converter cada um e tirar a média responde outra pergunta.",
+                "options": [
+                  {
+                    "text": "50",
+                    "correct": true,
+                    "why": "São dois intervalos em 0,04 s."
+                  },
+                  {
+                    "text": "66,7",
+                    "correct": false,
+                    "why": "É a média aritmética das taxas 100 e 33,3, não a taxa agregada."
+                  },
+                  {
+                    "text": "100",
+                    "correct": false,
+                    "why": "Ignora o intervalo longo."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "O pipeline pode sobrepor CPU de um frame com GPU de outro. Se estágios independentes em regime estacionário levam 11, 5 e 8 ms, o intervalo ideal mínimo é 11 ms e a taxa máxima ideal é aproximadamente 90,9 FPS. Sem sobreposição, a soma é 24 ms. A latência de um frame pode incluir trabalho serial, filas, sincronização e apresentação. Se a CPU ficar esperando uma dependência de GPU, o tempo observado de uma thread não significa trabalho útil; leia o trace."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Anatomia de um frame.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Orçamento inteiro em microssegundos",
+              "code": "#include <iostream>\n\nint main() {\n    int budget = 1000000 / 60;\n    std::cout<<budget<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "Usamos microssegundos inteiros para saída determinística."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "16666"
+            },
+            {
+              "type": "figure",
+              "figure": {
+                "kind": "trace",
+                "title": "Dois frames em trânsito",
+                "steps": [
+                  [
+                    "0–11 ms",
+                    "CPU A"
+                  ],
+                  [
+                    "11–16 ms",
+                    "Render A; CPU B trabalha de 11 a 22 ms"
+                  ],
+                  [
+                    "16–24 ms",
+                    "GPU A; Render B pode começar em 22 ms"
+                  ],
+                  [
+                    "27–35 ms",
+                    "GPU B após Render B; intervalo entre conclusões: 11 ms"
+                  ]
+                ]
+              },
+              "caption": "Exemplo ideal com estágios exclusivos e sobreposição perfeita entre frames distintos. Latência inicial de A é 24 ms até o fim da GPU; o intervalo sustentado é 11 ms.",
+              "simplified": "Modelo aritmético com dependências fixadas; não representa uma captura real."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l09-overlap",
+                "concepts": [
+                  "perf-frame-anatomy-c2"
+                ],
+                "skill": "trace",
+                "kind": "choice",
+                "prompt": "Uma CPU prepara um frame em 7 ms e a GPU de outro ocupa 9 ms. Se o modelo permite sobreposição completa e não há outro limite, qual intervalo ideal?",
+                "explanation": "O máximo é válido neste modelo de estágios independentes entre frames; não é uma regra para somar as barras de uma captura real.",
+                "options": [
+                  {
+                    "text": "9 ms",
+                    "correct": true,
+                    "why": "O estágio mais longo limita o ritmo."
+                  },
+                  {
+                    "text": "16 ms",
+                    "correct": false,
+                    "why": "A soma seria duração dos estágios em sequência, não o ritmo ideal."
+                  },
+                  {
+                    "text": "2 ms",
+                    "correct": false,
+                    "why": "A diferença não expressa o intervalo de produção."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "rendering/frame-budget",
+              "text": "Abra a bancada e anote o modelo atual e a meta. Antes de mudar um custo, preveja se ele altera o limite ideal ou apenas libera margem. Compare com a saída da bancada; trate seus valores como simulação e não como medição da GPU."
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Exemplo hipotético de GPU em renderizador deferred: preparação/skinning 0,5 ms; depth e geometria/base pass 3 ms; sombras 2 ms; iluminação direta 1 ms; indireta/reflexos 4 ms; transparências/volumetria 1,5 ms; reconstrução e pós 1,5 ms; UI/outros 0,5 ms = 14 ms. Os tempos são inventados para ensino, não captura de GTA VI ou de Unreal. Sombras dependem de geometria e atualização de mapas; texturas pressionam capacidade, cache e largura de banda; materiais executam shaders; resolução multiplica pixels; Ray Tracing envolve estruturas de aceleração, interseções e reconstrução. Passes podem se sobrepor; não some tempos aninhados nem Async Compute sem considerar intervalos. CPU-bound: reduzir resolução pode ter pouco efeito. GPU-bound: reduzir resolução interna pode ajudar, especialmente trabalhos por pixel. No método nearest-rank, P99 é a amostra ordenada na posição ceil(0,99 × N): pelo menos 99% das amostras não a excedem; outras convenções podem interpolar. Registre metodologia e distribuição, não apenas média. A divisão hipotética por passes soma 14 ms em modelo serial. Um custo de GPU de 14 ms deixa cerca de 2,67 ms de folga da GPU até o orçamento de 16,67 ms; essa folga não é um orçamento extra da CPU nem diz quanto é a latência, e uma dependência entre os estágios pode consumi-la. Um shader é um programa executado pela GPU; depth registra profundidade; skinning deforma vértices segundo o esqueleto; base pass escreve atributos do material no caso deferred; volumetria trata meios como neblina; reconstrução usa amostras espaciais e/ou temporais para formar a saída. Cada termo será estudado no módulo gráfico."
+            }
+          ]
+        },
+        {
+          "id": "dependencies",
+          "title": "CPU, GPU e ordem de dependências",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A CPU lê input e atualiza o estado de gameplay. O Game Thread coordena sistemas, mas tarefas de física, animação e IA podem executar em workers. O renderer consome uma representação de cena; culling descarta trabalho não visível, preparação organiza objetos e comandos. RHI é a camada de interface com recursos e comandos gráficos. A ordem exata depende do renderer e da configuração: não trate thread e pass como sinônimos."
+            },
+            {
+              "type": "p",
+              "text": "A GPU lê vértices e índices. Transformações colocam geometria no espaço de projeção; rasterização determina cobertura de triângulos em amostras. Depth permite comparar profundidade; em caminho deferred, G-buffer armazena atributos úteis à iluminação, como normal e material. Shadows usam informações de visibilidade da luz; GI estima contribuição indireta; reflexos dependem da técnica. Transparências e volumetria combinam contribuições; reconstrução temporal usa dados de frames anteriores; pós-processamento e UI finalizam a imagem. Não existe uma ordem universal de todos os passes: dependências de recursos, técnicas escolhidas e async compute mudam o grafo."
+            },
+            {
+              "type": "p",
+              "text": "Texturas não são apenas tamanho de VRAM: resolução, amostragem, compressão, cache, streaming e largura de banda influenciam custo. Aumentar lado de shadow map de 1024 para 2048 quadruplica quantidade de texels, mas não garante multiplicar tempo por quatro; trabalho geométrico, cobertura, atualizações parciais e cache importam. Aumentar resolução interna tende a afetar passes por pixel, não toda a CPU."
+            },
+            {
+              "type": "p",
+              "text": "Exemplo de investigação: uma cidade apresenta esperas em uma tarefa de preparação de NPCs. Marque o início e o fim de cada tarefa e a dependência antes de enviar comandos; compare dois agendamentos com a mesma quantidade de trabalho. Se um worker conclui cedo e aguarda outro, reduzir apenas a tarefa que já terminou pode não mudar a conclusão. Confirme a espera na timeline. Latência de input inclui amostragem, filas, execução, apresentação e display; não a obtenha somando barras arbitrárias do profiler."
+            },
+            {
+              "type": "p",
+              "text": "Modelo de caminho crítico: um trabalho de navegação de 4 ms e um de animação de 6 ms começam juntos, em recursos distintos. A integração de resultados leva 3 ms e depende dos dois. A integração termina em 9 ms no modelo; não em 13 nem em 6. Se não houver recursos livres ou existir outra dependência, a duração observada muda. Esse tempo de conclusão de um trabalho não é uma medição do FPS."
+            },
+            {
+              "type": "activity",
+              "kind": "workbench",
+              "id": "concorrencia/jobs",
+              "text": "Preveja o caminho de dependências na bancada, observe a linha do tempo e depois altere uma coisa por vez (workers, fila ou uma dependência). Anote trabalho total e conclusão separadamente. Não some tarefas que executam em paralelo para obter o instante de conclusão. A bancada é um modelo, não uma medição."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l09-join",
+                "concepts": [
+                  "perf-frame-anatomy-c3"
+                ],
+                "skill": "trace",
+                "kind": "choice",
+                "prompt": "Em um grafo ideal, tarefas de 2 e 7 ms iniciam juntas; um consumidor de 4 ms só inicia quando ambas terminam. Qual tempo até concluir?",
+                "explanation": "O consumidor começa no instante 7 e termina no 11. É um caminho de dependências sob recursos disponíveis, não uma garantia de velocidade do hardware.",
+                "options": [
+                  {
+                    "text": "11 ms",
+                    "correct": true,
+                    "why": "A espera é pelo ramo mais longo, seguida do consumidor."
+                  },
+                  {
+                    "text": "13 ms",
+                    "correct": false,
+                    "why": "Soma ambos os ramos como se fossem seriais."
+                  },
+                  {
+                    "text": "7 ms",
+                    "correct": false,
+                    "why": "Ignora a dependência do consumidor."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "p",
+              "text": "No exercício novo, `long long` é o tipo inteiro com sinal usado para manter as somas representáveis; `auto` deduz o tipo da expressão inicializadora. `for (auto t : {prep, ai, anim, merge, gpu})` percorre os cinco valores da lista e valida cada um. `std::max` do header `<algorithm>` compara dois valores; use-o depois de respeitar as dependências. O modelo não cria threads nem mede relógios."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Gargalo ideal",
+              "lang": "cpp",
+              "code": "#include <iostream>\n\nint main() {\n    int game{11}, render{5}, gpu{8};\n    int slow=game;\n    if(render>slow){slow=render;}\n    if(gpu>slow){slow=gpu;}\n    std::cout<<slow<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "Nenhuma das duas comparações troca o candidato: game, o primeiro, já é o maior. No modelo ideal esse máximo limita o intervalo entre frames, e não é a latência."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "11"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Economia de pixels",
+              "code": "#include <iostream>\n\nint main() {\n    int p1080=1920*1080;\n    int p4k=3840*2160;\n    std::cout<<p4k/p1080<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 6,
+                  "text": "O custo dos efeitos não escala universalmente com pixels."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "4"
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Em uma build apropriada de Unreal, `stat unit` ajuda a comparar Frame, Game, Draw, GPU e, quando disponível, RHIT. São indicadores de triagem, não somas de trabalho exclusivo. Por padrão a tela mostra valores suavizados por uma média móvel (`stat raw` alterna para os crus). No código da 5.8.4 instalada, Game e Draw descontam as esperas que a engine reconhece como ociosidade: um valor baixo não diz quanto a thread esperou, e esperas não reconhecidas podem continuar dentro dele. Unreal Insights permite inspecionar intervalos de CPU e, conforme plataforma, build e canais, dados de GPU. Registre qual captura e região representam a observação. A instrumentação acrescenta custo: não use números do editor como substitutos de uma build alvo."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Marcar a preparação de NPCs — fragmento ilustrativo, não compilado pela Cerne",
+              "lang": "cpp",
+              "code": "#include \"ProfilingDebugging/CpuProfilerTrace.h\"\n\nvoid CernePrepareNPCs()\n{\n    TRACE_CPUPROFILER_EVENT_SCOPE(CernePrepareNPCs);\n    // Insira aqui o trabalho real que será observado.\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "A macro delimita uma região temporal de CPU no trace quando a instrumentação e o canal estão ativos; não mede por si só o tempo de GPU."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "`#include` torna a declaração da macro disponível. `TRACE_CPUPROFILER_EVENT_SCOPE` cria um evento de duração de CPU com o nome escolhido no escopo. O corpo vazio é só um ponto de inserção: use o trabalho existente, habilite o canal CPU e confirme no Timing Insights. Não crie uma espera artificial para simular custo. A macro foi conferida no header da 5.8.4 instalada: por padrão ela expande para nada em Shipping. O fragmento não foi compilado com o UBT."
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Inglês técnico",
+              "text": "“The render thread is waiting on a dependency.” A thread de renderização aguarda uma dependência. “The bottleneck moved after the change.” O estágio limitante mudou depois da alteração. “Throughput is not end-to-end latency.” Taxa sustentada não é latência ponta a ponta."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "perf-frame-anatomy-c3"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual teste ajuda distinguir gargalo de pixels de trabalho de CPU?",
+          "explanation": "Controle o cenário e observe a alteração na distribuição e nos tempos por estágio antes de atribuir causalidade.",
+          "options": [
+            {
+              "text": "Alterar resolução, IA e sombras juntos",
+              "why": "Mistura fatores; o efeito não pode ser atribuído à resolução."
+            },
+            {
+              "text": "Comparar dois jogos diferentes",
+              "why": "Workloads e implementações diferentes não isolam uma intervenção."
+            },
+            {
+              "text": "Reduzir resolução interna isoladamente e medir CPU/GPU",
+              "correct": true,
+              "why": "Isola uma mudança e permite observar a resposta dos estágios."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "perf-frame-anatomy-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Qual orçamento inteiro em ms para 40 FPS?",
+          "explanation": "O orçamento nominal é 1000 dividido pela taxa: 1000/40 = 25 ms.",
+          "accept": [
+            "25"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "perf-frame-anatomy-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Se GPU leva 20 ms, qual FPS teórico sem outro limite?",
+          "explanation": "O inverso de 20 ms por frame é 1000/20 = 50 FPS no modelo sem outros limites.",
+          "accept": [
+            "50"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "perf-frame-anatomy-c1"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Se meta 25 ms e GPU 19 ms, qual margem inteira em ms?",
+          "explanation": "A margem nominal é orçamento menos custo: 25 − 19 = 6 ms; não implica que exista essa folga em todo estágio.",
+          "accept": [
+            "6"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "perf-frame-anatomy-c3"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de Anatomia de um frame no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Estabelecer cenário e hipótese → Aquecer e capturar baseline → Alterar uma variável isolada → Repetir captura e comparar distribuição.",
+          "items": [
+            "Estabelecer cenário e hipótese",
+            "Aquecer e capturar baseline",
+            "Alterar uma variável isolada",
+            "Repetir captura e comparar distribuição"
+          ]
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "perf-frame-anatomy-c2",
+            "perf-frame-anatomy-c3"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "A variável idealInterval pretende representar o intervalo ideal de estágios perfeitamente sobrepostos. Marque a linha que precisa ser corrigida.",
+          "explanation": "A linha indicada é responsável pelo problema. No modelo ideal de estágios sobrepostos, o intervalo é limitado pelo maior estágio, não pela soma.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "int game=6,render=4,gpu=14;\nint idealInterval=game+render+gpu;\nstd::cout<<idealInterval;"
+          },
+          "correctLines": [
+            2
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "perf-frame-anatomy-c1",
+            "perf-frame-anatomy-c2"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Anatomia de um frame.",
+          "explanation": "O frame time depende de trabalho e dependências; nem capacidade de VRAM nem taxa média determinam sozinhas o custo ou a fluidez.",
+          "options": [
+            {
+              "text": "Texturas podem pressionar VRAM sem aumentar o frame time proporcionalmente.",
+              "correct": true,
+              "why": "Capacidade ocupada e tempo de amostragem são grandezas diferentes."
+            },
+            {
+              "text": "Todo aumento de resolução quadruplica exatamente o frame time.",
+              "why": "Só o número de pixels cresce quatro vezes se dobrarmos ambas as dimensões; nem todo custo depende de pixels."
+            },
+            {
+              "text": "Tempos aninhados ou sobrepostos não devem ser somados sem análise.",
+              "correct": true,
+              "why": "Intervalos sobrepostos ou aninhados podem contar o mesmo tempo mais de uma vez."
+            },
+            {
+              "text": "FPS médio sozinho prova ausência de stutter.",
+              "why": "A média não determina a distribuição dos frames lentos."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "perf-frame-anatomy-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Uma cena tem Game 8 ms, Draw 6 ms e GPU 22 ms. Meta 60 FPS. Proponha diagnóstico e experimento.",
+          "explanation": "Compare a solução com cada critério da rubrica; a intenção é defender a decisão, não memorizar uma frase.",
+          "rubric": [
+            "Identificar GPU como suspeita, não certeza absoluta.",
+            "Usar trace ou captura e verificar passes de maior custo.",
+            "Alterar apenas um fator e comparar distribuição de frame time."
+          ],
+          "modelAnswer": "A GPU é a suspeita inicial, pois 22 ms excedem o orçamento nominal de 16,67 ms, mas é preciso confirmar dependências, sincronização e a definição dos indicadores. Capture o trace e os intervalos dos passes; investigue o trecho mais caro. Sob a hipótese de trabalho por pixel, altere apenas a resolução interna, com a mesma cena e configuração; compare amostras de frame time, mediana e cauda, CPU e GPU em execuções repetidas. Uma redução de tempo de GPU sem mudança do intervalo de frames pode indicar outro limite. Não conclua causalidade por uma captura isolada."
+        },
+        {
+          "id": "m-l09-serial-dependencies",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "perf-frame-anatomy-c2",
+            "perf-frame-anatomy-c3"
+          ],
+          "prompt": "Uma captura hipotética mostra uma tarefa de 4 ms, outra de 9 ms que depende da primeira, e um trabalho independente de 10 ms. Um consumidor espera os três. Explique em que instante, no modelo ideal, o consumidor pode começar e que observações poderiam invalidar a previsão.",
+          "rubric": [
+            "Respeita a dependência entre os dois primeiros trabalhos.",
+            "Compara a cadeia com o trabalho independente.",
+            "Distingue previsão de captura real e cita recursos ou espera."
+          ],
+          "modelAnswer": "A cadeia tem 13 ms; o trabalho de 10 ms pode ocorrer em paralelo sob a hipótese de recursos distintos. O consumidor começa idealmente aos 13 ms, antes de contabilizar seu próprio custo. Uma timeline pode mostrar disputa por recursos, lançamento tardio ou espera adicional, invalidando a hipótese.",
+          "explanation": "Compare a decisão proposta com os limites do modelo e com as evidências que seriam necessárias. Não confunda uma previsão com uma medição."
+        },
+        {
+          "id": "m-l09-frame-distribution",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "perf-frame-anatomy-c1"
+          ],
+          "prompt": "Duas capturas têm a mesma taxa agregada, mas uma tem intervalos alternando 6 e 34 ms e a outra 20 ms constantes. O que pode ser dito sobre orçamento e experiência sem medir latência de entrada?",
+          "rubric": [
+            "Compara a taxa agregada a partir dos intervalos.",
+            "Reconhece dispersão e atrasos na captura alternada.",
+            "Não infere latência de entrada da taxa."
+          ],
+          "modelAnswer": "As duas podem ter a mesma taxa agregada porque a duração média é 20 ms. A primeira alterna intervalos curtos e longos, enquanto a segunda é regular. Para meta de 50 FPS, 34 ms excede o orçamento; informe distribuição e padrão temporal. A taxa não mede latência de entrada.",
+          "explanation": "Compare a decisão proposta com os limites do modelo e com as evidências que seriam necessárias. Não confunda uma previsão com uma medição."
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Localizar estágio limitante",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "perf-frame-anatomy-c2",
+            "perf-frame-anatomy-c3"
+          ],
+          "prompt": "Calcule máximo de Game 9, Render 7 e GPU 20 no modelo ideal; imprima 20.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '20\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int game{9},render{7},gpu{20};\n    // No modelo ideal, os estágios se sobrepõem. Descubra o mais demorado,\n    // comparando um candidato por vez.\n\n    // Troque o valor exibido: a soma abaixo representa execução sem sobreposição.\n    std::cout<<game+render+gpu<<\"\\n\";\n    return 0;\n}",
+          "expectedStdout": "20\n",
+          "hints": [
+            "Estamos estimando throughput sobreposto.",
+            "Use o maior tempo, não a soma."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Tempo de cada estágio, em milissegundos.\n    int game{9},render{7},gpu{20};\n    // Começa supondo que Game é o maior e substitui o candidato quando outro o\n    // supera. O resultado é o estágio que limita o intervalo entre frames.\n    int slow=game; if(render>slow){slow=render;} if(gpu>slow){slow=gpu;}\n    // No modelo com sobreposição perfeita, vale o máximo; em um jogo real há\n    // dependências e sincronizações que precisam ser medidas.\n    std::cout<<slow<<\"\\n\";\n    return 0;\n}",
+            "explanation": "A GPU é o estágio mais lento neste modelo ideal. A soma representa trabalho serial hipotético e não o intervalo sustentável entre frames quando existe sobreposição."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Margem de GPU",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "perf-frame-anatomy-c1"
+          ],
+          "prompt": "Meta arredondada de 16667 µs, GPU usa 14000. Imprima a margem 2667.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '2667\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int budget{16667},gpu{14000};\n    // Margem é o que sobra do orçamento depois do consumo. Ajuste a operação.\n    std::cout<<budget+gpu<<\"\\n\";\n    return 0;\n}",
+          "expectedStdout": "2667\n",
+          "hints": [
+            "Margem é o orçamento restante.",
+            "Subtraia gpu do budget."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Valores em microssegundos para trabalhar com inteiros.\n    int budget{16667},gpu{14000};\n    // Orçamento menos custo. Positivo indica folga; negativo indicaria estouro da\n    // meta de frame.\n    std::cout<<budget-gpu<<\"\\n\";\n    return 0;\n}",
+            "explanation": "A margem é a diferença entre meta temporal e custo observado. Os valores inteiros em microssegundos evitam discrepâncias de formatação de ponto flutuante."
+          }
+        },
+        {
+          "id": "ex-dependent-frame-budget",
+          "title": "Caminho crítico de preparação",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "perf-frame-anatomy-c2",
+            "perf-frame-anatomy-c3",
+            "perf-frame-anatomy-c1"
+          ],
+          "prompt": "Leia fps (1..1000), preparação comum, IA, animação, integração, GPU em microssegundos (0..1000000 cada). Preparação comum antecede dois trabalhos paralelos, IA e animação, e integração depende de ambos. CPU inteira é um estágio; GPU de outro frame pode se sobrepor idealmente à CPU, sem outros limites. Imprima duração CPU, intervalo ideal e margem em microssegundos (floor de 1000000/fps menos intervalo).",
+          "requirements": [
+            "Respeite o início comum, a junção e a integração.",
+            "Use o maior entre estágio CPU e GPU somente no modelo entre frames.",
+            "Aceite margem negativa e tempos zero."
+          ],
+          "starter": "#include <iostream>\n#include <algorithm>\n\nint main() {\n    long long fps{}, prep{}, ai{}, anim{}, merge{}, gpu{};\n    if (!(std::cin >> fps >> prep >> ai >> anim >> merge >> gpu)) return 1;\n    if (fps < 1 || fps > 1000) return 1;\n    for (auto t : {prep, ai, anim, merge, gpu}) {\n        if (t < 0 || t > 1000000) return 1;\n    }\n    // Determine quando os dois trabalhos paralelos terminaram.\n\n    // Inclua a preparação comum e a integração que depende dos dois.\n\n    // Encontre o estágio que limita o ritmo e compare com o orçamento.\n\n    std::cout << prep << \" \" << gpu << \" \" << 0 << \"\\n\";\n}",
+          "hints": [
+            "Desenhe as setas antes de calcular: o trabalho comum e o consumidor estão em série com a junção.",
+            "O estágio mais lento não é necessariamente o maior trabalho individual; compare o tempo CPU já composto com GPU."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <algorithm>\n\nint main() {\n    // Leia a meta e os custos já conhecidos no modelo, sem medir relógios.\n    long long fps{}, prep{}, ai{}, anim{}, merge{}, gpu{};\n    if (!(std::cin >> fps >> prep >> ai >> anim >> merge >> gpu)) return 1;\n    // Valide o domínio antes de fazer divisão e somas.\n    if (fps < 1 || fps > 1000) return 1;\n    for (auto t : {prep, ai, anim, merge, gpu}) {\n        if (t < 0 || t > 1000000) return 1;\n    }\n    // Os ramos começam juntos e a junção aguarda o mais longo.\n    const auto cpu = prep + std::max(ai, anim) + merge;\n    // A hipótese de sobreposição é entre CPU e GPU de frames distintos.\n    const auto interval = std::max(cpu, gpu);\n    // A divisão positiva trunca; a diferença com sinal permite atraso.\n    const auto margin = 1000000 / fps - interval;\n    // Exponha as três grandezas para testar dependências e limite.\n    std::cout << cpu << \" \" << interval << \" \" << margin << \"\\n\";\n}",
+            "explanation": "O modelo compõe a duração do caminho crítico da CPU antes de comparar os dois estágios de frames distintos. Assim o teste distingue somar ramos indevidamente, ignorar a integração e somar CPU e GPU. Os limites da entrada tornam as operações representáveis; nenhum resultado é um benchmark."
+          },
+          "expectedStdout": "14000 14000 2666\n",
+          "testCases": [
+            {
+              "label": "CPU limita",
+              "stdin": "60 2000 9000 6000 3000 8000\n",
+              "expectedStdout": "14000 14000 2666\n"
+            },
+            {
+              "label": "GPU limita",
+              "stdin": "60 2000 1000 4000 3000 19000\n",
+              "expectedStdout": "9000 19000 -2334\n"
+            },
+            {
+              "label": "IA curta",
+              "stdin": "120 1000 0 5000 1000 8000\n",
+              "expectedStdout": "7000 8000 333\n"
+            },
+            {
+              "label": "Empate",
+              "stdin": "100 1000 3000 3000 1000 5000\n",
+              "expectedStdout": "5000 5000 5000\n"
+            },
+            {
+              "label": "Sem trabalho",
+              "stdin": "30 0 0 0 0 0\n",
+              "expectedStdout": "0 0 33333\n"
+            },
+            {
+              "label": "Extremos",
+              "stdin": "1000 1000000 1000000 1000000 1000000 1000000\n",
+              "expectedStdout": "3000000 3000000 -2999000\n"
+            }
+          ]
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-unreal",
+          "title": "Transferir o conceito para a Unreal",
+          "env": "unreal",
+          "goal": "Ler orçamento de frame, sobreposição CPU/GPU e custo dos passes sem confundir throughput e latência.",
+          "steps": [
+            "Abra uma cena Unreal de teste com NPCs e uma câmera fixa. Registre a build, limite de FPS e estado de VSync.",
+            "Capture stat unit e uma timeline suportada durante a mesma sequência, após preparação definida.",
+            "Varie somente a quantidade de NPCs ativos usando um controle do projeto, se disponível. Compare Game/Draw/GPU e intervalos de espera. Registre se a alteração também mudou trabalho gráfico; não atribua causalidade a um subsistema sem evidência."
+          ],
+          "evidence": [
+            "Registrei o projeto/asset e a versão da engine utilizados.",
+            "Registrei o resultado observável dos passos e a relação com o conceito estudado."
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-2",
+          "front": "O que significa Frame budget neste contexto?",
+          "back": "Tempo-alvo por frame dado pela taxa de quadros pretendida.",
+          "concepts": [
+            "perf-frame-anatomy-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "O que significa Throughput neste contexto?",
+          "back": "Taxa de produção de frames em regime sustentado.",
+          "concepts": [
+            "perf-frame-anatomy-c1",
+            "perf-frame-anatomy-c2"
+          ]
+        },
+        {
+          "id": "f-4",
+          "front": "O que significa Input latency neste contexto?",
+          "back": "Tempo entre entrada e efeito observável, incluindo filas e apresentação.",
+          "concepts": [
+            "perf-frame-anatomy-c2"
+          ]
+        },
+        {
+          "id": "f-5",
+          "front": "O que significa Critical path neste contexto?",
+          "back": "Cadeia de dependências que limita a conclusão de um trabalho.",
+          "concepts": [
+            "perf-frame-anatomy-c3"
+          ]
+        },
+        {
+          "id": "f-6",
+          "front": "O que significa GPU pass neste contexto?",
+          "back": "Conjunto de trabalho gráfico ou computacional com propósito e dependências de recursos.",
+          "concepts": [
+            "perf-frame-anatomy-c2"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "O que significa CPU-bound neste contexto?",
+          "back": "Situação em que trabalho ou espera no lado CPU limita desempenho observado.",
+          "concepts": [
+            "perf-frame-anatomy-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "O que significa GPU-bound neste contexto?",
+          "back": "Situação em que execução gráfica limita desempenho observado.",
+          "concepts": [
+            "perf-frame-anatomy-c3"
+          ]
+        }
+      ],
+      "summary": [
+        "Converta metas de taxa em tempo nominal e confira a unidade do relógio.",
+        "Diferencie duração de estágio, intervalo de produção e latência de entrada.",
+        "Rastreie dependências e esperas, inclusive trabalho de CPU que aguarda GPU.",
+        "Preserve as amostras e compare caudas da distribuição.",
+        "Distinga custo de resolução, geometria, texturas e outras causas; não extrapole uma relação linear.",
+        "Use os indicadores da Unreal para formular hipóteses, não para somar tempos arbitrariamente."
+      ],
+      "references": [
+        {
+          "title": "Threaded Rendering",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/threaded-rendering-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Performance Profiling",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/introduction-to-performance-profiling-and-configuration-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Unreal Insights",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-insights-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Lumen Performance Guide",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-performance-guide-for-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "GPUOpen — Unreal Engine Performance Guide",
+          "url": "https://gpuopen.com/learn/unreal-engine-performance-guide/",
+          "source": "Outro"
+        },
+        {
+          "title": "Direct3D 12 — Command queues and command lists",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/direct3d12/command-queues-and-command-lists",
+          "source": "Outro"
+        },
+        {
+          "title": "Unreal Insights Reference (5.8)",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-insights-reference-in-unreal-engine-5?application_version=5.8",
+          "source": "Epic",
+          "note": "Canais e header de eventos CPU; conferir macro na instalação 5.8.4."
+        },
+        {
+          "title": "Low Latency Frame Syncing (5.8)",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/low-latency-frame-syncing-in-unreal-engine?application_version=5.8",
+          "source": "Epic",
+          "note": "Sincronização e filas influenciam a latência; não confundir throughput e tempo de apresentação."
+        },
+        {
+          "title": "FStatUnitData (5.8)",
+          "url": "https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Engine/FStatUnitData?application_version=5.8",
+          "source": "Epic",
+          "note": "Valores filtrados e equivalentes crus dos indicadores do stat unit."
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "perf-frame-anatomy",
+      "title": "Gargalo ideal",
+      "code": "#include <iostream>\n\nint main() {\n    int game{11}, render{5}, gpu{8};\n    int slow=game;\n    if(render>slow){slow=render;}\n    if(gpu>slow){slow=gpu;}\n    std::cout<<slow<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "11\n"
+    },
+    {
+      "lessonId": "perf-frame-anatomy",
+      "title": "Orçamento inteiro em microssegundos",
+      "code": "#include <iostream>\n\nint main() {\n    int budget = 1000000 / 60;\n    std::cout<<budget<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "16666\n"
+    },
+    {
+      "lessonId": "perf-frame-anatomy",
+      "title": "Economia de pixels",
+      "code": "#include <iostream>\n\nint main() {\n    int p1080=1920*1080;\n    int p4k=3840*2160;\n    std::cout<<p4k/p1080<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "4\n"
+    }
+  ]
+}

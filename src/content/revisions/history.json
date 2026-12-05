@@ -639,5 +639,40 @@
     "sha256": "603b64278317d969fa05cd27afbefddbc50b3b5e90356f56e0688565a442b362",
     "verification": "vitest run src/content e tsc --noEmit aprovados; 11 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
     "backup": ".cerne/content-backups/2026-12-05T13-25-46-303Z-revisao"
+  },
+  {
+    "at": "2026-12-05T14:36:55.123Z",
+    "revisionId": "perf-frame-anatomy-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "97141e273faed662760f13676d7c77fee99a07891ce2b54b3e41fe2be4508072",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 9 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T14-36-55-123Z-revisao"
+  },
+  {
+    "at": "2026-12-05T14:37:58.135Z",
+    "revisionId": "perf-methodology-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "f16328b0e63fa963f38b4900526e8bf13812a33a1b4a64793a7ae06bf70138a8",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 11 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T14-37-58-135Z-revisao"
+  },
+  {
+    "at": "2026-12-05T14:47:41.040Z",
+    "revisionId": "perf-methodology-revisao",
+    "action": "revert",
+    "from": "1.0.0",
+    "verification": "vitest run src/content e tsc --noEmit aprovados",
+    "backup": ".cerne/content-backups/2026-12-05T14-47-41-040Z-revisao"
+  },
+  {
+    "at": "2026-12-05T14:47:46.636Z",
+    "revisionId": "perf-methodology-revisao",
+    "action": "install",
+    "to": "1.0.0",
+    "sha256": "d5b4b90a8d1eca9ef10858ffd9acb1f21e6844d9788b79a32ada24fc2f9e034f",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 11 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T14-47-46-636Z-revisao"
   }
 ]

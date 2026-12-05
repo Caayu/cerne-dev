@@ -1,0 +1,1003 @@
+{
+  "format": "cerne-content-revision",
+  "version": 1,
+  "id": "perf-methodology-revisao",
+  "release": "1.0.0",
+  "title": "Metodologia de benchmarking — revisão de performance e avaliação",
+  "summary": "Aprofundamento técnico, verificações e prática com entradas variadas; exemplos didáticos separados dos cenários de domínio.",
+  "authors": [
+    "ChatGPT (revisão assistida por IA)"
+  ],
+  "lessons": [
+    {
+      "lessonId": "perf-methodology",
+      "reason": "Aprofundar raciocínio de desempenho, integrar investigações reais e separar ensino da avaliação sem alterar contratos de exercícios anteriores.",
+      "expects": {
+        "sections/problem": "9cf020e021b275dd",
+        "sections/intuition": "e83308830966a4d3",
+        "sections/model": "825c1ea8efca0e47",
+        "sections/deep": "9c613acdafa917d2",
+        "sections/reporting": "15210b5419cf89c9",
+        "sections/cpp": "86666124abc4c568",
+        "sections/unreal": "80217269376fb18d",
+        "mastery/m-choice": "41a35433fe1897f5",
+        "mastery/m-predict-1": "8794e7a75e59a83b",
+        "mastery/m-predict-2": "562de692709e9b16",
+        "mastery/m-predict-3": "1ae85c0d1da2622f",
+        "mastery/m-order": "4d9096e8d9c1358c",
+        "mastery/m-lines": "bd6b478e3a741299",
+        "mastery/m-multi": "5b090f20608938ad",
+        "mastery/m-open": "a13c73ac493efa0a",
+        "comprehension/q2": "963ce65654aaf802",
+        "comprehension/q3": "f808575ee1d77fa5",
+        "comprehension/q4": "83c7faf67c16411d",
+        "comprehension/q5": "424a99f143718444",
+        "comprehension/q6": "a8c0a1b504212323",
+        "exercises/ex-1": "6ed585d2b98fedab",
+        "exercises/ex-2": "3f440936a1ca748a",
+        "exercises/ex-quantile": "57f7bf726c7cf3e4",
+        "unrealTasks/field-unreal": "6950fb411f6ce745",
+        "flashcards/f-2": "482c51e6eaee70d9",
+        "flashcards/f-3": "179d7e8e438f3add",
+        "flashcards/f-6": "faec5bb180da6dcb",
+        "flashcards/f-7": "d892189a1bcea64b",
+        "flashcards/f-8": "3257c5257fd41431",
+        "summary": "08baf18ef0c47e4a",
+        "references": "cc4cd512867705a8"
+      },
+      "sections": [
+        {
+          "id": "problem",
+          "title": "O problema de engenharia",
+          "kind": "problem",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma alteração no sistema de atualização de inventário parece melhorar o tempo do jogo, mas a segunda execução carrega menos personagens e já passou pela preparação inicial. O teste não separa a intervenção das condições de execução. Benchmark é experimento, não apenas um número coletado."
+            },
+            {
+              "type": "callout",
+              "tone": "insight",
+              "title": "Objetivo",
+              "text": "Planejar medição reprodutível, isolar fatores e interpretar distribuição de tempos."
+            }
+          ]
+        },
+        {
+          "id": "intuition",
+          "title": "Leia os conceitos antes do código",
+          "kind": "intuition",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Hipótese: reduzir resolução interna diminui tempo de passes dependentes de pixels. Variável independente é o fator que alteramos; métrica é o que medimos, como tempo GPU. Controle cena, câmera, resolução de saída, build, drivers, carga de fundo e política térmica quando possível. Warm-up é período inicial descartado ou analisado separadamente, para reduzir influência de caches e preparação."
+            },
+            {
+              "type": "table",
+              "head": [
+                "Termo (inglês)",
+                "Significado nesta aula"
+              ],
+              "rows": [
+                [
+                  "Baseline",
+                  "Condição de referência usada para comparar mudanças."
+                ],
+                [
+                  "Workload",
+                  "Conjunto representativo de operações e conteúdo submetido ao teste."
+                ],
+                [
+                  "Independent variable",
+                  "Fator que o experimento altera de maneira deliberada."
+                ],
+                [
+                  "Warm-up",
+                  "Período de preparação antes de medir regime definido."
+                ],
+                [
+                  "Sample",
+                  "Observação individual registrada segundo método definido."
+                ],
+                [
+                  "Percentile",
+                  "Valor que delimita fração da distribuição conforme convenção escolhida."
+                ],
+                [
+                  "Confounder",
+                  "Fator que pode influenciar resultado e comprometer atribuição causal."
+                ],
+                [
+                  "Reproducibility",
+                  "Capacidade de repetir procedimento e obter evidências comparáveis."
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "bridge",
+              "title": "Da web ao benchmark nativo",
+              "text": "Um teste com performance.now() no navegador também mede uma região escolhida, mas JIT, coleta de lixo e agendamento podem influenciar as observações. No C++ nativo, otimização pode eliminar trabalho sem efeito observável e a preparação pode ficar fora da região cronometrada. Em ambos, confira primeiro equivalência de resultados e delimite o que está medindo; não iguale uma chamada JavaScript à duração de um frame da engine."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l09-control",
+                "concepts": [
+                  "perf-methodology-c1"
+                ],
+                "skill": "trace",
+                "kind": "choice",
+                "prompt": "A e B executam o mesmo algoritmo, mas B usa menos entidades. Qual conclusão é sustentada?",
+                "explanation": "Mude um fator e registre os demais. Uma diferença de workload pode explicar a diferença de tempo mesmo com código idêntico.",
+                "options": [
+                  {
+                    "text": "A comparação não isola o algoritmo.",
+                    "correct": true,
+                    "why": "O workload mudou."
+                  },
+                  {
+                    "text": "B tem complexidade assintótica menor.",
+                    "correct": false,
+                    "why": "Não se pode inferir a curva de crescimento por esse teste."
+                  },
+                  {
+                    "text": "A versão B é sempre mais rápida.",
+                    "correct": false,
+                    "why": "Não há evidência comparável."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "title": "Modelo mental e primeiro exemplo",
+          "kind": "model",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Colete os intervalos completos na ordem temporal, guarde dados brutos e ordene uma cópia para estatística. Nesta aula usamos nearest-rank: posição de base 1 igual a ceil(p × N), com 0 < p ≤ 1 e N > 0. `ceil` arredonda para cima. O índice de C++ começa em zero, então subtraia 1. Exemplo [6, 11, 13, 19, 27] ms: P50 por nearest-rank=13 e P95=27. Para N par, a mediana convencional usa a média dos dois centrais; P50 nearest-rank pode escolher o inferior. Declare a convenção. FPS agregado = quantidade de intervalos / duração total em segundos, não média aritmética de taxas instantâneas."
+            },
+            {
+              "type": "figure",
+              "keep": "model#1",
+              "caption": "Rastreamento de estados do caso apresentado em Metodologia de benchmarking.",
+              "simplified": "Diagrama de estados selecionados para estudo; não representa todo o código de máquina nem a execução interna de um compilador.",
+              "wide": true
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Mediana ímpar",
+              "lang": "cpp",
+              "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> t{27,6,19,11,13};\n    std::sort(t.begin(),t.end());\n    std::cout<<t[2]<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 7,
+                  "text": "A ordenação crescente permite ler a posição central; preserve a ordem temporal em outra cópia se ela for necessária."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada do exemplo",
+              "code": "13"
+            },
+            {
+              "type": "figure",
+              "figure": {
+                "kind": "trace",
+                "title": "Percentil em quatro amostras",
+                "steps": [
+                  [
+                    "Coleta",
+                    "18, 8, 24, 15 ms"
+                  ],
+                  [
+                    "Ordenação",
+                    "8, 15, 18, 24 ms"
+                  ],
+                  [
+                    "P75 nearest-rank",
+                    "ceil(0,75 × 4) = 3 → 18 ms"
+                  ],
+                  [
+                    "P50 nearest-rank",
+                    "ceil(0,50 × 4) = 2 → 15 ms"
+                  ],
+                  [
+                    "Mediana convencional",
+                    "(15 + 18)/2 = 16,5 ms"
+                  ]
+                ]
+              },
+              "caption": "A convenção estatística determina qual posição ler. P50 nearest-rank e mediana convencional podem divergir para número par de amostras.",
+              "simplified": "Modelo aritmético com dependências fixadas; não representa uma captura real."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l09-quantile",
+                "concepts": [
+                  "perf-methodology-c2"
+                ],
+                "skill": "trace",
+                "kind": "choice",
+                "prompt": "Com amostras ordenadas 4, 7, 11, 17, 35 ms, qual P80 nearest-rank?",
+                "explanation": "Calcule a posição de base 1 e depois converta em índice; não use o percentil como se fosse porcentagem do valor máximo.",
+                "options": [
+                  {
+                    "text": "17 ms",
+                    "correct": true,
+                    "why": "ceil(0,8 × 5)=4; índice 3."
+                  },
+                  {
+                    "text": "11 ms",
+                    "correct": false,
+                    "why": "É a posição central, não a posição pedida."
+                  },
+                  {
+                    "text": "35 ms",
+                    "correct": false,
+                    "why": "É o máximo; a posição pedida é a quarta."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "deep",
+          "title": "Aprofundamento e limites",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Repetições em execuções distintas ajudam a estimar variabilidade entre execuções, mas ainda podem compartilhar efeitos térmicos, carga de fundo e ordem. Um pico pode persistir por vários frames seguidos; não conte cada frame como uma execução independente do experimento. Para P99 nearest-rank com N menor que 100, o valor selecionado é o máximo. Esse máximo pode mudar bastante entre capturas; informe N. Alterne ou randomize a ordem A/B quando viável para reduzir efeitos de ordem, sem prometer eliminar todo viés. Diferencie redução de duração de aumento de taxa. Se a variação entre repetições é grande perto da diferença observada, colete mais dados ou relate incerteza."
+            }
+          ]
+        },
+        {
+          "id": "reporting",
+          "title": "Do microbenchmark ao relatório",
+          "kind": "deep",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Uma regressão é diferença em relação a uma baseline definida, não um único frame lento. Use mesma build, cenário e configurações; rode repetições em ordem A/B alternada quando possível. Relate tempo médio, P50/P95/P99 com convenção, quantidade de frames, duração, dispersão entre execuções e observações de picos. Não compare média de FPS instantâneo com FPS agregado."
+            },
+            {
+              "type": "p",
+              "text": "Se 800 intervalos completos ocupam 16 segundos, a taxa agregada é 50 FPS. Se a duração típica é 13 ms mas a cauda chega a 55 ms, a experiência pode incluir engasgos. Relacione picos a eventos no trace antes de atribuí-los a streaming, shaders ou GC. Registre a incerteza; uma diferença pequena diante da variação observada não permite uma conclusão forte."
+            },
+            {
+              "type": "p",
+              "text": "Controle negativo A/A: execute a mesma variante em duas posições do plano experimental. A diferença observada não demonstra mudança de algoritmo; pode refletir ambiente, ordem e medição. O intervalo obtido nesse controle ajuda a interpretar aquela execução, não estabelece limite universal de ruído. Verifique equivalência semântica antes de qualquer A/B. Para medir uma fase fria, não descarte justamente a fase que deseja caracterizar."
+            },
+            {
+              "type": "activity",
+              "kind": "performance",
+              "id": "benchmark/controle-aa",
+              "text": "Antes de executar, preveja o que ocorreria ao comparar A com sua cópia idêntica. Registre configurações e resultados brutos se a máquina estiver ociosa. Observe intervalo e variabilidade entre rodadas; se a máquina não estiver ociosa ou o runtime não estiver disponível, registre a limitação. Não invente um limiar fixo nem extrapole ao frame inteiro."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "check-l09-aa",
+                "concepts": [
+                  "perf-methodology-c3"
+                ],
+                "skill": "trace",
+                "kind": "choice",
+                "prompt": "Uma única execução A/A aponta vantagem de 3%. Qual inferência é válida?",
+                "explanation": "O controle negativo ajuda a caracterizar a variabilidade do procedimento; não prova uma causa nem um limiar permanente.",
+                "options": [
+                  {
+                    "text": "Há diferença observada nesta execução, não mudança de algoritmo.",
+                    "correct": true,
+                    "why": "A e A usam o mesmo trabalho; ambiente e medição podem explicar a diferença."
+                  },
+                  {
+                    "text": "Todo ganho maior que 3% é verdadeiro.",
+                    "correct": false,
+                    "why": "O controle não define um limite universal."
+                  },
+                  {
+                    "text": "É prova de que a cópia está otimizada.",
+                    "correct": false,
+                    "why": "Não houve intervenção algorítmica."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "english",
+              "title": "Inglês técnico",
+              "text": "“The result is within run-to-run variation.” O resultado está dentro da variação entre execuções. “Report the sample count and quantile convention.” Informe a contagem e a convenção de quantil. “Keep the original temporal order.” Preserve a ordem temporal dos dados brutos."
+            },
+            {
+              "type": "p",
+              "text": "No exercício novo, `auto sorted = samples` deduz o tipo e copia o vetor de inteiros: a ordenação da cópia não muda a coleta original. `front()` acessa o primeiro elemento, permitido aqui porque N é positivo. `long long` é um inteiro com sinal usado para acumular a soma. `++late` incrementa o contador; o range-for percorre todas as amostras, inclusive as iguais ao orçamento."
+            }
+          ]
+        },
+        {
+          "id": "cpp",
+          "title": "Experimentos em C++ padrão",
+          "kind": "cpp",
+          "blocks": [
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "P95 nearest-rank",
+              "lang": "cpp",
+              "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> t{6,11,13,19,27};\n    int n=5; int rank=(95*n+99)/100;\n    std::cout<<t[rank-1]<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "A entrada deste exemplo já está ordenada."
+                },
+                {
+                  "line": 6,
+                  "text": "Para os inteiros positivos pequenos deste exemplo, a divisão inteira arredonda para cima após somar 99. Com entradas grandes, valide limites antes da multiplicação."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "27"
+            },
+            {
+              "type": "code",
+              "context": "cpp-standard",
+              "title": "Redução de tempo",
+              "code": "#include <iostream>\n\nint main() {\n    int before{20},after{15};\n    std::cout<<100*(before-after)/before<<\"\\n\";\n    return 0;\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "FPS teórico passaria de 50 para cerca de 66,7 sob mesmas hipóteses."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "context": "output",
+              "title": "Saída esperada",
+              "code": "25"
+            }
+          ]
+        },
+        {
+          "id": "unreal",
+          "title": "Aplicação na Unreal Engine",
+          "kind": "unreal",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Use Unreal Insights e `stat unit` como ferramentas de observação compatíveis com a build. Defina a janela de captura e a métrica antes de medir. Em uma investigação de um microbenchmark de gameplay, delimite o cálculo real, mantenha resultados observáveis e confirme a equivalência; a redução de um timer de CPU não é, por si, redução igual de frame time. Instrumentação e canais ativos podem alterar custo; preserve condições comparáveis. Os números do `stat unit` são, por padrão, suavizados por uma média móvel: não os anote como as amostras brutas de uma distribuição."
+            },
+            {
+              "type": "code",
+              "context": "unreal",
+              "title": "Delimitar avaliação de rotas — fragmento ilustrativo, não compilado pela Cerne",
+              "lang": "cpp",
+              "code": "#include \"ProfilingDebugging/CpuProfilerTrace.h\"\n\nvoid CerneEvaluateRoutes()\n{\n    TRACE_CPUPROFILER_EVENT_SCOPE(CerneEvaluateRoutes);\n    // Insira aqui o trabalho real que será observado.\n}",
+              "notes": [
+                {
+                  "line": 5,
+                  "text": "A macro delimita uma região temporal de CPU no trace quando a instrumentação e o canal estão ativos; não mede por si só o tempo de GPU."
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "A macro de escopo identifica trabalho de CPU na captura, se o build e o canal permitirem. O corpo é um local para inserir o cálculo real, não um benchmark pronto. Configure o mesmo trace em A e B. Não compare um build instrumentado com outro sem a mesma instrumentação sem declarar a diferença. A macro foi conferida no header da 5.8.4 instalada: por padrão ela expande para nada em Shipping. O fragmento não foi compilado com o UBT."
+            }
+          ]
+        }
+      ],
+      "mastery": [
+        {
+          "id": "m-choice",
+          "concepts": [
+            "perf-methodology-c1",
+            "perf-methodology-c3"
+          ],
+          "skill": "design",
+          "kind": "choice",
+          "prompt": "Qual registro torna benchmark mais reprodutível?",
+          "explanation": "Reprodutibilidade exige saber o que foi executado e em quais condições; registre também duração, ordem e método da coleta.",
+          "options": [
+            {
+              "text": "Apenas maior FPS",
+              "why": "Um extremo não descreve o procedimento."
+            },
+            {
+              "text": "Uma captura sem contexto",
+              "why": "Sem contexto não é possível reconstruir as condições."
+            },
+            {
+              "text": "Versão, build, hardware, cenário, configuração e amostras",
+              "correct": true,
+              "why": "Registra condições e dados que permitem repetir e interpretar a comparação."
+            }
+          ]
+        },
+        {
+          "id": "m-predict-1",
+          "concepts": [
+            "perf-methodology-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Mediana de 5,9,12,13,40 ms?",
+          "explanation": "A terceira amostra na ordem crescente é 12; para cinco elementos essa é a posição central.",
+          "accept": [
+            "12"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-2",
+          "concepts": [
+            "perf-methodology-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "Tempo cai de 25 para 20 ms. Redução percentual inteira?",
+          "explanation": "A redução relativa usa o denominador original: (25 − 20)/25 × 100 = 20%.",
+          "accept": [
+            "20"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-predict-3",
+          "concepts": [
+            "perf-methodology-c2"
+          ],
+          "skill": "trace",
+          "kind": "predict",
+          "prompt": "P90 nearest-rank de 10 amostras tem posição 1-based igual a quanto?",
+          "explanation": "Nearest-rank usa ceil(0,9 × 10)=9, posição de base 1; o índice de base zero seria 8.",
+          "accept": [
+            "9"
+          ],
+          "placeholder": "resultado"
+        },
+        {
+          "id": "m-order",
+          "concepts": [
+            "perf-methodology-c1",
+            "perf-methodology-c3"
+          ],
+          "skill": "explain",
+          "kind": "order",
+          "prompt": "Organize os passos para aplicar o mecanismo de Metodologia de benchmarking no caso estudado.",
+          "explanation": "A sequência respeita as dependências entre as operações: Definir hipótese, cenário e métrica → Aquecer e coletar baseline com condições registradas → Alterar uma variável e repetir A/B → Comparar distribuição, variabilidade e limitações.",
+          "items": [
+            "Definir hipótese, cenário e métrica",
+            "Aquecer e coletar baseline com condições registradas",
+            "Alterar uma variável e repetir A/B",
+            "Comparar distribuição, variabilidade e limitações"
+          ]
+        },
+        {
+          "id": "m-lines",
+          "concepts": [
+            "perf-methodology-c2"
+          ],
+          "skill": "debug",
+          "kind": "lines",
+          "prompt": "Preserve as amostras na ordem em que foram recebidas na linha 1. Marque a linha em que o cálculo da mediana usa a posição central antes de ordenar.",
+          "explanation": "A linha 2 acessa a posição central antes da ordenação. Para manter os dados brutos, ordene uma cópia e calcule o resultado a partir dela.",
+          "code": {
+            "context": "cpp-standard",
+            "title": "Trecho para revisão (não execute se inválido)",
+            "code": "std::vector<int> t{30,8,14,10,12};\nint median=t[2];\nstd::cout<<median;"
+          },
+          "correctLines": [
+            2
+          ]
+        },
+        {
+          "id": "m-multi",
+          "concepts": [
+            "perf-methodology-c2",
+            "perf-methodology-c3"
+          ],
+          "skill": "review",
+          "kind": "multi",
+          "prompt": "Selecione todas as afirmações tecnicamente corretas sobre Metodologia de benchmarking.",
+          "explanation": "Trate dependência temporal e tamanho da amostra explicitamente. Uma redução de duração não corresponde linearmente ao aumento de taxa.",
+          "options": [
+            {
+              "text": "Frames adjacentes podem ser correlacionados.",
+              "correct": true,
+              "why": "Uma causa pode afetar uma sequência temporal de frames."
+            },
+            {
+              "text": "Uma execução isolada prova qualquer ganho pequeno.",
+              "why": "Sem repetições não se caracteriza a variação entre execuções."
+            },
+            {
+              "text": "P99 de amostra pequena pode ser instável.",
+              "correct": true,
+              "why": "No nearest-rank, com menos de 100 amostras P99 seleciona o máximo; picos raros variam entre capturas."
+            },
+            {
+              "text": "Redução de 25% no tempo equivale sempre a aumento de 25% em FPS.",
+              "why": "O inverso de 0,75 é 1,333..., um aumento de cerca de 33,3% de taxa sob hipóteses constantes."
+            }
+          ]
+        },
+        {
+          "id": "m-open",
+          "concepts": [
+            "perf-methodology-c1",
+            "perf-methodology-c3"
+          ],
+          "skill": "investigate",
+          "kind": "open",
+          "prompt": "Planeje benchmark de sombras para meta 60 FPS. Inclua hipótese, métrica, condições, repetição e critérios de conclusão.",
+          "explanation": "Compare a solução com cada critério da rubrica; a intenção é defender a decisão, não memorizar uma frase.",
+          "rubric": [
+            "Alterar somente configuração de sombras.",
+            "Medir frame time e GPU, com cena e build controlados.",
+            "Repetir A/B e relatar distribuição e incerteza."
+          ],
+          "modelAnswer": "Hipótese: reduzir apenas a configuração de sombras diminui o custo de GPU na cena fixada e pode ajudar a atingir o orçamento nominal de 16,67 ms para 60 FPS. Mantenha a mesma build, câmera, resolução, workload, hardware e configuração restante. Prepare a cena da mesma maneira, faça A/B repetidos com janelas comparáveis e ordem alternada quando viável. Registre amostras de frame time e GPU, mediana, P95/P99, N, variabilidade entre execuções e qualidade visual. A hipótese ganha suporte se a intervenção reduzir consistentemente o custo relevante além da variação observada; atingir a meta requer observar a distribuição de intervalos, não apenas GPU. Se a variação dominar ou a qualidade sair do requisito, relate inconclusão ou rejeição da variante."
+        },
+        {
+          "id": "m-l09-aa-decision",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "perf-methodology-c1",
+            "perf-methodology-c3"
+          ],
+          "prompt": "Um teste A/A de busca de entidades apresenta diferenças entre rodadas próximas às de A/B. O resultado funcional é igual. Que decisão você tomaria antes de recomendar o algoritmo B?",
+          "rubric": [
+            "Reconhece o controle negativo e a variação.",
+            "Propõe investigação ou novas repetições sem alterar workload.",
+            "Limita conclusão ao que foi observado."
+          ],
+          "modelAnswer": "Não recomendaria B apenas pelo número observado. Registraria o plano e verificaria se as rodadas compartilham carga, frequência ou aquecimento; repetiria as comparações equivalentes com ordem controlada e avaliaria a distribuição por rodada. Se não distinguir o efeito da variação, relataria evidência insuficiente, não ausência comprovada de efeito.",
+          "explanation": "Compare a decisão proposta com os limites do modelo e com as evidências que seriam necessárias. Não confunda uma previsão com uma medição."
+        },
+        {
+          "id": "m-l09-workload-drift",
+          "kind": "open",
+          "skill": "investigate",
+          "concepts": [
+            "perf-methodology-c1"
+          ],
+          "prompt": "Um benchmark de colisões em duas versões usa o mesmo número de entidades, mas a distribuição espacial muda a cada execução. Como testar se uma melhoria pertence à mudança de algoritmo?",
+          "rubric": [
+            "Identifica distribuição espacial como parte do workload.",
+            "Usa entradas equivalentes e compara resultados antes da duração.",
+            "Registra condições e repete, sem atribuir efeito apenas a uma execução."
+          ],
+          "modelAnswer": "Fixaria a distribuição de cada caso, usando as mesmas entradas para A e B e registrando a seed quando houver geração. Confirmaria que os pares encontrados são equivalentes. Repetiria em mais de uma distribuição representativa, sob condições comparáveis; o efeito pode depender da densidade.",
+          "explanation": "Compare a decisão proposta com os limites do modelo e com as evidências que seriam necessárias. Não confunda uma previsão com uma medição."
+        }
+      ],
+      "comprehension": [
+        {
+          "id": "q2",
+          "concepts": [
+            "perf-methodology-c1"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "Por que aquecer antes de capturar?",
+          "explanation": "Warm-up define fase comparável do experimento.",
+          "options": [
+            {
+              "text": "Garantir ausência de stutter",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Warm-up define fase comparável do experimento."
+            },
+            {
+              "text": "Forçar CPU-bound",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Warm-up define fase comparável do experimento."
+            },
+            {
+              "text": "Reduzir influência de preparação inicial",
+              "correct": true,
+              "why": "Warm-up define fase comparável do experimento."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "concepts": [
+            "perf-methodology-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "Qual métrica mostra a cauda lenta?",
+          "explanation": "O quantil alto evidencia frames lentos.",
+          "options": [
+            {
+              "text": "Número de shaders compilados",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O quantil alto evidencia frames lentos."
+            },
+            {
+              "text": "P99 de frame time",
+              "correct": true,
+              "why": "O quantil alto evidencia frames lentos."
+            },
+            {
+              "text": "Somente FPS médio",
+              "why": "Esta alternativa não corresponde à regra demonstrada. O quantil alto evidencia frames lentos."
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "concepts": [
+            "perf-methodology-c2"
+          ],
+          "skill": "explain",
+          "kind": "choice",
+          "prompt": "P95 de cinco amostras por nearest-rank é qual posição?",
+          "explanation": "A posição é ceil(0.95*5)=5, arredondada para cima; neste conjunto o quantil é o maior valor.",
+          "options": [
+            {
+              "text": "5",
+              "correct": true,
+              "why": "A posição é ceil(0.95*5)=5, arredondada para cima; neste conjunto o quantil é o maior valor."
+            },
+            {
+              "text": "3",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A posição é ceil(0.95*5)=5, arredondada para cima; neste conjunto o quantil é o maior valor."
+            },
+            {
+              "text": "1",
+              "why": "Esta alternativa não corresponde à regra demonstrada. A posição é ceil(0.95*5)=5, arredondada para cima; neste conjunto o quantil é o maior valor."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "concepts": [
+            "perf-methodology-c3"
+          ],
+          "skill": "trace",
+          "kind": "choice",
+          "prompt": "A diferença entre duas medições prova causalidade?",
+          "explanation": "Fatores de confusão podem explicar diferença.",
+          "options": [
+            {
+              "text": "Sim, sempre",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Fatores de confusão podem explicar diferença."
+            },
+            {
+              "text": "Só em 4K",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Fatores de confusão podem explicar diferença."
+            },
+            {
+              "text": "Não, é preciso controlar fatores",
+              "correct": true,
+              "why": "Fatores de confusão podem explicar diferença."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "concepts": [
+            "perf-methodology-c2"
+          ],
+          "skill": "read",
+          "kind": "choice",
+          "prompt": "FPS agregado é calculado como?",
+          "explanation": "Taxa agregada utiliza total de frames e tempo.",
+          "options": [
+            {
+              "text": "Maior FPS observado",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Taxa agregada utiliza total de frames e tempo."
+            },
+            {
+              "text": "Frames divididos pelo tempo total",
+              "correct": true,
+              "why": "Taxa agregada utiliza total de frames e tempo."
+            },
+            {
+              "text": "Média de FPS instantâneo sempre",
+              "why": "Esta alternativa não corresponde à regra demonstrada. Taxa agregada utiliza total de frames e tempo."
+            }
+          ]
+        }
+      ],
+      "exercises": [
+        {
+          "id": "ex-1",
+          "title": "Ordenar antes do quantil",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "perf-methodology-c2"
+          ],
+          "prompt": "Calcule mediana das cinco amostras; imprima 12.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '12\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> t{30,8,14,10,12};\n    // A mediana é definida sobre amostras em ordem. Prepare os dados antes de ler a\n    // posição central.\n    std::cout<<t[2]<<\"\\n\";\n    return 0;\n}",
+          "expectedStdout": "12\n",
+          "hints": [
+            "Quantil depende da ordem dos valores.",
+            "Ordene o vector antes de ler posição central."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    // Cinco amostras na ordem em que foram coletadas.\n    std::vector<int> t{30,8,14,10,12};\n    // Ordena no próprio buffer, O(n log n). Em uma ferramenta real, preserve os\n    // dados brutos se a ordem temporal importar.\n    std::sort(t.begin(),t.end());\n    // Com cinco elementos ordenados, o índice 2 é o central.\n    std::cout<<t[2]<<\"\\n\";\n    return 0;\n}",
+            "explanation": "A posição central só representa a mediana após ordenar. A amostra ímpar de cinco tem terceiro elemento 12 na ordenação crescente."
+          }
+        },
+        {
+          "id": "ex-2",
+          "title": "Relatar redução",
+          "kind": "debug",
+          "target": "cpp",
+          "concepts": [
+            "perf-methodology-c2"
+          ],
+          "prompt": "Tempo original 20 ms, novo 15 ms. Imprima redução percentual 25.",
+          "requirements": [
+            "Atenda à regra descrita no enunciado sem substituir o cálculo por uma saída fixa.",
+            "O programa compila em C++20 e imprime exatamente '25\\n'; preserve a responsabilidade de cada operação."
+          ],
+          "starter": "#include <iostream>\n\nint main() {\n    int before{20},after{15};\n    // Uma redução percentual é medida em relação a um dos dois tempos. Qual deles é\n    // a referência?\n    std::cout<<100*(before-after)/after<<\"\\n\";\n    return 0;\n}",
+          "expectedStdout": "25\n",
+          "hints": [
+            "A referência é o valor original.",
+            "Divida a diferença por before."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n\nint main() {\n    // Baseline e novo resultado, na mesma unidade.\n    int before{20},after{15};\n    // A diferença é dividida pelo valor original. Multiplicar por 100 antes de\n    // dividir evita que a divisão inteira zere a razão.\n    std::cout<<100*(before-after)/before<<\"\\n\";\n    return 0;\n}",
+            "explanation": "Redução percentual usa baseline como denominador. Dividir pelo novo valor responde outra pergunta e produziria resultado diferente."
+          }
+        },
+        {
+          "id": "ex-quantile",
+          "title": "P90 pelo método nearest-rank",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "perf-methodology-c2"
+          ],
+          "prompt": "Leia dez frame times inteiros positivos fora de ordem. Calcule P90 pelo nearest-rank: índice ceil(0.9*10)-1 = 8 após ordenar. Imprima P90 e máximo. O editor fornece entradas por stdin; use std::cin e imprima apenas o resultado exigido.",
+          "requirements": [
+            "Ordene primeiro.",
+            "Use índice 8 e 9 em sequência de dez elementos."
+          ],
+          "starter": "#include <iostream>\n#include <array>\n#include <algorithm>\nint main() {\n    std::array<int,10> t{};\n    for(int& x:t)if(!(std::cin>>x))return 1;\n    // Os índices do método só fazem sentido sobre uma sequência preparada. Faça essa\n    // preparação antes de ler.\n\n    std::cout<<t[8]<<\" \"<<t[9]<<\"\\n\";\n}\n",
+          "expectedStdout": "9 10\n",
+          "testCases": [
+            {
+              "label": "Desordenado",
+              "stdin": "10 9 8 7 6 5 4 3 2 1\n",
+              "expectedStdout": "9 10\n"
+            },
+            {
+              "label": "Pico",
+              "stdin": "15 16 14 11 12 13 16 14 80 15\n",
+              "expectedStdout": "16 80\n"
+            },
+            {
+              "label": "Empate",
+              "stdin": "8 8 8 8 8 8 8 8 8 8\n",
+              "expectedStdout": "8 8\n"
+            }
+          ],
+          "hints": [
+            "std::sort(begin,end).",
+            "P90 não é necessariamente máximo."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <array>\n#include <algorithm>\nint main() {\n    // Tamanho fixo conhecido na compilação, sem alocação dinâmica feita pelo próprio std::array.\n    std::array<int,10> t{};\n    // A referência permite gravar a leitura diretamente em cada elemento.\n    for(int& x:t)if(!(std::cin>>x))return 1;\n    // Coloca as amostras em ordem crescente, condição do nearest-rank.\n    std::sort(t.begin(),t.end());\n    // Índice 8 é o P90 deste método e o índice 9 é o máximo.\n    std::cout<<t[8]<<\" \"<<t[9]<<\"\\n\";\n}\n",
+            "explanation": "Nearest-rank é uma convenção de quantil. Ordenar antes é indispensável; o máximo pode ser bem maior que o P90. Isso não substitui amostras suficientes e metodologia para medir caudas reais."
+          }
+        },
+        {
+          "id": "ex-run-quantile-budget",
+          "title": "Relatório de intervalos de uma captura",
+          "kind": "implement",
+          "target": "cpp",
+          "concepts": [
+            "perf-methodology-c2",
+            "perf-methodology-c3"
+          ],
+          "prompt": "Leia N (1..1000), percentil inteiro P (1..100), orçamento em microssegundos B (1..1000000) e N intervalos positivos (até 1000000 cada). Imprima quantil nearest-rank, número de intervalos estritamente maiores que B e soma total em microssegundos. Preserve a ordem original ao calcular o quantil usando uma cópia.",
+          "requirements": [
+            "Valide N, P, B e cada intervalo antes de calcular.",
+            "Use nearest-rank, não interpolação, e trate a igualdade ao orçamento como dentro da meta.",
+            "Ordene uma cópia e calcule a soma em tipo que suporte o domínio."
+          ],
+          "starter": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    int n{}, p{}, budget{};\n    if (!(std::cin >> n >> p >> budget)) return 1;\n    if (n < 1 || n > 1000 || p < 1 || p > 100 ||\n        budget < 1 || budget > 1000000) return 1;\n    std::vector<int> samples(n);\n    for (auto& t : samples) {\n        if (!(std::cin >> t) || t < 1 || t > 1000000) return 1;\n    }\n    // Crie uma sequência ordenada sem perder a ordem temporal original.\n\n    // Transforme a porcentagem na posição do quantil, de base zero.\n\n    // Conte apenas os intervalos que excedem o orçamento e some as durações.\n\n    std::cout << samples.front() << \" \" << 0 << \" \" << 0 << \"\\n\";\n}",
+          "hints": [
+            "Para obter a posição 1-based, use a fórmula de teto inteiro ensinada para positivos e depois converta em índice.",
+            "O orçamento não é um percentil. Percorra todas as amostras, compare com B e acumule a duração."
+          ],
+          "solution": {
+            "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    // Leia e valide os parâmetros antes de alocar ou calcular índices.\n    int n{}, p{}, budget{};\n    if (!(std::cin >> n >> p >> budget)) return 1;\n    if (n < 1 || n > 1000 || p < 1 || p > 100 ||\n        budget < 1 || budget > 1000000) return 1;\n    // Armazene os intervalos na ordem em que foram coletados.\n    std::vector<int> samples(n);\n    for (auto& t : samples) {\n        if (!(std::cin >> t) || t < 1 || t > 1000000) return 1;\n    }\n    // A cópia custa armazenamento adicional, mas preserva a timeline.\n    auto sorted = samples;\n    std::sort(sorted.begin(), sorted.end());\n    // O domínio limita p*n a 100000; o teto positivo é seguro aqui.\n    const int rank = (p * n + 99) / 100;\n    // O índice C++ começa em zero; rank está entre 1 e n.\n    const int quantile = sorted[rank - 1];\n    long long total = 0;\n    int late = 0;\n    // Percorra a coleta original e não conte igualdade como atraso.\n    for (int t : samples) {\n        total += t;\n        if (t > budget) ++late;\n    }\n    // Relate quantil, quantidade de atrasos e duração total, nessa ordem.\n    std::cout << quantile << \" \" << late << \" \" << total << \"\\n\";\n}",
+            "explanation": "A solução separa ordenação estatística da coleta temporal. A posição nearest-rank é inteira e válida no domínio, e a soma usa long long para não depender de um acumulador estreito. O contador usa comparação estrita. Esses números descrevem a captura fornecida, não são prova de causalidade ou técnica usada."
+          },
+          "expectedStdout": "19 2 76\n",
+          "testCases": [
+            {
+              "label": "Desordenado",
+              "stdin": "5 80 13 27 6 19 11 13\n",
+              "expectedStdout": "19 2 76\n"
+            },
+            {
+              "label": "Um frame exato",
+              "stdin": "1 99 10 10\n",
+              "expectedStdout": "10 0 10\n"
+            },
+            {
+              "label": "P50 par",
+              "stdin": "4 50 9 18 8 24 15\n",
+              "expectedStdout": "15 3 65\n"
+            },
+            {
+              "label": "P100",
+              "stdin": "4 100 25 4 30 25 8\n",
+              "expectedStdout": "30 1 67\n"
+            },
+            {
+              "label": "P1",
+              "stdin": "3 1 7 7 5 2\n",
+              "expectedStdout": "2 0 14\n"
+            },
+            {
+              "label": "Todos atrasados",
+              "stdin": "3 70 1 1000000 1000000 1000000\n",
+              "expectedStdout": "1000000 3 3000000\n"
+            },
+            {
+              "label": "Teto da posição",
+              "stdin": "4 26 20 30 10 40 20\n",
+              "expectedStdout": "20 2 100\n"
+            }
+          ]
+        }
+      ],
+      "unrealTasks": [
+        {
+          "id": "field-unreal",
+          "title": "Transferir o conceito para a Unreal",
+          "env": "unreal",
+          "goal": "Planejar medição reprodutível, isolar fatores e interpretar distribuição de tempos.",
+          "steps": [
+            "Fixe uma cena Unreal com um caminho repetível e registre hardware, build e configuração inicial.",
+            "Escolha uma intervenção que não seja sombras (por exemplo, uma alteração isolada no algoritmo de busca de entidades do projeto); defina região cronometrada e compare resultados funcionais primeiro.",
+            "Faça capturas repetidas de mesma janela, mantendo o workload; relate diferenças na distribuição, variação entre execuções e limitações. Se o projeto não oferecer a intervenção, documente o bloqueio em vez de inventar dados."
+          ],
+          "evidence": [
+            "Registrei o projeto/asset e a versão da engine utilizados.",
+            "Registrei o resultado observável dos passos e a relação com o conceito estudado."
+          ]
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "f-2",
+          "front": "O que significa Workload neste contexto?",
+          "back": "Conjunto representativo de operações e conteúdo submetido ao teste.",
+          "concepts": [
+            "perf-methodology-c1"
+          ]
+        },
+        {
+          "id": "f-3",
+          "front": "O que significa Independent variable neste contexto?",
+          "back": "Fator que o experimento altera de maneira deliberada.",
+          "concepts": [
+            "perf-methodology-c1"
+          ]
+        },
+        {
+          "id": "f-6",
+          "front": "O que significa Percentile neste contexto?",
+          "back": "Valor que delimita fração da distribuição conforme convenção escolhida.",
+          "concepts": [
+            "perf-methodology-c2"
+          ]
+        },
+        {
+          "id": "f-7",
+          "front": "O que significa Confounder neste contexto?",
+          "back": "Fator que pode influenciar resultado e comprometer atribuição causal.",
+          "concepts": [
+            "perf-methodology-c1",
+            "perf-methodology-c3"
+          ]
+        },
+        {
+          "id": "f-8",
+          "front": "O que significa Reproducibility neste contexto?",
+          "back": "Capacidade de repetir procedimento e obter evidências comparáveis.",
+          "concepts": [
+            "perf-methodology-c3"
+          ]
+        }
+      ],
+      "summary": [
+        "Defina hipótese e região observada antes de executar.",
+        "Preserve amostras brutas e declare a convenção de quantil.",
+        "Diferencie taxa agregada, redução de duração e cauda temporal.",
+        "Registre as condições e a variabilidade entre execuções.",
+        "Exija equivalência do resultado funcional; relate incerteza quando a evidência não for suficiente."
+      ],
+      "references": [
+        {
+          "title": "Performance Profiling",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/introduction-to-performance-profiling-and-configuration-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "Unreal Insights",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-insights-in-unreal-engine?application_version=5.8",
+          "source": "Epic"
+        },
+        {
+          "title": "GPUOpen Unreal Engine Performance Guide",
+          "url": "https://gpuopen.com/learn/unreal-engine-performance-guide/",
+          "source": "Outro"
+        },
+        {
+          "title": "Google Benchmark User Guide",
+          "url": "https://google.github.io/benchmark/user_guide.html",
+          "source": "Outro"
+        },
+        {
+          "title": "std::sort",
+          "url": "https://en.cppreference.com/w/cpp/algorithm/sort",
+          "source": "cppreference"
+        },
+        {
+          "title": "NIST — Percentiles",
+          "url": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc262.htm",
+          "source": "Outro",
+          "note": "Estatísticas de ordem e várias convenções; nearest-rank é a convenção explícita desta aula."
+        },
+        {
+          "title": "Unreal Insights Reference (5.8)",
+          "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-insights-reference-in-unreal-engine-5?application_version=5.8",
+          "source": "Epic",
+          "note": "Canais CPU e configuração do trace; confirmar na instalação 5.8.4."
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "lessonId": "perf-methodology",
+      "title": "Mediana ímpar",
+      "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> t{27,6,19,11,13};\n    std::sort(t.begin(),t.end());\n    std::cout<<t[2]<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "13\n"
+    },
+    {
+      "lessonId": "perf-methodology",
+      "title": "P95 nearest-rank",
+      "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> t{6,11,13,19,27};\n    int n=5; int rank=(95*n+99)/100;\n    std::cout<<t[rank-1]<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "27\n"
+    },
+    {
+      "lessonId": "perf-methodology",
+      "title": "Redução de tempo",
+      "code": "#include <iostream>\n\nint main() {\n    int before{20},after{15};\n    std::cout<<100*(before-after)/before<<\"\\n\";\n    return 0;\n}",
+      "stdin": "",
+      "stdout": "25\n"
+    }
+  ]
+}

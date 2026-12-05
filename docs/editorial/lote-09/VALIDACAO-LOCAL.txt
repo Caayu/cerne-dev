@@ -1,0 +1,36 @@
+perf-frame-anatomy: compreensão [2, 2, 2]; domínio [5, 3, 5]; hashes e contratos antigos conferidos; 3 exemplos completos.
+perf-methodology: compreensão [2, 3, 1]; domínio [5, 5, 5]; hashes e contratos antigos conferidos; 3 exemplos completos.
+g++ perf-frame-anatomy/ex-1: 1 casos solução PASS; starter não passa todos (compilação estrita).
+g++ perf-frame-anatomy/ex-2: 1 casos solução PASS; starter não passa todos (compilação estrita).
+g++ perf-frame-anatomy/ex-frame-budget-cases: 4 casos solução PASS; starter não passa todos (compilação estrita).
+g++ perf-frame-anatomy/ex-dependent-frame-budget: 6 casos solução PASS; starter não passa todos (compilação estrita).
+g++ perf-frame-anatomy/Gargalo ideal: PASS
+g++ perf-frame-anatomy/Orçamento inteiro em microssegundos: PASS
+g++ perf-frame-anatomy/Economia de pixels: PASS
+g++ ex-dependent-frame-budget: 50 entradas pseudoaleatórias, oráculo Python PASS.
+g++ perf-methodology/ex-1: 1 casos solução PASS; starter não passa todos (compilação estrita).
+g++ perf-methodology/ex-2: 1 casos solução PASS; starter não passa todos (compilação estrita).
+g++ perf-methodology/ex-quantile: 3 casos solução PASS; starter não passa todos (compilação estrita).
+g++ perf-methodology/ex-run-quantile-budget: 6 casos solução PASS; starter não passa todos (compilação estrita).
+g++ perf-methodology/Mediana ímpar: PASS
+g++ perf-methodology/P95 nearest-rank: PASS
+g++ perf-methodology/Redução de tempo: PASS
+g++ ex-run-quantile-budget: 50 entradas pseudoaleatórias, oráculo Python PASS.
+clang++ perf-frame-anatomy/ex-1: 1 casos solução PASS; starter não passa todos (compilação estrita).
+clang++ perf-frame-anatomy/ex-2: 1 casos solução PASS; starter não passa todos (compilação estrita).
+clang++ perf-frame-anatomy/ex-frame-budget-cases: 4 casos solução PASS; starter não passa todos (compilação estrita).
+clang++ perf-frame-anatomy/ex-dependent-frame-budget: 6 casos solução PASS; starter não passa todos (compilação estrita).
+clang++ perf-frame-anatomy/Gargalo ideal: PASS
+clang++ perf-frame-anatomy/Orçamento inteiro em microssegundos: PASS
+clang++ perf-frame-anatomy/Economia de pixels: PASS
+clang++ ex-dependent-frame-budget: 50 entradas pseudoaleatórias, oráculo Python PASS.
+clang++ perf-methodology/ex-1: 1 casos solução PASS; starter não passa todos (compilação estrita).
+clang++ perf-methodology/ex-2: 1 casos solução PASS; starter não passa todos (compilação estrita).
+clang++ perf-methodology/ex-quantile: 3 casos solução PASS; starter não passa todos (compilação estrita).
+clang++ perf-methodology/ex-run-quantile-budget: 6 casos solução PASS; starter não passa todos (compilação estrita).
+clang++ perf-methodology/Mediana ímpar: PASS
+clang++ perf-methodology/P95 nearest-rank: PASS
+clang++ perf-methodology/Redução de tempo: PASS
+clang++ ex-run-quantile-budget: 50 entradas pseudoaleatórias, oráculo Python PASS.
+Total: 258 execuções positivas (incluindo 200 oráculos), 16 verificações negativas de starters.
+Conferência adicional: 16 starters reprovados também com -Wall -Wextra sem -Werror.
