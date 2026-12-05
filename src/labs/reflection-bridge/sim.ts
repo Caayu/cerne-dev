@@ -485,7 +485,7 @@ export function evaluateFn(def: FnDef, cfg: FnConfig): { outcome: FnOutcome; dia
             severity: 'warning',
             source: 'design',
             title: 'Pureza prometida, não verificada',
-            detail: 'BlueprintPure é um contrato: “não altero o objeto”. Sem const, o compilador não confere a promessa — e o nó pode ser executado várias vezes, uma por conexão.',
+            detail: 'BlueprintPure é um contrato: “não altero o objeto”. Sem const, o compilador não confere a promessa. E o nó pure não guarda o resultado: no compilador de Blueprint da 5.8.4, o código dele é copiado para cada nó com execução que depende do valor, direta ou indiretamente, e roda de novo sempre que esse nó roda. A contagem de chamadas sai do grafo e do fluxo de execução, não do número de fios.',
           });
         }
       }
