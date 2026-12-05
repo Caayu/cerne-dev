@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lotes editoriais 01 a 08 e etapas 08.1 e 08.2 integrados (33 das 38 aulas com revisão; 2 ainda em 79 na rubrica); sem tag `v1.0` |
-| Branch atual | `main` |
-| main | `fix/editorial-assessment-integrity-remaining` integrada por fast-forward |
+| Fase atual | Lotes editoriais 01 a 08 e etapa 08.1 integrados; 08.2 concluída na branch, sem merge (33 das 38 aulas com revisão; 2 ainda em 79 na rubrica); sem tag `v1.0` |
+| Branch atual | `fix/editorial-assessment-integrity-remaining` |
+| main | em `96401c3`; a etapa 08.2 está na branch enviada e aguarda o merge |
 | Atualizado em | 2026-12-05 (horário local do Windows) |
 
 ## Fases
