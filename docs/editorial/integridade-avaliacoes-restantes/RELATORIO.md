@@ -186,7 +186,21 @@ Revisões declarativas não alteram laboratórios nem o conteúdo de figuras. On
 - `src/labs/<aula>-trace/sim.ts`: cerne-intro-types, -functions, -files, cpp-functions-overloading, -raii-ownership, -smart-pointers, -polymorphism-deep, -stl-containers, -undefined-behavior, -debugging-native (10).
 - `src/labs/<aula>-trace/meta.ts`: os mesmos, menos intro-files (9).
 
-As saídas dos casos de laboratório alterados foram conferidas por compilação no Cerne Sandbox. Essas edições não são registradas em `history.json` nem revertidas por `content revert`: voltar atrás é pelo Git.
+As saídas dos casos de laboratório alterados foram conferidas por compilação no Cerne Sandbox.
+
+**Reversão.** Essas 25 edições são reversíveis **pelo Git**, não pelo `content revert`. Elas não são registradas em `history.json`, não entram no `lock.json` e `content export --without` não as desfaz. Reverter uma revisão com `content revert` devolve o texto anterior da aula, mas deixa o laboratório e a figura com o caso novo; para voltar o conjunto, é preciso reverter também esses arquivos no Git (commit `a109124`).
+
+### Revisão do diff antes da integração
+
+O diff dos 25 arquivos (135 linhas trocadas por 135) foi relido por inteiro, junto com o que não mudou em volta:
+
+- modelos: código, passos, narração e saída concordam em cada caso, e as contas conferem;
+- `meta.ts`: os experimentos citam as saídas e os valores novos;
+- figuras: cada uma repete o primeiro caso do laboratório, e nas seis aulas o bloco de código ao lado usa os mesmos valores. As legendas são genéricas e não citam valores;
+- aulas: nenhum texto aponta para um laboratório ou uma figura com valores antigos. Os nomes antigos que restam em exercícios e avaliações são o caso avaliado, que deixou de ser o caso ensinado;
+- três verificações rápidas ao lado de figuras ainda usam os nomes anteriores (dano 70/40 em `cpp-debugging-native`, `Enemy`/`Boss` em `cpp-polymorphism-deep`, array de três em `cpp-undefined-behavior`). Cada uma traz os próprios dados e não se refere ao exemplo vizinho; foram mantidas.
+
+Nenhum arquivo de laboratório ou figura mudou depois das 18 compilações no Sandbox, que por isso não foram repetidas.
 
 ## Verificação
 
@@ -199,7 +213,7 @@ As saídas dos casos de laboratório alterados foram conferidas por compilação
 | `content audit` | 38 aulas, média 98,6, mínimo 79, máximo 100 (igual à anterior) |
 | comparação semântica e inventário de ids (38 aulas) | 21 alteradas, 0 problemas de contrato |
 | `npm run typecheck` | sem erros |
-| `npm test` | 2010 passaram, 672 pulados, 0 falhas |
+| `npm test` | 2010 passaram, 672 pulados, 0 falhas; com a correção de persistência, 2014 |
 | `npm run build` | OK (aviso conhecido de tamanho de chunk) |
 | `verify:cpp` nas 21 aulas alteradas | 144 de 144, em 6 lotes, sem HTTP 429 |
 | casos de laboratório alterados, no Cerne Sandbox | 18 de 18 com a saída declarada, sem warnings |
@@ -225,7 +239,49 @@ Semeados no conteúdo antigo, para as 21 aulas: 321 tentativas, 74 rascunhos, no
 
 Nenhuma evidência reabriu: a etapa não criou avaliação obrigatória.
 
-Observado no teste, fora do escopo: quando o roteiro recarregava a página imediatamente depois de "Concluir correção", as tentativas daquela avaliação não ficavam gravadas. A explicação provável é a gravação com atraso de 400 ms, que a tentativa no `pagehide` não conclui a tempo; não investiguei. Com uma espera de 1,2 s, tudo foi gravado.
+Esses números foram obtidos com uma espera de 1,2 s depois de cada "Concluir correção". Ela escondia um defeito de persistência, investigado antes da integração.
+
+## Perda de tentativas ao recarregar
+
+### Diagnóstico
+
+O defeito é **anterior à etapa 08.2**: o código de persistência era idêntico na `main` (`96401c3`) e na branch (`5020b2c`), e os dois falharam da mesma forma. Três causas somadas:
+
+1. a gravação esperava 400 ms, e cada nova mudança reiniciava a espera;
+2. `flush()` aguardava as transações das fatias antes de abrir a das tentativas, de modo que a aula podia ficar com a avaliação registrada e sem tentativas;
+3. nenhuma transação chamava `commit()`, e os pedidos saíam depois de um `await`: o que o `pagehide` disparava era descartado com a página.
+
+A tela de resultado aparecia antes de qualquer pedido de gravação.
+
+### Reprodução
+
+Chrome 158 headless, perfil temporário, banco apagado a cada execução, avaliação de `cerne-intro-types` (8 questões). Execuções íntegras: tentativas, avaliações da aula e contagem do dia exatas, sem duplicata.
+
+| Cenário depois de "Concluir correção" | `main` `96401c3` | branch `5020b2c` | corrigido `33f78eb` |
+|---|---|---|---|
+| recarga na mesma tarefa do clique | 0/5 | 0/5 | 10/10 |
+| clique do mouse e recarga imediata | 0/5 | 0/5 | 10/10 |
+| recarga 100 ms depois | 0/5 | 0/5 | 10/10 |
+| recarga 600 ms depois (controle) | 5/5 | 5/5 | 10/10 |
+| fechar a aba (`Page.close`) | 5/5 | 5/5 | 10/10 |
+| encerrar o alvo | 4/5 | 3/5 | 10/10 |
+| três avaliações seguidas e recarga imediata | 0/5 | 0/5 | 10/10 |
+| três avaliações seguidas e fechar a aba | 9/10 | não executado | 10/10 |
+| três avaliações seguidas e encerrar o alvo | 10/10 | não executado | 10/10 |
+| favorito (gravação com atraso) e recarga imediata | 0/10 | não executado | 10/10 |
+
+No build corrigido, 100 execuções sem perda nem duplicação. O roteiro de Chrome desta etapa, agora **sem as esperas**, gravou 0 das 186 tentativas novas no build `5020b2c` (20 das 21 avaliações ficaram registradas sem elas) e todas no corrigido: 507 tentativas, 609 verificações, 0 falhas.
+
+### Correção (`33f78eb`)
+
+- `writeBatch` grava fatias e tentativas em **uma transação**, com `commit()` explícito e sem `await` antes quando a conexão já está aberta;
+- registrar uma tentativa pede a gravação em uma microtarefa, junto com a aula, o dia e os cartões mudados pela mesma ação;
+- as demais mudanças continuam com o atraso de 400 ms; o `pagehide` passa a conseguir gravá-las;
+- o formato persistido não mudou: sem nova versão de banco ou de backup.
+
+Quatro testes de regressão em `src/storage/persistence.test.ts` falhavam antes e passam depois: gravação sem espera, transação única e confirmada de forma síncrona, atomicidade quando um valor é recusado e três avaliações sem duplicar.
+
+Limites: a tela de resultado não espera a confirmação do IndexedDB (a gravação é pedida antes de ela ser desenhada). Uma queda do navegador ou do sistema nesse intervalo ainda pode perder a avaliação, e isso não foi testado. Depois de um erro de armazenamento, o comportamento é o de antes: o aviso aparece e a sessão não é salva. Só o Chrome foi exercitado.
 
 ## Limitações
 

@@ -6,9 +6,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 
 | Campo | Valor |
 | --- | --- |
-| Fase atual | Lotes editoriais 01 a 08 e etapa 08.1 integrados; 08.2 concluída na branch, sem merge (33 das 38 aulas com revisão; 2 ainda em 79 na rubrica); sem tag `v1.0` |
-| Branch atual | `fix/editorial-assessment-integrity-remaining` |
-| main | em `96401c3`; a etapa 08.2 está na branch enviada e aguarda o merge |
+| Fase atual | Lotes editoriais 01 a 08 e etapas 08.1 e 08.2 integrados (33 das 38 aulas com revisão; 2 ainda em 79 na rubrica); sem tag `v1.0` |
+| Branch atual | `main` |
+| main | contém a etapa 08.2 e a correção de persistência (fast-forward sobre `96401c3`) |
 | Atualizado em | 2026-12-05 (horário local do Windows) |
 
 ## Fases
@@ -191,6 +191,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
   justificativa; 16 modelos completados ou corrigidos. 25 arquivos de laboratório e figura editados direto no código.
 - Progresso preservado no Chrome; nenhuma evidência reabriu. Revisão assistida por IA, sem revisão humana.
 - Relatório e inventário em `docs/editorial/integridade-avaliacoes-restantes/`.
+- Antes da integração: corrigida a perda de tentativas ao recarregar ou fechar logo depois de concluir uma avaliação
+  (`33f78eb`, defeito anterior à etapa), com testes de regressão em `src/storage/persistence.test.ts`.
+- As 25 edições de laboratório e figura são reversíveis pelo Git, não pelo `content revert`.
 
 ## Para os lotes 09 e 10 (achados da etapa 08.2, aulas sem revisão)
 
@@ -252,7 +255,7 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - Fase 6: `npm test` no Mac (os testes de `cli/unreal` são puros e devem passar; os comandos reais recusam fora do Windows).
 - Identidade das variáveis: `debug build` e `verify:debugger` em linux/arm64.
 - Etapa 08.1: `npm test` e build no Mac.
-- Etapa 08.2: `npm test` e build no Mac.
+- Etapa 08.2 e correção de persistência: `npm test` e build no Mac; recarregar logo após concluir uma avaliação.
 
 ## Decisões
 
