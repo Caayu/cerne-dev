@@ -701,5 +701,15 @@
     "sha256": "c3eb15ab20aad6864c98c81092f2d1acb77e4d7198a226c16e977da0a3a36f42",
     "verification": "vitest run src/content e tsc --noEmit aprovados; 2 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
     "backup": ".cerne/content-backups/2026-12-05T16-47-23-059Z-revisao"
+  },
+  {
+    "at": "2026-12-05T18:54:14.351Z",
+    "revisionId": "ue-blueprint-cpp-bridge-lote10",
+    "action": "update",
+    "from": "1.0.0",
+    "to": "1.1.0",
+    "sha256": "08c207f4b238c638b66edc58ff1b6f468f90319719c7f914b28b213a22f9f3bd",
+    "verification": "vitest run src/content e tsc --noEmit aprovados; 2 compilação(ões) reais aprovadas (g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (x86_64-linux-gnu))",
+    "backup": ".cerne/content-backups/2026-12-05T18-54-14-351Z-revisao"
   }
 ]

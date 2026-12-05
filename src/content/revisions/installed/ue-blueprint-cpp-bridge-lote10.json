@@ -2,16 +2,16 @@
  "format": "cerne-content-revision",
  "version": 1,
  "id": "ue-blueprint-cpp-bridge-lote10",
- "release": "1.0.0",
+ "release": "1.1.0",
  "title": "Blueprint e C++: valores, código gerado e invariantes",
- "summary": "Acrescenta USTRUCT, o código gerado pelo UHT e uma operação cuja regra fica na base nativa; trata as ocorrências de integridade e esclarece a convenção de linhas de uma questão.",
+ "summary": "Acrescenta USTRUCT, o código gerado pelo UHT e uma operação cuja regra fica na base nativa; trata as ocorrências de integridade e esclarece a convenção de linhas de uma questão. A 1.1.0 corrige as explicações sobre quando um nó BlueprintPure é avaliado.",
  "authors": [
   "Claude (lote editorial 10)"
  ],
  "lessons": [
   {
    "lessonId": "ue-blueprint-cpp-bridge",
-   "reason": "Aprofundar reflexão e fronteira com evidência compilada e executada na 5.8.4 e tratar as ocorrências de integridade da etapa 08.2.",
+   "reason": "Aprofundar reflexão e fronteira com evidência compilada e executada na 5.8.4 e tratar as ocorrências de integridade da etapa 08.2. 1.1.0: a frequência de avaliação de um nó pure depende dos nós que consomem o valor e de quantas vezes rodam, não dos fios.",
    "expects": {
     "duration": "69f59c273b6e669a",
     "objectives": "af32bc1d09c979eb",
@@ -31,7 +31,9 @@
     "references": "f151f10970a977ed",
     "flashcards/f-callable-pure": "dc991f7f96c96464",
     "glossary/blueprint-pure": "7da5bb09dad8d097",
-    "glossary/blueprint-native-event": "8ea2fb9447831628"
+    "glossary/blueprint-native-event": "8ea2fb9447831628",
+    "comprehension/c-pure-count": "228c56eb9d37fc10",
+    "glossary/data-pin": "cb123a92d4d76bcd"
    },
    "duration": 125,
    "objectives": [
@@ -543,14 +545,14 @@
        "type": "list",
        "items": [
         "Uma função `const` exposta com `BlueprintCallable` vira pure **por padrão**. Para manter os pinos de execução em uma função `const`, declare `BlueprintPure = false`.",
-        "Funções pure **não guardam o resultado**. A página de funções de Blueprint diz que um nó pure é chamado uma vez para cada nó ao qual está conectado. Ligar o mesmo nó pure a três nós que executam faz a função rodar três vezes."
+        "Funções pure **não guardam o resultado**, e por isso importa quem consome o valor. No compilador de Blueprint da 5.8.4, o código do nó pure é copiado para cada nó **com execução** que depende dele, direta ou indiretamente, e roda toda vez que esse nó roda. Três consumidores que rodam uma vez cada dão três chamadas; um consumidor que não chega a rodar não provoca nenhuma; um dentro de um laço provoca uma a cada volta; dois fios para o mesmo consumidor não dobram a conta. A página de funções de Blueprint resume isso como uma chamada por nó conectado, mas o número de uma execução sai do grafo e do caminho percorrido (regra lida no código do compilador, não medida)."
        ]
       },
       {
        "type": "callout",
        "tone": "cost",
        "title": "Pure é barato de ligar e fácil de pagar caro",
-       "text": "Como o nó pure não aparece na linha de execução, o custo dele some da leitura do grafo. Um `Get All Interactables In Radius` marcado como pure e ligado a um laço é reexecutado a cada uso. A própria referência recomenda cautela com trabalho não trivial em funções pure e sugere evitar que devolvam arrays. Critério prático: **pure para consultas baratas** (um getter, uma conta); **callable para tudo que custa** — mesmo que não altere estado —, para que a chamada fique visível e o resultado seja guardado em uma variável."
+       "text": "Como o nó pure não aparece na linha de execução, o custo dele some da leitura do grafo. Um `Get All Interactables In Radius` marcado como pure e consumido por um nó dentro de um laço é executado de novo a cada volta em que esse nó roda. A própria referência recomenda cautela com trabalho não trivial em funções pure e sugere evitar que devolvam arrays. Critério prático: **pure para consultas baratas** (um getter, uma conta); **callable para tudo que custa** — mesmo que não altere estado —, para que a chamada fique visível e o resultado seja guardado em uma variável."
       },
       {
        "type": "h",
@@ -1006,7 +1008,7 @@
         "**Interpretação.** Cada nó vira uma ou mais instruções de bytecode que a VM lê, decodifica e despacha, uma por vez. A mesma lógica em C++ foi transformada pelo compilador em instruções de máquina, muitas vezes com funções pequenas embutidas no ponto de chamada.",
         "**Cópia de parâmetros.** Antes de uma chamada, os valores dos pinos são avaliados e copiados para o frame da VM; o thunk os lê de lá. Para um `float`, é irrelevante. Para um struct grande ou um array passado por valor, é trabalho proporcional ao tamanho.",
         "**Travessia.** Cada chamada do grafo para o C++ passa por um thunk; cada evento do C++ para o grafo passa por uma busca pelo nome. O custo é **por travessia**, não pelo trabalho feito do outro lado.",
-        "**Ausência de otimização entre nós.** O compilador C++ enxerga uma função inteira e a reorganiza. A VM executa nó a nó; um nó pure ligado a três nós que executam roda três vezes."
+        "**Ausência de otimização entre nós.** O compilador C++ enxerga uma função inteira e a reorganiza. A VM executa nó a nó; o resultado de um nó pure não é guardado, então cada nó com execução que depende dele o avalia de novo quando roda."
        ]
       },
       {
@@ -1025,7 +1027,7 @@
         "context": "unreal",
         "code": "/** Peso total do que está sendo carregado. */\nUFUNCTION(BlueprintCallable, BlueprintPure = false, Category = \"Inventory\")\nfloat ComputeCarriedWeight() const;"
        },
-       "note": "Fragmentos ilustrativos. À esquerda, para saber o peso o grafo percorre a lista e atravessa a fronteira uma vez por item, e o nó pure que devolve o array é reavaliado a cada uso. À direita, uma travessia, e a regra de peso mora em um lugar só."
+       "note": "Fragmentos ilustrativos. À esquerda, para saber o peso o grafo percorre a lista e atravessa a fronteira uma vez por item, e o nó pure que devolve o array é avaliado de novo sempre que roda um nó que depende dele. À direita, uma travessia, e a regra de peso mora em um lugar só."
       },
       {
        "type": "p",
@@ -1223,7 +1225,7 @@
     {
      "title": "Marcar como BlueprintPure uma função cara ou com efeito colateral",
      "symptom": "Um grafo aparentemente simples pesa no profiler, ou uma função “de consulta” produz resultados diferentes conforme quantos nós usam o valor dela.",
-     "cause": "Um nó pure é avaliado para cada nó que usa seu valor e não guarda resultado. Se ele faz uma busca, a busca se repete; se ele altera algo, altera várias vezes.",
+     "cause": "Um nó pure não guarda o resultado: o código dele roda de novo cada vez que roda um nó com execução que depende do valor. Com vários consumidores ou um laço, uma busca se repete; um efeito colateral acontece tantas vezes quantas o grafo avaliar, um número que a linha de execução não mostra.",
      "fix": "Reserve pure para consultas baratas e realmente sem efeito — e declare-as `const`, para o compilador conferir a promessa. Para o resto, `BlueprintCallable`: a chamada aparece na linha de execução e o resultado é guardado."
     },
     {
@@ -1259,7 +1261,7 @@
       15,
       18
      ],
-     "explanation": "Linha 13: ponteiro cru para um Actor, sem `UPROPERTY` — a engine não o anula quando o alvo é destruído. Linha 15: munição é estado; com `BlueprintReadWrite` e `EditAnywhere`, qualquer grafo ou painel a altera sem passar por `TryFire`. Linha 18: `FindBestTarget` é uma busca, não é `const`, e como pure roda de novo para cada nó que consumir o valor; deveria ser `BlueprintCallable`. As linhas 7, 10 e 21 são exposição coerente: tuning somente leitura, component protegido contra troca e uma ação que valida."
+     "explanation": "Linha 13: ponteiro cru para um Actor, sem `UPROPERTY` — a engine não o anula quando o alvo é destruído. Linha 15: munição é estado; com `BlueprintReadWrite` e `EditAnywhere`, qualquer grafo ou painel a altera sem passar por `TryFire`. Linha 18: `FindBestTarget` é uma busca, não é `const`, e como pure não guarda o resultado: roda de novo cada vez que roda um nó que depende do valor; deveria ser `BlueprintCallable`. As linhas 7, 10 e 21 são exposição coerente: tuning somente leitura, component protegido contra troca e uma ação que valida."
     },
     {
      "id": "m-design-chest-api",
@@ -1505,7 +1507,7 @@
     {
      "id": "f-callable-pure",
      "front": "Qual é a diferença visível e a diferença de execução entre um nó callable e um nó pure?",
-     "back": "Callable tem pinos de execução e roda quando a execução passa por ele. Pure não tem; é avaliado quando outro nó precisa do valor, uma vez para cada nó que consome o valor, sem guardar o resultado.",
+     "back": "Callable tem pinos de execução e roda quando a execução passa por ele. Pure não tem e não guarda o resultado: é avaliado de novo cada vez que roda um nó com execução que depende do valor, direta ou indiretamente. Quantas chamadas isso dá depende do grafo e do caminho percorrido, não do número de fios.",
      "concepts": [
       "ufunction-exposure"
      ]
@@ -1527,7 +1529,7 @@
     {
      "id": "blueprint-pure",
      "term": "BlueprintPure",
-     "definition": "Function specifier que declara que a função não altera o objeto dono. O nó não tem pinos de execução e é avaliado quando outro nó precisa do valor — uma vez para cada nó que consome o valor, sem guardar o resultado. Adequado para consultas baratas.",
+     "definition": "Function specifier que declara que a função não altera o objeto dono. O nó não tem pinos de execução e não guarda o resultado: é avaliado quando roda um nó que depende do valor, e de novo a cada vez. Adequado para consultas baratas.",
      "usage": "This getter should be pure; a pure node that runs a search is a performance trap.",
      "aliases": [
       "pure node",
@@ -1549,6 +1551,17 @@
      "see": [
       "blueprint-implementable-event",
       "ufunction"
+     ]
+    },
+    {
+     "id": "data-pin",
+     "term": "data pin",
+     "pt": "pino de dados",
+     "definition": "Pino colorido de um nó de Blueprint que carrega um valor de um tipo (a cor indica o tipo). Um pino de entrada é resolvido quando o nó executa, avaliando o que estiver ligado a ele — inclusive nós pure.",
+     "usage": "Drag off the data pin and promote it to a variable so later nodes read the stored value instead of re-running the pure node.",
+     "see": [
+      "exec-pin",
+      "blueprint-pure"
      ]
     }
    ],
@@ -1655,6 +1668,27 @@
      "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/structs-in-unreal-engine?application_version=5.8",
      "source": "Epic",
      "note": "USTRUCT como valor refletido, sem UFUNCTION e fora da coleta de lixo."
+    }
+   ],
+   "comprehension": [
+    {
+     "id": "c-pure-count",
+     "kind": "predict",
+     "skill": "trace",
+     "concepts": [
+      "ufunction-exposure"
+     ],
+     "prompt": "Um nó pure `Get Nearest Enemy` tem seu pino de saída ligado a três nós diferentes, e cada um desses três nós é executado uma vez. Segundo a documentação, quantas vezes a função C++ por trás do nó pure é executada?",
+     "accept": [
+      "3",
+      "três",
+      "tres",
+      "3 vezes",
+      "três vezes",
+      "tres vezes"
+     ],
+     "placeholder": "um número",
+     "explanation": "São três nós consumidores, cada um executado uma vez, e o resultado não é guardado: três chamadas. A página de funções de Blueprint resume isso como uma chamada por nó conectado, e a referência de function specifiers diz que funções pure não guardam o resultado. O número vale para este cenário: contam os nós que dependem do valor e quantas vezes cada um roda, não os fios. Um consumidor que não rodasse não provocaria chamada, e um dentro de um laço provocaria uma a cada volta. Se a função faz uma busca, deixe-a `BlueprintCallable` e guarde o resultado em uma variável."
     }
    ]
   }

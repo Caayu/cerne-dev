@@ -5,6 +5,8 @@ ZIP externo). São as três últimas aulas sem revisão: **38 das 38 aulas produ
 reescrito, nenhum id mudou, nenhum starter, requisito, gabarito ou caso de teste antigo mudou e nenhuma tentativa
 histórica foi recalculada. Nenhum laboratório, figura ou infraestrutura foi editado.
 
+Depois da integração, a ponte recebeu a release **1.1.0** (última seção), que encerra a revisão editorial.
+
 Na integração, a validação na Unreal era só de compilação com UBT/UHT e testes sem janela. O complemento do fim deste
 relatório fez o que estava BLOCKED (Live Coding, reinstancing e editor com interface). Detalhes em
 [unreal/LEIA-ME.md](unreal/LEIA-ME.md) e [unreal/EDITOR.md](unreal/EDITOR.md).
@@ -181,12 +183,9 @@ essa mudança de texto.
 
 - Revisão de mérito independente e humana.
 - A figura de `BlueprintNativeEvent` simplifica o caminho e é corrigida pelo parágrafo seguinte; não foi editada.
-- A aula `ue-blueprint-cpp-bridge` ainda diz, em trechos anteriores ao lote (seção de `UFUNCTION`, custo, erro comum,
-  cartão), que o nó pure roda "a cada conexão". Ligar dois fios ao mesmo nó não dobra a avaliação no compilador lido.
-  Corrigir pede outra revisão da aula.
 - `ue-project-layout` e `ue-iteration-loop` sem exercício de programação.
 - Resíduos de avaliação acima pedem questões ou exercícios substitutos.
-- Mac e outros navegadores, junto das pendências acumuladas do roadmap.
+- Outros navegadores não conferidos. macOS está fora de escopo (critérios da v1.0 no roadmap).
 
 ## Complemento: validação no editor (2026-12-05)
 
@@ -205,3 +204,48 @@ Branch `fix/cerne-unreal-validation-final`, sobre `31dd696`. Evidências em [unr
   combinação de plugins do projeto descartável; não investigadas.
 
 São observações de uma versão e de um projeto. As afirmações das aulas sobre Live Coding não foram reabertas.
+
+## Correção pontual: quando um nó pure é avaliado (release 1.1.0, 2026-12-05)
+
+Branch `fix/editorial-blueprint-pure-semantics`, sobre `5f6cae8`. Só `ue-blueprint-cpp-bridge` mudou; `lesson.ts` não foi
+reescrito.
+
+**Problema.** Trechos anteriores ao lote, e alguns do próprio lote, ligavam a quantidade de chamadas de uma função pure ao
+número de conexões ou prometiam um número sem dizer o contexto de execução.
+
+**Base.**
+
+- Código instalado da 5.8.4, `Engine/Source/Editor/KismetCompiler/Private/KismetCompiler.cpp`: os nós pure saem da lista
+  linear de execução e os comandos deles são copiados para cada nó com execução que depende deles, direta ou por uma cadeia
+  de nós pure; o conjunto é por nó, não por fio. A busca no mesmo código não achou cache de resultado. **Lido, não executado
+  nem medido.**
+- Documentação da Epic (`application_version=5.8`): a página de funções de Blueprint diz que a função pure é chamada uma vez
+  por nó conectado; a de `UFUNCTION` diz que funções pure não guardam o resultado e recomenda cautela com trabalho não
+  trivial. Nenhuma das duas fala em chamadas por quadro.
+
+**O que mudou (10 campos, comparados entre os dossiês de antes e de depois):** dois trechos da seção de `UFUNCTION`, um item
+e uma nota de código da seção de custos, a causa de um erro comum, a explicação de `c-pure-count`, a explicação de
+`m-review-turret`, o verso de `f-callable-pure` e, no glossário, a definição de `blueprint-pure` e a frase de uso de
+`data-pin`. A explicação passou a ser: o resultado não é guardado; cada nó com execução que depende do valor o avalia de
+novo quando roda; o total depende do grafo e do caminho percorrido.
+
+**Preservado:** ids, respostas aceitas, linhas corretas, rubricas, casos de teste, contratos e cartões. As tentativas de
+`c-pure-count` continuam valendo e a agenda de `f-callable-pure` foi mantida.
+
+**Sem mudança:** o resumo da aula, a figura (só cita nós pure), a seção sobre o que um Blueprint é por baixo (já
+coerente) e o laboratório `reflection-bridge` (corrigido em `4cbb290`). Em `cpp-const-correctness` e
+`cerne-intro-conditions`, que mencionam nós pure, não há afirmação de frequência: **nenhuma contradição encontrada nas
+outras aulas.**
+
+**Gates:** `content validate` sem erros (um aviso sobre o starter numerado de `e-native-event`, anterior e citado pelo
+enunciado); `import --dry-run --sandbox` e `import --sandbox` aprovados (rubrica 97 → 97); `content verify` com 0 pacotes e
+38 revisões coerentes; testes direcionados (8 da aula, 25 do laboratório); `typecheck`; `npm test` com 2014 aprovados e 684
+pulados; `build`.
+
+**Chrome** 158, headless, perfil temporário, build antiga e nova na mesma origem: 19 verificações, nenhuma falha. A resposta
+e a tentativa gravadas antes ficaram intactas; os trechos novos aparecem na aula, no glossário e na correção do domínio, e
+os antigos sumiram; sem rolagem horizontal em 1440 e 390 px. O verso do cartão não é exibido na página da aula e foi
+conferido pelo dossiê exportado. O editor Unreal não foi reaberto e o Live Coding não foi repetido.
+
+Com esta correção, a **revisão editorial do lote está encerrada**. As pendências de avaliação acima seguem registradas no
+roadmap.

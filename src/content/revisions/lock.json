@@ -337,12 +337,12 @@
     },
     {
       "id": "ue-blueprint-cpp-bridge-lote10",
-      "release": "1.0.0",
-      "sha256": "c3eb15ab20aad6864c98c81092f2d1acb77e4d7198a226c16e977da0a3a36f42",
+      "release": "1.1.0",
+      "sha256": "08c207f4b238c638b66edc58ff1b6f468f90319719c7f914b28b213a22f9f3bd",
       "lessons": [
         "ue-blueprint-cpp-bridge"
       ],
-      "importedAt": "2026-12-05T16:47:23.059Z"
+      "importedAt": "2026-12-05T18:54:14.351Z"
     }
   ]
 }

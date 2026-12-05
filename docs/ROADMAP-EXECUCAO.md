@@ -218,8 +218,9 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 - `m-review-pickup` afirmava que um `new UStaticMeshComponent()` compila; não compila, e foi corrigido.
 - Praticada e estudada reabrem nas três. Nenhum laboratório, figura ou infraestrutura foi editado.
 - Residuais: `m-wrong-target`, `m-needs-tick`, `m-isvalid`, `m-ctor-count` (médias), `e-build-cs` próximo de
-  `m-review-build-cs`, trechos anteriores de `ue-blueprint-cpp-bridge` ainda com "a cada conexão" para o nó pure (o
-  laboratório `reflection-bridge` foi corrigido em `4cbb290`).
+  `m-review-build-cs`.
+- A ponte está na release 1.1.0: a frequência de avaliação de um nó pure passou a ser explicada pelos nós que consomem o
+  valor e por quantas vezes rodam (código da 5.8.4 lido; laboratório corrigido em `4cbb290`). Revisão editorial encerrada.
 - Relatório e pendências em `docs/editorial/lote-10/`.
 
 ## Defeitos de avaliação que exigem mudar a questão (registrados na etapa 08.2)
