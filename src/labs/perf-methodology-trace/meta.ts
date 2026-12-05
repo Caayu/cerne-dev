@@ -8,11 +8,11 @@ export const meta: LabMeta = {
   "experiments": [
     {
       "do": "Selecione Mediana ímpar. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '12\\n'. A mediana não é o máximo."
+      "observe": "Saída esperada: '13\\n'. A mediana não é o máximo."
     },
     {
       "do": "Selecione P95 nearest-rank. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '30\\n'. Para inteiros positivos, fórmula calcula ceil de percentual inteiro."
+      "observe": "Saída esperada: '27\\n'. Para inteiros positivos, fórmula calcula ceil de percentual inteiro."
     },
     {
       "do": "Selecione Redução de tempo. Leia o código, preveja a saída e avance até o fim.",

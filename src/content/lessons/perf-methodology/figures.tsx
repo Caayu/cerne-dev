@@ -1,15 +1,15 @@
 import { TraceFigure } from "@/labs/cerne-content-kit/TraceFigure";
 export function LessonFigure() { return <TraceFigure title="Mediana ímpar" steps={[
   [
-    "30,8,14,10,12",
+    "27,6,19,11,13",
     "Cinco amostras em ms."
   ],
   [
-    "8,10,12,14,30",
+    "6,11,13,19,27",
     "Ordenação crescente."
   ],
   [
-    "12",
+    "13",
     "Posição central."
   ]
 ]} />; }

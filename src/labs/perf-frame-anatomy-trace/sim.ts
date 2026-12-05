@@ -21,22 +21,22 @@ export const cases: TraceCase[] = [
   },
   {
     "title": "Gargalo ideal",
-    "code": "#include <iostream>\n\nint main() {\n    int game{6}, render{4}, gpu{14};\n    int slow=game;\n    if(render>slow){slow=render;}\n    if(gpu>slow){slow=gpu;}\n    std::cout<<slow<<\"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n\nint main() {\n    int game{11}, render{5}, gpu{8};\n    int slow=game;\n    if(render>slow){slow=render;}\n    if(gpu>slow){slow=gpu;}\n    std::cout<<slow<<\"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "6,4,14 ms",
+        "11,5,8 ms",
         "Estágios hipotéticos."
       ],
       [
-        "max(6,4,14)=14",
+        "max(11,5,8)=11",
         "Regime ideal sobreposto."
       ],
       [
-        "14 ms",
+        "11 ms",
         "Não equivale à latência ponta a ponta."
       ]
     ],
-    "output": "14\n"
+    "output": "11\n"
   },
   {
     "title": "Economia de pixels",

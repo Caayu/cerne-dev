@@ -12,7 +12,7 @@ export const meta: LabMeta = {
     },
     {
       "do": "Selecione Gargalo ideal. Leia o código, preveja a saída e avance até o fim.",
-      "observe": "Saída esperada: '14\\n'. O máximo é apenas aproximação do limite de throughput."
+      "observe": "Saída esperada: '11\\n'. O máximo é apenas aproximação do limite de throughput."
     },
     {
       "do": "Selecione Economia de pixels. Leia o código, preveja a saída e avance até o fim.",

@@ -2,26 +2,26 @@ import type { TraceCase } from "../cerne-content-kit/model";
 export const cases: TraceCase[] = [
   {
     "title": "Mediana ímpar",
-    "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> t{30,8,14,10,12};\n    std::sort(t.begin(),t.end());\n    std::cout<<t[2]<<\"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> t{27,6,19,11,13};\n    std::sort(t.begin(),t.end());\n    std::cout<<t[2]<<\"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
-        "30,8,14,10,12",
+        "27,6,19,11,13",
         "Cinco amostras em ms."
       ],
       [
-        "8,10,12,14,30",
+        "6,11,13,19,27",
         "Ordenação crescente."
       ],
       [
-        "12",
+        "13",
         "Posição central."
       ]
     ],
-    "output": "12\n"
+    "output": "13\n"
   },
   {
     "title": "P95 nearest-rank",
-    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> t{8,10,12,14,30};\n    int n=5; int rank=(95*n+99)/100;\n    std::cout<<t[rank-1]<<\"\\n\";\n    return 0;\n}\n",
+    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> t{6,11,13,19,27};\n    int n=5; int rank=(95*n+99)/100;\n    std::cout<<t[rank-1]<<\"\\n\";\n    return 0;\n}\n",
     "steps": [
       [
         "n=5",
@@ -32,11 +32,11 @@ export const cases: TraceCase[] = [
         "Posição de nearest-rank."
       ],
       [
-        "30",
+        "27",
         "P95 é máximo neste conjunto."
       ]
     ],
-    "output": "30\n"
+    "output": "27\n"
   },
   {
     "title": "Redução de tempo",
