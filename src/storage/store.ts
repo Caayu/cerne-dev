@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { appendAttempts, readAttempts, readSlice, replaceAll, writeSlice } from './db';
+import { readAttempts, readSlice, replaceAll, writeBatch } from './db';
 import { emptyProgress, mergeAssist, type Attempt, type ExerciseAssist, type ExerciseRecord, type LessonProgress, type MasteryAttempt } from '@/learning/mastery';
 import { newCard, review as reviewCardState, type CardState, type Rating } from '@/learning/srs';
 import type { SessionItem, SessionMode, SessionPlan } from '@/learning/adaptive/session';
@@ -179,6 +179,9 @@ export const useStore = create<StoreState & Actions>((set, get) => {
     set((s) => ({ attempts: [...s.attempts, ...attempts] }));
     pendingAttempts.push(...attempts);
     bumpDay((d) => ({ ...d, questions: d.questions + attempts.length }));
+    // Uma tentativa não espera o atraso: o aluno pode recarregar logo depois de ver o resultado. A microtarefa
+    // junta na mesma transação o que a ação ainda vai mudar de forma síncrona (a aula, o dia, os cartões).
+    queueMicrotask(() => void get().flush());
   };
 
   return {
@@ -377,11 +380,14 @@ export const useStore = create<StoreState & Actions>((set, get) => {
       dirty.clear();
       const attempts = pendingAttempts;
       pendingAttempts = [];
-      if (get().storageError) return;
+      if (get().storageError || (!keys.length && !attempts.length)) return;
       try {
         const state = get();
-        await Promise.all(keys.map((k) => writeSlice(k, state[k])));
-        if (attempts.length) await appendAttempts(attempts);
+        // Sem `await` antes daqui: é este trecho que o `pagehide` executa até o fim.
+        await writeBatch(
+          keys.map((k) => [k, state[k]]),
+          attempts,
+        );
       } catch (err) {
         keys.forEach((k) => dirty.add(k));
         pendingAttempts = [...attempts, ...pendingAttempts];
