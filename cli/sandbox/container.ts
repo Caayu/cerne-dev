@@ -51,6 +51,16 @@ const INFRA_GRACE_MS = 30_000;
 export const CLEANUP_TIMEOUT_MS = 30_000;
 /** Teto do `docker create`, que nunca é interrompido (ver `create`). */
 const CREATE_TIMEOUT_MS = 30_000;
+/** Teto de cada consulta de presença durante a remoção (sempre limitado também pelo que resta de `CLEANUP_TIMEOUT_MS`). */
+const PRESENCE_TIMEOUT_MS = 15_000;
+/** Intervalo entre consultas de presença: começa curto (o daemon costuma terminar em dezenas de ms) e dobra até o teto. */
+const PRESENCE_POLL_MIN_MS = 25;
+const PRESENCE_POLL_MAX_MS = 250;
+
+/** Respostas do Docker para "este container não existe" (`rm`: "No such container"; `inspect`: "No such container/object"). */
+const NO_SUCH_CONTAINER = /No such (?:container|object)/i;
+/** `rm -f` de um container que outro (o `--rm` do próprio daemon) já está removendo. */
+const REMOVAL_IN_PROGRESS = /already in progress/i;
 
 /** O orçamento de tempo de quem criou o container acabou durante uma operação do Docker. */
 export class BudgetError extends Error {
@@ -62,7 +72,8 @@ export class Container {
   readonly spec: ContainerSpec;
   private readonly env: SandboxEnv;
   private readonly signal: AbortSignal | undefined;
-  private removed = false;
+  /** Remoção em curso ou concluída; `null` até a primeira chamada de `remove()` e de novo depois de uma falha. */
+  private removal: Promise<void> | null = null;
   /** Instante (`performance.now()`) em que acaba o orçamento das operações; ausente, vale o prazo de cada uma. */
   private readonly deadline: number | undefined;
 
@@ -216,24 +227,66 @@ export class Container {
     return r.exitCode === 0 && r.stdout.toString('utf8').trim() === 'true';
   }
 
-  /** Encerra o container e tudo o que roda nele. Idempotente; nunca lança. */
-  async remove(): Promise<void> {
-    if (this.removed) return;
-    this.removed = true;
+  /**
+   * Encerra o container e tudo o que roda nele. Idempotente; nunca lança. Só devolve o controle quando o container
+   * deixou de existir (confirmado pelo daemon) ou depois de `CLEANUP_TIMEOUT_MS`. Chamadas simultâneas esperam a mesma
+   * remoção; depois de uma falha, uma nova chamada tenta de novo.
+   */
+  remove(): Promise<void> {
+    this.removal ??= this.removeUntilGone().then((gone) => {
+      // `live` continua com o nome em caso de falha: o hook de saída tenta de novo.
+      if (gone) live.delete(this.name);
+      else this.removal = null;
+    });
+    return this.removal;
+  }
+
+  /** `true` quando o container não existe mais. Nunca lança nem espera além de `CLEANUP_TIMEOUT_MS`. */
+  private async removeUntilGone(): Promise<boolean> {
+    const deadline = performance.now() + CLEANUP_TIMEOUT_MS;
     try {
       const r = await this.env.docker.call(['rm', '-f', '--volumes', this.name], { timeoutMs: CLEANUP_TIMEOUT_MS });
-      // Sem o container ou removido por quem chegou antes (--rm): não há mais o que fazer.
-      const gone = r.exitCode === 0 || /No such container|already in progress/i.test(r.stderr.toString('utf8'));
-      if (!gone) {
-        // `live` continua com o nome: o hook de saída tenta de novo.
-        this.removed = false;
-        return;
-      }
+      if (r.exitCode === 0) return true;
+      if (r.timedOut || r.cancelled || r.overflow) return false;
+      const message = r.stderr.toString('utf8');
+      // Sem o container: não há mais o que fazer.
+      if (NO_SUCH_CONTAINER.test(message)) return true;
+      // Removido por quem chegou antes (o `--rm` do daemon): o `rm` volta antes de a remoção terminar, e o container
+      // ainda é listado até lá. Só o daemon confirma que acabou.
+      if (REMOVAL_IN_PROGRESS.test(message)) return await this.waitUntilGone(deadline);
+      return false;
     } catch {
-      this.removed = false;
-      return;
+      return false;
     }
-    live.delete(this.name);
+  }
+
+  /** Consulta o daemon até o container sumir. `false` se o prazo acabar ou se o Docker não puder responder. */
+  private async waitUntilGone(deadline: number): Promise<boolean> {
+    let pause = PRESENCE_POLL_MIN_MS;
+    for (;;) {
+      const left = deadline - performance.now();
+      if (left <= 0) return false;
+      const presence = await this.presence(Math.min(PRESENCE_TIMEOUT_MS, left));
+      if (presence === 'absent') return true;
+      // Falha de comunicação não é ausência: não se declara removido o que não foi confirmado, nem se insiste em vão.
+      if (presence === 'unknown') return false;
+      const wait = Math.min(pause, deadline - performance.now());
+      if (wait <= 0) return false;
+      await new Promise<void>((resolve) => setTimeout(resolve, wait));
+      pause = Math.min(pause * 2, PRESENCE_POLL_MAX_MS);
+    }
+  }
+
+  /** `present`: o daemon conhece o container · `absent`: o daemon disse que ele não existe · `unknown`: sem resposta confiável. */
+  private async presence(timeoutMs: number): Promise<'present' | 'absent' | 'unknown'> {
+    try {
+      const r = await this.env.docker.call(['container', 'inspect', '--format', '{{.Id}}', this.name], { timeoutMs, maxStdoutBytes: 4096, maxStderrBytes: 4096 });
+      if (r.timedOut || r.cancelled || r.overflow) return 'unknown';
+      if (r.exitCode === 0) return 'present';
+      return NO_SUCH_CONTAINER.test(r.stderr.toString('utf8')) ? 'absent' : 'unknown';
+    } catch {
+      return 'unknown';
+    }
   }
 }
 

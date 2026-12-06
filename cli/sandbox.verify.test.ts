@@ -564,6 +564,19 @@ ${Array.from({ length: n }, (_, i) => `  { std::vector<std::array<int, ${i + 1}>
     }
   });
 
+  it('remove() só devolve o controle com o container já inexistente no daemon, também em chamadas simultâneas', async () => {
+    // O container nasce com --rm: ao matar o processo principal o próprio daemon começa a removê-lo, e o `rm -f` do
+    // Runtime costuma responder "already in progress" com o container ainda listado. A listagem logo depois de
+    // `remove()` (a mesma da limpeza dos testes) não pode ver o container.
+    for (let i = 0; i < 8; i++) {
+      const c = await Container.create(env!, { runId: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', role: 'case', index: i, maxOutputBytes: 65_536, lifetimeMs: 30_000 });
+      await c.start();
+      await Promise.all([c.remove(), c.remove()]);
+      expect(names(await owned())).toEqual([]);
+      expect(liveContainers()).not.toContain(c.name);
+    }
+  });
+
   it('cancelamento antes de o alvo do compilador ser conhecido não produz relatório incompleto', async () => {
     const controller = new AbortController();
     class AbortAtTarget extends Docker {
