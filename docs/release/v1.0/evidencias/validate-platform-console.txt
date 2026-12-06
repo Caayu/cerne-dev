@@ -1,0 +1,833 @@
+
+> cerne@0.2.0 validate:platform
+> node scripts/validate-platform.mjs
+
+
+===== typecheck =====
+
+
+===== test =====
+
+
+ RUN  v5.1.2 …
+
+
+ Test Files  86 passed | 6 skipped (92)
+      Tests  2014 passed | 684 skipped (2698)
+   Start at  16:13:02
+   Duration  51.06s (tests 73%, import 18%, transform 7%, worker 1%)
+
+
+===== verify:runtime =====
+
+
+ RUN  v5.1.2 …
+
+
+ Test Files  2 passed (2)
+      Tests  146 passed | 114 skipped (260)
+   Start at  16:13:54
+   Duration  493.72s (tests 100%)
+
+
+===== verify:sandbox =====
+
+
+ RUN  v5.1.2 …
+
+
+ Test Files  1 passed (1)
+      Tests  68 passed (68)
+   Start at  16:22:21
+   Duration  146.84s (tests 99%)
+
+
+===== verify:debugger =====
+
+imagem       cerne-debugger:1-ec396faec198 · sha256:42e53b80f4a3c4e051e175c2051a1531559413757142ca0888489fcc0cbb5bf2 · linux/amd64
+isolamento   cerne-debugger/1: uid 10001 · capabilities 0000000000000000 · no-new-privileges sim · seccomp modo 2 · interfaces de rede ativas além de lo: 0
+ferramentas
+  g++:     g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  clang++: Ubuntu clang version 18.1.3 (1ubuntu1)
+  ld:      GNU ld (GNU Binutils for Ubuntu) 2.42
+  llvm-symbolizer: llvm-18 1:18.1.3-1ubuntu1
+  libasan: 14.2.0-4ubuntu2~24.04.1
+  libubsan: 14.2.0-4ubuntu2~24.04.1
+  libclang-rt: 1:18.1.3-1ubuntu1
+  tini:    0.19.0-1
+  gdb:     GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+
+
+ RUN  v5.1.2 …
+
+ ❯ cli/debugger.verify.test.ts (232 tests | 6 failed | 2 skipped) 572247ms
+   ❯ exercícios existentes (128)
+     × ue-project-anatomy/e-config-matrix: depura sem modificação e termina com a saída esperada 2800ms
+     × cpp-pointers-references/e-find-weakest: depura sem modificação e termina com a saída esperada 2876ms
+     × ue-actors-components/e-ctor-side-effects: depura sem modificação e termina com a saída esperada 2456ms
+     × ue-blueprint-cpp-bridge/e-guard-invariant: depura sem modificação e termina com a saída esperada 2654ms
+     × cpp-const-correctness/ex-readonly-inventory: depura sem modificação e termina com a saída esperada 2868ms
+     × cpp-copy-move/ex-2: depura sem modificação e termina com a saída esperada 2522ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  cli/debugger.verify.test.ts > exercícios existentes > ue-project-anatomy/e-config-matrix: depura sem modificação e termina com a saída esperada
+AssertionError: expected [ 'cerne-sbx-df7277aa-debug-82f6' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "cerne-sbx-df7277aa-debug-82f6",
++ ]
+
+ ❯ cli/debugger.verify.test.ts:84:25
+     82|   await Promise.all(services.splice(0).map((s) => s.close()));
+     83|   // Nenhum teste deixa container para trás.
+     84|   expect(await owned()).toEqual([]);
+       |                         ^
+     85|   expect(liveContainers()).toEqual([]);
+     86| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  cli/debugger.verify.test.ts > exercícios existentes > cpp-pointers-references/e-find-weakest: depura sem modificação e termina com a saída esperada
+AssertionError: expected [ 'cerne-sbx-cbbcadfa-debug-6492' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "cerne-sbx-cbbcadfa-debug-6492",
++ ]
+
+ ❯ cli/debugger.verify.test.ts:84:25
+     82|   await Promise.all(services.splice(0).map((s) => s.close()));
+     83|   // Nenhum teste deixa container para trás.
+     84|   expect(await owned()).toEqual([]);
+       |                         ^
+     85|   expect(liveContainers()).toEqual([]);
+     86| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  cli/debugger.verify.test.ts > exercícios existentes > ue-actors-components/e-ctor-side-effects: depura sem modificação e termina com a saída esperada
+AssertionError: expected [ 'cerne-sbx-f0756c35-debug-5798' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "cerne-sbx-f0756c35-debug-5798",
++ ]
+
+ ❯ cli/debugger.verify.test.ts:84:25
+     82|   await Promise.all(services.splice(0).map((s) => s.close()));
+     83|   // Nenhum teste deixa container para trás.
+     84|   expect(await owned()).toEqual([]);
+       |                         ^
+     85|   expect(liveContainers()).toEqual([]);
+     86| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  cli/debugger.verify.test.ts > exercícios existentes > ue-blueprint-cpp-bridge/e-guard-invariant: depura sem modificação e termina com a saída esperada
+AssertionError: expected [ 'cerne-sbx-00af9070-debug-b3d1' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "cerne-sbx-00af9070-debug-b3d1",
++ ]
+
+ ❯ cli/debugger.verify.test.ts:84:25
+     82|   await Promise.all(services.splice(0).map((s) => s.close()));
+     83|   // Nenhum teste deixa container para trás.
+     84|   expect(await owned()).toEqual([]);
+       |                         ^
+     85|   expect(liveContainers()).toEqual([]);
+     86| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  cli/debugger.verify.test.ts > exercícios existentes > cpp-const-correctness/ex-readonly-inventory: depura sem modificação e termina com a saída esperada
+AssertionError: expected [ 'cerne-sbx-4236f1c9-debug-6b5e' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "cerne-sbx-4236f1c9-debug-6b5e",
++ ]
+
+ ❯ cli/debugger.verify.test.ts:84:25
+     82|   await Promise.all(services.splice(0).map((s) => s.close()));
+     83|   // Nenhum teste deixa container para trás.
+     84|   expect(await owned()).toEqual([]);
+       |                         ^
+     85|   expect(liveContainers()).toEqual([]);
+     86| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  cli/debugger.verify.test.ts > exercícios existentes > cpp-copy-move/ex-2: depura sem modificação e termina com a saída esperada
+AssertionError: expected [ 'cerne-sbx-fa3312e0-debug-09e2' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "cerne-sbx-fa3312e0-debug-09e2",
++ ]
+
+ ❯ cli/debugger.verify.test.ts:84:25
+     82|   await Promise.all(services.splice(0).map((s) => s.close()));
+     83|   // Nenhum teste deixa container para trás.
+     84|   expect(await owned()).toEqual([]);
+       |                         ^
+     85|   expect(liveContainers()).toEqual([]);
+     86| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  6 failed | 337 passed | 2 skipped (345)
+   Start at  16:24:50
+   Duration  828.49s (tests 100%)
+
+
+===== verify:performance =====
+
+AMD Ryzen 7 5800X 8-Core Processor · x64 · Microsoft Windows 11 Pro (10.0.26300)
+núcleos lógicos 16 · 8 núcleos
+
+Disponível      Tempo de parede [std::chrono::steady_clock]
+                Relógio monotônico, lido antes e depois de cada lote. O passo e o custo de leitura são medidos no início de cada execução.
+Indisponível    Tempo de CPU por amostra [GetProcessTimes]
+                No Windows o tempo de CPU do processo avança no passo do escalonador (da ordem de 15 ms), maior que uma amostra típica. Não é registrado.
+Indisponível    Instruções executadas
+                O Windows não oferece a um processo comum o contador de instruções; pelo ETW (WPR com contadores), exige elevação.
+Indisponível    Ciclos
+                QueryProcessCycleTime conta tempo em unidades do TSC, não ciclos do núcleo: não é apresentado como ciclos nem usado para IPC.
+Disponível      Page faults e trocas involuntárias [GetProcessMemoryInfo (só page faults)]
+                Trocas de contexto involuntárias não são informadas ao próprio processo.
+Disponível      Memória residente de pico [GetProcessMemoryInfo]
+                Do processo inteiro, incluindo a preparação dos dados.
+Não medida      Cache misses (L1/L2/LLC)
+                A Cerne não mede. Exige ferramenta do fabricante ou contadores pelo ETW com elevação.
+Não medida      Erros de previsão de desvio
+                A Cerne não mede e não estima.
+Não medida      Tráfego físico de memória
+                Os bytes mostrados são lógicos: o que o programa pede. Prefetch, escrita com alocação e linhas inteiras movem mais do que isso.
+Não medida      Utilização de unidades de execução
+                Não é inferida do Assembly.
+Não medida      Energia e frequência dos núcleos
+                A Cerne não mede.
+Não suportada   Amostragem de pilha integrada
+                No Windows, a amostragem de CPU do kernel (ETW) exige um terminal elevado. A Cerne não pede elevação: use WPR por conta própria e abra no WPA.
+Indisponível    ETW · Windows Performance Recorder [wpr.exe]
+                Instalado, mas a gravação de CPU pede um terminal de administrador, que você abre se quiser.
+Disponível      Windows Performance Analyzer [wpa.exe]
+                Abre gravações .etl, com símbolos e pilhas.
+Indisponível    xperf [xperf.exe]
+                A gravação de eventos do kernel exige elevação.
+Disponível      Profiler do Visual Studio (linha de comando) [VSDiagnostics.exe]
+                Coleta externa, por comando seu: VSDiagnostics start/stop com o agente de uso de CPU. Pode pedir elevação conforme a coleta.
+Não suportada   Contadores no Cerne Sandbox
+                O container não tem acesso à PMU, e o perfil de seccomp não permite perf_event_open. Nada é afrouxado para medir.
+Não medida      GPU
+                Profiling de GPU e Unreal Insights pertencem a fases futuras.
+
+
+ RUN  v5.1.2 …
+
+ ✓ cli/performance.verify.test.ts > há ao menos um lugar para medir 1ms
+ ✓ cli/performance.verify.test.ts > o Sandbox está utilizável 0ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > mede, guarda cada amostra e leva o ambiente inteiro no resultado 13369ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > nenhum caminho, usuário ou nome da máquina vai no resultado 8295ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > preparação, inicialização e conferência ficam fora da região medida 10105ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > o aquecimento é descartado: as primeiras chamadas, lentas, não entram nas amostras 18179ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > a entrada vem da seed: igual na mesma seed, outra em outra 33053ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > equivalência: a variante errada não é medida nem comparada, e a inconstante perde o que mediu 17847ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > o trabalho não é eliminado: o tempo acompanha a entrada, e o laço existe no Assembly 11172ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > níveis de otimização: os do compilador, com as flags reais; O0 e O2 geram códigos diferentes 23691ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > Assembly da arquitetura do alvo, com linhas do código e relatório do compilador 7993ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > SIMD: só executa o que o processador e o sistema oferecem; o resto é recusado sem compilar 15600ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > threads: o ponto pedido é o executado, com a divisão do trabalho; acima do que cabe é recusa 8557ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > falhas: cada uma com a própria classe, sem derrubar as outras variantes 12607ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > limites: prazo, saída e memória encerram o processo e dizem qual foi 13499ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > cancelamento: responde logo, em qualquer fase, e não deixa processo, pasta nem container 13077ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > um plano que não cabe no prazo é recusado antes de medir 8551ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > contadores: o que o sistema oferece, ou nada — nunca um número inventado 8470ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > amostragem de pilha: real onde há ferramenta sem privilégio, recusa explicada onde não há 7284ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > os experimentos: toda variante compila sem warnings, executa e confere, na menor entrada e na padrão 541928ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > mede, guarda cada amostra e leva o ambiente inteiro no resultado 12146ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > nenhum caminho, usuário ou nome da máquina vai no resultado 6914ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > preparação, inicialização e conferência ficam fora da região medida 9109ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > o aquecimento é descartado: as primeiras chamadas, lentas, não entram nas amostras 15780ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > a entrada vem da seed: igual na mesma seed, outra em outra 28693ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > equivalência: a variante errada não é medida nem comparada, e a inconstante perde o que mediu 15357ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > o trabalho não é eliminado: o tempo acompanha a entrada, e o laço existe no Assembly 9323ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > níveis de otimização: os do compilador, com as flags reais; O0 e O2 geram códigos diferentes 17713ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > Assembly da arquitetura do alvo, com linhas do código e relatório do compilador 6603ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > SIMD: só executa o que o processador e o sistema oferecem; o resto é recusado sem compilar 12932ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > threads: o ponto pedido é o executado, com a divisão do trabalho; acima do que cabe é recusa 7244ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > falhas: cada uma com a própria classe, sem derrubar as outras variantes 10597ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > limites: prazo, saída e memória encerram o processo e dizem qual foi 11580ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > cancelamento: responde logo, em qualquer fase, e não deixa processo, pasta nem container 23528ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > um plano que não cabe no prazo é recusado antes de medir 7044ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > contadores: o que o sistema oferece, ou nada — nunca um número inventado 6957ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > amostragem de pilha: real onde há ferramenta sem privilégio, recusa explicada onde não há 5960ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > os experimentos: toda variante compila sem warnings, executa e confere, na menor entrada e na padrão 447764ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > mede, guarda cada amostra e leva o ambiente inteiro no resultado 25717ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > nenhum caminho, usuário ou nome da máquina vai no resultado 8971ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > preparação, inicialização e conferência ficam fora da região medida 11370ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > o aquecimento é descartado: as primeiras chamadas, lentas, não entram nas amostras 19258ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > a entrada vem da seed: igual na mesma seed, outra em outra 36250ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > equivalência: a variante errada não é medida nem comparada, e a inconstante perde o que mediu 18347ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > o trabalho não é eliminado: o tempo acompanha a entrada, e o laço existe no Assembly 13306ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > níveis de otimização: os do compilador, com as flags reais; O0 e O2 geram códigos diferentes 18078ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > Assembly da arquitetura do alvo, com linhas do código e relatório do compilador 7714ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > SIMD: só executa o que o processador e o sistema oferecem; o resto é recusado sem compilar 18102ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > threads: o ponto pedido é o executado, com a divisão do trabalho; acima do que cabe é recusa 12783ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > falhas: cada uma com a própria classe, sem derrubar as outras variantes 13191ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > limites: prazo, saída e memória encerram o processo e dizem qual foi 14176ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > cancelamento: responde logo, em qualquer fase, e não deixa processo, pasta nem container 13050ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > um plano que não cabe no prazo é recusado antes de medir 8592ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > contadores: o que o sistema oferece, ou nada — nunca um número inventado 9444ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > amostragem de pilha: real onde há ferramenta sem privilégio, recusa explicada onde não há 7270ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > os experimentos: toda variante compila sem warnings, executa e confere, na menor entrada e na padrão 624526ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > mede, guarda cada amostra e leva o ambiente inteiro no resultado 16421ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > nenhum caminho, usuário ou nome da máquina vai no resultado 9787ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > preparação, inicialização e conferência ficam fora da região medida 12316ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > o aquecimento é descartado: as primeiras chamadas, lentas, não entram nas amostras 21383ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > a entrada vem da seed: igual na mesma seed, outra em outra 39850ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > equivalência: a variante errada não é medida nem comparada, e a inconstante perde o que mediu 20846ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > o trabalho não é eliminado: o tempo acompanha a entrada, e o laço existe no Assembly 15072ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > níveis de otimização: os do compilador, com as flags reais; O0 e O2 geram códigos diferentes 21115ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > Assembly da arquitetura do alvo, com linhas do código e relatório do compilador 8880ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > SIMD: só executa o que o processador e o sistema oferecem; o resto é recusado sem compilar 19805ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > threads: o ponto pedido é o executado, com a divisão do trabalho; acima do que cabe é recusa 13654ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > falhas: cada uma com a própria classe, sem derrubar as outras variantes 14856ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > limites: prazo, saída e memória encerram o processo e dizem qual foi 15624ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > cancelamento: responde logo, em qualquer fase, e não deixa processo, pasta nem container 14510ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > um plano que não cabe no prazo é recusado antes de medir 9529ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > contadores: o que o sistema oferece, ou nada — nunca um número inventado 10607ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > amostragem de pilha: real onde há ferramenta sem privilégio, recusa explicada onde não há 7988ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > os experimentos: toda variante compila sem warnings, executa e confere, na menor entrada e na padrão 690597ms
+ ✓ cli/performance.verify.test.ts > serviço local > sem a chave, ou de outra origem, nada responde 30ms
+ ✓ cli/performance.verify.test.ts > serviço local > o Cerne Native é recusado sem a permissão de quem iniciou o serviço, e com fontes diferentes das autorizadas 781ms
+ ✓ cli/performance.verify.test.ts > serviço local > um pedido com campo, caminho ou comando a mais é recusado 4ms
+ ✓ cli/performance.verify.test.ts > serviço local > executa, conta o progresso, e o resultado do fluxo é o mesmo que a plataforma aceita 8553ms
+ ✓ cli/performance.verify.test.ts > serviço local > um benchmark por vez, e nunca ao lado de uma sessão de debugging 9628ms
+ ✓ cli/performance.verify.test.ts > serviço local > sem ninguém ouvindo, a execução é encerrada 3013ms
+ ✓ cli/performance.verify.test.ts > serviço local > encerrar o serviço no meio de uma medição encerra os processos 8759ms
+ ✓ cli/performance.verify.test.ts > terminal e arquivos > bench run grava um resultado que volta inteiro, e um pedido exportado repete a execução 14449ms
+ ✓ cli/performance.verify.test.ts > terminal e arquivos > sem escolher onde executar, o CLI não executa 0ms
+ ✓ cli/performance.verify.test.ts > terminal e arquivos > um arquivo adulterado é recusado 8145ms
+
+ Test Files  1 passed (1)
+      Tests  84 passed (84)
+   Start at  16:38:44
+   Duration  3326.56s (tests 100%)
+
+
+===== verify:browser =====
+
+Chrome/158.0.8127.108 · http://localhost:5397 · serviço de debugging local
+
+Navegação
+  ok    o índice lista os experimentos e os quatro tipos de resultado
+  ok    a busca global encontra um experimento e o abre pelo teclado
+  ok    um endereço inexistente não abre um experimento
+
+Memory Workbench · Stack e chamadas de função
+  ok    pilha: abre, rotula a origem dos números e mostra modelo e limites
+  ok    pilha: todo controle tem nome e efeito — 11 controles
+  ok    pilha: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    pilha: investigação completa pela interface — hipótese refutada
+  ok    pilha: comparação A/B e estado preservado ao navegar
+
+Memory Workbench · Ponteiros, referências e cópias
+  ok    ponteiros: abre, rotula a origem dos números e mostra modelo e limites
+  ok    ponteiros: todo controle tem nome e efeito — 21 controles
+  ok    ponteiros: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    ponteiros: investigação completa pela interface — hipótese refutada
+  ok    ponteiros: comparação A/B e estado preservado ao navegar
+
+Memory Workbench · Heap: alocação e fragmentação
+  ok    heap: abre, rotula a origem dos números e mostra modelo e limites
+  ok    heap: todo controle tem nome e efeito — 23 controles
+  ok    heap: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    heap: investigação completa pela interface — hipótese refutada
+  ok    heap: comparação A/B e estado preservado ao navegar
+
+Memory Workbench · Ownership: quem libera o quê
+  ok    ownership: abre, rotula a origem dos números e mostra modelo e limites
+  ok    ownership: todo controle tem nome e efeito — 27 controles
+  ok    ownership: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    ownership: investigação completa pela interface — hipótese refutada
+  ok    ownership: comparação A/B e estado preservado ao navegar
+
+Memory Workbench · Layout: alinhamento, padding e ABI
+  ok    layout: abre, rotula a origem dos números e mostra modelo e limites
+  ok    layout: todo controle tem nome e efeito — 19 controles
+  ok    layout: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    layout: investigação completa pela interface — hipótese refutada
+  ok    layout: comparação A/B e estado preservado ao navegar
+
+Memory Workbench · AoS × SoA: que bytes o laço toca
+  ok    aos-soa: abre, rotula a origem dos números e mostra modelo e limites
+  ok    aos-soa: todo controle tem nome e efeito — 14 controles
+  ok    aos-soa: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    aos-soa: investigação completa pela interface — hipótese refutada
+  ok    aos-soa: comparação A/B e estado preservado ao navegar
+
+CPU Workbench · Cache: linhas, conjuntos e substituição
+  ok    cache: abre, rotula a origem dos números e mostra modelo e limites
+  ok    cache: todo controle tem nome e efeito — 20 controles
+  ok    cache: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    cache: investigação completa pela interface — hipótese refutada
+  ok    cache: comparação A/B e estado preservado ao navegar
+
+CPU Workbench · Localidade: a ordem do laço
+  ok    localidade: abre, rotula a origem dos números e mostra modelo e limites
+  ok    localidade: todo controle tem nome e efeito — 10 controles
+  ok    localidade: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    localidade: investigação completa pela interface — hipótese refutada
+  ok    localidade: comparação A/B e estado preservado ao navegar
+
+CPU Workbench · Instruções: registradores, load e store
+  ok    instrucoes: abre, rotula a origem dos números e mostra modelo e limites
+  ok    instrucoes: todo controle tem nome e efeito — 8 controles
+  ok    instrucoes: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    instrucoes: investigação completa pela interface — hipótese refutada
+  ok    instrucoes: comparação A/B e estado preservado ao navegar
+
+CPU Workbench · Pipeline: dependências e desvios
+  ok    pipeline: abre, rotula a origem dos números e mostra modelo e limites
+  ok    pipeline: todo controle tem nome e efeito — 11 controles
+  ok    pipeline: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    pipeline: investigação completa pela interface — hipótese refutada
+  ok    pipeline: comparação A/B e estado preservado ao navegar
+
+CPU Workbench · SIMD: lanes, resto e organização
+  ok    simd: abre, rotula a origem dos números e mostra modelo e limites
+  ok    simd: todo controle tem nome e efeito — 15 controles
+  ok    simd: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    simd: investigação completa pela interface — hipótese refutada
+  ok    simd: comparação A/B e estado preservado ao navegar
+
+Concurrency Workbench · Concorrência e paralelismo: o escalonador
+  ok    escalonamento: abre, rotula a origem dos números e mostra modelo e limites
+  ok    escalonamento: todo controle tem nome e efeito — 10 controles
+  ok    escalonamento: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    escalonamento: investigação completa pela interface — hipótese refutada
+  ok    escalonamento: comparação A/B e estado preservado ao navegar
+
+Concurrency Workbench · Interleaving: escolha a ordem
+  ok    interleaving: abre, rotula a origem dos números e mostra modelo e limites
+  ok    interleaving: todo controle tem nome e efeito — 12 controles
+  ok    interleaving: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    interleaving: investigação completa pela interface — hipótese refutada
+  ok    interleaving: comparação A/B e estado preservado ao navegar
+
+Concurrency Workbench · Deadlock: ciclo de espera
+  ok    deadlock: abre, rotula a origem dos números e mostra modelo e limites
+  ok    deadlock: todo controle tem nome e efeito — 14 controles
+  ok    deadlock: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    deadlock: investigação completa pela interface — hipótese refutada
+  ok    deadlock: comparação A/B e estado preservado ao navegar
+
+Concurrency Workbench · Ordem de memória: o que C++ permite
+  ok    memory-order: abre, rotula a origem dos números e mostra modelo e limites
+  ok    memory-order: todo controle tem nome e efeito — 5 controles
+  ok    memory-order: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    memory-order: investigação completa pela interface — hipótese confirmada
+  ok    memory-order: comparação A/B e estado preservado ao navegar
+
+Concurrency Workbench · Job system: dependências e caminho crítico
+  ok    jobs: abre, rotula a origem dos números e mostra modelo e limites
+  ok    jobs: todo controle tem nome e efeito — 176 controles
+  ok    jobs: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    jobs: investigação completa pela interface — hipótese refutada
+  ok    jobs: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Transformações: de local a pixel
+  ok    transformacoes: abre, rotula a origem dos números e mostra modelo e limites
+  ok    transformacoes: todo controle tem nome e efeito — 27 controles
+  ok    transformacoes: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    transformacoes: investigação completa pela interface — hipótese refutada
+  ok    transformacoes: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Rasterização: de triângulo a pixels
+  ok    rasterizacao: abre, rotula a origem dos números e mostra modelo e limites
+  ok    rasterizacao: todo controle tem nome e efeito — 25 controles
+  ok    rasterizacao: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    rasterizacao: investigação completa pela interface — hipótese refutada
+  ok    rasterizacao: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Depth buffer: quem está na frente
+  ok    profundidade: abre, rotula a origem dos números e mostra modelo e limites
+  ok    profundidade: todo controle tem nome e efeito — 21 controles
+  ok    profundidade: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    profundidade: investigação completa pela interface — hipótese confirmada
+  ok    profundidade: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Texturas: filtros, mipmaps e memória
+  ok    texturas: abre, rotula a origem dos números e mostra modelo e limites
+  ok    texturas: todo controle tem nome e efeito — 10 controles
+  ok    texturas: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    texturas: investigação completa pela interface — hipótese refutada
+  ok    texturas: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Iluminação: normais, difusa e especular
+  ok    iluminacao: abre, rotula a origem dos números e mostra modelo e limites
+  ok    iluminacao: todo controle tem nome e efeito — 15 controles
+  ok    iluminacao: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    iluminacao: investigação completa pela interface — hipótese refutada
+  ok    iluminacao: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Frame budget: onde vão os milissegundos
+  ok    frame-budget: abre, rotula a origem dos números e mostra modelo e limites
+  ok    frame-budget: todo controle tem nome e efeito — 24 controles
+  ok    frame-budget: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    frame-budget: investigação completa pela interface — hipótese refutada
+  ok    frame-budget: comparação A/B e estado preservado ao navegar
+
+Gestos e editores
+  ok    rasterizacao: arrastar um vértice com o mouse muda a cobertura
+  ok    iluminacao: clicar no objeto muda o ponto inspecionado
+  ok    instrucoes: um erro de digitação é apontado na linha, e corrigi-lo volta a executar
+  ok    pilha: reproduzir avança sozinho, pausar congela, e as setas vão e voltam
+
+Execução real pelo Debugger Workbench (container, compilador e GDB)
+  ok    pilha: laboratório → debugger → resultado observado — 2 valores iguais, 1 paradas, /debugger/lab/pilha?p=12
+  ok    aliasing: laboratório → debugger → resultado observado — 4 valores iguais, 1 paradas, /debugger/lab/aliasing
+  ok    alocador: laboratório → debugger → resultado observado — 0 valores iguais, 1 paradas, /debugger/lab/alocador
+  ok    ciclo-de-posse: laboratório → debugger → resultado observado — 4 valores iguais, 1 paradas, /debugger/lab/ciclo-de-posse
+  ok    layout: laboratório → debugger → resultado observado — 6 valores iguais, 1 paradas, /debugger/lab/layout?p=char%3Aa%2Cint32%3Ab%2Cchar%3Ac
+  ok    aos-soa: laboratório → debugger → resultado observado — 5 valores iguais, 1 paradas, /debugger/lab/aos-soa
+  ok    matriz: laboratório → debugger → resultado observado — 4 valores iguais, 1 paradas, /debugger/lab/matriz?p=64x64
+  ok    acumulador: laboratório → debugger → resultado observado — 3 valores iguais, 1 paradas, /debugger/lab/acumulador
+  ok    simd: laboratório → debugger → resultado observado — 4 valores iguais, 1 paradas, /debugger/lab/simd?p=16
+  ok    contador-atomico: laboratório → debugger → resultado observado — 3 valores iguais, 1 paradas, /debugger/lab/contador-atomico
+  ok    compra: laboratório → debugger → resultado observado — 2 valores iguais, 1 paradas, /debugger/lab/compra
+  ok    mensagem: laboratório → debugger → resultado observado — 2 valores iguais, 1 paradas, /debugger/lab/mensagem
+  ok    dois-locks: laboratório → debugger → resultado observado — 3 valores iguais, 1 paradas, /debugger/lab/dois-locks
+  ok    jobs: laboratório → debugger → resultado observado — 3 valores iguais, 1 paradas, /debugger/lab/jobs
+  ok    mvp: laboratório → debugger → resultado observado — 10 valores iguais, 2 paradas, /debugger/lab/mvp
+  ok    cobertura: laboratório → debugger → resultado observado — 2 valores iguais, 1 paradas, /debugger/lab/cobertura
+  ok    profundidade: laboratório → debugger → resultado observado — 5 valores iguais, 1 paradas, /debugger/lab/profundidade
+  ok    mips: laboratório → debugger → resultado observado — 3 valores iguais, 1 paradas, /debugger/lab/mips
+  ok    brilho: laboratório → debugger → resultado observado — 4 valores iguais, 1 paradas, /debugger/lab/brilho?p=0%2C0%2C1%2C0%2C0%2C1%2C16
+  ok    mvp: o estado mudado no laboratório vai para o código, e volta comparado — 10 valores iguais
+  ok    código editado: a saída é observada, mas não é comparada com o modelo
+  ok    manifesto exportado → Cerne Sandbox → relatório importado — 6 valores iguais
+  ok    um relatório de outro programa é recusado com explicação
+  ok    uma demonstração existente do Debugger abre a partir do experimento e volta para ele
+
+Performance Lab
+  ok    o índice mostra os quatro ambientes, a máquina e o diagnóstico de capacidades; nada foi executado — 31 experimentos, 18 capacidades
+  ok    todos os experimentos abrem, mostram o código real e não executam nada sozinhos
+  ok    cada variante e os dados comuns podem ser lidos antes de executar
+  ok    benchmark: sem autorização, Medir não funciona; a autorização vale para aquelas fontes
+  ok    benchmark: prever, medir com progresso real, e ver comparação, amostras, Assembly e método — fases: preparing → compiling → calibrating → measuring → inspecting
+  ok    benchmark: a discussão só abre depois de medir e explicar
+  ok    benchmark: repetir e comparar com a execução anterior; mudar a entrada torna incompatível
+  ok    benchmark: exportar e importar; o resultado de outra máquina fica identificado e sem razão calculada
+  ok    todo controle da configuração chega ao pedido enviado ao serviço — escala: 2 variantes
+  ok    cancelar responde logo e não deixa processo nem pasta — 645 ms
+  ok    variante incorreta, que não compila ou que trava: estado próprio, sem tempo e sem derrubar as outras
+  N/A   pilha amostrada: sem ferramenta sem privilégio nesta plataforma
+  ok    memória: varrer o tamanho mostra curvas por grandeza, com unidade e bytes lógicos — 3 curvas
+  ok    paralelo: varrer threads mostra escala, eficiência, limite linear e o modelo de Amdahl como modelo
+  ok    compilador: Assembly por nível de otimização, sem medir; linhas ligadas ao C++
+  ok    compilador: SIMD indisponível é dito, e não executado — 1 recusada(s)
+  ok    Sandbox: a mesma interface mede no container, sem autorização de código e com o ambiente identificado
+  ok    uma variante abre no Debugger, compila e para; voltar ao experimento mantém o resultado
+  ok    recarregar: histórico e textos continuam, nada é reexecutado, e o histórico abre um resultado — 12 resultados
+  ok    o Performance Lab não altera aulas, tentativas, cartões nem domínio; só guarda textos e código dele — 2 textos
+  ok    Performance Lab em 1440 px: nenhuma página rola na horizontal
+  ok    Performance Lab em 1024 px: nenhuma página rola na horizontal
+  ok    Performance Lab em 390 px: nenhuma página rola na horizontal
+  ok    resposta da interface com um resultado aberto: troca de aba até a tela ser redesenhada — p50 11.5 ms · p95 61.6 ms · máx 99.3 ms (n = 30)
+  ok    as abas, as escolhas e a autorização são operáveis por teclado
+  ok    nada ficou em execução depois do Performance Lab
+
+Progresso e persistência
+  ok    nenhuma aula, cartão ou domínio foi gravado; as únicas tentativas novas são previsões e verificações de investigação — 39 tentativas de investigação
+  ok    rascunhos de exercícios intactos; só o texto das explicações foi guardado — 22 explicações
+  ok    recarregar mantém a explicação escrita e descarta o estado efêmero
+
+Responsividade do layout
+  ok    1440 px: nenhuma página rola na horizontal nem corta um controle
+  ok    1280 px: nenhuma página rola na horizontal nem corta um controle
+  ok    1024 px: nenhuma página rola na horizontal nem corta um controle
+  ok    390 px: nenhuma página rola na horizontal nem corta um controle
+
+Desempenho (servidor de desenvolvimento, esta máquina)
+  ok    cache: mudar “Colunas” até a tela ser redesenhada — p50 10.8 ms · p95 25.5 ms · máx 26.0 ms (n = 40)
+  ok    localidade: mudar “Ways” até a tela ser redesenhada — p50 10.5 ms · p95 25.9 ms · máx 28.3 ms (n = 25)
+  ok    interleaving: mudar “Seed” até a tela ser redesenhada — p50 10.6 ms · p95 10.9 ms · máx 11.0 ms (n = 30)
+  ok    jobs: mudar “Workers” até a tela ser redesenhada — p50 12.2 ms · p95 39.3 ms · máx 40.6 ms (n = 40)
+  ok    rasterizacao: mudar “w de B” até a tela ser redesenhada — p50 17.0 ms · p95 59.4 ms · máx 60.3 ms (n = 40)
+  ok    texturas: mudar “Altura da câmera” até a tela ser redesenhada — p50 14.9 ms · p95 53.6 ms · máx 55.6 ms (n = 40)
+  ok    iluminacao: mudar “Azimute da luz” até a tela ser redesenhada — p50 17.1 ms · p95 34.4 ms · máx 34.9 ms (n = 40)
+  ok    profundidade: mudar “Near” até a tela ser redesenhada — p50 10.7 ms · p95 11.2 ms · máx 11.2 ms (n = 35)
+  ok    memória estável ao percorrer todos os experimentos repetidas vezes — 83.9 → 83.7 → 83.7 → 83.8 → 83.8 → 83.8 MiB
+  ok    cliques repetidos e reprodução automática não deixam o experimento inconsistente
+
+Console e rede
+  ok    nenhum erro de JavaScript
+  ok    nenhuma requisição saiu desta máquina
+
+185 verificações aprovadas, 0 reprovadas
+
+===== build =====
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2740 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                       0.61 kB │ gzip:     0.37 kB
+dist/assets/ibm-plex-sans-vietnamese-400-normal-fK1oJ5dG.woff         6.39 kB
+dist/assets/ibm-plex-sans-vietnamese-600-normal-DgdngZtN.woff         6.58 kB
+dist/assets/ibm-plex-sans-vietnamese-500-normal-BEb3_waV.woff         6.58 kB
+dist/assets/ibm-plex-sans-vietnamese-400-italic-78jqtfZH.woff         6.98 kB
+dist/assets/jetbrains-mono-vietnamese-wght-normal-Bt-aOZkq.woff2      7.50 kB
+dist/assets/ibm-plex-sans-vietnamese-400-normal-DG4YqDda.woff2        8.20 kB
+dist/assets/ibm-plex-sans-vietnamese-500-normal-e4dixQRQ.woff2        8.41 kB
+dist/assets/ibm-plex-sans-vietnamese-600-normal-DpPYBSTl.woff2        8.46 kB
+dist/assets/ibm-plex-sans-vietnamese-400-italic-BbRnwouv.woff2        8.69 kB
+dist/assets/ibm-plex-sans-greek-400-normal-D9ESIMu3.woff              8.76 kB
+dist/assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2           9.00 kB
+dist/assets/ibm-plex-sans-greek-500-normal-CuWXN6rf.woff              9.14 kB
+dist/assets/ibm-plex-sans-greek-600-normal-D-CqTdkO.woff              9.22 kB
+dist/assets/ibm-plex-sans-greek-400-italic-CTYLy0lX.woff              9.54 kB
+dist/assets/ibm-plex-sans-greek-400-normal-_efipK4i.woff2             9.94 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-400-normal-Dsrv2Tcn.woff      10.28 kB
+dist/assets/ibm-plex-sans-greek-600-normal-DzTrcv_p.woff2            10.36 kB
+dist/assets/ibm-plex-sans-greek-500-normal-JMMifIXV.woff2            10.37 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-500-normal-DB5PtV2g.woff      10.59 kB
+dist/assets/ibm-plex-sans-greek-400-italic-BEZwmy7D.woff2            10.60 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-600-normal-Bz0x94Yp.woff      10.61 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-400-italic-CfSXsIbO.woff      11.65 kB
+dist/assets/jetbrains-mono-cyrillic-wght-normal-D73BlboJ.woff2       12.10 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-400-normal-g30qAdWV.woff2     12.14 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-600-normal-DUMzJB7m.woff2     12.30 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-500-normal-Cs5J6C77.woff2     12.30 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-400-italic-BELOEI8R.woff2     13.41 kB
+dist/assets/ibm-plex-sans-cyrillic-400-normal-BTotfTJu.woff          13.51 kB
+dist/assets/ibm-plex-sans-cyrillic-500-normal-ByOcLdNv.woff          13.85 kB
+dist/assets/ibm-plex-sans-cyrillic-600-normal-BGq0mW3O.woff          13.88 kB
+dist/assets/ibm-plex-sans-latin-ext-400-normal-RBey6euL.woff         14.36 kB
+dist/assets/ibm-plex-sans-latin-ext-500-normal-D0aIdm-b.woff         14.73 kB
+dist/assets/ibm-plex-sans-latin-ext-600-normal-DIrixKbi.woff         14.77 kB
+dist/assets/ibm-plex-sans-cyrillic-400-normal-DZqxrq2p.woff2         14.80 kB
+dist/assets/ibm-plex-sans-cyrillic-400-italic-Bf1n82Tb.woff          14.97 kB
+dist/assets/ibm-plex-sans-cyrillic-500-normal-CocWQlwt.woff2         15.00 kB
+dist/assets/ibm-plex-sans-cyrillic-600-normal-71GNu3SW.woff2         15.04 kB
+dist/assets/jetbrains-mono-latin-ext-wght-normal-DBQx-q_a.woff2      15.19 kB
+dist/assets/ibm-plex-sans-latin-ext-400-italic-V_9i1P_m.woff         15.47 kB
+dist/assets/ibm-plex-sans-latin-ext-400-normal-C5H60-Va.woff2        15.98 kB
+dist/assets/ibm-plex-sans-cyrillic-400-italic-D9J6q4_O.woff2         16.12 kB
+dist/assets/ibm-plex-sans-latin-ext-600-normal-DOrvGEcy.woff2        16.44 kB
+dist/assets/ibm-plex-sans-latin-ext-500-normal-DakdToA3.woff2        16.45 kB
+dist/assets/ibm-plex-sans-latin-ext-400-italic-Du9zzoL2.woff2        17.00 kB
+dist/assets/ibm-plex-sans-latin-400-normal-CYLoc0-x.woff             22.10 kB
+dist/assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2            22.58 kB
+dist/assets/ibm-plex-sans-latin-600-normal-Cu4Hd6ag.woff             23.87 kB
+dist/assets/ibm-plex-sans-latin-500-normal-BgVn5rGT.woff             23.91 kB
+dist/assets/ibm-plex-sans-latin-400-italic-CsGl1sm0.woff             24.03 kB
+dist/assets/ibm-plex-sans-latin-500-normal-6ng42L7E.woff2            24.18 kB
+dist/assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2            24.25 kB
+dist/assets/ibm-plex-sans-latin-400-italic-CZTNEAuW.woff2            24.35 kB
+dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2          40.40 kB
+dist/assets/index-DuYVvRDQ.css                                       93.69 kB │ gzip:    17.91 kB
+dist/assets/types-Do9R50_K.js                                         0.05 kB │ gzip:     0.07 kB
+dist/assets/minus-rrlPygBe.js                                         0.14 kB │ gzip:     0.15 kB
+dist/assets/cpp-allocators-lab-Dnn-H7uF.js                            0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-concurrency-lab-Dysl2blc.js                           0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-data-oriented-lab-Cf4_4j-f.js                         0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-error-handling-lab-DmQ7QE3T.js                        0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-generic-design-lab-B2D3UZAS.js                        0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-lambdas-callables-lab-D9UZYqPm.js                     0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-memory-layout-lab-DEaoXOAg.js                         0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-metaprogramming-lab-Jmy6d6Sd.js                       0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-templates-lab-B-R3s7Rk.js                             0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-value-categories-lab-DSxOkNcK.js                      0.15 kB │ gzip:     0.14 kB
+dist/assets/chevron-down-wdPKJziD.js                                  0.15 kB │ gzip:     0.15 kB
+dist/assets/chevron-right-BWensaAm.js                                 0.16 kB │ gzip:     0.15 kB
+dist/assets/square-C9GY-m4V.js                                        0.17 kB │ gzip:     0.16 kB
+dist/assets/arrow-left-B4TNYrhd.js                                    0.19 kB │ gzip:     0.17 kB
+dist/assets/arrow-right-BmFIHMB5.js                                   0.19 kB │ gzip:     0.17 kB
+dist/assets/play-CfvoCss_.js                                          0.22 kB │ gzip:     0.19 kB
+dist/assets/rotate-ccw-83drFOPj.js                                    0.23 kB │ gzip:     0.20 kB
+dist/assets/undo-2-BFoBsU0v.js                                        0.23 kB │ gzip:     0.19 kB
+dist/assets/pause-OmF7G_kk.js                                         0.24 kB │ gzip:     0.18 kB
+dist/assets/external-link-q7b4PLCc.js                                 0.28 kB │ gzip:     0.22 kB
+dist/assets/types-D5jDbEyE.js                                         0.29 kB │ gzip:     0.23 kB
+dist/assets/rng-CiPqVSW6.js                                           0.31 kB │ gzip:     0.23 kB
+dist/assets/arrow-up-D5qzRWrg.js                                      0.32 kB │ gzip:     0.22 kB
+dist/assets/triangle-exclamation-point-v1aW_nM6.js                    0.35 kB │ gzip:     0.25 kB
+dist/assets/budget-CB5Aw7tU.js                                        0.36 kB │ gzip:     0.24 kB
+dist/assets/trash-leQG90U6.js                                         0.37 kB │ gzip:     0.24 kB
+dist/assets/plug-zap-BPJHcFUK.js                                      0.40 kB │ gzip:     0.26 kB
+dist/assets/upload-CZTtZWKB.js                                        0.46 kB │ gzip:     0.26 kB
+dist/assets/star-CTXHwrod.js                                          0.50 kB │ gzip:     0.31 kB
+dist/assets/NotFoundPage-C7EvCYob.js                                  0.65 kB │ gzip:     0.38 kB
+dist/assets/lessonReturn-r11EnVPu.js                                  0.67 kB │ gzip:     0.45 kB
+dist/assets/PixelCanvas-DScS2FXN.js                                   0.78 kB │ gzip:     0.51 kB
+dist/assets/ProvenanceTag-CFYt049_.js                                 0.83 kB │ gzip:     0.50 kB
+dist/assets/DebuggerExercisePage-5v2IcJvF.js                          0.90 kB │ gzip:     0.54 kB
+dist/assets/LabPage-B8zrgPXJ.js                                       0.97 kB │ gzip:     0.58 kB
+dist/assets/math-DpJE3G9t.js                                          0.98 kB │ gzip:     0.49 kB
+dist/assets/cerne-intro-addresses-trace-Be0yP_tl.js                   1.05 kB │ gzip:     0.53 kB
+dist/assets/cerne-intro-loops-trace-D-5K-ZAn.js                       1.10 kB │ gzip:     0.54 kB
+dist/assets/cerne-intro-types-trace-DQ4bvkHc.js                       1.11 kB │ gzip:     0.54 kB
+dist/assets/PerformanceHistoryPage-CqrzynSE.js                        1.16 kB │ gzip:     0.67 kB
+dist/assets/cpp-undefined-behavior-trace-BVbpRd-U.js                  1.20 kB │ gzip:     0.62 kB
+dist/assets/cpp-const-correctness-trace-BaBI42oE.js                   1.20 kB │ gzip:     0.59 kB
+dist/assets/perf-methodology-trace-OY4-8kpN.js                        1.20 kB │ gzip:     0.63 kB
+dist/assets/cerne-intro-conditions-trace-9NDx2mB8.js                  1.23 kB │ gzip:     0.60 kB
+dist/assets/cpp-debugging-native-trace-CATXBT74.js                    1.26 kB │ gzip:     0.56 kB
+dist/assets/cerne-intro-functions-trace-B4c27cTv.js                   1.27 kB │ gzip:     0.62 kB
+dist/assets/cerne-intro-scope-trace-B6IqoarI.js                       1.27 kB │ gzip:     0.58 kB
+dist/assets/cerne-intro-objects-trace-0UWYopD9.js                     1.33 kB │ gzip:     0.65 kB
+dist/assets/cerne-intro-files-trace-CHJij7kz.js                       1.34 kB │ gzip:     0.61 kB
+dist/assets/cpp-copy-move-trace-B5lwSB9N.js                           1.36 kB │ gzip:     0.62 kB
+dist/assets/cpp-functions-overloading-trace-PNlR61jL.js               1.38 kB │ gzip:     0.61 kB
+dist/assets/DebuggerDemoPage-Zc0wPr-j.js                              1.43 kB │ gzip:     0.79 kB
+dist/assets/model-B2qd4Y9d.js                                         1.44 kB │ gzip:     0.69 kB
+dist/assets/GuideView-ZOMyQOrC.js                                     1.46 kB │ gzip:     0.50 kB
+dist/assets/model-zUJ4Xvam.js                                         1.51 kB │ gzip:     0.80 kB
+dist/assets/exerciseRequest-CAAn60fs.js                               1.59 kB │ gzip:     0.83 kB
+dist/assets/parts-MS1vvV6e.js                                         1.63 kB │ gzip:     0.71 kB
+dist/assets/model-B-N681YE.js                                         1.64 kB │ gzip:     0.88 kB
+dist/assets/cpp-polymorphism-deep-trace-BZdsZb7b.js                   1.66 kB │ gzip:     0.61 kB
+dist/assets/model-DT70jfqu.js                                         1.82 kB │ gzip:     0.99 kB
+dist/assets/LabsPage-vKHKufeg.js                                      1.82 kB │ gzip:     0.91 kB
+dist/assets/WorkbenchesPage-CkgD9e1B.js                               1.94 kB │ gzip:     0.93 kB
+dist/assets/DebuggerPage-CVJEhNl_.js                                  2.08 kB │ gzip:     1.06 kB
+dist/assets/compilerExplorer-Bdu7g4GH.js                              2.09 kB │ gzip:     1.11 kB
+dist/assets/model-jgu4OZZU.js                                         2.10 kB │ gzip:     1.11 kB
+dist/assets/model-BmQTKNmS.js                                         2.25 kB │ gzip:     1.10 kB
+dist/assets/cpp-stl-containers-trace-Eu5tMc1l.js                      2.26 kB │ gzip:     1.13 kB
+dist/assets/machine-CgUuIX45.js                                       2.32 kB │ gzip:     1.12 kB
+dist/assets/cpp-raii-ownership-trace-JcLzk8w1.js                      2.38 kB │ gzip:     1.06 kB
+dist/assets/cpp-smart-pointers-trace-Cky0PNeA.js                      2.43 kB │ gzip:     1.16 kB
+dist/assets/model-B9oaRmqB.js                                         2.45 kB │ gzip:     1.16 kB
+dist/assets/DebuggerPerformancePage-Ca9kCrVZ.js                       2.46 kB │ gzip:     1.33 kB
+dist/assets/cerne-intro-trace-BMQ7mjqL.js                             2.67 kB │ gzip:     0.95 kB
+dist/assets/model-B05xsFpv.js                                         2.67 kB │ gzip:     1.32 kB
+dist/assets/model-CYvwHevV.js                                         2.68 kB │ gzip:     1.30 kB
+dist/assets/hostCommands-Bh_vsKiY.js                                  2.72 kB │ gzip:     1.31 kB
+dist/assets/parts-Bdhr_zaj.js                                         2.75 kB │ gzip:     1.23 kB
+dist/assets/connection-D1zaJX5y.js                                    2.81 kB │ gzip:     1.35 kB
+dist/assets/model-BCxpXjHE.js                                         2.85 kB │ gzip:     0.99 kB
+dist/assets/DebuggerLabPage-Cg6EAClO.js                               2.90 kB │ gzip:     1.51 kB
+dist/assets/StepControls-D2t295PE.js                                  3.09 kB │ gzip:     1.36 kB
+dist/assets/PerformancePage-DUMzkRSy.js                               3.24 kB │ gzip:     1.40 kB
+dist/assets/GuidedTrace-CKQT6w8D.js                                   3.29 kB │ gzip:     1.24 kB
+dist/assets/model-es95KNmb.js                                         3.51 kB │ gzip:     1.45 kB
+dist/assets/setup-PlDkwebr.js                                         4.21 kB │ gzip:     1.84 kB
+dist/assets/perf-frame-anatomy-trace-BoeAIZkb.js                      4.36 kB │ gzip:     1.89 kB
+dist/assets/controls-C1v8Yz0I.js                                      4.45 kB │ gzip:     1.83 kB
+dist/assets/manifest-E_gGHC-E.js                                      4.91 kB │ gzip:     2.26 kB
+dist/assets/GlossaryPage-BMPWWoZ4.js                                  4.96 kB │ gzip:     2.11 kB
+dist/assets/NotebookPage-CKyYl9rd.js                                  5.27 kB │ gzip:     2.03 kB
+dist/assets/hooks-6LWbG6i_.js                                         5.34 kB │ gzip:     2.09 kB
+dist/assets/parts-Bii2Kyg4.js                                         5.41 kB │ gzip:     2.23 kB
+dist/assets/model-Br3w9KtC.js                                         5.50 kB │ gzip:     2.24 kB
+dist/assets/activities-DQYXiO0R.js                                    6.80 kB │ gzip:     2.61 kB
+dist/assets/transforms-C6TFpaLs.js                                    6.80 kB │ gzip:     2.64 kB
+dist/assets/SourceEditor-CIL3Zzxr.js                                  7.15 kB │ gzip:     3.08 kB
+dist/assets/model-Cwl6qgCo.js                                         7.57 kB │ gzip:     3.08 kB
+dist/assets/KnowledgeMapPage-DqLy2Pim.js                              7.58 kB │ gzip:     3.04 kB
+dist/assets/experiment-CThiTVjr.js                                    8.79 kB │ gzip:     4.14 kB
+dist/assets/RoadmapPage-BV2auL92.js                                   9.48 kB │ gzip:     3.18 kB
+dist/assets/DashboardPage-YlC5dtVI.js                                 9.68 kB │ gzip:     3.24 kB
+dist/assets/ReviewPage-KDyHzGzf.js                                    9.90 kB │ gzip:     3.78 kB
+dist/assets/locality-DvmHytWF.js                                     10.23 kB │ gzip:     4.34 kB
+dist/assets/ServiceNotice-CkAgq71n.js                                10.34 kB │ gzip:     4.30 kB
+dist/assets/aos-soa-C92TJ_Be.js                                      10.34 kB │ gzip:     4.35 kB
+dist/assets/SettingsPage-CqXRk9y5.js                                 10.58 kB │ gzip:     3.94 kB
+dist/assets/textures-CBFXkQGh.js                                     10.71 kB │ gzip:     4.64 kB
+dist/assets/isa-BTZVWnxO.js                                          10.97 kB │ gzip:     4.64 kB
+dist/assets/session-CnGbah9T.js                                      11.19 kB │ gzip:     4.36 kB
+dist/assets/pointers-CK_f-jdD.js                                     11.27 kB │ gzip:     4.71 kB
+dist/assets/PracticeQuestion-HHJ84UXE.js                             11.28 kB │ gzip:     3.95 kB
+dist/assets/pipeline-BH_auKiP.js                                     11.59 kB │ gzip:     5.03 kB
+dist/assets/depth-DF8nK0dc.js                                        11.69 kB │ gzip:     4.89 kB
+dist/assets/simd-DTdwvjCT.js                                         11.70 kB │ gzip:     5.03 kB
+dist/assets/scheduling-DDuXzn8a.js                                   11.79 kB │ gzip:     4.77 kB
+dist/assets/report-CwqfyRK9.js                                       11.87 kB │ gzip:     4.52 kB
+dist/assets/layout-DjOcJ7Lz.js                                       12.08 kB │ gzip:     4.96 kB
+dist/assets/call-stack-F-c2Oqn7.js                                   12.91 kB │ gzip:     5.40 kB
+dist/assets/deadlock-D0puATaf.js                                     13.09 kB │ gzip:     5.47 kB
+dist/assets/budget-CRSeVQWa.js                                       13.21 kB │ gzip:     5.26 kB
+dist/assets/lighting-Zw16lQ6O.js                                     13.30 kB │ gzip:     5.46 kB
+dist/assets/struct-layout-CsmvL1r5.js                                13.49 kB │ gzip:     4.56 kB
+dist/assets/raster-EuGjbC9B.js                                       13.55 kB │ gzip:     5.63 kB
+dist/assets/jobs-BbeydDk6.js                                         13.59 kB │ gzip:     5.55 kB
+dist/assets/interleaving-C2F5Do4W.js                                 13.78 kB │ gzip:     5.40 kB
+dist/assets/ownership-Bo_Zug3T.js                                    13.94 kB │ gzip:     5.63 kB
+dist/assets/cache-3G6BH3vN.js                                        14.12 kB │ gzip:     5.69 kB
+dist/assets/heap-DT6XxfkV.js                                         15.75 kB │ gzip:     6.31 kB
+dist/assets/memory-order-bK-eHRH1.js                                 15.97 kB │ gzip:     6.31 kB
+dist/assets/build-pipeline-C5pwaolf.js                               17.41 kB │ gzip:     5.98 kB
+dist/assets/bit-inspector-BsO99zfl.js                                18.91 kB │ gzip:     6.74 kB
+dist/assets/actor-composer-BhyrN3OD.js                               22.30 kB │ gzip:     7.95 kB
+dist/assets/actor-lifecycle-CfBNFNTV.js                              23.22 kB │ gzip:     8.05 kB
+dist/assets/harness-CDHLVDdi.js                                      23.73 kB │ gzip:     8.03 kB
+dist/assets/debugDemos-BxJf18Ql.js                                   23.95 kB │ gzip:     7.47 kB
+dist/assets/reflection-bridge-DnAKAfuT.js                            27.57 kB │ gzip:     8.79 kB
+dist/assets/pointer-bench-DJ7du06I.js                                27.61 kB │ gzip:     8.96 kB
+dist/assets/ExperimentPage-BOzj03R7.js                               28.63 kB │ gzip:     9.19 kB
+dist/assets/PerformanceExperimentPage-AkWw2XrL.js                    28.90 kB │ gzip:     9.52 kB
+dist/assets/LearningPage-B6AMnsWP.js                                 29.19 kB │ gzip:     9.56 kB
+dist/assets/project-explorer-jsLJnlEu.js                             33.46 kB │ gzip:    11.20 kB
+dist/assets/memory-machine-CdCvUh7m.js                               33.90 kB │ gzip:    11.61 kB
+dist/assets/object-lifecycle-BSB9tSNP.js                             33.90 kB │ gzip:    10.81 kB
+dist/assets/store-BiZqM1aL.js                                        34.08 kB │ gzip:    12.09 kB
+dist/assets/ProjectsPage-DZu7tpaN.js                                 46.04 kB │ gzip:    16.03 kB
+dist/assets/HistoryPanel-BmDnjCfk.js                                 53.06 kB │ gzip:    17.54 kB
+dist/assets/store-Cr6GcWT8.js                                        55.40 kB │ gzip:    16.54 kB
+dist/assets/Workbench-CivHZu8b.js                                    60.31 kB │ gzip:    19.36 kB
+dist/assets/LessonPage-B65oFL1V.js                                   74.22 kB │ gzip:    21.33 kB
+dist/assets/CareerPage-bRTzlxNF.js                                  120.18 kB │ gzip:    39.73 kB
+dist/assets/experiments-B2gHiFBA.js                                 172.32 kB │ gzip:    40.39 kB
+dist/assets/CodeEditor-BYXMJmn3.js                                  387.07 kB │ gzip:   124.62 kB
+dist/assets/index-CehFxECf.js                                     3,895.82 kB │ gzip: 1,117.44 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.13s
+
+===== win32-x64 · 80ff08b (limpo) =====
+
+PASS     typecheck                1 s  
+PASS     test                    52 s  Test Files  86 passed | 6 skipped (92) · Tests  2014 passed | 684 skipped (2698)
+PASS     verify:runtime         495 s  Test Files  2 passed (2) · Tests  146 passed | 114 skipped (260)
+PASS     verify:sandbox         160 s  Test Files  1 passed (1) · Tests  68 passed (68)
+FAIL     verify:debugger        831 s  Test Files  1 failed | 1 passed (2) · Tests  6 failed | 337 passed | 2 skipped (345)
+PASS     verify:performance    3333 s  Test Files  1 passed (1) · Tests  84 passed (84)
+PASS     verify:browser         672 s  185 verificações aprovadas, 0 reprovadas
+PASS     build                    4 s  ✓ built in 1.13s
+PASS     portabilidade            0 s  lido colisoes-win32-x64.cerne-benchmark.json — AMD Ryzen 7 5800X 8-Core Processor (x64) · Microsoft Windows 11 Pro · Cerne Native · lido (outra plataforma) investigacao-1-inicial-darwin-arm64.cerne-benchmark.json — Apple M5 (arm64) · macOS 27.2.1 · Cerne Native · lido investigacao-1-inicial-win32-x64.cerne-benchmark.json — AMD Ryzen 7 5800X 8-Core Processor (x64) · Microsoft Windows 11 Pro · Cerne Native · lido (outra plataforma) investigacao-2-mudanca-darwin-arm64.cerne-benchmark.json — Apple M5 (arm64) · macOS 27.2.1 · Cerne Native · lido investigacao-2-mudanca-msvc-win32-x64.cerne-benchmark.json — AMD Ryzen 7 5800X 8-Core Processor (x64) · Microsoft Windows 11 Pro · Cerne Native · lido investigacao-2-mudanca-win32-x64.cerne-benchmark.json — AMD Ryzen 7 5800X 8-Core Processor (x64) · Microsoft Windows 11 Pro · Cerne Native · lido (outra plataforma) investigacao-3-outra-seed-darwin-arm64.cerne-benchmark.json — Apple M5 (arm64) · macOS 27.2.1 · Cerne Native · lido investigacao-3-outra-seed-win32-x64.cerne-benchmark.json — AMD Ryzen 7 5800X 8-Core Processor (x64) · Microsoft Windows 11 Pro · Cerne Native · lido (outra plataforma) investigacao-4-sandbox-gcc-linux-arm64.cerne-benchmark.json — Apple M5 (arm64) · macOS 27.2.1 · Cerne Sandbox · lido investigacao-4-sandbox-gcc-linux-x64.cerne-benchmark.json — AMD Ryzen 7 5800X 8-Core Processor (x64) · Microsoft Windows 11 Pro · Cerne Sandbox · lido (outra plataforma) investigacao-5-desvio-darwin-arm64.cerne-benchmark.json — Apple M5 (arm64) · macOS 27.2.1 · Cerne Native · lido investigacao-5-desvio-win32-x64.cerne-benchmark.json — AMD Ryzen 7 5800X 8-Core Processor (x64) · Microsoft Windows 11 Pro · Cerne Native
+
+Evidência: docs\fase-3\validacao-win32-x64.json
+Saídas completas (não versionadas): node_modules\.cache\cerne-validation

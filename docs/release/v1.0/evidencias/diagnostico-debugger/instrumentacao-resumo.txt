@@ -1,0 +1,4 @@
+rodada | docker rm | exit 0 | exit 1 "already in progress" | outro | DELETE com resposta 200 | DELETE com erro
+1 | 128 | 3 | 125 | 0 | 127 | 0
+2 | 128 | 3 | 125 | 0 | 127 | 0
+3 | 128 | 2 | 126 | 0 | 127 | 0

@@ -1,0 +1,7 @@
+== verify:sandbox 11:25:11
+verify:sandbox exit=0 11:27:38
+== verify:debugger 11:27:38
+verify:debugger exit=0 11:39:56
+== verify:performance 11:39:56
+verify:performance exit=0 12:33:52
+FIM

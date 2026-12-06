@@ -1,0 +1,298 @@
+
+ RUN  v5.1.2 …
+
+ ↓ src/content/exercises.verify.test.ts > contrato de execução no serviço real > distingue erro de compilação de erro de linking
+ ↓ src/content/exercises.verify.test.ts > contrato de execução no serviço real > acusa um use-after-free com AddressSanitizer, no sandbox do serviço
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-first-program · e-health: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-first-program · e-health: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-first-program · e-stamina: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-first-program · e-stamina: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-first-program · e-health-input: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-first-program · e-health-input: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-first-program · e-order-debug: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-first-program · e-order-debug: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-types · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-types · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-types · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-types · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-types · ex-ammo-packs: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-types · ex-ammo-packs: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-conditions · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-conditions · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-conditions · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-conditions · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-conditions · ex-door-matrix: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-conditions · ex-door-matrix: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-loops · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-loops · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-loops · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-loops · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-loops · ex-patrol-rewards: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-loops · ex-patrol-rewards: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-functions · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-functions · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-functions · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-functions · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-functions · ex-function-cases: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-functions · ex-function-cases: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-functions · ex-damage-pipeline: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-functions · ex-damage-pipeline: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-scope · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-scope · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-scope · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-scope · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-scope · ex-reward-namespace: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-scope · ex-reward-namespace: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-objects · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-objects · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-objects · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-objects · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-objects · ex-two-stamina: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-objects · ex-two-stamina: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-addresses · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-addresses · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-addresses · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-addresses · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-addresses · ex-optional-heal: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-addresses · ex-optional-heal: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-files · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-files · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-files · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-files · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-files · ex-contract-before-body: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cerne-intro-files · ex-contract-before-body: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-build-pipeline · e-link-error: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-build-pipeline · e-link-error: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-build-pipeline · e-declare-before-use: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-build-pipeline · e-declare-before-use: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-build-pipeline · e-macro-text: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-build-pipeline · e-macro-text: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-project-anatomy · e-shipping-log: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-project-anatomy · e-shipping-log: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-project-anatomy · e-editor-only: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-project-anatomy · e-editor-only: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-project-anatomy · e-config-matrix: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-project-anatomy · e-config-matrix: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-types-memory · e-saturating-stacks: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-types-memory · e-saturating-stacks: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-types-memory · e-nearly-equal: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-types-memory · e-nearly-equal: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-types-memory · e-reorder-struct: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-types-memory · e-reorder-struct: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-types-memory · e-widen-before-add: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-types-memory · e-widen-before-add: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-types-memory · ex-count-object-bytes: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-types-memory · ex-count-object-bytes: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stack-heap-lifetime · e-return-local: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stack-heap-lifetime · e-return-local: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stack-heap-lifetime · e-leak-paths: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stack-heap-lifetime · e-leak-paths: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stack-heap-lifetime · e-scratch-buffer: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stack-heap-lifetime · e-scratch-buffer: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stack-heap-lifetime · e-fixed-pool: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stack-heap-lifetime · e-fixed-pool: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-pointers-references · e-poison-by-value: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-pointers-references · e-poison-by-value: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-pointers-references · e-find-weakest: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-pointers-references · e-find-weakest: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-pointers-references · e-review-signatures: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-pointers-references · e-review-signatures: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-classes-objects · e-init-order: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-classes-objects · e-init-order: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-classes-objects · e-health-invariant: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-classes-objects · e-health-invariant: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-classes-objects · e-virtual-dtor: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-classes-objects · e-virtual-dtor: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-classes-objects · e-abstract-ability: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-classes-objects · e-abstract-ability: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-actors-components · e-transform-hierarchy: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-actors-components · e-transform-hierarchy: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-actors-components · e-entity-components: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-actors-components · e-entity-components: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-actors-components · e-ctor-side-effects: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-actors-components · e-ctor-side-effects: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-actors-components · e-mark-reachable: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-actors-components · e-mark-reachable: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-blueprint-cpp-bridge · e-call-by-name: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-blueprint-cpp-bridge · e-call-by-name: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-blueprint-cpp-bridge · e-thunk-frame: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-blueprint-cpp-bridge · e-thunk-frame: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-blueprint-cpp-bridge · e-guard-invariant: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > ue-blueprint-cpp-bridge · e-guard-invariant: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-functions-overloading · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-functions-overloading · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-functions-overloading · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-functions-overloading · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-functions-overloading · ex-inline-constant-budget: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-functions-overloading · ex-inline-constant-budget: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-const-correctness · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-const-correctness · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-const-correctness · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-const-correctness · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-const-correctness · ex-readonly-inventory: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-const-correctness · ex-readonly-inventory: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-raii-ownership · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-raii-ownership · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-raii-ownership · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-raii-ownership · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-raii-ownership · ex-guard-slot: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-raii-ownership · ex-guard-slot: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-raii-ownership · ex-nested-slots: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-raii-ownership · ex-nested-slots: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-copy-move · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-copy-move · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-copy-move · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-copy-move · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-copy-move · ex-copy-inventory: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-copy-move · ex-copy-inventory: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-copy-move · ex-copy-move-selection: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-copy-move · ex-copy-move-selection: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-smart-pointers · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-smart-pointers · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-smart-pointers · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-smart-pointers · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-smart-pointers · ex-held-quest: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-smart-pointers · ex-held-quest: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-frame-anatomy · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-frame-anatomy · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-frame-anatomy · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-frame-anatomy · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-frame-anatomy · ex-frame-budget-cases: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-frame-anatomy · ex-frame-budget-cases: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-frame-anatomy · ex-dependent-frame-budget: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-frame-anatomy · ex-dependent-frame-budget: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-polymorphism-deep · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-polymorphism-deep · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-polymorphism-deep · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-polymorphism-deep · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-polymorphism-deep · ex-attack-reference: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-polymorphism-deep · ex-attack-reference: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stl-containers · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stl-containers · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stl-containers · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stl-containers · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stl-containers · ex-reserve: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stl-containers · ex-reserve: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stl-containers · ex-inventory-lookup: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-stl-containers · ex-inventory-lookup: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-undefined-behavior · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-undefined-behavior · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-undefined-behavior · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-undefined-behavior · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-undefined-behavior · ex-index-boundaries: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-undefined-behavior · ex-index-boundaries: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-undefined-behavior · ex-saturating-heal: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-undefined-behavior · ex-saturating-heal: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-debugging-native · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-debugging-native · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-debugging-native · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-debugging-native · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-debugging-native · ex-regression-hit: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-debugging-native · ex-regression-hit: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-methodology · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-methodology · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-methodology · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-methodology · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-methodology · ex-quantile: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-methodology · ex-quantile: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-methodology · ex-run-quantile-budget: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > perf-methodology · ex-run-quantile-budget: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-templates · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-templates · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-templates · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-templates · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-templates · ex-deduced-array: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-templates · ex-deduced-array: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-lambdas-callables · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-lambdas-callables · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-lambdas-callables · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-lambdas-callables · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-lambdas-callables · ex-stored-damage: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-lambdas-callables · ex-stored-damage: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-value-categories · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-value-categories · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-value-categories · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-value-categories · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-value-categories · ex-forward-three-overloads: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-value-categories · ex-forward-three-overloads: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-error-handling · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-error-handling · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-error-handling · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-error-handling · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-error-handling · ex-purchase-optional: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-error-handling · ex-purchase-optional: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-generic-design · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-generic-design · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-generic-design · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-generic-design · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-generic-design · ex-constrained-score: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-generic-design · ex-constrained-score: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-metaprogramming · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-metaprogramming · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-metaprogramming · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-metaprogramming · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-metaprogramming · ex-dependent-branch: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-metaprogramming · ex-dependent-branch: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-memory-layout · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-memory-layout · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-memory-layout · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-memory-layout · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-memory-layout · ex-line-intervals: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-memory-layout · ex-line-intervals: o código inicial ainda não resolve o exercício
+ × src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-allocators · ex-1: a solução produz a saída esperada, sem warnings 115321ms
+   → Compiler Explorer respondeu 504
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-allocators · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-allocators · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-allocators · ex-2: o código inicial ainda não resolve o exercício
+ × src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-allocators · ex-frame-batch: a solução produz a saída esperada, sem warnings 240002ms
+   → Test timed out in 240000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-allocators · ex-frame-batch: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-data-oriented · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-data-oriented · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-data-oriented · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-data-oriented · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-data-oriented · ex-compact-identity: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-data-oriented · ex-compact-identity: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-concurrency · ex-1: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-concurrency · ex-1: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-concurrency · ex-2: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-concurrency · ex-2: o código inicial ainda não resolve o exercício
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-concurrency · ex-joined-proposals: a solução produz a saída esperada, sem warnings
+ ↓ src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-concurrency · ex-joined-proposals: o código inicial ainda não resolve o exercício
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 254 skipped (256)
+   Start at  00:23:16
+   Duration  356.17s (tests 100%)
+
+JSON report written to …/AppData/Local/Temp/claude/s/530561486977/scratchpad/cpp/lote-02-t3.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-allocators · ex-1: a solução produz a saída esperada, sem warnings
+Error: Compiler Explorer respondeu 504
+ ❯ compileAndRun src/features/editor/compilerExplorer.ts:103:22
+    101|     }),
+    102|   });
+    103|   if (!res.ok) throw new Error(`Compiler Explorer respondeu ${res.stat…
+       |                      ^
+    104|   const data = (await res.json()) as {
+    105|     code: number;
+ ❯ src/content/exercises.verify.test.ts:43:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/content/exercises.verify.test.ts > exercícios de C++ compilam de verdade > cpp-allocators · ex-frame-batch: a solução produz a saída esperada, sem warnings
+TestTimeoutError: Test timed out in 240000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/content/exercises.verify.test.ts:41:7
+     39|   for (const lesson of lessons) {
+     40|     for (const ex of lesson.exercises.filter((e) => e.target === 'cpp'…
+     41|       it(`${lesson.id} · ${ex.id}: a solução produz a saída esperada, …
+       |       ^
+     42|         for (const test of casesFor(ex)) {
+     43|           const run = await compileAndRun(ex.solution.code, test.stdin…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

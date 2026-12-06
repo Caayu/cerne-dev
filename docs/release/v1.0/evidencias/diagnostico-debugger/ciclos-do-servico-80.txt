@@ -1,0 +1,2 @@
+ciclos=80 com_container_apos_DELETE=0
+restantes_no_fim=0

@@ -1,0 +1,9 @@
+--- rm in_progress (n=119) — margens em ms; positivo = o daemon já tinha destruído o container
+  retorno do rm  - destroy: n=119 min=-32 p10=-6 mediana=-3 max=3
+  início do ls   - destroy: n=119 min=-31 p10=-6 mediana=-3 max=3
+  destroy - início do rm  : n=119 min=56 p10=60 mediana=79 max=143
+--- rm exit0 (n=1) — margens em ms; positivo = o daemon já tinha destruído o container
+  retorno do rm  - destroy: n=1 min=7 p10=7 mediana=7 max=7
+  início do ls   - destroy: n=1 min=8 p10=8 mediana=8 max=8
+  destroy - início do rm  : n=1 min=75 p10=75 mediana=75 max=75
+ciclos=120 burners=0 com_margem_do_ls_<=0: 114; com_margem_do_rm_<=0: 116

@@ -1,0 +1,7 @@
+# docker rm -f em container --rm sem processos de exec (repro-rm.mjs)
+ciclos=300 paralelos=1 ainda_listado_apos_rm=0
+{ 'exit=0': 300 }
+restantes_no_fim=0
+ciclos=600 paralelos=8 ainda_listado_apos_rm=0
+{ 'exit=0': 600 }
+restantes_no_fim=0

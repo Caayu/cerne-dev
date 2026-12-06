@@ -1,0 +1,222 @@
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2740 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                       0.61 kB │ gzip:     0.37 kB
+dist/assets/ibm-plex-sans-vietnamese-400-normal-fK1oJ5dG.woff         6.39 kB
+dist/assets/ibm-plex-sans-vietnamese-600-normal-DgdngZtN.woff         6.58 kB
+dist/assets/ibm-plex-sans-vietnamese-500-normal-BEb3_waV.woff         6.58 kB
+dist/assets/ibm-plex-sans-vietnamese-400-italic-78jqtfZH.woff         6.98 kB
+dist/assets/jetbrains-mono-vietnamese-wght-normal-Bt-aOZkq.woff2      7.50 kB
+dist/assets/ibm-plex-sans-vietnamese-400-normal-DG4YqDda.woff2        8.20 kB
+dist/assets/ibm-plex-sans-vietnamese-500-normal-e4dixQRQ.woff2        8.41 kB
+dist/assets/ibm-plex-sans-vietnamese-600-normal-DpPYBSTl.woff2        8.46 kB
+dist/assets/ibm-plex-sans-vietnamese-400-italic-BbRnwouv.woff2        8.69 kB
+dist/assets/ibm-plex-sans-greek-400-normal-D9ESIMu3.woff              8.76 kB
+dist/assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2           9.00 kB
+dist/assets/ibm-plex-sans-greek-500-normal-CuWXN6rf.woff              9.14 kB
+dist/assets/ibm-plex-sans-greek-600-normal-D-CqTdkO.woff              9.22 kB
+dist/assets/ibm-plex-sans-greek-400-italic-CTYLy0lX.woff              9.54 kB
+dist/assets/ibm-plex-sans-greek-400-normal-_efipK4i.woff2             9.94 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-400-normal-Dsrv2Tcn.woff      10.28 kB
+dist/assets/ibm-plex-sans-greek-600-normal-DzTrcv_p.woff2            10.36 kB
+dist/assets/ibm-plex-sans-greek-500-normal-JMMifIXV.woff2            10.37 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-500-normal-DB5PtV2g.woff      10.59 kB
+dist/assets/ibm-plex-sans-greek-400-italic-BEZwmy7D.woff2            10.60 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-600-normal-Bz0x94Yp.woff      10.61 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-400-italic-CfSXsIbO.woff      11.65 kB
+dist/assets/jetbrains-mono-cyrillic-wght-normal-D73BlboJ.woff2       12.10 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-400-normal-g30qAdWV.woff2     12.14 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-600-normal-DUMzJB7m.woff2     12.30 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-500-normal-Cs5J6C77.woff2     12.30 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-400-italic-BELOEI8R.woff2     13.41 kB
+dist/assets/ibm-plex-sans-cyrillic-400-normal-BTotfTJu.woff          13.51 kB
+dist/assets/ibm-plex-sans-cyrillic-500-normal-ByOcLdNv.woff          13.85 kB
+dist/assets/ibm-plex-sans-cyrillic-600-normal-BGq0mW3O.woff          13.88 kB
+dist/assets/ibm-plex-sans-latin-ext-400-normal-RBey6euL.woff         14.36 kB
+dist/assets/ibm-plex-sans-latin-ext-500-normal-D0aIdm-b.woff         14.73 kB
+dist/assets/ibm-plex-sans-latin-ext-600-normal-DIrixKbi.woff         14.77 kB
+dist/assets/ibm-plex-sans-cyrillic-400-normal-DZqxrq2p.woff2         14.80 kB
+dist/assets/ibm-plex-sans-cyrillic-400-italic-Bf1n82Tb.woff          14.97 kB
+dist/assets/ibm-plex-sans-cyrillic-500-normal-CocWQlwt.woff2         15.00 kB
+dist/assets/ibm-plex-sans-cyrillic-600-normal-71GNu3SW.woff2         15.04 kB
+dist/assets/jetbrains-mono-latin-ext-wght-normal-DBQx-q_a.woff2      15.19 kB
+dist/assets/ibm-plex-sans-latin-ext-400-italic-V_9i1P_m.woff         15.47 kB
+dist/assets/ibm-plex-sans-latin-ext-400-normal-C5H60-Va.woff2        15.98 kB
+dist/assets/ibm-plex-sans-cyrillic-400-italic-D9J6q4_O.woff2         16.12 kB
+dist/assets/ibm-plex-sans-latin-ext-600-normal-DOrvGEcy.woff2        16.44 kB
+dist/assets/ibm-plex-sans-latin-ext-500-normal-DakdToA3.woff2        16.45 kB
+dist/assets/ibm-plex-sans-latin-ext-400-italic-Du9zzoL2.woff2        17.00 kB
+dist/assets/ibm-plex-sans-latin-400-normal-CYLoc0-x.woff             22.10 kB
+dist/assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2            22.58 kB
+dist/assets/ibm-plex-sans-latin-600-normal-Cu4Hd6ag.woff             23.87 kB
+dist/assets/ibm-plex-sans-latin-500-normal-BgVn5rGT.woff             23.91 kB
+dist/assets/ibm-plex-sans-latin-400-italic-CsGl1sm0.woff             24.03 kB
+dist/assets/ibm-plex-sans-latin-500-normal-6ng42L7E.woff2            24.18 kB
+dist/assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2            24.25 kB
+dist/assets/ibm-plex-sans-latin-400-italic-CZTNEAuW.woff2            24.35 kB
+dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2          40.40 kB
+dist/assets/index-DuYVvRDQ.css                                       93.69 kB │ gzip:    17.91 kB
+dist/assets/types-Do9R50_K.js                                         0.05 kB │ gzip:     0.07 kB
+dist/assets/minus-rrlPygBe.js                                         0.14 kB │ gzip:     0.15 kB
+dist/assets/cpp-allocators-lab-Dnn-H7uF.js                            0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-concurrency-lab-Dysl2blc.js                           0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-data-oriented-lab-Cf4_4j-f.js                         0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-error-handling-lab-DmQ7QE3T.js                        0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-generic-design-lab-B2D3UZAS.js                        0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-lambdas-callables-lab-D9UZYqPm.js                     0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-memory-layout-lab-DEaoXOAg.js                         0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-metaprogramming-lab-Jmy6d6Sd.js                       0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-templates-lab-B-R3s7Rk.js                             0.15 kB │ gzip:     0.14 kB
+dist/assets/cpp-value-categories-lab-DSxOkNcK.js                      0.15 kB │ gzip:     0.14 kB
+dist/assets/chevron-down-wdPKJziD.js                                  0.15 kB │ gzip:     0.15 kB
+dist/assets/chevron-right-BWensaAm.js                                 0.16 kB │ gzip:     0.15 kB
+dist/assets/square-C9GY-m4V.js                                        0.17 kB │ gzip:     0.16 kB
+dist/assets/arrow-left-B4TNYrhd.js                                    0.19 kB │ gzip:     0.17 kB
+dist/assets/arrow-right-BmFIHMB5.js                                   0.19 kB │ gzip:     0.17 kB
+dist/assets/play-CfvoCss_.js                                          0.22 kB │ gzip:     0.19 kB
+dist/assets/rotate-ccw-83drFOPj.js                                    0.23 kB │ gzip:     0.20 kB
+dist/assets/undo-2-BFoBsU0v.js                                        0.23 kB │ gzip:     0.19 kB
+dist/assets/pause-OmF7G_kk.js                                         0.24 kB │ gzip:     0.18 kB
+dist/assets/external-link-q7b4PLCc.js                                 0.28 kB │ gzip:     0.22 kB
+dist/assets/types-D5jDbEyE.js                                         0.29 kB │ gzip:     0.23 kB
+dist/assets/rng-CiPqVSW6.js                                           0.31 kB │ gzip:     0.23 kB
+dist/assets/arrow-up-D5qzRWrg.js                                      0.32 kB │ gzip:     0.22 kB
+dist/assets/triangle-exclamation-point-v1aW_nM6.js                    0.35 kB │ gzip:     0.25 kB
+dist/assets/budget-CB5Aw7tU.js                                        0.36 kB │ gzip:     0.24 kB
+dist/assets/trash-leQG90U6.js                                         0.37 kB │ gzip:     0.24 kB
+dist/assets/plug-zap-BPJHcFUK.js                                      0.40 kB │ gzip:     0.26 kB
+dist/assets/upload-CZTtZWKB.js                                        0.46 kB │ gzip:     0.26 kB
+dist/assets/star-CTXHwrod.js                                          0.50 kB │ gzip:     0.31 kB
+dist/assets/NotFoundPage-C7EvCYob.js                                  0.65 kB │ gzip:     0.38 kB
+dist/assets/lessonReturn-r11EnVPu.js                                  0.67 kB │ gzip:     0.45 kB
+dist/assets/PixelCanvas-DScS2FXN.js                                   0.78 kB │ gzip:     0.51 kB
+dist/assets/ProvenanceTag-CFYt049_.js                                 0.83 kB │ gzip:     0.50 kB
+dist/assets/DebuggerExercisePage-5v2IcJvF.js                          0.90 kB │ gzip:     0.54 kB
+dist/assets/LabPage-B8zrgPXJ.js                                       0.97 kB │ gzip:     0.58 kB
+dist/assets/math-DpJE3G9t.js                                          0.98 kB │ gzip:     0.49 kB
+dist/assets/cerne-intro-addresses-trace-Be0yP_tl.js                   1.05 kB │ gzip:     0.53 kB
+dist/assets/cerne-intro-loops-trace-D-5K-ZAn.js                       1.10 kB │ gzip:     0.54 kB
+dist/assets/cerne-intro-types-trace-DQ4bvkHc.js                       1.11 kB │ gzip:     0.54 kB
+dist/assets/PerformanceHistoryPage-CqrzynSE.js                        1.16 kB │ gzip:     0.67 kB
+dist/assets/cpp-undefined-behavior-trace-BVbpRd-U.js                  1.20 kB │ gzip:     0.62 kB
+dist/assets/cpp-const-correctness-trace-BaBI42oE.js                   1.20 kB │ gzip:     0.59 kB
+dist/assets/perf-methodology-trace-OY4-8kpN.js                        1.20 kB │ gzip:     0.63 kB
+dist/assets/cerne-intro-conditions-trace-9NDx2mB8.js                  1.23 kB │ gzip:     0.60 kB
+dist/assets/cpp-debugging-native-trace-CATXBT74.js                    1.26 kB │ gzip:     0.56 kB
+dist/assets/cerne-intro-functions-trace-B4c27cTv.js                   1.27 kB │ gzip:     0.62 kB
+dist/assets/cerne-intro-scope-trace-B6IqoarI.js                       1.27 kB │ gzip:     0.58 kB
+dist/assets/cerne-intro-objects-trace-0UWYopD9.js                     1.33 kB │ gzip:     0.65 kB
+dist/assets/cerne-intro-files-trace-CHJij7kz.js                       1.34 kB │ gzip:     0.61 kB
+dist/assets/cpp-copy-move-trace-B5lwSB9N.js                           1.36 kB │ gzip:     0.62 kB
+dist/assets/cpp-functions-overloading-trace-PNlR61jL.js               1.38 kB │ gzip:     0.61 kB
+dist/assets/DebuggerDemoPage-Zc0wPr-j.js                              1.43 kB │ gzip:     0.79 kB
+dist/assets/model-B2qd4Y9d.js                                         1.44 kB │ gzip:     0.69 kB
+dist/assets/GuideView-ZOMyQOrC.js                                     1.46 kB │ gzip:     0.50 kB
+dist/assets/model-zUJ4Xvam.js                                         1.51 kB │ gzip:     0.80 kB
+dist/assets/exerciseRequest-CAAn60fs.js                               1.59 kB │ gzip:     0.83 kB
+dist/assets/parts-MS1vvV6e.js                                         1.63 kB │ gzip:     0.71 kB
+dist/assets/model-B-N681YE.js                                         1.64 kB │ gzip:     0.88 kB
+dist/assets/cpp-polymorphism-deep-trace-BZdsZb7b.js                   1.66 kB │ gzip:     0.61 kB
+dist/assets/model-DT70jfqu.js                                         1.82 kB │ gzip:     0.99 kB
+dist/assets/LabsPage-vKHKufeg.js                                      1.82 kB │ gzip:     0.91 kB
+dist/assets/WorkbenchesPage-CkgD9e1B.js                               1.94 kB │ gzip:     0.93 kB
+dist/assets/DebuggerPage-CVJEhNl_.js                                  2.08 kB │ gzip:     1.06 kB
+dist/assets/compilerExplorer-Bdu7g4GH.js                              2.09 kB │ gzip:     1.11 kB
+dist/assets/model-jgu4OZZU.js                                         2.10 kB │ gzip:     1.11 kB
+dist/assets/model-BmQTKNmS.js                                         2.25 kB │ gzip:     1.10 kB
+dist/assets/cpp-stl-containers-trace-Eu5tMc1l.js                      2.26 kB │ gzip:     1.13 kB
+dist/assets/machine-CgUuIX45.js                                       2.32 kB │ gzip:     1.12 kB
+dist/assets/cpp-raii-ownership-trace-JcLzk8w1.js                      2.38 kB │ gzip:     1.06 kB
+dist/assets/cpp-smart-pointers-trace-Cky0PNeA.js                      2.43 kB │ gzip:     1.16 kB
+dist/assets/model-B9oaRmqB.js                                         2.45 kB │ gzip:     1.16 kB
+dist/assets/DebuggerPerformancePage-Ca9kCrVZ.js                       2.46 kB │ gzip:     1.33 kB
+dist/assets/cerne-intro-trace-BMQ7mjqL.js                             2.67 kB │ gzip:     0.95 kB
+dist/assets/model-B05xsFpv.js                                         2.67 kB │ gzip:     1.32 kB
+dist/assets/model-CYvwHevV.js                                         2.68 kB │ gzip:     1.30 kB
+dist/assets/hostCommands-Bh_vsKiY.js                                  2.72 kB │ gzip:     1.31 kB
+dist/assets/parts-Bdhr_zaj.js                                         2.75 kB │ gzip:     1.23 kB
+dist/assets/connection-D1zaJX5y.js                                    2.81 kB │ gzip:     1.35 kB
+dist/assets/model-BCxpXjHE.js                                         2.85 kB │ gzip:     0.99 kB
+dist/assets/DebuggerLabPage-Cg6EAClO.js                               2.90 kB │ gzip:     1.51 kB
+dist/assets/StepControls-D2t295PE.js                                  3.09 kB │ gzip:     1.36 kB
+dist/assets/PerformancePage-DUMzkRSy.js                               3.24 kB │ gzip:     1.40 kB
+dist/assets/GuidedTrace-CKQT6w8D.js                                   3.29 kB │ gzip:     1.24 kB
+dist/assets/model-es95KNmb.js                                         3.51 kB │ gzip:     1.45 kB
+dist/assets/setup-PlDkwebr.js                                         4.21 kB │ gzip:     1.84 kB
+dist/assets/perf-frame-anatomy-trace-BoeAIZkb.js                      4.36 kB │ gzip:     1.89 kB
+dist/assets/controls-C1v8Yz0I.js                                      4.45 kB │ gzip:     1.83 kB
+dist/assets/manifest-E_gGHC-E.js                                      4.91 kB │ gzip:     2.26 kB
+dist/assets/GlossaryPage-BMPWWoZ4.js                                  4.96 kB │ gzip:     2.11 kB
+dist/assets/NotebookPage-CKyYl9rd.js                                  5.27 kB │ gzip:     2.03 kB
+dist/assets/hooks-6LWbG6i_.js                                         5.34 kB │ gzip:     2.09 kB
+dist/assets/parts-Bii2Kyg4.js                                         5.41 kB │ gzip:     2.23 kB
+dist/assets/model-Br3w9KtC.js                                         5.50 kB │ gzip:     2.24 kB
+dist/assets/activities-DQYXiO0R.js                                    6.80 kB │ gzip:     2.61 kB
+dist/assets/transforms-C6TFpaLs.js                                    6.80 kB │ gzip:     2.64 kB
+dist/assets/SourceEditor-CIL3Zzxr.js                                  7.15 kB │ gzip:     3.08 kB
+dist/assets/model-Cwl6qgCo.js                                         7.57 kB │ gzip:     3.08 kB
+dist/assets/KnowledgeMapPage-DqLy2Pim.js                              7.58 kB │ gzip:     3.04 kB
+dist/assets/experiment-CThiTVjr.js                                    8.79 kB │ gzip:     4.14 kB
+dist/assets/RoadmapPage-BV2auL92.js                                   9.48 kB │ gzip:     3.18 kB
+dist/assets/DashboardPage-YlC5dtVI.js                                 9.68 kB │ gzip:     3.24 kB
+dist/assets/ReviewPage-KDyHzGzf.js                                    9.90 kB │ gzip:     3.78 kB
+dist/assets/locality-DvmHytWF.js                                     10.23 kB │ gzip:     4.34 kB
+dist/assets/ServiceNotice-CkAgq71n.js                                10.34 kB │ gzip:     4.30 kB
+dist/assets/aos-soa-C92TJ_Be.js                                      10.34 kB │ gzip:     4.35 kB
+dist/assets/SettingsPage-CqXRk9y5.js                                 10.58 kB │ gzip:     3.94 kB
+dist/assets/textures-CBFXkQGh.js                                     10.71 kB │ gzip:     4.64 kB
+dist/assets/isa-BTZVWnxO.js                                          10.97 kB │ gzip:     4.64 kB
+dist/assets/session-CnGbah9T.js                                      11.19 kB │ gzip:     4.36 kB
+dist/assets/pointers-CK_f-jdD.js                                     11.27 kB │ gzip:     4.71 kB
+dist/assets/PracticeQuestion-HHJ84UXE.js                             11.28 kB │ gzip:     3.95 kB
+dist/assets/pipeline-BH_auKiP.js                                     11.59 kB │ gzip:     5.03 kB
+dist/assets/depth-DF8nK0dc.js                                        11.69 kB │ gzip:     4.89 kB
+dist/assets/simd-DTdwvjCT.js                                         11.70 kB │ gzip:     5.03 kB
+dist/assets/scheduling-DDuXzn8a.js                                   11.79 kB │ gzip:     4.77 kB
+dist/assets/report-CwqfyRK9.js                                       11.87 kB │ gzip:     4.52 kB
+dist/assets/layout-DjOcJ7Lz.js                                       12.08 kB │ gzip:     4.96 kB
+dist/assets/call-stack-F-c2Oqn7.js                                   12.91 kB │ gzip:     5.40 kB
+dist/assets/deadlock-D0puATaf.js                                     13.09 kB │ gzip:     5.47 kB
+dist/assets/budget-CRSeVQWa.js                                       13.21 kB │ gzip:     5.26 kB
+dist/assets/lighting-Zw16lQ6O.js                                     13.30 kB │ gzip:     5.46 kB
+dist/assets/struct-layout-CsmvL1r5.js                                13.49 kB │ gzip:     4.56 kB
+dist/assets/raster-EuGjbC9B.js                                       13.55 kB │ gzip:     5.63 kB
+dist/assets/jobs-BbeydDk6.js                                         13.59 kB │ gzip:     5.55 kB
+dist/assets/interleaving-C2F5Do4W.js                                 13.78 kB │ gzip:     5.40 kB
+dist/assets/ownership-Bo_Zug3T.js                                    13.94 kB │ gzip:     5.63 kB
+dist/assets/cache-3G6BH3vN.js                                        14.12 kB │ gzip:     5.69 kB
+dist/assets/heap-DT6XxfkV.js                                         15.75 kB │ gzip:     6.31 kB
+dist/assets/memory-order-bK-eHRH1.js                                 15.97 kB │ gzip:     6.31 kB
+dist/assets/build-pipeline-C5pwaolf.js                               17.41 kB │ gzip:     5.98 kB
+dist/assets/bit-inspector-BsO99zfl.js                                18.91 kB │ gzip:     6.74 kB
+dist/assets/actor-composer-BhyrN3OD.js                               22.30 kB │ gzip:     7.95 kB
+dist/assets/actor-lifecycle-CfBNFNTV.js                              23.22 kB │ gzip:     8.05 kB
+dist/assets/harness-CDHLVDdi.js                                      23.73 kB │ gzip:     8.03 kB
+dist/assets/debugDemos-BxJf18Ql.js                                   23.95 kB │ gzip:     7.47 kB
+dist/assets/reflection-bridge-DnAKAfuT.js                            27.57 kB │ gzip:     8.79 kB
+dist/assets/pointer-bench-DJ7du06I.js                                27.61 kB │ gzip:     8.96 kB
+dist/assets/ExperimentPage-BOzj03R7.js                               28.63 kB │ gzip:     9.19 kB
+dist/assets/PerformanceExperimentPage-AkWw2XrL.js                    28.90 kB │ gzip:     9.52 kB
+dist/assets/LearningPage-B6AMnsWP.js                                 29.19 kB │ gzip:     9.56 kB
+dist/assets/project-explorer-jsLJnlEu.js                             33.46 kB │ gzip:    11.20 kB
+dist/assets/memory-machine-CdCvUh7m.js                               33.90 kB │ gzip:    11.61 kB
+dist/assets/object-lifecycle-BSB9tSNP.js                             33.90 kB │ gzip:    10.81 kB
+dist/assets/store-BiZqM1aL.js                                        34.08 kB │ gzip:    12.09 kB
+dist/assets/ProjectsPage-DZu7tpaN.js                                 46.04 kB │ gzip:    16.03 kB
+dist/assets/HistoryPanel-BmDnjCfk.js                                 53.06 kB │ gzip:    17.54 kB
+dist/assets/store-Cr6GcWT8.js                                        55.40 kB │ gzip:    16.54 kB
+dist/assets/Workbench-CivHZu8b.js                                    60.31 kB │ gzip:    19.36 kB
+dist/assets/LessonPage-B65oFL1V.js                                   74.22 kB │ gzip:    21.33 kB
+dist/assets/CareerPage-bRTzlxNF.js                                  120.18 kB │ gzip:    39.73 kB
+dist/assets/experiments-B2gHiFBA.js                                 172.32 kB │ gzip:    40.39 kB
+dist/assets/CodeEditor-BYXMJmn3.js                                  387.07 kB │ gzip:   124.62 kB
+dist/assets/index-CehFxECf.js                                     3,895.82 kB │ gzip: 1,117.44 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.13s

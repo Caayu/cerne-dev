@@ -10,7 +10,8 @@ Arquivo de retomada. Atualizado a cada marco. Se a sessão for interrompida, com
 | Branch atual | `main` |
 | main | contém o lote editorial 10, o complemento de validação no editor, a correção sobre nós pure e os critérios da v1.0 |
 | Plataforma-alvo | Windows 11 x64, e só ela (2026-12-05) |
-| Atualizado em | 2026-12-05 (horário local do Windows) |
+| Validação técnica da v1.0 | 2026-12-06 em `ad1e865`: **8 de 8 portões PASS** (critério 1 atendido) após corrigir a corrida em `Container.remove()`; `verify:cpp` 256/256 (de `80ff08b`, reaproveitado); `content verify` coerente; critérios 4 e 5 abertos; tag não criada (`docs/release/v1.0/VALIDACAO-WINDOWS.md`) |
+| Atualizado em | 2026-12-06 (horário local do Windows) |
 
 ## Fases
 
@@ -265,12 +266,31 @@ Todos sobre a `main` com árvore limpa, no Windows 11 x64; BLOCKED não vale com
 
 A tag `v1.0` só é criada com 1 a 5 atendidos.
 
+## Validação técnica da v1.0 no Windows (2026-12-05/06)
+
+Relatório: `docs/release/v1.0/VALIDACAO-WINDOWS.md`; evidências em `docs/release/v1.0/evidencias/`.
+
+- **Primeira rodada (`80ff08b`):** sete portões PASS; `verify:debugger` FAIL intermitente (6 de 345, todos na asserção de
+  limpeza de containers de `cli/debugger.verify.test.ts:84`).
+- **Causa:** `Container.remove()` tratava "removal already in progress" como removido e voltava antes de o daemon destruir o
+  container (medido com `docker events`: retorno do `rm` antes do `destroy` em 67 de 150 ciclos sob carga, mediana −13 ms);
+  segundo defeito: uma segunda chamada simultânea de `remove()` voltava na hora. A asserção original **não foi reproduzida**;
+  a causa é inferência sustentada pela medição, não captura da falha.
+- **Correção (`ad1e865`):** `remove()` compartilha uma promessa e, em "already in progress", espera `docker container
+  inspect` até o container sumir, limitada por `CLEANUP_TIMEOUT_MS`; falha do Docker não é tratada como ausência.
+  15 testes unitários com Docker falso (antes: 9 reprovados; depois: 15 aprovados) e 1 teste em Docker real.
+  Asserção, timeouts, thresholds e critérios intactos.
+- **Rodada final (`ad1e865`):** `verify:sandbox` 69/69, `verify:debugger` 343 (2 ignorados), `verify:performance` 84/84 e,
+  uma única vez, `validate:platform` completo: **oito portões PASS**, árvore limpa. **Critério 1 atendido.**
+- `verify:cpp` 256/256 em `80ff08b`, não repetido: o diff até `ad1e865` só toca `cli/sandbox/*` e seu teste, nenhuma aula,
+  exercício ou o mecanismo de verificação. Critério 2 atendido. `content verify` repetido: coerente (critério 3).
+- Tag `v1.0` não criada.
+
 ## Próxima ação exata
 
-1. `npm run validate:platform` completo na `main` atual (Docker Desktop aberto; máquina ociosa e sem o editor Unreal, por
-   causa do `verify:performance`). As execuções registradas são de commits anteriores.
-2. `npm run verify:cpp` inteiro, em lotes.
-3. Critérios 4 e 5; depois, a tag.
+1. Critério 4: decidir e registrar as "Pendências editoriais", os defeitos de avaliação e os residuais dos lotes.
+2. Critério 5: revisão de mérito humana ou independente das aulas produzidas.
+3. Com 1 a 5 atendidos (e `verify:cpp` refeito se aulas, exercícios ou o mecanismo mudarem), criar a tag `v1.0`.
 
 Não há mais lote de revisão das aulas existentes. As 160 aulas planejadas não foram iniciadas.
 

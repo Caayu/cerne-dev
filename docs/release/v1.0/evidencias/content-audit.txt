@@ -1,0 +1,14 @@
+gravado em docs/release/v1.0/evidencias/content-audit.json
+Relatório legível: …\docs\release\v1.0\evidencias\content-audit.md
+38 aula(s) produzida(s) · média 99.7/100 · mínima 97 · máxima 100
+  progressao   média  9.9/10 · nota máxima em 33 aula(s)
+  verificacao  média   10/10 · nota máxima em 38 aula(s)
+  visual       média  9.8/10 · nota máxima em 35 aula(s)
+  ponte        média   10/10 · nota máxima em 38 aula(s)
+  precisao     média   10/10 · nota máxima em 38 aula(s)
+  codigo       média   10/10 · nota máxima em 38 aula(s)
+  pratica      média   10/10 · nota máxima em 38 aula(s)
+  unreal       média   10/10 · nota máxima em 38 aula(s)
+  dominio      média  9.9/10 · nota máxima em 37 aula(s)
+  retencao     média   10/10 · nota máxima em 38 aula(s)
+Mérito técnico, clareza e adequação ao nível não entram na nota: são revisão humana.

@@ -1,0 +1,13 @@
+
+> cerne@0.2.0 verify:sandbox
+> node scripts/verify-sandbox.mjs
+
+
+ RUN  v5.1.2 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  69 passed (69)
+   Start at  11:25:13
+   Duration  144.15s (tests 100%)
+

@@ -1,0 +1,16 @@
+gravado em docs/release/v1.0/evidencias/content-coverage.json
+38 de 198 aulas produzidas · 127 conceitos, 12 com lacunas
+ 1 C++ Foundations                        23 produzida(s),  0 planejada(s) · camadas ausentes: producao
+ 2 Modern C++ Engineering                 10 produzida(s),  5 planejada(s) · camadas ausentes: nenhuma
+ 3 Unreal Engine Foundations               3 produzida(s), 11 planejada(s) · camadas ausentes: algoritmos, cpp-padrao, qualidade
+ 4 3D Mathematics for Games                0 produzida(s), 10 planejada(s)
+ 5 Character & Movement Engineering        0 produzida(s), 11 planejada(s)
+ 6 Combat & Animation Engineering          0 produzida(s), 14 planejada(s)
+ 7 Gameplay Ability System                 0 produzida(s), 13 planejada(s)
+ 8 Game AI Engineering                     0 produzida(s), 17 planejada(s)
+ 9 RPG Systems Engineering                 0 produzida(s), 14 planejada(s)
+10 Professional Gameplay Architecture      0 produzida(s), 12 planejada(s)
+11 Unreal Engine Internals                 0 produzida(s), 16 planejada(s)
+12 Graphics & Performance Engineering      2 produzida(s), 14 planejada(s) · camadas ausentes: algoritmos, cpp-padrao, unreal, internals, tradeoffs, producao
+13 Production Engineering                  0 produzida(s), 13 planejada(s)
+14 AAA Gameplay Portfolio                  0 produzida(s), 10 planejada(s)

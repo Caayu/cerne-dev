@@ -1,0 +1,249 @@
+Chrome/158.0.8127.108 · http://localhost:5397 · serviço de debugging local
+
+Navegação
+  ok    o índice lista os experimentos e os quatro tipos de resultado
+  ok    a busca global encontra um experimento e o abre pelo teclado
+  ok    um endereço inexistente não abre um experimento
+
+Memory Workbench · Stack e chamadas de função
+  ok    pilha: abre, rotula a origem dos números e mostra modelo e limites
+  ok    pilha: todo controle tem nome e efeito — 11 controles
+  ok    pilha: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    pilha: investigação completa pela interface — hipótese refutada
+  ok    pilha: comparação A/B e estado preservado ao navegar
+
+Memory Workbench · Ponteiros, referências e cópias
+  ok    ponteiros: abre, rotula a origem dos números e mostra modelo e limites
+  ok    ponteiros: todo controle tem nome e efeito — 21 controles
+  ok    ponteiros: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    ponteiros: investigação completa pela interface — hipótese refutada
+  ok    ponteiros: comparação A/B e estado preservado ao navegar
+
+Memory Workbench · Heap: alocação e fragmentação
+  ok    heap: abre, rotula a origem dos números e mostra modelo e limites
+  ok    heap: todo controle tem nome e efeito — 23 controles
+  ok    heap: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    heap: investigação completa pela interface — hipótese refutada
+  ok    heap: comparação A/B e estado preservado ao navegar
+
+Memory Workbench · Ownership: quem libera o quê
+  ok    ownership: abre, rotula a origem dos números e mostra modelo e limites
+  ok    ownership: todo controle tem nome e efeito — 27 controles
+  ok    ownership: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    ownership: investigação completa pela interface — hipótese refutada
+  ok    ownership: comparação A/B e estado preservado ao navegar
+
+Memory Workbench · Layout: alinhamento, padding e ABI
+  ok    layout: abre, rotula a origem dos números e mostra modelo e limites
+  ok    layout: todo controle tem nome e efeito — 19 controles
+  ok    layout: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    layout: investigação completa pela interface — hipótese refutada
+  ok    layout: comparação A/B e estado preservado ao navegar
+
+Memory Workbench · AoS × SoA: que bytes o laço toca
+  ok    aos-soa: abre, rotula a origem dos números e mostra modelo e limites
+  ok    aos-soa: todo controle tem nome e efeito — 14 controles
+  ok    aos-soa: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    aos-soa: investigação completa pela interface — hipótese refutada
+  ok    aos-soa: comparação A/B e estado preservado ao navegar
+
+CPU Workbench · Cache: linhas, conjuntos e substituição
+  ok    cache: abre, rotula a origem dos números e mostra modelo e limites
+  ok    cache: todo controle tem nome e efeito — 20 controles
+  ok    cache: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    cache: investigação completa pela interface — hipótese refutada
+  ok    cache: comparação A/B e estado preservado ao navegar
+
+CPU Workbench · Localidade: a ordem do laço
+  ok    localidade: abre, rotula a origem dos números e mostra modelo e limites
+  ok    localidade: todo controle tem nome e efeito — 10 controles
+  ok    localidade: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    localidade: investigação completa pela interface — hipótese refutada
+  ok    localidade: comparação A/B e estado preservado ao navegar
+
+CPU Workbench · Instruções: registradores, load e store
+  ok    instrucoes: abre, rotula a origem dos números e mostra modelo e limites
+  ok    instrucoes: todo controle tem nome e efeito — 8 controles
+  ok    instrucoes: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    instrucoes: investigação completa pela interface — hipótese refutada
+  ok    instrucoes: comparação A/B e estado preservado ao navegar
+
+CPU Workbench · Pipeline: dependências e desvios
+  ok    pipeline: abre, rotula a origem dos números e mostra modelo e limites
+  ok    pipeline: todo controle tem nome e efeito — 11 controles
+  ok    pipeline: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    pipeline: investigação completa pela interface — hipótese refutada
+  ok    pipeline: comparação A/B e estado preservado ao navegar
+
+CPU Workbench · SIMD: lanes, resto e organização
+  ok    simd: abre, rotula a origem dos números e mostra modelo e limites
+  ok    simd: todo controle tem nome e efeito — 15 controles
+  ok    simd: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    simd: investigação completa pela interface — hipótese refutada
+  ok    simd: comparação A/B e estado preservado ao navegar
+
+Concurrency Workbench · Concorrência e paralelismo: o escalonador
+  ok    escalonamento: abre, rotula a origem dos números e mostra modelo e limites
+  ok    escalonamento: todo controle tem nome e efeito — 10 controles
+  ok    escalonamento: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    escalonamento: investigação completa pela interface — hipótese refutada
+  ok    escalonamento: comparação A/B e estado preservado ao navegar
+
+Concurrency Workbench · Interleaving: escolha a ordem
+  ok    interleaving: abre, rotula a origem dos números e mostra modelo e limites
+  ok    interleaving: todo controle tem nome e efeito — 12 controles
+  ok    interleaving: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    interleaving: investigação completa pela interface — hipótese refutada
+  ok    interleaving: comparação A/B e estado preservado ao navegar
+
+Concurrency Workbench · Deadlock: ciclo de espera
+  ok    deadlock: abre, rotula a origem dos números e mostra modelo e limites
+  ok    deadlock: todo controle tem nome e efeito — 14 controles
+  ok    deadlock: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    deadlock: investigação completa pela interface — hipótese refutada
+  ok    deadlock: comparação A/B e estado preservado ao navegar
+
+Concurrency Workbench · Ordem de memória: o que C++ permite
+  ok    memory-order: abre, rotula a origem dos números e mostra modelo e limites
+  ok    memory-order: todo controle tem nome e efeito — 5 controles
+  ok    memory-order: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    memory-order: investigação completa pela interface — hipótese confirmada
+  ok    memory-order: comparação A/B e estado preservado ao navegar
+
+Concurrency Workbench · Job system: dependências e caminho crítico
+  ok    jobs: abre, rotula a origem dos números e mostra modelo e limites
+  ok    jobs: todo controle tem nome e efeito — 176 controles
+  ok    jobs: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    jobs: investigação completa pela interface — hipótese refutada
+  ok    jobs: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Transformações: de local a pixel
+  ok    transformacoes: abre, rotula a origem dos números e mostra modelo e limites
+  ok    transformacoes: todo controle tem nome e efeito — 27 controles
+  ok    transformacoes: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    transformacoes: investigação completa pela interface — hipótese refutada
+  ok    transformacoes: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Rasterização: de triângulo a pixels
+  ok    rasterizacao: abre, rotula a origem dos números e mostra modelo e limites
+  ok    rasterizacao: todo controle tem nome e efeito — 25 controles
+  ok    rasterizacao: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    rasterizacao: investigação completa pela interface — hipótese refutada
+  ok    rasterizacao: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Depth buffer: quem está na frente
+  ok    profundidade: abre, rotula a origem dos números e mostra modelo e limites
+  ok    profundidade: todo controle tem nome e efeito — 21 controles
+  ok    profundidade: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    profundidade: investigação completa pela interface — hipótese confirmada
+  ok    profundidade: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Texturas: filtros, mipmaps e memória
+  ok    texturas: abre, rotula a origem dos números e mostra modelo e limites
+  ok    texturas: todo controle tem nome e efeito — 10 controles
+  ok    texturas: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    texturas: investigação completa pela interface — hipótese refutada
+  ok    texturas: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Iluminação: normais, difusa e especular
+  ok    iluminacao: abre, rotula a origem dos números e mostra modelo e limites
+  ok    iluminacao: todo controle tem nome e efeito — 15 controles
+  ok    iluminacao: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    iluminacao: investigação completa pela interface — hipótese refutada
+  ok    iluminacao: comparação A/B e estado preservado ao navegar
+
+Rendering Workbench · Frame budget: onde vão os milissegundos
+  ok    frame-budget: abre, rotula a origem dos números e mostra modelo e limites
+  ok    frame-budget: todo controle tem nome e efeito — 24 controles
+  ok    frame-budget: teclado opera um controle, e reiniciar volta ao estado inicial
+  ok    frame-budget: investigação completa pela interface — hipótese refutada
+  ok    frame-budget: comparação A/B e estado preservado ao navegar
+
+Gestos e editores
+  ok    rasterizacao: arrastar um vértice com o mouse muda a cobertura
+  ok    iluminacao: clicar no objeto muda o ponto inspecionado
+  ok    instrucoes: um erro de digitação é apontado na linha, e corrigi-lo volta a executar
+  ok    pilha: reproduzir avança sozinho, pausar congela, e as setas vão e voltam
+
+Execução real pelo Debugger Workbench (container, compilador e GDB)
+  ok    pilha: laboratório → debugger → resultado observado — 2 valores iguais, 1 paradas, /debugger/lab/pilha?p=12
+  ok    aliasing: laboratório → debugger → resultado observado — 4 valores iguais, 1 paradas, /debugger/lab/aliasing
+  ok    alocador: laboratório → debugger → resultado observado — 0 valores iguais, 1 paradas, /debugger/lab/alocador
+  ok    ciclo-de-posse: laboratório → debugger → resultado observado — 4 valores iguais, 1 paradas, /debugger/lab/ciclo-de-posse
+  ok    layout: laboratório → debugger → resultado observado — 6 valores iguais, 1 paradas, /debugger/lab/layout?p=char%3Aa%2Cint32%3Ab%2Cchar%3Ac
+  ok    aos-soa: laboratório → debugger → resultado observado — 5 valores iguais, 1 paradas, /debugger/lab/aos-soa
+  ok    matriz: laboratório → debugger → resultado observado — 4 valores iguais, 1 paradas, /debugger/lab/matriz?p=64x64
+  ok    acumulador: laboratório → debugger → resultado observado — 3 valores iguais, 1 paradas, /debugger/lab/acumulador
+  ok    simd: laboratório → debugger → resultado observado — 4 valores iguais, 1 paradas, /debugger/lab/simd?p=16
+  ok    contador-atomico: laboratório → debugger → resultado observado — 3 valores iguais, 1 paradas, /debugger/lab/contador-atomico
+  ok    compra: laboratório → debugger → resultado observado — 2 valores iguais, 1 paradas, /debugger/lab/compra
+  ok    mensagem: laboratório → debugger → resultado observado — 2 valores iguais, 1 paradas, /debugger/lab/mensagem
+  ok    dois-locks: laboratório → debugger → resultado observado — 3 valores iguais, 1 paradas, /debugger/lab/dois-locks
+  ok    jobs: laboratório → debugger → resultado observado — 3 valores iguais, 1 paradas, /debugger/lab/jobs
+  ok    mvp: laboratório → debugger → resultado observado — 10 valores iguais, 2 paradas, /debugger/lab/mvp
+  ok    cobertura: laboratório → debugger → resultado observado — 2 valores iguais, 1 paradas, /debugger/lab/cobertura
+  ok    profundidade: laboratório → debugger → resultado observado — 5 valores iguais, 1 paradas, /debugger/lab/profundidade
+  ok    mips: laboratório → debugger → resultado observado — 3 valores iguais, 1 paradas, /debugger/lab/mips
+  ok    brilho: laboratório → debugger → resultado observado — 4 valores iguais, 1 paradas, /debugger/lab/brilho?p=0%2C0%2C1%2C0%2C0%2C1%2C16
+  ok    mvp: o estado mudado no laboratório vai para o código, e volta comparado — 10 valores iguais
+  ok    código editado: a saída é observada, mas não é comparada com o modelo
+  ok    manifesto exportado → Cerne Sandbox → relatório importado — 6 valores iguais
+  ok    um relatório de outro programa é recusado com explicação
+  ok    uma demonstração existente do Debugger abre a partir do experimento e volta para ele
+
+Performance Lab
+  ok    o índice mostra os quatro ambientes, a máquina e o diagnóstico de capacidades; nada foi executado — 31 experimentos, 18 capacidades
+  ok    todos os experimentos abrem, mostram o código real e não executam nada sozinhos
+  ok    cada variante e os dados comuns podem ser lidos antes de executar
+  ok    benchmark: sem autorização, Medir não funciona; a autorização vale para aquelas fontes
+  ok    benchmark: prever, medir com progresso real, e ver comparação, amostras, Assembly e método — fases: preparing → compiling → calibrating → measuring → inspecting
+  ok    benchmark: a discussão só abre depois de medir e explicar
+  ok    benchmark: repetir e comparar com a execução anterior; mudar a entrada torna incompatível
+  ok    benchmark: exportar e importar; o resultado de outra máquina fica identificado e sem razão calculada
+  ok    todo controle da configuração chega ao pedido enviado ao serviço — escala: 2 variantes
+  ok    cancelar responde logo e não deixa processo nem pasta — 645 ms
+  ok    variante incorreta, que não compila ou que trava: estado próprio, sem tempo e sem derrubar as outras
+  N/A   pilha amostrada: sem ferramenta sem privilégio nesta plataforma
+  ok    memória: varrer o tamanho mostra curvas por grandeza, com unidade e bytes lógicos — 3 curvas
+  ok    paralelo: varrer threads mostra escala, eficiência, limite linear e o modelo de Amdahl como modelo
+  ok    compilador: Assembly por nível de otimização, sem medir; linhas ligadas ao C++
+  ok    compilador: SIMD indisponível é dito, e não executado — 1 recusada(s)
+  ok    Sandbox: a mesma interface mede no container, sem autorização de código e com o ambiente identificado
+  ok    uma variante abre no Debugger, compila e para; voltar ao experimento mantém o resultado
+  ok    recarregar: histórico e textos continuam, nada é reexecutado, e o histórico abre um resultado — 12 resultados
+  ok    o Performance Lab não altera aulas, tentativas, cartões nem domínio; só guarda textos e código dele — 2 textos
+  ok    Performance Lab em 1440 px: nenhuma página rola na horizontal
+  ok    Performance Lab em 1024 px: nenhuma página rola na horizontal
+  ok    Performance Lab em 390 px: nenhuma página rola na horizontal
+  ok    resposta da interface com um resultado aberto: troca de aba até a tela ser redesenhada — p50 11.5 ms · p95 61.6 ms · máx 99.3 ms (n = 30)
+  ok    as abas, as escolhas e a autorização são operáveis por teclado
+  ok    nada ficou em execução depois do Performance Lab
+
+Progresso e persistência
+  ok    nenhuma aula, cartão ou domínio foi gravado; as únicas tentativas novas são previsões e verificações de investigação — 39 tentativas de investigação
+  ok    rascunhos de exercícios intactos; só o texto das explicações foi guardado — 22 explicações
+  ok    recarregar mantém a explicação escrita e descarta o estado efêmero
+
+Responsividade do layout
+  ok    1440 px: nenhuma página rola na horizontal nem corta um controle
+  ok    1280 px: nenhuma página rola na horizontal nem corta um controle
+  ok    1024 px: nenhuma página rola na horizontal nem corta um controle
+  ok    390 px: nenhuma página rola na horizontal nem corta um controle
+
+Desempenho (servidor de desenvolvimento, esta máquina)
+  ok    cache: mudar “Colunas” até a tela ser redesenhada — p50 10.8 ms · p95 25.5 ms · máx 26.0 ms (n = 40)
+  ok    localidade: mudar “Ways” até a tela ser redesenhada — p50 10.5 ms · p95 25.9 ms · máx 28.3 ms (n = 25)
+  ok    interleaving: mudar “Seed” até a tela ser redesenhada — p50 10.6 ms · p95 10.9 ms · máx 11.0 ms (n = 30)
+  ok    jobs: mudar “Workers” até a tela ser redesenhada — p50 12.2 ms · p95 39.3 ms · máx 40.6 ms (n = 40)
+  ok    rasterizacao: mudar “w de B” até a tela ser redesenhada — p50 17.0 ms · p95 59.4 ms · máx 60.3 ms (n = 40)
+  ok    texturas: mudar “Altura da câmera” até a tela ser redesenhada — p50 14.9 ms · p95 53.6 ms · máx 55.6 ms (n = 40)
+  ok    iluminacao: mudar “Azimute da luz” até a tela ser redesenhada — p50 17.1 ms · p95 34.4 ms · máx 34.9 ms (n = 40)
+  ok    profundidade: mudar “Near” até a tela ser redesenhada — p50 10.7 ms · p95 11.2 ms · máx 11.2 ms (n = 35)
+  ok    memória estável ao percorrer todos os experimentos repetidas vezes — 83.9 → 83.7 → 83.7 → 83.8 → 83.8 → 83.8 MiB
+  ok    cliques repetidos e reprodução automática não deixam o experimento inconsistente
+
+Console e rede
+  ok    nenhum erro de JavaScript
+  ok    nenhuma requisição saiu desta máquina
+
+185 verificações aprovadas, 0 reprovadas

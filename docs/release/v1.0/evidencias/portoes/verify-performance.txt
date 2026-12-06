@@ -1,0 +1,137 @@
+
+> cerne@0.2.0 verify:performance
+> node scripts/verify-performance.mjs
+
+AMD Ryzen 7 5800X 8-Core Processor · x64 · Microsoft Windows 11 Pro (10.0.26300)
+núcleos lógicos 16 · 8 núcleos
+
+Disponível      Tempo de parede [std::chrono::steady_clock]
+                Relógio monotônico, lido antes e depois de cada lote. O passo e o custo de leitura são medidos no início de cada execução.
+Indisponível    Tempo de CPU por amostra [GetProcessTimes]
+                No Windows o tempo de CPU do processo avança no passo do escalonador (da ordem de 15 ms), maior que uma amostra típica. Não é registrado.
+Indisponível    Instruções executadas
+                O Windows não oferece a um processo comum o contador de instruções; pelo ETW (WPR com contadores), exige elevação.
+Indisponível    Ciclos
+                QueryProcessCycleTime conta tempo em unidades do TSC, não ciclos do núcleo: não é apresentado como ciclos nem usado para IPC.
+Disponível      Page faults e trocas involuntárias [GetProcessMemoryInfo (só page faults)]
+                Trocas de contexto involuntárias não são informadas ao próprio processo.
+Disponível      Memória residente de pico [GetProcessMemoryInfo]
+                Do processo inteiro, incluindo a preparação dos dados.
+Não medida      Cache misses (L1/L2/LLC)
+                A Cerne não mede. Exige ferramenta do fabricante ou contadores pelo ETW com elevação.
+Não medida      Erros de previsão de desvio
+                A Cerne não mede e não estima.
+Não medida      Tráfego físico de memória
+                Os bytes mostrados são lógicos: o que o programa pede. Prefetch, escrita com alocação e linhas inteiras movem mais do que isso.
+Não medida      Utilização de unidades de execução
+                Não é inferida do Assembly.
+Não medida      Energia e frequência dos núcleos
+                A Cerne não mede.
+Não suportada   Amostragem de pilha integrada
+                No Windows, a amostragem de CPU do kernel (ETW) exige um terminal elevado. A Cerne não pede elevação: use WPR por conta própria e abra no WPA.
+Indisponível    ETW · Windows Performance Recorder [wpr.exe]
+                Instalado, mas a gravação de CPU pede um terminal de administrador, que você abre se quiser.
+Disponível      Windows Performance Analyzer [wpa.exe]
+                Abre gravações .etl, com símbolos e pilhas.
+Indisponível    xperf [xperf.exe]
+                A gravação de eventos do kernel exige elevação.
+Disponível      Profiler do Visual Studio (linha de comando) [VSDiagnostics.exe]
+                Coleta externa, por comando seu: VSDiagnostics start/stop com o agente de uso de CPU. Pode pedir elevação conforme a coleta.
+Não suportada   Contadores no Cerne Sandbox
+                O container não tem acesso à PMU, e o perfil de seccomp não permite perf_event_open. Nada é afrouxado para medir.
+Não medida      GPU
+                Profiling de GPU e Unreal Insights pertencem a fases futuras.
+
+
+ RUN  v5.1.2 <repo>
+
+ ✓ cli/performance.verify.test.ts > há ao menos um lugar para medir 1ms
+ ✓ cli/performance.verify.test.ts > o Sandbox está utilizável 0ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > mede, guarda cada amostra e leva o ambiente inteiro no resultado 13164ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > nenhum caminho, usuário ou nome da máquina vai no resultado 8164ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > preparação, inicialização e conferência ficam fora da região medida 10040ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > o aquecimento é descartado: as primeiras chamadas, lentas, não entram nas amostras 17924ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > a entrada vem da seed: igual na mesma seed, outra em outra 32525ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > equivalência: a variante errada não é medida nem comparada, e a inconstante perde o que mediu 17577ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > o trabalho não é eliminado: o tempo acompanha a entrada, e o laço existe no Assembly 11422ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > níveis de otimização: os do compilador, com as flags reais; O0 e O2 geram códigos diferentes 23407ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > Assembly da arquitetura do alvo, com linhas do código e relatório do compilador 8030ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > SIMD: só executa o que o processador e o sistema oferecem; o resto é recusado sem compilar 15792ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > threads: o ponto pedido é o executado, com a divisão do trabalho; acima do que cabe é recusa 8591ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > falhas: cada uma com a própria classe, sem derrubar as outras variantes 12562ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > limites: prazo, saída e memória encerram o processo e dizem qual foi 13347ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > cancelamento: responde logo, em qualquer fase, e não deixa processo, pasta nem container 12834ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > um plano que não cabe no prazo é recusado antes de medir 8620ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > contadores: o que o sistema oferece, ou nada — nunca um número inventado 8305ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > amostragem de pilha: real onde há ferramenta sem privilégio, recusa explicada onde não há 6808ms
+ ✓ cli/performance.verify.test.ts > Native · Microsoft (R) C/C++ Optimizing… > os experimentos: toda variante compila sem warnings, executa e confere, na menor entrada e na padrão 509005ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > mede, guarda cada amostra e leva o ambiente inteiro no resultado 11089ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > nenhum caminho, usuário ou nome da máquina vai no resultado 6485ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > preparação, inicialização e conferência ficam fora da região medida 8510ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > o aquecimento é descartado: as primeiras chamadas, lentas, não entram nas amostras 14690ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > a entrada vem da seed: igual na mesma seed, outra em outra 26432ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > equivalência: a variante errada não é medida nem comparada, e a inconstante perde o que mediu 14245ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > o trabalho não é eliminado: o tempo acompanha a entrada, e o laço existe no Assembly 8860ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > níveis de otimização: os do compilador, com as flags reais; O0 e O2 geram códigos diferentes 16551ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > Assembly da arquitetura do alvo, com linhas do código e relatório do compilador 6348ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > SIMD: só executa o que o processador e o sistema oferecem; o resto é recusado sem compilar 12639ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > threads: o ponto pedido é o executado, com a divisão do trabalho; acima do que cabe é recusa 6906ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > falhas: cada uma com a própria classe, sem derrubar as outras variantes 10057ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > limites: prazo, saída e memória encerram o processo e dizem qual foi 11061ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > cancelamento: responde logo, em qualquer fase, e não deixa processo, pasta nem container 23036ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > um plano que não cabe no prazo é recusado antes de medir 7042ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > contadores: o que o sistema oferece, ou nada — nunca um número inventado 6725ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > amostragem de pilha: real onde há ferramenta sem privilégio, recusa explicada onde não há 5737ms
+ ✓ cli/performance.verify.test.ts > Native · clang version 22.1.3 (https://… > os experimentos: toda variante compila sem warnings, executa e confere, na menor entrada e na padrão 442739ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > mede, guarda cada amostra e leva o ambiente inteiro no resultado 26090ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > nenhum caminho, usuário ou nome da máquina vai no resultado 8595ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > preparação, inicialização e conferência ficam fora da região medida 11345ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > o aquecimento é descartado: as primeiras chamadas, lentas, não entram nas amostras 19543ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > a entrada vem da seed: igual na mesma seed, outra em outra 36198ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > equivalência: a variante errada não é medida nem comparada, e a inconstante perde o que mediu 18127ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > o trabalho não é eliminado: o tempo acompanha a entrada, e o laço existe no Assembly 12953ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > níveis de otimização: os do compilador, com as flags reais; O0 e O2 geram códigos diferentes 18174ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > Assembly da arquitetura do alvo, com linhas do código e relatório do compilador 7793ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > SIMD: só executa o que o processador e o sistema oferecem; o resto é recusado sem compilar 17937ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > threads: o ponto pedido é o executado, com a divisão do trabalho; acima do que cabe é recusa 12112ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > falhas: cada uma com a própria classe, sem derrubar as outras variantes 12625ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > limites: prazo, saída e memória encerram o processo e dizem qual foi 14347ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > cancelamento: responde logo, em qualquer fase, e não deixa processo, pasta nem container 12912ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > um plano que não cabe no prazo é recusado antes de medir 8708ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > contadores: o que o sistema oferece, ou nada — nunca um número inventado 9415ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > amostragem de pilha: real onde há ferramenta sem privilégio, recusa explicada onde não há 7287ms
+ ✓ cli/performance.verify.test.ts > Sandbox · gcc > os experimentos: toda variante compila sem warnings, executa e confere, na menor entrada e na padrão 597124ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > mede, guarda cada amostra e leva o ambiente inteiro no resultado 15929ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > nenhum caminho, usuário ou nome da máquina vai no resultado 9725ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > preparação, inicialização e conferência ficam fora da região medida 12179ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > o aquecimento é descartado: as primeiras chamadas, lentas, não entram nas amostras 21257ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > a entrada vem da seed: igual na mesma seed, outra em outra 39531ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > equivalência: a variante errada não é medida nem comparada, e a inconstante perde o que mediu 20002ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > o trabalho não é eliminado: o tempo acompanha a entrada, e o laço existe no Assembly 14599ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > níveis de otimização: os do compilador, com as flags reais; O0 e O2 geram códigos diferentes 21342ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > Assembly da arquitetura do alvo, com linhas do código e relatório do compilador 8655ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > SIMD: só executa o que o processador e o sistema oferecem; o resto é recusado sem compilar 19534ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > threads: o ponto pedido é o executado, com a divisão do trabalho; acima do que cabe é recusa 13566ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > falhas: cada uma com a própria classe, sem derrubar as outras variantes 14743ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > limites: prazo, saída e memória encerram o processo e dizem qual foi 15375ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > cancelamento: responde logo, em qualquer fase, e não deixa processo, pasta nem container 14186ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > um plano que não cabe no prazo é recusado antes de medir 9187ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > contadores: o que o sistema oferece, ou nada — nunca um número inventado 10074ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > amostragem de pilha: real onde há ferramenta sem privilégio, recusa explicada onde não há 7737ms
+ ✓ cli/performance.verify.test.ts > Sandbox · clang > os experimentos: toda variante compila sem warnings, executa e confere, na menor entrada e na padrão 681786ms
+ ✓ cli/performance.verify.test.ts > serviço local > sem a chave, ou de outra origem, nada responde 29ms
+ ✓ cli/performance.verify.test.ts > serviço local > o Cerne Native é recusado sem a permissão de quem iniciou o serviço, e com fontes diferentes das autorizadas 731ms
+ ✓ cli/performance.verify.test.ts > serviço local > um pedido com campo, caminho ou comando a mais é recusado 4ms
+ ✓ cli/performance.verify.test.ts > serviço local > executa, conta o progresso, e o resultado do fluxo é o mesmo que a plataforma aceita 8390ms
+ ✓ cli/performance.verify.test.ts > serviço local > um benchmark por vez, e nunca ao lado de uma sessão de debugging 9425ms
+ ✓ cli/performance.verify.test.ts > serviço local > sem ninguém ouvindo, a execução é encerrada 2978ms
+ ✓ cli/performance.verify.test.ts > serviço local > encerrar o serviço no meio de uma medição encerra os processos 8555ms
+ ✓ cli/performance.verify.test.ts > terminal e arquivos > bench run grava um resultado que volta inteiro, e um pedido exportado repete a execução 14133ms
+ ✓ cli/performance.verify.test.ts > terminal e arquivos > sem escolher onde executar, o CLI não executa 0ms
+ ✓ cli/performance.verify.test.ts > terminal e arquivos > um arquivo adulterado é recusado 7949ms
+
+ Test Files  1 passed (1)
+      Tests  84 passed (84)
+   Start at  11:40:00
+   Duration  3231.53s (tests 100%)
+

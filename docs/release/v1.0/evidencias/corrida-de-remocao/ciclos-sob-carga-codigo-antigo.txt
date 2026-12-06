@@ -1,0 +1,13 @@
+{"cycle":1,"rm":[{"ev":"rm","name":"ne-sbx-f4a5ba81-debug-7cfa","start":4063.8,"end":4244.3,"verdict":"already_in_progress","inspect_apos_rm":"inexistente","inspect_at":4438.6}],"tDelete":4062.7,"tDeleteEnd":4253.3,"tList":4453.9}
+{"cycle":2,"rm":[{"ev":"rm","name":"ne-sbx-96e11b2d-debug-96ed","start":8407.6,"end":8564.9,"verdict":"already_in_progress","inspect_apos_rm":"inexistente","inspect_at":8801.9}],"tDelete":8407,"tDeleteEnd":8572.8,"tList":8785.9}
+{"cycle":3,"rm":[{"ev":"rm","name":"ne-sbx-0d788627-debug-c25e","start":13040.3,"end":13261.3,"verdict":"already_in_progress","inspect_apos_rm":"inexistente","inspect_at":13439.6}],"tDelete":13039.7,"tDeleteEnd":13269.2,"tList":13435.2}
+{"cycle":50,"rm":[{"ev":"rm","name":"ne-sbx-5ce41802-debug-bf55","start":235796.4,"end":235986.9,"verdict":"already_in_progress","inspect_apos_rm":"inexistente","inspect_at":236185.1}],"tDelete":235795.9,"tDeleteEnd":235994.8,"tList":236201}
+{"cycle":100,"rm":[{"ev":"rm","name":"ne-sbx-8ee4f334-debug-121d","start":475489.2,"end":475706.7,"verdict":"already_in_progress","inspect_apos_rm":"inexistente","inspect_at":475904.7}],"tDelete":475488.7,"tDeleteEnd":475715.3,"tList":475887.4}
+{"cycle":150,"rm":[{"ev":"rm","name":"ne-sbx-544f0ec1-debug-2451","start":710626.1,"end":710828,"verdict":"already_in_progress"}],"tDelete":710625.6,"tDeleteEnd":710835.8,"tList":711055.5}
+{"cycle":200,"rm":[{"ev":"rm","name":"ne-sbx-c9cef263-debug-9e7a","start":955540.9,"end":955726,"verdict":"already_in_progress","inspect_apos_rm":"inexistente","inspect_at":955923.4}],"tDelete":955540.5,"tDeleteEnd":955734.8,"tList":955937.2}
+resultado: {
+ "already_in_progress | listagem_apos_DELETE=vazia": 164,
+ "exit0 | listagem_apos_DELETE=vazia": 36
+}
+ciclos=200 carga=16 com_container_listado_apos_DELETE=0
+restantes_no_fim=0

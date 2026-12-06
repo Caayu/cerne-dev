@@ -1,0 +1,4 @@
+ciclos=180 paralelos=3 remocoes=180
+already_in_progress + container já inexistente: n=139 janela_ms mediana=0 p90=0 max=0
+exit0 + container já inexistente: n=41 janela_ms mediana=0 p90=0 max=0
+restantes_no_fim=0

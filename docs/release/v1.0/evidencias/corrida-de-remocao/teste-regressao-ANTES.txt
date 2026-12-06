@@ -1,0 +1,177 @@
+
+ RUN  v5.1.2 <repo>
+
+ ❯ cli/sandbox/container.test.ts (15 tests | 9 failed) 32ms
+   ❯ Container.remove (Docker falso, relógio virtual) (15)
+     × remoção já em andamento: não devolve o controle enquanto o container ainda existe (regressão principal) 7ms
+     × já em andamento e existente no primeiro `inspect`, ausente no terceiro: consulta até sumir e para 1ms
+     × já em andamento, mas o container já sumiu quando o `inspect` olha: resolve na primeira consulta 1ms
+     × prazo: container que nunca some devolve o controle em CLEANUP_TIMEOUT_MS, sem lançar e sem consultar para sempre 1ms
+     × prazo: um `inspect` que não responde é cortado no que resta do prazo 2ms
+     × falha do Docker na consulta não é confundida com container inexistente 1ms
+     × falha inesperada (o `docker` nem executa) na consulta ou no `rm`: não lança e não declara removido 1ms
+     × encerramentos simultâneos do mesmo container compartilham uma só remoção e todos esperam por ela 2ms
+     × encerramentos simultâneos de containers diferentes são independentes 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  cli/sandbox/container.test.ts > Container.remove (Docker falso, relógio virtual) > remoção já em andamento: não devolve o controle enquanto o container ainda existe (regressão principal)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ cli/sandbox/container.test.ts:176:31
+    174|     // O `rm` já respondeu "already in progress", mas o daemon ainda n…
+    175|     expect(docker.exists(c.name)).toBe(true);
+    176|     expect(removal.settled()).toBe(false);
+       |                               ^
+    177|     expect(liveContainers()).toContain(c.name);
+    178|     await advance(300); // o daemon termina em 400 ms
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  cli/sandbox/container.test.ts > Container.remove (Docker falso, relógio virtual) > já em andamento e existente no primeiro `inspect`, ausente no terceiro: consulta até sumir e para
+AssertionError: expected 0 to be greater than or equal to 2
+ ❯ cli/sandbox/container.test.ts:193:19
+    191|     expect(removal.settled()).toBe(true);
+    192|     const polls = docker.count('inspect', c.name) - 1; // menos o `ins…
+    193|     expect(polls).toBeGreaterThanOrEqual(2);
+       |                   ^
+    194|     expect(polls).toBeLessThanOrEqual(6);
+    195|     const callsAtEnd = docker.calls.length;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  cli/sandbox/container.test.ts > Container.remove (Docker falso, relógio virtual) > já em andamento, mas o container já sumiu quando o `inspect` olha: resolve na primeira consulta
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ cli/sandbox/container.test.ts:203:49
+    201|     const c = await newContainer({ rm: 'in-progress', goneAfterMs: 0 }…
+    202|     await c.remove();
+    203|     expect(docker.count('inspect', c.name) - 1).toBe(1);
+       |                                                 ^
+    204|     expect(liveContainers()).not.toContain(c.name);
+    205|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  cli/sandbox/container.test.ts > Container.remove (Docker falso, relógio virtual) > prazo: container que nunca some devolve o controle em CLEANUP_TIMEOUT_MS, sem lançar e sem consultar para sempre
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ cli/sandbox/container.test.ts:231:31
+    229|     const removal = startRemoval(c);
+    230|     await advance(CLEANUP_TIMEOUT_MS - 1);
+    231|     expect(removal.settled()).toBe(false);
+       |                               ^
+    232|     await advance(2);
+    233|     await removal.done;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  cli/sandbox/container.test.ts > Container.remove (Docker falso, relógio virtual) > prazo: um `inspect` que não responde é cortado no que resta do prazo
+AssertionError: expected [] to include 'cerne-sbx-0a1b2c3d-case-0-6b48'
+ ❯ cli/sandbox/container.test.ts:251:30
+    249|     await removal.done;
+    250|     expect(performance.now() - t0).toBeLessThanOrEqual(CLEANUP_TIMEOUT…
+    251|     expect(liveContainers()).toContain(c.name);
+       |                              ^
+    252|   });
+    253|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  cli/sandbox/container.test.ts > Container.remove (Docker falso, relógio virtual) > falha do Docker na consulta não é confundida com container inexistente
+AssertionError: expected [ 'cerne-sbx-0a1b2c3d-case-0-6b4a' ] to include 'cerne-sbx-0a1b2c3d-case-0-2c9e'
+ ❯ cli/sandbox/container.test.ts:267:30
+    265|     const c = await newContainer({ rm: 'in-progress', goneAfterMs: 0, …
+    266|     await c.remove(); // não lança
+    267|     expect(liveContainers()).toContain(c.name); // não declarou removi…
+       |                              ^
+    268|     expect(docker.count('inspect', c.name) - 1).toBe(1); // falha de c…
+    269|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  cli/sandbox/container.test.ts > Container.remove (Docker falso, relógio virtual) > falha inesperada (o `docker` nem executa) na consulta ou no `rm`: não lança e não declara removido
+AssertionError: expected [ 'cerne-sbx-0a1b2c3d-case-0-6b4a' ] to include 'cerne-sbx-0a1b2c3d-case-0-e31c'
+ ❯ cli/sandbox/container.test.ts:274:30
+    272|     const a = await newContainer({ rm: 'in-progress', goneAfterMs: 0, …
+    273|     await a.remove();
+    274|     expect(liveContainers()).toContain(a.name);
+       |                              ^
+    275|     const b = await newContainer({ rm: 'reject' });
+    276|     await b.remove();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  cli/sandbox/container.test.ts > Container.remove (Docker falso, relógio virtual) > encerramentos simultâneos do mesmo container compartilham uma só remoção e todos esperam por ela
+AssertionError: expected [ true, true, true ] to deeply equal [ false, false, false ]
+
+- Expected
++ Received
+
+  [
+-   false,
+-   false,
+-   false,
++   true,
++   true,
++   true,
+  ]
+
+ ❯ cli/sandbox/container.test.ts:299:66
+    297|     const third = startRemoval(c);
+    298|     await advance(100);
+    299|     expect([first.settled(), second.settled(), third.settled()]).toEqu…
+       |                                                                  ^
+    300|     await advance(300);
+    301|     await Promise.all([first.done, second.done, third.done]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  cli/sandbox/container.test.ts > Container.remove (Docker falso, relógio virtual) > encerramentos simultâneos de containers diferentes são independentes
+AssertionError: expected [ true, true, true ] to deeply equal [ false, true, false ]
+
+- Expected
++ Received
+
+  [
+-   false,
+    true,
+-   false,
++   true,
++   true,
+  ]
+
+ ❯ cli/sandbox/container.test.ts:312:46
+    310|     const removals = [startRemoval(slow), startRemoval(fast), startRem…
+    311|     await advance(100);
+    312|     expect(removals.map((r) => r.settled())).toEqual([false, true, fal…
+       |                                              ^
+    313|     await advance(800);
+    314|     expect(removals.map((r) => r.settled())).toEqual([true, true, fals…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 6 passed (15)
+   Start at  10:26:59
+   Duration  420ms (transform 44%, import 27%, tests 23%, worker 6%)
+

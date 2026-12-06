@@ -1,0 +1,371 @@
+
+> cerne@0.2.0 verify:debugger
+> node scripts/verify-debugger.mjs -t exercícios existentes --reporter=verbose
+
+imagem       cerne-debugger:1-ec396faec198 · sha256:42e53b80f4a3c4e051e175c2051a1531559413757142ca0888489fcc0cbb5bf2 · linux/amd64
+isolamento   cerne-debugger/1: uid 10001 · capabilities 0000000000000000 · no-new-privileges sim · seccomp modo 2 · interfaces de rede ativas além de lo: 0
+ferramentas
+  g++:     g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  clang++: Ubuntu clang version 18.1.3 (1ubuntu1)
+  ld:      GNU ld (GNU Binutils for Ubuntu) 2.42
+  llvm-symbolizer: llvm-18 1:18.1.3-1ubuntu1
+  libasan: 14.2.0-4ubuntu2~24.04.1
+  libubsan: 14.2.0-4ubuntu2~24.04.1
+  libclang-rt: 1:18.1.3-1ubuntu1
+  tini:    0.19.0-1
+  gdb:     GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1
+
+
+ RUN  v5.1.2 …
+
+ ↓ cli/debugger.verify.test.ts > Docker utilizável com a imagem do debugger preparada
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > compila com símbolos, abre a sessão e informa o ambiente real
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > para em breakpoints, continua, e separa saída, erro e código de saída
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > Step Over, Into e Out, com o valor devolvido
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > Step Into não entra na biblioteca padrão
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > lê variáveis locais com tipo, tamanho, endereço, bytes e estado
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > não mostra valor de variável ainda não declarada
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > expande objetos, arrays, ponteiros e contêineres
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > seleciona frames, com os parâmetros e as variáveis de cada um
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > recursão: um frame por chamada, cada um com seu n
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > memória: bytes reais, região do processo e mudança observada entre paradas
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > registradores e Assembly reais da arquitetura nativa, conferidos com o objdump
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > Step Instruction avança uma instrução e só muda o que ela muda
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > vários arquivos: entra em outro .cpp, e header inline conta como fonte do projeto
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > entrada predefinida chega ao programa, com acentos e até o fim do arquivo
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > breakpoint sem instrução é marcado: deslocado ou não resolvido
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > sem breakpoints, para na entrada de main
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > breakpoints mudam no meio da sessão: entram, saem e recusam arquivo de fora
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > com -O2, o que o compilador não guardou aparece como otimizado, sem valor
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > erro de compilação e de linking: diagnósticos com arquivo e linha, e nenhuma sessão aberta
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > falha: o sinal para o programa no ponto do erro, com a pilha e as variáveis
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > pausa um laço infinito, mostra onde está, e reinicia
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > reinicia do começo, com saída limpa e endereços novos (ASLR ligado)
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (gcc) > para (stop) e remove o container
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > compila com símbolos, abre a sessão e informa o ambiente real
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > para em breakpoints, continua, e separa saída, erro e código de saída
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > Step Over, Into e Out, com o valor devolvido
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > Step Into não entra na biblioteca padrão
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > lê variáveis locais com tipo, tamanho, endereço, bytes e estado
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > não mostra valor de variável ainda não declarada
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > expande objetos, arrays, ponteiros e contêineres
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > seleciona frames, com os parâmetros e as variáveis de cada um
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > recursão: um frame por chamada, cada um com seu n
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > memória: bytes reais, região do processo e mudança observada entre paradas
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > registradores e Assembly reais da arquitetura nativa, conferidos com o objdump
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > Step Instruction avança uma instrução e só muda o que ela muda
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > vários arquivos: entra em outro .cpp, e header inline conta como fonte do projeto
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > entrada predefinida chega ao programa, com acentos e até o fim do arquivo
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > breakpoint sem instrução é marcado: deslocado ou não resolvido
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > sem breakpoints, para na entrada de main
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > breakpoints mudam no meio da sessão: entram, saem e recusam arquivo de fora
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > com -O2, o que o compilador não guardou aparece como otimizado, sem valor
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > erro de compilação e de linking: diagnósticos com arquivo e linha, e nenhuma sessão aberta
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > falha: o sinal para o programa no ponto do erro, com a pilha e as variáveis
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > pausa um laço infinito, mostra onde está, e reinicia
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > reinicia do começo, com saída limpa e endereços novos (ASLR ligado)
+ ↓ cli/debugger.verify.test.ts > execução e inspeção (clang) > para (stop) e remove o container
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > recusa operações fora de hora e desconhecidas sem afetar a sessão
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > cliques repetidos: um passo por vez, nenhum perdido no meio
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > rajada de reinícios e de paradas termina em um estado coerente
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > executar sem parar por tempo demais pausa, não encerra
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > interrompe um programa que está esperando
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > cancela durante a compilação
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > cancela durante a preparação, antes de o container existir
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > inatividade e duração máxima encerram a sessão
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > desconexão: retoma dentro do prazo com o mesmo estado; depois dele, encerra
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > sessões são independentes, e há um teto
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > saída em excesso é cortada e o debugger continua respondendo
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > memória e processos são limitados: o abuso derruba o programa, não o serviço
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > o container de debugging tem as proteções do Sandbox, e o programa depurado as sente
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > encerrar o serviço encerra todas as sessões
+ ↓ cli/debugger.verify.test.ts > robustez e ciclo de vida > o Sandbox (Fase 1B) continua executando com uma sessão de debugging aberta
+ ↓ cli/debugger.verify.test.ts > processo do serviço (cerne debug serve) > SIGINT encerra o serviço e suas sessões
+ ↓ cli/debugger.verify.test.ts > processo do serviço (cerne debug serve) > SIGTERM encerra o serviço e suas sessões
+ ↓ cli/debugger.verify.test.ts > processo do serviço (cerne debug serve) > Ctrl+C real (Windows) encerra o serviço e suas sessões
+ ↓ cli/debugger.verify.test.ts > processo do serviço (cerne debug serve) > SIGKILL no serviço: o container percebe e termina sozinho
+ ↓ cli/debugger.verify.test.ts > processo do serviço (cerne debug serve) > SIGKILL durante a compilação: o próximo serviço remove o abandonado
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > variaveis (gcc): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > variaveis (clang): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > condicoes-loops (gcc): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > condicoes-loops (clang): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > funcoes (gcc): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > funcoes (clang): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > recursao (gcc): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > recursao (clang): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > ponteiros-referencias (gcc): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > ponteiros-referencias (clang): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > arrays-memoria (gcc): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > arrays-memoria (clang): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > construcao-destruicao (gcc): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > construcao-destruicao (clang): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > raii-smart-pointers (gcc): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > raii-smart-pointers (clang): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > alocacao-dinamica (gcc): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > alocacao-dinamica (clang): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > cpp-assembly (gcc): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > cpp-assembly (clang): compila sem warnings, resolve e atinge os breakpoints, termina com a saída esperada
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > variáveis: nada existe na primeira parada, e os bytes de total mudam na atribuição
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > condições e loops: o if é atingido em duas das quatro voltas, e damage renasce sem valor
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > funções: três frames, damage de main sem valor, e health por referência no endereço de main
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > ponteiros e referências: reapontar muda o ponteiro; a referência continua em gold
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > arrays: little-endian, distância entre elementos e padding de Slot
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > construção: no construtor da base, o Hero está em dúvida; this coincide
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > RAII: mover esvazia o dono, o contador vai a dois, e o destrutor é chamado no fim de consume
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > alocação dinâmica: [stack] e [heap] com evidência; depois do delete o endereço ainda é legível
+ ↓ cli/debugger.verify.test.ts > catálogo de demonstrações > C++ e Assembly: a chamada desvia para scale e grava o retorno; a comparação altera as flags
+ ↓ cli/debugger.verify.test.ts > identidade e escopo das variáveis (gcc) > condições e loops: hp e turn atravessam o for com a mesma chave; só i e damage saem de escopo
+ ↓ cli/debugger.verify.test.ts > identidade e escopo das variáveis (gcc) > shadowing, irmãos na mesma linha, static, parâmetro, expansão e saída de cada bloco
+ ↓ cli/debugger.verify.test.ts > identidade e escopo das variáveis (gcc) > chamadas e recursão: cada frame é comparado só consigo mesmo
+ ↓ cli/debugger.verify.test.ts > identidade e escopo das variáveis (gcc) > lista cortada: o que ficou de fora não é dado como fora de escopo
+ ↓ cli/debugger.verify.test.ts > identidade e escopo das variáveis (clang) > condições e loops: hp e turn atravessam o for com a mesma chave; só i e damage saem de escopo
+ ↓ cli/debugger.verify.test.ts > identidade e escopo das variáveis (clang) > shadowing, irmãos na mesma linha, static, parâmetro, expansão e saída de cada bloco
+ ↓ cli/debugger.verify.test.ts > identidade e escopo das variáveis (clang) > chamadas e recursão: cada frame é comparado só consigo mesmo
+ ↓ cli/debugger.verify.test.ts > identidade e escopo das variáveis (clang) > lista cortada: o que ficou de fora não é dado como fora de escopo
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > há exercícios de C++ a depurar 70ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-first-program/e-health: depura sem modificação e termina com a saída esperada 1963ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-first-program/e-stamina: depura sem modificação e termina com a saída esperada 1934ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-first-program/e-health-input: depura sem modificação e termina com a saída esperada 1937ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-first-program/e-order-debug: depura sem modificação e termina com a saída esperada 1917ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-types/ex-1: depura sem modificação e termina com a saída esperada 1866ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-types/ex-2: depura sem modificação e termina com a saída esperada 1896ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-types/ex-ammo-packs: depura sem modificação e termina com a saída esperada 1860ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-conditions/ex-1: depura sem modificação e termina com a saída esperada 1975ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-conditions/ex-2: depura sem modificação e termina com a saída esperada 1861ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-conditions/ex-door-matrix: depura sem modificação e termina com a saída esperada 1854ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-loops/ex-1: depura sem modificação e termina com a saída esperada 2012ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-loops/ex-2: depura sem modificação e termina com a saída esperada 1914ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-loops/ex-patrol-rewards: depura sem modificação e termina com a saída esperada 1926ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-functions/ex-1: depura sem modificação e termina com a saída esperada 1880ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-functions/ex-2: depura sem modificação e termina com a saída esperada 1899ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-functions/ex-function-cases: depura sem modificação e termina com a saída esperada 1882ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-functions/ex-damage-pipeline: depura sem modificação e termina com a saída esperada 1855ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-scope/ex-1: depura sem modificação e termina com a saída esperada 1854ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-scope/ex-2: depura sem modificação e termina com a saída esperada 1888ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-scope/ex-reward-namespace: depura sem modificação e termina com a saída esperada 1856ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-objects/ex-1: depura sem modificação e termina com a saída esperada 1890ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-objects/ex-2: depura sem modificação e termina com a saída esperada 1850ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-objects/ex-two-stamina: depura sem modificação e termina com a saída esperada 1863ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-addresses/ex-1: depura sem modificação e termina com a saída esperada 1837ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-addresses/ex-2: depura sem modificação e termina com a saída esperada 1847ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-addresses/ex-optional-heal: depura sem modificação e termina com a saída esperada 1833ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-files/ex-1: depura sem modificação e termina com a saída esperada 1885ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-files/ex-2: depura sem modificação e termina com a saída esperada 1903ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cerne-intro-files/ex-contract-before-body: depura sem modificação e termina com a saída esperada 1873ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-build-pipeline/e-link-error: depura sem modificação e termina com a saída esperada 1859ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-build-pipeline/e-declare-before-use: depura sem modificação e termina com a saída esperada 1876ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-build-pipeline/e-macro-text: depura sem modificação e termina com a saída esperada 1848ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > ue-project-anatomy/e-shipping-log: depura sem modificação e termina com a saída esperada 1934ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > ue-project-anatomy/e-editor-only: depura sem modificação e termina com a saída esperada 1852ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > ue-project-anatomy/e-config-matrix: depura sem modificação e termina com a saída esperada 1846ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-types-memory/e-saturating-stacks: depura sem modificação e termina com a saída esperada 1875ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-types-memory/e-nearly-equal: depura sem modificação e termina com a saída esperada 1934ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-types-memory/e-reorder-struct: depura sem modificação e termina com a saída esperada 1858ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-types-memory/e-widen-before-add: depura sem modificação e termina com a saída esperada 1928ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-types-memory/ex-count-object-bytes: depura sem modificação e termina com a saída esperada 1882ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-stack-heap-lifetime/e-return-local: depura sem modificação e termina com a saída esperada 1871ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-stack-heap-lifetime/e-leak-paths: depura sem modificação e termina com a saída esperada 1914ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-stack-heap-lifetime/e-scratch-buffer: depura sem modificação e termina com a saída esperada 1942ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-stack-heap-lifetime/e-fixed-pool: depura sem modificação e termina com a saída esperada 1874ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-pointers-references/e-poison-by-value: depura sem modificação e termina com a saída esperada 1898ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-pointers-references/e-find-weakest: depura sem modificação e termina com a saída esperada 1847ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-pointers-references/e-review-signatures: depura sem modificação e termina com a saída esperada 1866ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-classes-objects/e-init-order: depura sem modificação e termina com a saída esperada 1575ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-classes-objects/e-health-invariant: depura sem modificação e termina com a saída esperada 1542ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-classes-objects/e-virtual-dtor: depura sem modificação e termina com a saída esperada 1682ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-classes-objects/e-abstract-ability: depura sem modificação e termina com a saída esperada 1602ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > ue-actors-components/e-transform-hierarchy: depura sem modificação e termina com a saída esperada 1914ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > ue-actors-components/e-entity-components: depura sem modificação e termina com a saída esperada 1944ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > ue-actors-components/e-ctor-side-effects: depura sem modificação e termina com a saída esperada 1864ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > ue-actors-components/e-mark-reachable: depura sem modificação e termina com a saída esperada 1945ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > ue-blueprint-cpp-bridge/e-call-by-name: depura sem modificação e termina com a saída esperada 2173ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > ue-blueprint-cpp-bridge/e-thunk-frame: depura sem modificação e termina com a saída esperada 2138ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > ue-blueprint-cpp-bridge/e-guard-invariant: depura sem modificação e termina com a saída esperada 1931ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-functions-overloading/ex-1: depura sem modificação e termina com a saída esperada 1871ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-functions-overloading/ex-2: depura sem modificação e termina com a saída esperada 1876ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-functions-overloading/ex-inline-constant-budget: depura sem modificação e termina com a saída esperada 1898ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-const-correctness/ex-1: depura sem modificação e termina com a saída esperada 1912ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-const-correctness/ex-2: depura sem modificação e termina com a saída esperada 1925ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-const-correctness/ex-readonly-inventory: depura sem modificação e termina com a saída esperada 2037ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-raii-ownership/ex-1: depura sem modificação e termina com a saída esperada 1972ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-raii-ownership/ex-2: depura sem modificação e termina com a saída esperada 1950ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-raii-ownership/ex-guard-slot: depura sem modificação e termina com a saída esperada 1908ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-raii-ownership/ex-nested-slots: depura sem modificação e termina com a saída esperada 1923ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-copy-move/ex-1: depura sem modificação e termina com a saída esperada 1995ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-copy-move/ex-2: depura sem modificação e termina com a saída esperada 1955ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-copy-move/ex-copy-inventory: depura sem modificação e termina com a saída esperada 2545ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-copy-move/ex-copy-move-selection: depura sem modificação e termina com a saída esperada 2191ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-smart-pointers/ex-1: depura sem modificação e termina com a saída esperada 2141ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-smart-pointers/ex-2: depura sem modificação e termina com a saída esperada 2056ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-smart-pointers/ex-held-quest: depura sem modificação e termina com a saída esperada 2040ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > perf-frame-anatomy/ex-1: depura sem modificação e termina com a saída esperada 2092ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > perf-frame-anatomy/ex-2: depura sem modificação e termina com a saída esperada 2146ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > perf-frame-anatomy/ex-frame-budget-cases: depura sem modificação e termina com a saída esperada 1918ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > perf-frame-anatomy/ex-dependent-frame-budget: depura sem modificação e termina com a saída esperada 1933ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-polymorphism-deep/ex-1: depura sem modificação e termina com a saída esperada 1851ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-polymorphism-deep/ex-2: depura sem modificação e termina com a saída esperada 1853ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-polymorphism-deep/ex-attack-reference: depura sem modificação e termina com a saída esperada 1851ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-stl-containers/ex-1: depura sem modificação e termina com a saída esperada 2013ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-stl-containers/ex-2: depura sem modificação e termina com a saída esperada 1923ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-stl-containers/ex-reserve: depura sem modificação e termina com a saída esperada 1999ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-stl-containers/ex-inventory-lookup: depura sem modificação e termina com a saída esperada 1910ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-undefined-behavior/ex-1: depura sem modificação e termina com a saída esperada 1882ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-undefined-behavior/ex-2: depura sem modificação e termina com a saída esperada 1872ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-undefined-behavior/ex-index-boundaries: depura sem modificação e termina com a saída esperada 1844ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-undefined-behavior/ex-saturating-heal: depura sem modificação e termina com a saída esperada 1835ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-debugging-native/ex-1: depura sem modificação e termina com a saída esperada 1859ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-debugging-native/ex-2: depura sem modificação e termina com a saída esperada 1849ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-debugging-native/ex-regression-hit: depura sem modificação e termina com a saída esperada 1840ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > perf-methodology/ex-1: depura sem modificação e termina com a saída esperada 1963ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > perf-methodology/ex-2: depura sem modificação e termina com a saída esperada 1848ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > perf-methodology/ex-quantile: depura sem modificação e termina com a saída esperada 1943ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > perf-methodology/ex-run-quantile-budget: depura sem modificação e termina com a saída esperada 2015ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-templates/ex-1: depura sem modificação e termina com a saída esperada 1830ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-templates/ex-2: depura sem modificação e termina com a saída esperada 1838ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-templates/ex-deduced-array: depura sem modificação e termina com a saída esperada 1846ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-lambdas-callables/ex-1: depura sem modificação e termina com a saída esperada 1856ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-lambdas-callables/ex-2: depura sem modificação e termina com a saída esperada 1855ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-lambdas-callables/ex-stored-damage: depura sem modificação e termina com a saída esperada 1998ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-value-categories/ex-1: depura sem modificação e termina com a saída esperada 1842ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-value-categories/ex-2: depura sem modificação e termina com a saída esperada 1837ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-value-categories/ex-forward-three-overloads: depura sem modificação e termina com a saída esperada 1840ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-error-handling/ex-1: depura sem modificação e termina com a saída esperada 1863ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-error-handling/ex-2: depura sem modificação e termina com a saída esperada 1828ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-error-handling/ex-purchase-optional: depura sem modificação e termina com a saída esperada 1861ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-generic-design/ex-1: depura sem modificação e termina com a saída esperada 1864ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-generic-design/ex-2: depura sem modificação e termina com a saída esperada 1884ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-generic-design/ex-constrained-score: depura sem modificação e termina com a saída esperada 1851ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-metaprogramming/ex-1: depura sem modificação e termina com a saída esperada 1888ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-metaprogramming/ex-2: depura sem modificação e termina com a saída esperada 1905ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-metaprogramming/ex-dependent-branch: depura sem modificação e termina com a saída esperada 1876ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-memory-layout/ex-1: depura sem modificação e termina com a saída esperada 1877ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-memory-layout/ex-2: depura sem modificação e termina com a saída esperada 1870ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-memory-layout/ex-line-intervals: depura sem modificação e termina com a saída esperada 1885ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-allocators/ex-1: depura sem modificação e termina com a saída esperada 1862ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-allocators/ex-2: depura sem modificação e termina com a saída esperada 2061ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-allocators/ex-frame-batch: depura sem modificação e termina com a saída esperada 1970ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-data-oriented/ex-1: depura sem modificação e termina com a saída esperada 1889ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-data-oriented/ex-2: depura sem modificação e termina com a saída esperada 1875ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-data-oriented/ex-compact-identity: depura sem modificação e termina com a saída esperada 1897ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-concurrency/ex-1: depura sem modificação e termina com a saída esperada 2029ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-concurrency/ex-2: depura sem modificação e termina com a saída esperada 2058ms
+ ✓ cli/debugger.verify.test.ts > exercícios existentes > cpp-concurrency/ex-joined-proposals: depura sem modificação e termina com a saída esperada 2053ms
+ ↓ cli/workbenches.verify.test.ts > imagem do debugger preparada
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > pilha (6): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > aliasing (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > alocador (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > ciclo-de-posse (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > layout (bool:alive,pointer:target,char:team,int32:hp,bool:stunned,vec3f:position,double:cooldown): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > layout (double:m0,float:m1,float:m2,long:m3,float:m4,int32:m5,char:m6,int64:m7): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > layout (float:m0,double:m1,int64:m2,bool:m3,int64:m4,int64:m5,vec3f:m6): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > layout (bool:m0,long:m1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > layout (vec3f:m0,int16:m1,pointer:m2,bool:m3,int32:m4,int32:m5,long:m6,int32:m7,double:m8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > layout (float:m0): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > layout (double:m0,int32:m1,char:m2,int16:m3,int32:m4,float:m5): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > layout (int64:m0,double:m1,char:m2,int64:m3,int64:m4): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > layout (int32:m0,int64:m1,vec3f:m2,char:m3,pointer:m4,char:m5,char:m6,long:m7): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > aos-soa (64): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > matriz (16x16): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > matriz (2x2): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > matriz (3x7): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > acumulador (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > simd (19): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > simd (1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > simd (3): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > simd (4): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > simd (64): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > contador-atomico (2x1000): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > contador-atomico (2x1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > contador-atomico (4x1000): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > compra (2): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > compra (8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > mensagem (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > dois-locks (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > jobs (1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > jobs (8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > mvp (0,0,-8,30,1,1,1,0,0,0,0,0,60,0.5,100,1,1,1,TRS): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > mvp (4,0,0,90,1,1,1,0,0,0,0,0,60,0.5,100,1,0,0,RTS): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > mvp (0,0,-8,-45,2,0.5,1,1,2,3,25,-10,60,0.5,100,1,1,1,TSR): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > mvp (0,0,8,30,1,1,1,0,0,0,0,0,60,0.5,100,1,1,1,TRS): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > cobertura (64,256,256,48,448,272): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > cobertura (104,40,360,40,360,296): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > cobertura (0,0,32,0,0,32): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > cobertura (0,0,0,32,32,0): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > cobertura (0,0,128,128,256,256): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > cobertura (48,106,464,107,464,110): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > cobertura (-64,-64,570,-20,100,380): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > profundidade (0.5,1000,24): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > profundidade (0.01,1000,16): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > profundidade (0.5,50,8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > profundidade (5,10000,24): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > mips (256,rgba8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > mips (1024,rgba8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > mips (1024,bc7): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > mips (16,bc1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > brilho (0,0,1,0.5,0,0.866,16): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > brilho (0,0,1,0,0,-1,16): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > brilho (0.6,0,0.8,0.5,0.5,0.707,64): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > brilho (0,1,0,1,0,0,1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · gcc > o código mostrado no breakpoint guarda o que o modelo prevê: w em clip space
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > pilha (6): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > aliasing (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > alocador (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > ciclo-de-posse (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > layout (bool:alive,pointer:target,char:team,int32:hp,bool:stunned,vec3f:position,double:cooldown): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > layout (double:m0,float:m1,float:m2,long:m3,float:m4,int32:m5,char:m6,int64:m7): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > layout (float:m0,double:m1,int64:m2,bool:m3,int64:m4,int64:m5,vec3f:m6): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > layout (bool:m0,long:m1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > layout (vec3f:m0,int16:m1,pointer:m2,bool:m3,int32:m4,int32:m5,long:m6,int32:m7,double:m8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > layout (float:m0): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > layout (double:m0,int32:m1,char:m2,int16:m3,int32:m4,float:m5): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > layout (int64:m0,double:m1,char:m2,int64:m3,int64:m4): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > layout (int32:m0,int64:m1,vec3f:m2,char:m3,pointer:m4,char:m5,char:m6,long:m7): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > aos-soa (64): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > matriz (16x16): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > matriz (2x2): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > matriz (3x7): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > acumulador (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > simd (19): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > simd (1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > simd (3): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > simd (4): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > simd (64): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > contador-atomico (2x1000): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > contador-atomico (2x1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > contador-atomico (4x1000): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > compra (2): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > compra (8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > mensagem (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > dois-locks (fixo): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > jobs (1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > jobs (8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > mvp (0,0,-8,30,1,1,1,0,0,0,0,0,60,0.5,100,1,1,1,TRS): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > mvp (4,0,0,90,1,1,1,0,0,0,0,0,60,0.5,100,1,0,0,RTS): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > mvp (0,0,-8,-45,2,0.5,1,1,2,3,25,-10,60,0.5,100,1,1,1,TSR): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > mvp (0,0,8,30,1,1,1,0,0,0,0,0,60,0.5,100,1,1,1,TRS): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > cobertura (64,256,256,48,448,272): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > cobertura (104,40,360,40,360,296): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > cobertura (0,0,32,0,0,32): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > cobertura (0,0,0,32,32,0): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > cobertura (0,0,128,128,256,256): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > cobertura (48,106,464,107,464,110): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > cobertura (-64,-64,570,-20,100,380): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > profundidade (0.5,1000,24): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > profundidade (0.01,1000,16): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > profundidade (0.5,50,8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > profundidade (5,10000,24): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > mips (256,rgba8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > mips (1024,rgba8): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > mips (1024,bc7): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > mips (16,bc1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > brilho (0,0,1,0.5,0,0.866,16): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > brilho (0,0,1,0,0,-1,16): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > brilho (0.6,0,0.8,0.5,0.5,0.707,64): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > brilho (0,1,0,1,0,0,1): compila sem warnings, para nos breakpoints e confirma o modelo
+ ↓ cli/workbenches.verify.test.ts > Debugger Workbench · clang > o código mostrado no breakpoint guarda o que o modelo prevê: w em clip space
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  128 passed | 217 skipped (345)
+   Start at  23:27:57
+   Duration  244.67s (tests 99%, import 1%)
+

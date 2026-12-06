@@ -1,0 +1,206 @@
+| Aula | Área | Nível | progressao | verificacao | visual | ponte | precisao | codigo | pratica | unreal | dominio | retencao | Total |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `cerne-intro-first-program` | cpp-foundations | fundamental | 9 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **99** |
+| `cerne-intro-types` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 8 | 10 | **98** |
+| `cerne-intro-conditions` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cerne-intro-loops` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cerne-intro-functions` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cerne-intro-scope` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cerne-intro-objects` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cerne-intro-addresses` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cerne-intro-files` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-build-pipeline` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `ue-project-anatomy` | ue-foundations | fundamental | 10 | 10 | 8 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **98** |
+| `cpp-types-memory` | cpp-foundations | fundamental | 9 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **99** |
+| `cpp-stack-heap-lifetime` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-pointers-references` | cpp-foundations | fundamental | 9 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **99** |
+| `cpp-classes-objects` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `ue-actors-components` | ue-foundations | fundamental | 9 | 10 | 8 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **97** |
+| `ue-blueprint-cpp-bridge` | ue-foundations | fundamental | 9 | 10 | 8 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **97** |
+| `cpp-functions-overloading` | cpp-foundations | fundamental | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-const-correctness` | cpp-foundations | intermediario | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-raii-ownership` | cpp-foundations | intermediario | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-copy-move` | cpp-foundations | intermediario | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-smart-pointers` | cpp-foundations | intermediario | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `perf-frame-anatomy` | graphics-performance | avancado | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-polymorphism-deep` | cpp-foundations | intermediario | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-stl-containers` | cpp-foundations | intermediario | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-undefined-behavior` | cpp-foundations | intermediario | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-debugging-native` | cpp-foundations | intermediario | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `perf-methodology` | graphics-performance | avancado | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-templates` | modern-cpp | intermediario | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-lambdas-callables` | modern-cpp | intermediario | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-value-categories` | modern-cpp | avancado | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-error-handling` | modern-cpp | avancado | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-generic-design` | modern-cpp | avancado | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-metaprogramming` | modern-cpp | profissional | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-memory-layout` | modern-cpp | avancado | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-allocators` | modern-cpp | profissional | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-data-oriented` | modern-cpp | profissional | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+| `cpp-concurrency` | modern-cpp | profissional | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | 10 | **100** |
+
+## Por aula
+
+### Seu primeiro programa C++: leia antes de compilar (`cerne-intro-first-program`) — 99/100
+
+- **Progressão: problema → modelo → laboratório → Unreal** (9/10): ordem das seções fora da progressão: problem → intuition → model → lab → cpp → deep → unreal
+
+### Tipos, valores e operações: o que cada símbolo quer dizer (`cerne-intro-types`) — 98/100
+
+- **Avaliação de domínio** (8/10): conceito(s) com menos de duas questões de domínio: cerne-intro-types-c1
+
+### Condições e comparações: decidir sem ambiguidades (`cerne-intro-conditions`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Laços, contadores e limites (`cerne-intro-loops`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Funções, parâmetros e resultados (`cerne-intro-functions`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Escopo, nomes e biblioteca padrão (`cerne-intro-scope`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Structs, classes e objetos: leitura inicial (`cerne-intro-objects`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Endereços, ponteiros e referências: leitura inicial (`cerne-intro-addresses`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Arquivos .cpp e .h: prepare-se para o build (`cerne-intro-files`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Do código-fonte ao executável (`cpp-build-pipeline`) — 100/100
+
+- Nenhuma falta estrutural.
+- Matriz de conceitos: `declaration-definition` (sem verificação rápida); `object-files` (sem exercício)
+
+### Anatomia de um projeto Unreal (`ue-project-anatomy`) — 98/100
+
+- **Visualização e experimentação** (8/10): sem atividade ligada (Workbench, Debugger ou Performance Lab)
+- Matriz de conceitos: `ue-project-layout` (sem exercício); `ue-iteration-loop` (sem exercício)
+
+### Tipos, valores e representação na memória (`cpp-types-memory`) — 99/100
+
+- **Progressão: problema → modelo → laboratório → Unreal** (9/10): ordem das seções fora da progressão: problem → intuition → model → deep → lab → deep → cpp → deep → unreal → blueprint → debug → cost
+
+### Stack, heap e lifetime (`cpp-stack-heap-lifetime`) — 100/100
+
+- Nenhuma falta estrutural.
+- Matriz de conceitos: `memory-bugs` (sem verificação rápida)
+
+### Ponteiros e referências (`cpp-pointers-references`) — 99/100
+
+- **Progressão: problema → modelo → laboratório → Unreal** (9/10): ordem das seções fora da progressão: problem → intuition → model → lab → deep → cpp → debug → unreal → blueprint → industry
+
+### Classes, objetos e ciclo de vida (`cpp-classes-objects`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Actors, Components e composição (`ue-actors-components`) — 97/100
+
+- **Progressão: problema → modelo → laboratório → Unreal** (9/10): ordem das seções fora da progressão: problem → intuition → model → deep → lab → cpp → unreal → deep → deep → blueprint → cost → unreal → debug → industry
+- **Visualização e experimentação** (8/10): sem atividade ligada (Workbench, Debugger ou Performance Lab)
+
+### A ponte entre C++ e Blueprint (`ue-blueprint-cpp-bridge`) — 97/100
+
+- **Progressão: problema → modelo → laboratório → Unreal** (9/10): ordem das seções fora da progressão: problem → intuition → model → lab → deep → unreal → deep → deep → cpp → unreal → unreal → blueprint → cost → debug → industry
+- **Visualização e experimentação** (8/10): sem atividade ligada (Workbench, Debugger ou Performance Lab)
+
+### Funções: overloads, inline e constexpr (`cpp-functions-overloading`) — 100/100
+
+- Nenhuma falta estrutural.
+- Matriz de conceitos: `cpp-functions-overloading-c2` (sem exercício)
+
+### Const correctness (`cpp-const-correctness`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### RAII e ownership (`cpp-raii-ownership`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Copy e move semantics (`cpp-copy-move`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Smart pointers (`cpp-smart-pointers`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Anatomia de um frame (`perf-frame-anatomy`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Polimorfismo a fundo (`cpp-polymorphism-deep`) — 100/100
+
+- Nenhuma falta estrutural.
+- Matriz de conceitos: `cpp-polymorphism-deep-c3` (sem exercício)
+
+### STL: containers, iteradores e algoritmos (`cpp-stl-containers`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Undefined behavior (`cpp-undefined-behavior`) — 100/100
+
+- Nenhuma falta estrutural.
+- Matriz de conceitos: `cpp-undefined-behavior-c3` (sem exercício)
+
+### Debugging nativo (`cpp-debugging-native`) — 100/100
+
+- Nenhuma falta estrutural.
+- Matriz de conceitos: `cpp-debugging-native-c3` (sem exercício)
+
+### Metodologia de benchmarking (`perf-methodology`) — 100/100
+
+- Nenhuma falta estrutural.
+- Matriz de conceitos: `perf-methodology-c1` (sem exercício)
+
+### Templates e instanciação (`cpp-templates`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Lambdas e callables (`cpp-lambdas-callables`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Value categories e perfect forwarding (`cpp-value-categories`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Tratamento de erros (`cpp-error-handling`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Concepts e design genérico (`cpp-generic-design`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Metaprogramação e compile-time (`cpp-metaprogramming`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Layout de memória e cache (`cpp-memory-layout`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Allocators (`cpp-allocators`) — 100/100
+
+- Nenhuma falta estrutural.
+
+### Programação orientada a dados (`cpp-data-oriented`) — 100/100
+
+- Nenhuma falta estrutural.
+- Matriz de conceitos: `cpp-data-oriented-c2` (sem exercício)
+
+### Concorrência e modelo de memória (`cpp-concurrency`) — 100/100
+
+- Nenhuma falta estrutural.
+

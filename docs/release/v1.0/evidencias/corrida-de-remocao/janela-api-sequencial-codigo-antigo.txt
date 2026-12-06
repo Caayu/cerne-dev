@@ -1,0 +1,5 @@
+ciclos=120 paralelos=1 remocoes=120
+already_in_progress + container já inexistente: n=119 janela_ms mediana=0 p90=0 max=0
+exit0 + container já inexistente: n=1 janela_ms mediana=0 p90=0 max=0
+container ainda listado pela asserção (container ls) logo após o DELETE: 0/120
+restantes_no_fim=0
